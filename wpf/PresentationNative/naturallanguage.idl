@@ -1,0 +1,129 @@
+import "wtypes.idl";
+import "unknwn.idl";
+import "oaidl.idl";
+
+cpp_quote("DEFINE_GUID(CLSID_ITextChunk, 0x89ea5b5a,0xd01c,0x4560,0xa8,0x74,0x9f,0xc9,0x2a,0xfb,0x0e,0xfa);")
+cpp_quote("DEFINE_GUID(CLSID_ITextContext, 0x333e6924,0x4353,0x4934,0xa7,0xbe,0x5f,0xb5,0xbd,0xdd,0xb2,0xd6);")
+
+interface ILexicon;
+interface ISentence;
+
+[
+	object,
+	uuid(c090356b-a6a5-442a-a204-cfd5415b5902)
+]
+interface IProcessingOptions : IUnknown
+{
+	HRESULT stub_get__NewEnum();
+	HRESULT stub_GetEnumerator();
+	HRESULT stub_get_Locale();
+	HRESULT stub_get_Count();
+	HRESULT stub_get_Name();
+	HRESULT stub_get_Item();
+	[propput] HRESULT Item([in] VARIANT index, [in] VARIANT val);
+	HRESULT stub_get_IsReadOnly();
+}
+
+[
+	object,
+	uuid(b6797cc0-11ae-4047-a438-26c0c916eb8d)
+]
+interface ITextContext : IUnknown
+{
+	HRESULT stub_get_PropertyCount();
+	HRESULT stub_get_Property();
+	HRESULT stub_put_Property();
+	HRESULT stub_get_DefaultDialectCount();
+	HRESULT stub_get_DefaultDialect();
+	HRESULT stub_AddDefaultDialect();
+	HRESULT stub_RemoveDefaultDialect();
+	[propget] HRESULT LexiconCount([retval, out] long *pval);
+	[propget] HRESULT Lexicon(long index, [retval, out] ILexicon **pval);
+	HRESULT AddLexicon(ILexicon *pLexicon);
+	HRESULT RemoveLexicon(ILexicon *pLexicon);
+	HRESULT stub_get_Version();
+	HRESULT stub_get_ResourceLoader();
+	HRESULT stub_put_ResourceLoader();
+	[propget] HRESULT Options([retval, out] IProcessingOptions **pval);
+	[propget] HRESULT Capabilities(LCID locale, [retval, out] IProcessingOptions **pval);
+	HRESULT stub_get_Lexicons();
+	HRESULT stub_put_Lexicons();
+	HRESULT stub_get_MaxSentences();
+	HRESULT stub_put_MaxSentences();
+	HRESULT stub_get_IsSingleLanguage();
+	HRESULT stub_put_IsSingleLanguage();
+	HRESULT stub_get_IsSimpleWordBreaking();
+	HRESULT stub_put_IsSimpleWordBreaking();
+	HRESULT stub_get_UseRelativeTimes();
+	HRESULT stub_put_UseRelativeTimes();
+	HRESULT stub_get_IgnorePunctuation();
+	HRESULT stub_put_IgnorePunctuation();
+	HRESULT stub_get_IsCaching();
+	HRESULT stub_put_IsCaching();
+	HRESULT stub_get_IsShowingGaps();
+	HRESULT stub_put_IsShowingGaps();
+	HRESULT stub_get_IsShowingCharacterNormalizations();
+	HRESULT stub_put_IsShowingCharacterNormalizations();
+	HRESULT stub_get_IsShowingWordNormalizations();
+	HRESULT stub_put_IsShowingWordNormalizations();
+	HRESULT stub_get_IsComputingCompounds();
+	HRESULT stub_put_IsComputingCompounds();
+	HRESULT stub_get_IsComputingInflections();
+	HRESULT stub_put_IsComputingInflections();
+	HRESULT stub_get_IsComputingLemmas();
+	HRESULT stub_put_IsComputingLemmas();
+	HRESULT stub_get_IsComputingExpansions();
+	HRESULT stub_put_IsComputingExpansions();
+	HRESULT stub_get_IsComputingBases();
+	HRESULT stub_put_IsComputingBases();
+	HRESULT stub_get_IsComputingPartOfSpeechTags();
+	HRESULT stub_put_IsComputingPartOfSpeechTags();
+	HRESULT stub_get_IsFindingDefinitions();
+	HRESULT stub_put_IsFindingDefinitions();
+	HRESULT stub_get_IsFindingDateTimeMeasures();
+	HRESULT stub_put_IsFindingDateTimeMeasures();
+	HRESULT stub_get_IsFindingPersons();
+	HRESULT stub_put_IsFindingPersons();
+	HRESULT stub_get_IsFindingLocations();
+	HRESULT stub_put_IsFindingLocations();
+	HRESULT stub_get_IsFindingOrganizations();
+	HRESULT stub_put_IsFindingOrganizations();
+	HRESULT stub_get_IsFindingPhrases();
+	HRESULT stub_put_IsFindingPhrases();
+}
+
+[
+	object,
+	uuid(549f997e-0ec3-43d4-b443-2bf8021010cf)
+]
+interface ITextChunk : IUnknown
+{
+	HRESULT stub_get_InputText();
+	HRESULT stub_put_InputText();
+	HRESULT SetInputArray([in] LPCWSTR str, [in] long size);
+	HRESULT stub_RegisterEngine();
+	HRESULT stub_UnregisterEngine();
+	HRESULT stub_get_InputArray();
+	HRESULT stub_get_InputArrayRange();
+	HRESULT stub_put_InputArrayRange();
+	[propget] HRESULT Count([out, retval] long *val);
+	[propget] HRESULT Item([in] long index, [out, retval] ISentence **pval);
+	HRESULT stub_get__NewEnum();
+	[propget] HRESULT Sentences([out, retval] IEnumVARIANT **pval);
+	HRESULT stub_get_PropertyCount();
+	HRESULT stub_get_Property();
+	HRESULT stub_put_Property();
+	[propget] HRESULT Context([out, retval] ITextContext **pval);
+	[propput] HRESULT Context([in] ITextContext *val);
+	HRESULT stub_get_Locale();
+	[propput] HRESULT Locale([in] LCID val);
+	HRESULT stub_get_IsLocaleReliable();
+	HRESULT stub_put_IsLocaleReliable();
+	HRESULT stub_get_IsEndOfDocument();
+	HRESULT stub_put_IsEndOfDocument();
+	HRESULT GetEnumerator([retval, out] IEnumVARIANT **ppSent);
+	HRESULT stub_ToString();
+	HRESULT stub_ProcessStream();
+	[propget] HRESULT ReuseObjects([retval, out] VARIANT_BOOL *pval);
+	[propput] HRESULT ReuseObjects([in] VARIANT_BOOL val);
+}

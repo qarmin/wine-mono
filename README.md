@@ -7,18 +7,69 @@ Wine Mono is a package containing Framework Mono and other projects, intended as
 To obtain the source code, clone it from gitlab:
 
 ```bash
-git clone --recursive https://gitlab.winehq.org/mono/wine-mono.git
+git clone https://gitlab.winehq.org/mono/wine-mono.git
 ```
 
-To get to the source code for a specific release, check out the appropriate tag, and update the submodules:
-
-```bash
-git checkout wine-mono-9.0.0
-
-git submodule update --init --recursive
-```
+To get to the source code for a specific release, check out the appropriate tag. All components are vendored in this repository (see [VENDORED SOURCES](#vendored-sources)), so no submodule update is needed.
 
 Source tarballs and binary packages are available at [Wine Mono Downloads](https://dl.winehq.org/wine/wine-mono/)
+
+---
+
+### VENDORED SOURCES
+
+The former git submodules are now ordinary directories committed into this repository (no `git submodule` commands needed). Each one is an unmodified snapshot of the upstream commit below, taken from the commit the submodule was pinned to at the time of vendoring. The nested submodules of `FNA` and `mono` were flattened the same way. To update one, fetch the new upstream commit, replace the directory and update this table.
+
+| directory | upstream | commit |
+|---|---|---|
+| `FNA` | https://github.com/wine-mono/FNA | `8df26c11a8ab7eca422dacf4e140dbbd25413830` |
+| `FNA.NetStub` | https://github.com/wine-mono/FNA.NetStub | `68c0af20c386bf70c298a8df9154bd22c5f0ff88` |
+| `mono` | https://github.com/wine-mono/mono | `b1c0caa710ed4e9251dd163debff34db212df73b` |
+| `monoDX` | https://github.com/wine-mono/monoDX | `7bf8e8f5ecdc6d920a89916b89db8a39d4de7279` |
+| `monolite` | https://github.com/wine-mono/monolite-binaries | `e209a8c4d1c81da2d5c63bf4fa14bef69a03023b` |
+| `vstests` | https://github.com/wine-mono/wine-mono-vstests | `286ae46e74cc77109d1bd363156140efd91fd4e1` |
+| `winforms` | https://github.com/wine-mono/winforms | `d53511fb4bfd0b9a4e5cbfcf3f77eddcd4a8ecff` |
+| `winforms-datavisualization` | https://github.com/wine-mono/winforms-datavisualization | `4e1ff0ff0529382d365e1f1632681febe04efb63` |
+| `wpf` | https://github.com/wine-mono/wpf | `10c67c9d5216472eb6f2d5ba039989b8a65ba9e9` |
+
+Nested (flattened) components:
+
+| directory | upstream | commit |
+|---|---|---|
+| `FNA/lib/FAudio` | https://github.com/FNA-XNA/FAudio | `fc207d37223bc93d8e00e0db6f679b289d08e8e3` |
+| `FNA/lib/FNA3D` | https://github.com/FNA-XNA/FNA3D | `bdef55ae4255dfdadcb876dccf5534d4386d2d06` |
+| `FNA/lib/FNA3D/MojoShader` | https://github.com/icculus/mojoshader | `ad5dff84830c2863c841f4b1f4e3df78c705b383` |
+| `FNA/lib/SDL2-CS` | https://github.com/flibitijibibo/SDL2-CS | `1eb20e5c690aee9a5188ba9cf06207295c51d935` |
+| `FNA/lib/SDL3-CS` | https://github.com/flibitijibibo/SDL3-CS | `9bdcf5de2af86bf764a9ca3c42821c1a099ef150` |
+| `FNA/lib/Theorafile` | https://github.com/FNA-XNA/Theorafile | `3497e1a3cda1fa1ce79256f20e210fd08aec546f` |
+| `FNA/lib/dav1dfile` | https://github.com/MoonsideGames/dav1dfile | `a1377b49d6b69097357618bde87b0294e32dc313` |
+| `mono/external/Newtonsoft.Json` | https://github.com/mono/Newtonsoft.Json | `471c3e0803a9f40a0acc8aeceb31de6ff93a52c4` |
+| `mono/external/api-doc-tools` | https://gitlab.winehq.org/mono/api-doc-tools | `65e455a9436c6290489e8218c10fd15c09c4c777` |
+| `mono/external/api-doc-tools/external/Lucene.Net.Light` | https://github.com/mono/Lucene.Net.Light | `85978b7eb94738f516824341213d5e94060f5284` |
+| `mono/external/api-doc-tools/external/SharpZipLib` | https://github.com/icsharpcode/SharpZipLib | `9ad7f5845222c99ff009a1daddedc051d25a06b9` |
+| `mono/external/api-snapshot` | https://github.com/mono/api-snapshot | `dbe583ec8e5cbc384e41f2e6fd631b01658b783d` |
+| `mono/external/aspnetwebstack` | https://github.com/mono/aspnetwebstack | `e77b12e6cc5ed260a98447f609e887337e44e299` |
+| `mono/external/bdwgc` | https://gitlab.winehq.org/mono/bdwgc | `17a5cfb1e779798cd597701c5e1571fbe9571162` |
+| `mono/external/bdwgc/libatomic_ops` | https://github.com/Unity-Technologies/libatomic_ops | `7e44a3b8dcf457207d6394e4e52e327189155e4f` |
+| `mono/external/binary-reference-assemblies` | https://github.com/wine-mono/reference-assemblies | `eb33e216f039c0edc4f1406266af3ced6f44be1f` |
+| `mono/external/bockbuild` | https://github.com/mono/bockbuild | `1c3bc7a1d43557e47fbc91f38da250ab7506815e` |
+| `mono/external/boringssl` | https://gitlab.winehq.org/mono/boringssl | `3e6fe145e23d0fc5e9529702fc28f70851b09af4` |
+| `mono/external/cecil` | https://github.com/mono/cecil | `8021f3fbe75715a1762e725594d8c00cce3679d8` |
+| `mono/external/cecil-legacy` | https://github.com/mono/cecil | `33d50b874fd527118bc361d83de3d494e8bb55e1` |
+| `mono/external/corefx` | https://gitlab.winehq.org/mono/corefx | `0db899acd534bbd0a13d6554c8f9ac66d2dadd9d` |
+| `mono/external/corert` | https://github.com/mono/corert | `11136ad55767485063226be08cfbd32ed574ca43` |
+| `mono/external/ikdasm` | https://github.com/mono/ikdasm | `f0fd66ea063929ef5d51aafdb10832164835bb0f` |
+| `mono/external/ikvm` | https://github.com/mono/ikvm-fork | `08266ac8c0b620cc929ffaeb1f23ac37629ce825` |
+| `mono/external/illinker-test-assets` | https://github.com/mono/illinker-test-assets | `ec9eb51af2eb07dbe50a2724db826bf3bfb930a6` |
+| `mono/external/linker` | https://github.com/mono/linker | `ed4a9413489aa29a70e41f94c3dac5621099f734` |
+| `mono/external/linker/external/cecil` | https://github.com/mono/cecil | `8021f3fbe75715a1762e725594d8c00cce3679d8` |
+| `mono/external/nuget-buildtasks` | https://github.com/mono/NuGet.BuildTasks | `99558479578b1d6af0f443bb411bc3520fcbae5c` |
+| `mono/external/nunit-lite` | https://gitlab.winehq.org/mono/NUnitLite | `b78250c687e8fb34327cb1ce4a44a718677a48ec` |
+| `mono/external/roslyn-binaries` | https://github.com/mono/roslyn-binaries | `1c6482470cd219dcc7503259a20f26a1723f20ec` |
+| `mono/external/rx` | https://github.com/mono/rx | `b29a4b0fda609e0af33ff54ed13652b6ccf0e05e` |
+| `mono/external/xunit-binaries` | https://github.com/mono/xunit-binaries | `8f6e62e1c016dfb15420852e220e07091923734a` |
+
+`SDL3` was already vendored before this change and is tracked by the `SDL3: Update to ...` commits.
 
 ---
 
