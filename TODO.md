@@ -24,6 +24,11 @@ Findings from checking third-party applications on the Windows VM (native .NET F
 - `Marshal.StructureToPtr` accepts struct arrays that the Framework rejects (generic types in SizeOf/GetFunctionPointerForDelegate and pinned reference arrays are rejected now) (amarshal cases, in known.txt); blittable struct arrays are pinned in place by Mono, the Framework passes a copy.
 - HSMAdvisor (obfuscated): Mono JIT-compiles all 14k methods with 0 failures, the native side reports `BadImageFormatException` for the obfuscated ones; no launch output on either side.
 
+## acert findings (open)
+
+- acert (X509/PFX/CMS/chain/store, 369 cases): 249 -> 123 differing cases (VM-verified on win10ltsc). Fixed: openssl 3 PFX (PBES2/PBKDF2-HMAC-SHA2, SHA-256 MAC, raw PBES2 password, empty-password NULL/empty variants) in BoringSSL, CurrentUser store Add/Remove/Clear via crypt32, PFX/p7b collection import, multi-valued RDN, Windows message texts, CryptFormatObject, CryptFindOIDInfo, last dNSName, CmsSigner/EnvelopedCms defaults, RSA KeySize setter, chain status texts.
+- Open: `CertificateRequest`/`X509SignatureGenerator` are missing in System.Core (corefx sources exist in `external/corefx/src/System.Security.Cryptography.X509Certificates/src/.../CertificateRequest.cs`, need DerEncoder/AsnWriter pieces), CNG classes (RSACng, ECDsaCng, ECDiffieHellmanCng) are stubs (referencesource BCryptNative.cs cannot be reused without SafeBCrypt handles and BigInteger), remaining acert diffs listed in `tmp/difftest/last-ac/report/report.md`.
+
 ## Verified fine
 
 - Transistor (GOG 1.50473, MonoGame/OpenTK/NLua, files in `~/Projekty/Rust/winiacz/tmp/dev-data/prefixes/transistor/drive_c/GOG Games/Transistor`): Mono JIT-compiles every method of all managed assemblies (Engine 16011 methods, MonoGame, OpenTK, NLua, KeraLua, Newtonsoft.Json) with 0 failures. Native shows 220 failures in `OpenTK.Audio.AudioCapture` only because OpenAL is missing on the VM (and native `PrepareMethod` runs type initializers, Mono does not). Not tested: real start (window, GPU, FMOD).
