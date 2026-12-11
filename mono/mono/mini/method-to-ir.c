@@ -8474,6 +8474,13 @@ calli_end:
 			n = read32 (ip + 1);
 			--sp;
 			src1 = sp [0];
+			if (src1->type == STACK_I8) {
+				/* The Framework JIT accepts an int64 here and uses its low 32 bits (wine-mono issue 240, C++/CLI switch on a ulong) */
+				MonoInst *conv;
+				EMIT_NEW_UNALU (cfg, conv, OP_LCONV_TO_I4, alloc_ireg (cfg), src1->dreg);
+				conv->type = STACK_I4;
+				src1 = conv;
+			}
 			if ((src1->type != STACK_I4) && (src1->type != STACK_PTR)) 
 				UNVERIFIED;
 
