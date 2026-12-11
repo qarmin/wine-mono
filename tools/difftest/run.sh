@@ -17,7 +17,7 @@ mkdir -p tmp && cp "$OUT/bundle.cmd" "tmp/difftest-bundle-$VM.cmd"
 log="$(VMLAB_TIMEOUT_S="${VMLAB_TIMEOUT_S:-$timeout}" just run "$VM" "tmp/difftest-bundle-$VM.cmd" 2>&1)" || { echo "$log" | tail -20; exit 2; }
 art="$(sed -n 's/.*artefakty=\(.*\/\)$/\1/p' <<<"$log" | tail -1)"
 [ -n "$art" ] || { echo "$log"; exit 2; }
-last="$OUT/last"; rm -rf "$last"; mkdir -p "$last"; cp "$art"/{ref,mono}__* "$last"/
+last="$OUT/last"; rm -rf "$last"; mkdir -p "$last"; cp "$art"/mono__* "$last"/; cp "$art"/ref__* "$last"/ 2>/dev/null || true
 cp "$art/times.txt" "$last/" 2>/dev/null || true
 cache="$CACHE"
 while IFS=$'\t' read -r n key; do
