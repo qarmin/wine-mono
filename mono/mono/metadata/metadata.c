@@ -50,6 +50,17 @@ typedef struct {
 	MonoGenericContext context;
 } MonoInflatedMethodSignature;
 
+/* Field and local types of class kind that cannot be loaded (missing assembly) are parsed as object while this is set: the Framework loads them lazily. */
+static MonoNativeTlsKey lenient_class_tls_id;
+
+gboolean
+mono_metadata_set_lenient_class_parse (gboolean enable)
+{
+	gboolean previous = GPOINTER_TO_INT (mono_native_tls_get_value (lenient_class_tls_id));
+	mono_native_tls_set_value (lenient_class_tls_id, GINT_TO_POINTER (enable ? 1 : 0));
+	return previous;
+}
+
 static gboolean do_mono_metadata_parse_type (MonoType *type, MonoImage *m, MonoGenericContainer *container, gboolean transient,
 					 const char *ptr, const char **rptr, MonoError *error);
 
@@ -2029,6 +2040,8 @@ mono_metadata_init (void)
 	if (inited)
 		return;
 	inited = TRUE;
+
+	mono_native_tls_alloc (&lenient_class_tls_id, NULL);
 
 	type_cache = g_hash_table_new (mono_type_hash, mono_type_equal);
 
@@ -4415,6 +4428,15 @@ do_mono_metadata_parse_type (MonoType *type, MonoImage *m, MonoGenericContainer 
 		MonoClass *klass;
 		token = mono_metadata_parse_typedef_or_ref (m, ptr, &ptr);
 		klass = mono_class_get_checked (m, token, error);
+		if (!klass && type->type == MONO_TYPE_CLASS && GPOINTER_TO_INT (mono_native_tls_get_value (lenient_class_tls_id)) &&
+		    (mono_error_get_error_code (error) == MONO_ERROR_FILE_NOT_FOUND || mono_error_get_error_code (error) == MONO_ERROR_TYPE_LOAD)) {
+			mono_error_cleanup (error);
+			error_init (error);
+			klass = mono_defaults.object_class;
+			type->type = MONO_TYPE_OBJECT;
+			type->data.klass = klass;
+			break;
+		}
 		type->data.klass = klass;
 		if (!klass)
 			return FALSE;
@@ -4813,10 +4835,15 @@ mono_metadata_parse_mh_full (MonoImage *m, MonoGenericContainer *container, cons
 		len = mono_metadata_decode_value (locals_ptr, &locals_ptr);
 		mh = (MonoMethodHeader *)g_malloc0 (MONO_SIZEOF_METHOD_HEADER + len * sizeof (MonoType*) + num_clauses * sizeof (MonoExceptionClause));
 		mh->num_locals = len;
+		gboolean was_lenient = mono_metadata_set_lenient_class_parse (TRUE);
 		for (i = 0; i < len; ++i) {
 			mh->locals [i] = mono_metadata_parse_type_internal (m, container, 0, TRUE, locals_ptr, &locals_ptr, error);
-			goto_if_nok (error, fail);
+			if (!is_ok (error)) {
+				mono_metadata_set_lenient_class_parse (was_lenient);
+				goto fail;
+			}
 		}
+		mono_metadata_set_lenient_class_parse (was_lenient);
 	} else {
 		mh = (MonoMethodHeader *)g_malloc0 (MONO_SIZEOF_METHOD_HEADER + num_clauses * sizeof (MonoExceptionClause));
 	}

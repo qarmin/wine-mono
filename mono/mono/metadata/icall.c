@@ -4956,6 +4956,11 @@ ves_icall_System_Reflection_Assembly_InternalGetType (MonoReflectionAssemblyHand
 	return mono_type_get_object_handle (MONO_HANDLE_DOMAIN (assembly_h), type, error);
 fail:
 	g_assert (!is_ok (error));
+	/* A missing dependency of the type (base class, interface) is not reported when throwOnError is false, as on the Framework */
+	if (!throwOnError) {
+		mono_error_cleanup (error);
+		error_init (error);
+	}
 	return MONO_HANDLE_CAST (MonoReflectionType, NULL_HANDLE);
 }
 

@@ -4,6 +4,7 @@
 # PREREQ_MSI=path/to/vcredist.msi (optional, its directory is shipped, the file must be called vcredist.msi) is installed silently on the VM first (needed by C++/CLI assemblies, identical for both sides).
 # LAUNCH=App.exe (optional) additionally starts that exe from the application directory on both sides for 25 seconds, recording whether it
 # stays alive, its exit code and stderr (launch.txt); SKIP_JIT=1 skips the JIT pass. This is what exposes obfuscated code that only becomes valid at run time.
+# LAUNCH_SECS=n changes the 25 second launch time.
 # Only top-level *.dll/*.exe/*.config/*.manifest files under 100 MB are shipped. Results: tmp/apps/<name>/{ref,mono}.txt and diff.txt.
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"; ROOT="$HERE/../.."
@@ -47,12 +48,13 @@ echo %errorlevel% > "%JOB%\mono__jitall__rc.txt"
 :launch
 if exist "%JOB%\launch.txt" (
   set /p LX=<"%JOB%\launch.txt"
-  set LS=25
+  set LS=LAUNCHSECS
   for %%s in (ref mono) do powershell -NoProfile -ExecutionPolicy Bypass -File "%JOB%\launch.ps1" %%s "!LX!" !LS! "%JOB%"
 )
 popd
 echo done
 CMD
+sed -i "s/LAUNCHSECS/${LAUNCH_SECS:-25}/" "$STAGE/run.cmd"
 python3 -I - "$STAGE" "$OUT/bundle.cmd" <<'PY'
 import sys, zipfile, os
 stage, out = sys.argv[1:]
