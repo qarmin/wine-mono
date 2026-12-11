@@ -59,6 +59,11 @@ namespace System.Runtime.InteropServices
 			// MS does not crash/throw on (most) invalid GCHandleType values (except -1)
 			if ((type < GCHandleType.Weak) || (type > GCHandleType.Pinned))
 				type = GCHandleType.Normal;
+			if (type == GCHandleType.Pinned && value != null) {
+				Type vt = value.GetType ();
+				if (vt.IsArray && !vt.GetElementType ().IsValueType)
+					throw new ArgumentException ("Object contains non-primitive or non-blittable data.");
+			}
 			handle = GetTargetHandle (value, IntPtr.Zero, type);
 		}
 

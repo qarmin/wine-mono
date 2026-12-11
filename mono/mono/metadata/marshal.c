@@ -5569,6 +5569,11 @@ ves_icall_System_Runtime_InteropServices_Marshal_SizeOf (MonoReflectionTypeHandl
 	if (!mono_class_init_checked (klass, error))
 		return 0;
 
+	if (mono_class_is_ginst (klass) || mono_class_is_gtd (klass)) {
+		mono_error_set_argument (error, "t", "The specified Type must not be a generic type.");
+		return 0;
+	}
+
 	guint32 const layout = (mono_class_get_flags (klass) & TYPE_ATTRIBUTE_LAYOUT_MASK);
 
 	if (type->type == MONO_TYPE_PTR || type->type == MONO_TYPE_FNPTR) {
@@ -5977,6 +5982,13 @@ ves_icall_System_Runtime_InteropServices_Marshal_GetDelegateForFunctionPointerIn
 gpointer
 ves_icall_System_Runtime_InteropServices_Marshal_GetFunctionPointerForDelegateInternal (MonoDelegateHandle delegate, MonoError *error)
 {
+	if (!MONO_HANDLE_IS_NULL (delegate)) {
+		MonoClass *dklass = mono_handle_class (delegate);
+		if (mono_class_is_ginst (dklass) || mono_class_is_gtd (dklass)) {
+			mono_error_set_argument (error, "delegate", "The specified Type must not be a generic type.");
+			return NULL;
+		}
+	}
 	return mono_delegate_to_ftnptr_impl (delegate, error);
 }
 
