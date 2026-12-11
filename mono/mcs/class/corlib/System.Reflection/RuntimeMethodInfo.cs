@@ -466,11 +466,11 @@ namespace System.Reflection {
 			object[] attrs = new object [count];
 			count = 0;
 
-			if ((info.iattrs & MethodImplAttributes.PreserveSig) != 0)
-				attrs [count ++] = new PreserveSigAttribute ();
 			if ((info.attrs & MethodAttributes.PinvokeImpl) != 0) {
 				attrs [count ++] = DllImportAttribute.GetCustomAttribute (this);
 			}
+			if ((info.iattrs & MethodImplAttributes.PreserveSig) != 0)
+				attrs [count ++] = new PreserveSigAttribute ();
 
 			return attrs;
 		}
@@ -492,10 +492,10 @@ namespace System.Reflection {
 			CustomAttributeData[] attrsData = new CustomAttributeData [count];
 			count = 0;
 
-			if ((info.iattrs & MethodImplAttributes.PreserveSig) != 0)
-				attrsData [count++] = new CustomAttributeData ((typeof (PreserveSigAttribute)).GetConstructor (Type.EmptyTypes));
 			if ((info.attrs & MethodAttributes.PinvokeImpl) != 0)
 				attrsData [count++] = GetDllImportAttributeData ();
+			if ((info.iattrs & MethodImplAttributes.PreserveSig) != 0)
+				attrsData [count++] = new CustomAttributeData ((typeof (PreserveSigAttribute)).GetConstructor (Type.EmptyTypes));
 
 			return attrsData;
 		}

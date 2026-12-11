@@ -2579,8 +2579,17 @@ ves_icall_RuntimeEventInfo_get_event_info (MonoReflectionMonoEventHandle ref_eve
 #endif
 }
 
+static gboolean
+g_ptr_array_find_class (GPtrArray *a, MonoClass *k)
+{
+	for (guint j = 0; j < a->len; j++)
+		if (g_ptr_array_index (a, j) == k)
+			return TRUE;
+	return FALSE;
+}
+
 static void
-collect_interfaces (MonoClass *klass, GHashTable *ifaces, MonoError *error)
+collect_interfaces (MonoClass *klass, GPtrArray *ifaces, MonoError *error)
 {
 	int i;
 	MonoClass *ic;
@@ -2592,7 +2601,9 @@ collect_interfaces (MonoClass *klass, GHashTable *ifaces, MonoError *error)
 	MonoClass **klass_interfaces = m_class_get_interfaces (klass);
 	for (i = 0; i < klass_interface_count; i++) {
 		ic = klass_interfaces [i];
-		g_hash_table_insert (ifaces, ic, ic);
+		/* declaration order, each interface followed by the interfaces it inherits (the Framework order) */
+		if (!g_ptr_array_find_class (ifaces, ic))
+			g_ptr_array_add (ifaces, ic);
 
 		collect_interfaces (ic, ifaces, error);
 		return_if_nok (error);
@@ -2608,11 +2619,9 @@ typedef struct {
 } FillIfaceArrayData;
 
 static void
-fill_iface_array (gpointer key, gpointer value, gpointer user_data)
+fill_iface_array (MonoClass *ic, FillIfaceArrayData *data)
 {
 	HANDLE_FUNCTION_ENTER ();
-	FillIfaceArrayData *data = (FillIfaceArrayData *)user_data;
-	MonoClass *ic = (MonoClass *)key;
 	MonoType *ret = m_class_get_byval_arg (ic), *inflated = NULL;
 	MonoError *error = data->error;
 
@@ -2636,21 +2645,13 @@ leave:
 	HANDLE_FUNCTION_RETURN ();
 }
 
-static guint
-get_interfaces_hash (gconstpointer v1)
-{
-	MonoClass *k = (MonoClass*)v1;
-
-	return m_class_get_type_token (k);
-}
-
 MonoArrayHandle
 ves_icall_RuntimeType_GetInterfaces (MonoReflectionTypeHandle ref_type, MonoError *error)
 {
 	MonoType *type = MONO_HANDLE_GETVAL (ref_type, type);
 	MonoClass *klass = mono_class_from_mono_type_internal (type);
 
-	GHashTable *iface_hash = g_hash_table_new (get_interfaces_hash, NULL);
+	GPtrArray *iface_hash = g_ptr_array_new ();
 
 	MonoGenericContext *context = NULL;
 	if (mono_class_is_ginst (klass) && mono_class_get_generic_class (klass)->context.class_inst->is_open) {
@@ -2658,20 +2659,32 @@ ves_icall_RuntimeType_GetInterfaces (MonoReflectionTypeHandle ref_type, MonoErro
 		klass = mono_class_get_generic_class (klass)->container_class;
 	}
 
-	for (MonoClass *parent = klass; parent; parent = m_class_get_parent (parent)) {
+	/* base class interfaces first, like the interface map of the Framework */
+	GPtrArray *chain = g_ptr_array_new ();
+	for (MonoClass *parent = klass; parent; parent = m_class_get_parent (parent))
+		g_ptr_array_add (chain, parent);
+	for (int ci = (int)chain->len - 1; ci >= 0; ci--) {
+		MonoClass *parent = (MonoClass *)g_ptr_array_index (chain, ci);
 		mono_class_setup_interfaces (parent, error);
-		goto_if_nok (error, fail);
+		if (!is_ok (error)) {
+			g_ptr_array_free (chain, TRUE);
+			goto fail;
+		}
 		collect_interfaces (parent, iface_hash, error);
-		goto_if_nok (error, fail);
+		if (!is_ok (error)) {
+			g_ptr_array_free (chain, TRUE);
+			goto fail;
+		}
 	}
+	g_ptr_array_free (chain, TRUE);
 
 	MonoDomain *domain;
 	domain = MONO_HANDLE_DOMAIN (ref_type);
 
 	int len;
-	len = g_hash_table_size (iface_hash);
+	len = iface_hash->len;
 	if (len == 0) {
-		g_hash_table_destroy (iface_hash);
+		g_ptr_array_free (iface_hash, TRUE);
 		if (!domain->empty_types) {
 			domain->empty_types = mono_array_new_cached (domain, mono_defaults.runtimetype_class, 0, error);
 			goto_if_nok (error, fail);
@@ -2687,15 +2700,18 @@ ves_icall_RuntimeType_GetInterfaces (MonoReflectionTypeHandle ref_type, MonoErro
 	data.domain = domain;
 	data.next_idx = 0;
 
-	g_hash_table_foreach (iface_hash, fill_iface_array, &data);
+	for (guint ii = 0; ii < iface_hash->len; ii++) {
+		fill_iface_array ((MonoClass *)g_ptr_array_index (iface_hash, ii), &data);
+		goto_if_nok (error, fail);
+	}
 
 	goto_if_nok (error, fail);
 
-	g_hash_table_destroy (iface_hash);
+	g_ptr_array_free (iface_hash, TRUE);
 	return data.iface_array;
 
 fail:
-	g_hash_table_destroy (iface_hash);
+	g_ptr_array_free (iface_hash, TRUE);
 	return NULL_HANDLE_ARRAY;
 }
 
@@ -4275,10 +4291,14 @@ handle_parent:
 
 	MonoClassField *field;
 	gpointer iter;
+	/* the CLR lays out instance fields before static fields, and GetFields follows that order */
+	for (int pass = 0; pass < 2; pass++) {
 	iter = NULL;
 	while ((field = mono_class_get_fields_lazy (klass, &iter))) {
 		guint32 flags = mono_field_get_flags (field);
 		int match = 0;
+		if (((flags & FIELD_ATTRIBUTE_STATIC) != 0) != (pass == 1))
+			continue;
 		if (mono_field_is_deleted_with_flags (field, flags))
 			continue;
 		if ((flags & FIELD_ATTRIBUTE_FIELD_ACCESS_MASK) == FIELD_ATTRIBUTE_PUBLIC) {
@@ -4308,6 +4328,7 @@ handle_parent:
 				continue;
 
 		g_ptr_array_add (ptr_array, field);
+	}
 	}
 	if (!(bflags & BFLAGS_DeclaredOnly) && (klass = m_class_get_parent (klass)))
 		goto handle_parent;

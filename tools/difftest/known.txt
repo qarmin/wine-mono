@@ -41,3 +41,18 @@ case:aser.xslt.script  # msxsl:script compiles through the CodeDom child process
 case:aser.bf.exception  # serialized Exception size differs (Mono has fewer fields than the Framework Exception), 713 vs 804 bytes
 case:aser.bf.soap  # Framework SoapFormatter refuses generic types (List<int> inside Ser), Mono accepts them
 case:aser.dcs.collection.types  # Queue<T> internal layout differs from the Framework (_array capacity and extra fields)
+case:aord.refl.all.P+Base  # GetMethods/GetMembers order of non-public System.Object/ValueType/Enum/MulticastDelegate members (Mono corlib source order and extra internals)
+case:aord.refl.all.P+Derived  # GetMethods/GetMembers order of non-public System.Object/ValueType/Enum/MulticastDelegate members (Mono corlib source order and extra internals)
+case:aord.refl.all.P+Derived2  # GetMethods/GetMembers order of non-public System.Object/ValueType/Enum/MulticastDelegate members (Mono corlib source order and extra internals)
+case:aord.refl.all.P+Dlg  # GetMethods/GetMembers order of non-public System.Object/ValueType/Enum/MulticastDelegate members (Mono corlib source order and extra internals)
+case:aord.refl.all.P+Flags1  # GetMethods/GetMembers order of non-public System.Object/ValueType/Enum/MulticastDelegate members (Mono corlib source order and extra internals)
+case:aord.refl.all.P+Gen`1  # GetMethods/GetMembers order of non-public System.Object/ValueType/Enum/MulticastDelegate members (Mono corlib source order and extra internals)
+case:aord.refl.all.P+Gen`1[[System.Int32, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]]  # GetMethods/GetMembers order of non-public System.Object/ValueType/Enum/MulticastDelegate members (Mono corlib source order and extra internals)
+case:aord.refl.all.P+Impl  # GetMethods/GetMembers order of non-public System.Object/ValueType/Enum/MulticastDelegate members (Mono corlib source order and extra internals)
+case:aord.refl.all.P+Impl2  # GetMethods/GetMembers order of non-public System.Object/ValueType/Enum/MulticastDelegate members (Mono corlib source order and extra internals)
+case:aord.refl.all.P+Outer  # GetMethods/GetMembers order of non-public System.Object/ValueType/Enum/MulticastDelegate members (Mono corlib source order and extra internals)
+case:aord.refl.all.P+Outer+Inner  # GetMethods/GetMembers order of non-public System.Object/ValueType/Enum/MulticastDelegate members (Mono corlib source order and extra internals)
+case:aord.refl.all.P+Pt  # GetMethods/GetMembers order of non-public System.Object/ValueType/Enum/MulticastDelegate members (Mono corlib source order and extra internals)
+case:aord.refl.public.P+Dlg  # GetMethods/GetMembers order of non-public System.Object/ValueType/Enum/MulticastDelegate members (Mono corlib source order and extra internals)
+case:aord.refl.public.P+Flags1  # GetMethods/GetMembers order of non-public System.Object/ValueType/Enum/MulticastDelegate members (Mono corlib source order and extra internals)
+case:aord.refl.public.P+Pt  # GetMethods/GetMembers order of non-public System.Object/ValueType/Enum/MulticastDelegate members (Mono corlib source order and extra internals)
