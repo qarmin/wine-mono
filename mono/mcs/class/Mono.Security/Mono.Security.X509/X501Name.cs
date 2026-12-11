@@ -28,6 +28,7 @@
 //
 
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 
@@ -82,7 +83,7 @@ namespace Mono.Security.X509 {
 			StringBuilder sb = new StringBuilder ();
 			for (int i = 0; i < seq.Count; i++) {
 				ASN1 entry = seq [i];
-				AppendEntry (sb, entry, true);
+				AppendEntry (sb, entry, true, " + ");
 
 				// separator (not on last iteration)
 				if (i < seq.Count - 1)
@@ -94,11 +95,13 @@ namespace Mono.Security.X509 {
 		static public string ToString (ASN1 seq, bool reversed, string separator, bool quotes)
 		{
 			StringBuilder sb = new StringBuilder ();
+			// Windows joins the parts of a multi-valued RDN with " + ", or " " and a line break
+			string plusSeparator = separator == Environment.NewLine ? " " + separator : " + ";
 
 			if (reversed) {
 				for (int i = seq.Count - 1; i >= 0; i--) {
 					ASN1 entry = seq [i];
-					AppendEntry (sb, entry, quotes);
+					AppendEntry (sb, entry, quotes, plusSeparator);
 
 					// separator (not on last iteration)
 					if (i > 0)
@@ -107,7 +110,7 @@ namespace Mono.Security.X509 {
 			} else {
 				for (int i = 0; i < seq.Count; i++) {
 					ASN1 entry = seq [i];
-					AppendEntry (sb, entry, quotes);
+					AppendEntry (sb, entry, quotes, plusSeparator);
 
 					// separator (not on last iteration)
 					if (i < seq.Count - 1)
@@ -117,7 +120,7 @@ namespace Mono.Security.X509 {
 			return sb.ToString ();
 		}
 
-		static private void AppendEntry (StringBuilder sb, ASN1 entry, bool quotes)
+		static private void AppendEntry (StringBuilder sb, ASN1 entry, bool quotes, string plusSeparator)
 		{
 			// multiple entries are valid
 			for (int k = 0; k < entry.Count; k++) {
@@ -199,7 +202,7 @@ namespace Mono.Security.X509 {
 
 				// separator (not on last iteration)
 				if (k < entry.Count - 1)
-					sb.Append (", ");
+					sb.Append (plusSeparator);
 			}
 		}
 
@@ -355,6 +358,14 @@ namespace Mono.Security.X509 {
 
 		static private string ReadValue (string value, ref int pos)
 		{
+			bool plus;
+			return ReadValue (value, ref pos, out plus);
+		}
+
+		// plus is set when the value ends with '+', i.e. the next attribute belongs to the same RDN
+		static private string ReadValue (string value, ref int pos, out bool plus)
+		{
+			plus = false;
 			int original = pos;
 			StringBuilder sb = new StringBuilder ();
 			while (pos < value.Length) {
@@ -366,14 +377,17 @@ namespace Mono.Security.X509 {
 					pos = ReadQuoted (sb, value, ++pos);
 					break;
 				case '=':
-				case ';':
 				case '<':
 				case '>':
 					string msg = Locale.GetText ("Malformed value '{0}' contains '{1}' outside quotes.");
 					throw new FormatException (string.Format (msg, value.Substring (original), value[pos]));
-				case '+':
 				case '#':
 					throw new NotImplementedException ();
+				case '+':
+					plus = true;
+					pos++;
+					return sb.ToString ();
+				case ';':
 				case ',':
 					pos++;
 					return sb.ToString ();
@@ -386,6 +400,27 @@ namespace Mono.Security.X509 {
 			return sb.ToString ();
 		}
 
+		// DER requires the elements of a SET OF in the order of their encodings
+		static private ASN1 SortSet (ASN1 set)
+		{
+			if (set.Count < 2)
+				return set;
+			var items = new List<byte[]> ();
+			for (int i = 0; i < set.Count; i++)
+				items.Add (set [i].GetBytes ());
+			items.Sort (delegate (byte[] a, byte[] b) {
+				int n = System.Math.Min (a.Length, b.Length);
+				for (int i = 0; i < n; i++)
+					if (a [i] != b [i])
+						return a [i] - b [i];
+				return a.Length - b.Length;
+			});
+			var sorted = new ASN1 (set.Tag);
+			foreach (byte[] item in items)
+				sorted.Add (new ASN1 (item));
+			return sorted;
+		}
+
 		static public ASN1 FromString (string rdn) 
 		{
 			if (rdn == null)
@@ -394,11 +429,14 @@ namespace Mono.Security.X509 {
 			int pos = 0;
 			ASN1 asn1 = new ASN1 (0x30);
 			while (pos < rdn.Length) {
-				X520.AttributeTypeAndValue atv = ReadAttribute (rdn, ref pos);
-				atv.Value = ReadValue (rdn, ref pos);
-
 				ASN1 sequence = new ASN1 (0x31);
-				sequence.Add (atv.GetASN1 ());
+				bool plus;
+				do {
+					X520.AttributeTypeAndValue atv = ReadAttribute (rdn, ref pos);
+					atv.Value = ReadValue (rdn, ref pos, out plus);
+					sequence.Add (atv.GetASN1 ());
+				} while (plus && pos < rdn.Length);
+				sequence = SortSet (sequence);
 				asn1.Add (sequence); 
 			}
 			return asn1;

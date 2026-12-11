@@ -905,8 +905,13 @@ err:
   return ret;
 }
 
-int PKCS12_get_key_and_certs(EVP_PKEY **out_key, STACK_OF(X509) *out_certs,
-                             CBS *ber_in, const char *password) {
+/* pkcs12_get_key_and_certs_with verifies the MAC with |mac_password| and
+ * decrypts the contents with |password|; they can differ for files written
+ * with an empty password, which exist with a NULL and with a "" encoding. */
+static int pkcs12_get_key_and_certs_with(EVP_PKEY **out_key,
+                                         STACK_OF(X509) *out_certs,
+                                         CBS *ber_in, const char *mac_password,
+                                         const char *password) {
   uint8_t *der_bytes = NULL;
   size_t der_len;
   CBS in, pfx, mac_data, authsafe, content_type, wrapped_authsafes, authsafes;
@@ -990,7 +995,11 @@ int PKCS12_get_key_and_certs(EVP_PKEY **out_key, STACK_OF(X509) *out_certs,
 
   if (password != NULL) {
     ctx.password_raw_len = strlen(password);
-    ctx.password_raw = BUF_memdup(password, ctx.password_raw_len);
+    /* BUF_memdup returns NULL for an empty input. */
+    ctx.password_raw = OPENSSL_malloc(ctx.password_raw_len + 1);
+    if (ctx.password_raw != NULL) {
+      memcpy(ctx.password_raw, password, ctx.password_raw_len + 1);
+    }
     if (ctx.password_raw == NULL) {
       OPENSSL_PUT_ERROR(PKCS8, ERR_R_MALLOC_FAILURE);
       goto err;
@@ -999,6 +1008,8 @@ int PKCS12_get_key_and_certs(EVP_PKEY **out_key, STACK_OF(X509) *out_certs,
 
   /* Verify the MAC. */
   {
+    uint8_t *mac_pass = NULL;
+    size_t mac_pass_len = 0;
     CBS mac, hash_type_seq, hash_oid, salt, expected_mac;
     uint64_t iterations;
     int hash_nid;
@@ -1033,11 +1044,19 @@ int PKCS12_get_key_and_certs(EVP_PKEY **out_key, STACK_OF(X509) *out_certs,
       goto err;
     }
 
-    if (!pkcs12_key_gen_raw(ctx.password, ctx.password_len, CBS_data(&salt),
-                            CBS_len(&salt), PKCS12_MAC_ID, iterations,
-                            EVP_MD_size(md), hmac_key, md)) {
+    if (!ascii_to_ucs2(mac_password, mac_password ? strlen(mac_password) : 0,
+                       &mac_pass, &mac_pass_len)) {
+      OPENSSL_PUT_ERROR(PKCS8, PKCS8_R_DECODE_ERROR);
       goto err;
     }
+
+    if (!pkcs12_key_gen_raw(mac_pass, mac_pass_len, CBS_data(&salt),
+                            CBS_len(&salt), PKCS12_MAC_ID, iterations,
+                            EVP_MD_size(md), hmac_key, md)) {
+      OPENSSL_free(mac_pass);
+      goto err;
+    }
+    OPENSSL_free(mac_pass);
 
     if (NULL == HMAC(md, hmac_key, EVP_MD_size(md), CBS_data(&authsafes),
                      CBS_len(&authsafes), hmac, &hmac_len)) {
@@ -1242,4 +1261,26 @@ void PKCS12_free(PKCS12 *p12) {
   }
   OPENSSL_free(p12->ber_bytes);
   OPENSSL_free(p12);
+}
+
+int PKCS12_get_key_and_certs(EVP_PKEY **out_key, STACK_OF(X509) *out_certs,
+                             CBS *ber_in, const char *password) {
+  if (password != NULL && password[0] != 0) {
+    return pkcs12_get_key_and_certs_with(out_key, out_certs, ber_in, password,
+                                         password);
+  }
+
+  /* An empty password was written as nothing or as an empty string, and
+   * writers are not consistent between the MAC and the encrypted contents. */
+  static const char *const kVariants[] = {NULL, ""};
+  for (size_t m = 0; m < 2; m++) {
+    for (size_t d = 0; d < 2; d++) {
+      CBS in = *ber_in;
+      if (pkcs12_get_key_and_certs_with(out_key, out_certs, &in, kVariants[m],
+                                        kVariants[d])) {
+        return 1;
+      }
+    }
+  }
+  return 0;
 }

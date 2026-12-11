@@ -67,7 +67,7 @@ namespace System.Security.Cryptography.X509Certificates
 
 		internal static Exception GetInvalidContextException ()
 		{
-			return new CryptographicException (Locale.GetText ("Certificate instance is empty."));
+			return new CryptographicException ("m_safeCertContext is an invalid handle.");
 		}
 
 		public static X509CertificateImpl Import (byte[] rawData)
