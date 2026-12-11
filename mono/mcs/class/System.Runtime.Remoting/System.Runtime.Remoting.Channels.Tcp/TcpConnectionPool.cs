@@ -265,6 +265,11 @@ namespace System.Runtime.Remoting.Channels.Tcp
 				_activeConnections++;
 				return entry;
 			}
+			catch (System.Net.Sockets.SocketException)
+			{
+				// the Framework lets the SocketException through
+				throw;
+			}
 			catch (Exception ex)
 			{
 				throw new RemotingException (ex.Message);

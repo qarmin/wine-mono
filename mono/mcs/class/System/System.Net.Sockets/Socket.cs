@@ -866,6 +866,7 @@ namespace System.Net.Sockets
 			if (remoteEP == null)
 				throw new ArgumentNullException ("remoteEP");
 
+			EndPoint originalEP = remoteEP;
 			IPEndPoint ep = remoteEP as IPEndPoint;
 			/* Dgram uses Any to 'disconnect' */
 			if (ep != null && socketType != SocketType.Dgram) {
@@ -891,7 +892,7 @@ namespace System.Net.Sockets
 			if (error != 0) {
 				if (is_closed)
 					error = SOCKET_CLOSED_CODE;
-				throw new SocketException (error);
+				throw new SocketException (error, originalEP);
 			}
 
 			is_connected = !(socketType == SocketType.Dgram && ep != null && (ep.Address.Equals (IPAddress.Any) || ep.Address.Equals (IPAddress.IPv6Any)));
