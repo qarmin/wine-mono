@@ -36,6 +36,10 @@ class P {
             sbc.Append(BitConverter.ToInt32(BitConverter.GetBytes(r1), 0).ToString("x")).Append(' ').Append(BitConverter.ToInt32(BitConverter.GetBytes(r2), 0).ToString("x")).Append(' ').Append(BitConverter.ToInt32(BitConverter.GetBytes(r3), 0).ToString("x")).Append(' ').Append(BitConverter.ToInt32(BitConverter.GetBytes(r4), 0).ToString("x")).Append(' ').Append(BitConverter.ToInt32(BitConverter.GetBytes(acc), 0).ToString("x")).Append(' ').Append(by).Append('\n');
             if (i % 50 == 49) { Console.WriteLine("floatchain." + (i / 50) + "\t" + Hash(sbc.ToString())); sbc.Length = 0; }
         }
+        var sbu = new StringBuilder(); var rr = new Random(5);
+        for (int i = 0; i < 2000; i++) { ulong u = ((ulong)(uint)rr.Next() << 32) | (uint)rr.Next(); if (i % 3 == 0) u |= 0x8000000000000000UL; if (i % 5 == 0) u = (u >> rr.Next(0, 40)) | 1; long sg = (long)u; uint u32 = (uint)u;
+            sbu.Append(Bits((double)u).ToString("x")).Append(' ').Append(Bits((double)sg).ToString("x")).Append(' ').Append(BitConverter.ToInt32(BitConverter.GetBytes((float)u), 0).ToString("x")).Append(' ').Append(BitConverter.ToInt32(BitConverter.GetBytes((float)sg), 0).ToString("x")).Append(' ').Append(Bits((double)u32).ToString("x")).Append(' ').Append(Bits(Math.Log((double)u)).ToString("x")).Append(' ').Append(Bits(Math.Log((double)u, 2) + (double)(i % 64) / Math.Log(2.0, 2.0)).ToString("x")).Append('\n');
+            if (i % 250 == 249) { Console.WriteLine("ulong2dbl." + (i / 250) + "\t" + Hash(sbu.ToString())); sbu.Length = 0; } }
         var sbd = new StringBuilder(); foreach (var x in xs) sbd.Append(((decimal)Math.Round(x, 3)).ToString()).Append(' ').Append(Math.Round(x, 2).ToString("R")).Append(' ').Append(((float)x).ToString("R")).Append(' ');
         Console.WriteLine("RoundFmt\t" + Hash(sbd.ToString()));
     }

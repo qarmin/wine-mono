@@ -1,10 +1,6 @@
 pixels:gal_ProgressBar.png  # marquee animation, timing dependent
 pixels:gal_RichTextBox.png  # native CLR renders the empty control before Riched20 paints the text
 case:amarshal.qsort.struct  # Mono pins blittable struct arrays (in place), the Framework marshals a copy ([In] only)
-case:amarshal.math.pow.var  # double.ToString("R"/"G17") digits, see TODO.md (Framework CRT digit generation)
-case:amarshal.math.pow.bits  # same
-case:amarshal.math.pow  # same
-case:amarshal.msvcrt.pow  # same
 case:amarshal.mb2wc.cp1252  # test passes a char[] to an ANSI declared API, buffer content is undefined
 case:amarshal.mb2wc.utf8  # same
 case:amarshal.wc2mb.cp1252  # same
