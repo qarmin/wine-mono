@@ -1500,7 +1500,7 @@ mono_error_set_simple_file_not_found (MonoError *error, const char *file_name, g
 	if (refection_only)
 		mono_error_set_file_not_found (error, file_name, "Cannot resolve dependency to assembly '%s' because it has not been preloaded. When using the ReflectionOnly APIs, dependent assemblies must be pre-loaded or loaded on demand through the ReflectionOnlyAssemblyResolve event.", file_name);
 	else
-		mono_error_set_file_not_found (error, file_name, "Could not load file or assembly '%s' or one of its dependencies.", file_name);
+		mono_error_set_file_not_found (error, file_name, "Could not load file or assembly '%s' or one of its dependencies. The system cannot find the file specified.", file_name);
 }
 
 void
