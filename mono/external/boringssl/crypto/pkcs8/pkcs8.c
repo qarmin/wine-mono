@@ -661,6 +661,9 @@ struct pkcs12_context {
   STACK_OF(X509) *out_certs;
   uint8_t *password;
   size_t password_len;
+  /* The password as given (not UCS-2), which PBES2 uses. */
+  uint8_t *password_raw;
+  size_t password_raw_len;
 };
 
 static int PKCS12_handle_content_info(CBS *content_info, unsigned depth,
@@ -788,7 +791,9 @@ static int PKCS12_handle_content_info(CBS *content_info, unsigned depth,
       goto err;
     }
 
-    if (!pbe_crypt(algor, ctx->password, ctx->password_len,
+    int algor_is_pbes2 = OBJ_obj2nid(algor->algorithm) == NID_pbes2;
+    if (!pbe_crypt(algor, algor_is_pbes2 ? ctx->password_raw : ctx->password,
+                   algor_is_pbes2 ? ctx->password_raw_len : ctx->password_len,
                    CBS_data(&encrypted_contents), CBS_len(&encrypted_contents),
                    &out, &out_len, 0 /* decrypt */)) {
       X509_ALGOR_free(algor);
@@ -839,7 +844,10 @@ static int PKCS12_handle_content_info(CBS *content_info, unsigned depth,
       goto err;
     }
 
-    pki = PKCS8_decrypt_pbe(encrypted, ctx->password, ctx->password_len);
+    int encrypted_is_pbes2 = OBJ_obj2nid(encrypted->algor->algorithm) == NID_pbes2;
+    pki = PKCS8_decrypt_pbe(encrypted,
+                            encrypted_is_pbes2 ? ctx->password_raw : ctx->password,
+                            encrypted_is_pbes2 ? ctx->password_raw_len : ctx->password_len);
     X509_SIG_free(encrypted);
     if (pki == NULL) {
       goto err;
@@ -980,6 +988,15 @@ int PKCS12_get_key_and_certs(EVP_PKEY **out_key, STACK_OF(X509) *out_certs,
     goto err;
   }
 
+  if (password != NULL) {
+    ctx.password_raw_len = strlen(password);
+    ctx.password_raw = BUF_memdup(password, ctx.password_raw_len);
+    if (ctx.password_raw == NULL) {
+      OPENSSL_PUT_ERROR(PKCS8, ERR_R_MALLOC_FAILURE);
+      goto err;
+    }
+  }
+
   /* Verify the MAC. */
   {
     CBS mac, hash_type_seq, hash_oid, salt, expected_mac;
@@ -1042,6 +1059,7 @@ int PKCS12_get_key_and_certs(EVP_PKEY **out_key, STACK_OF(X509) *out_certs,
 
 err:
   OPENSSL_free(ctx.password);
+  OPENSSL_free(ctx.password_raw);
   OPENSSL_free(der_bytes);
   if (!ret) {
     EVP_PKEY_free(*out_key);
