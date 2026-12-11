@@ -33,6 +33,7 @@
 // mono_icall_sig_int_obj
 // mono_icall_sig_int16_double
 // mono_icall_sig_int32_double
+// mono_icall_sig_int32_int32
 // mono_icall_sig_int32_obj
 // mono_icall_sig_int32_object // alias of previous
 // mono_icall_sig_int8_double
@@ -159,6 +160,7 @@ ICALL_SIG (2, (float, long))			\
 ICALL_SIG (2, (int, obj))			\
 ICALL_SIG (2, (int16, double))			\
 ICALL_SIG (2, (int32, double))			\
+ICALL_SIG (2, (int32, int32))			\
 ICALL_SIG (2, (int32, obj))			\
 ICALL_SIG (2, (int32, object))			\
 ICALL_SIG (2, (int8, double))			\

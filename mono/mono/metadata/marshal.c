@@ -230,6 +230,8 @@ mono_marshal_init (void)
 		register_icall (mono_string_to_utf16_internal, mono_icall_sig_ptr_obj, FALSE);
 		register_icall (ves_icall_mono_string_from_utf16, mono_icall_sig_obj_ptr, FALSE);
 		register_icall (mono_string_from_byvalstr, mono_icall_sig_obj_ptr_int, FALSE);
+		register_icall (mono_marshal_ansi_to_wchar, mono_icall_sig_int32_int32, FALSE);
+		register_icall (mono_marshal_wchar_to_ansi, mono_icall_sig_int32_int32, FALSE);
 		register_icall (mono_string_from_byvalwstr, mono_icall_sig_obj_ptr_int, FALSE);
 		register_icall (mono_string_from_ansistr, mono_icall_sig_obj_ptr, FALSE);
 		register_icall (mono_string_from_ansibstr, mono_icall_sig_obj_ptr, FALSE);
@@ -1211,6 +1213,18 @@ mono_string_builder_to_utf16_impl (MonoStringBuilderHandle sb, MonoError *error)
 }
 
 #ifndef HOST_WIN32
+
+gint32
+mono_marshal_wchar_to_ansi (gint32 c)
+{
+	return c & 0xff;
+}
+
+gint32
+mono_marshal_ansi_to_wchar (gint32 c)
+{
+	return c & 0xff;
+}
 
 /* This is a JIT icall, it sets the pending exception (in wrapper) and returns NULL on error. */
 gpointer
@@ -5584,6 +5598,10 @@ ves_icall_System_Runtime_InteropServices_Marshal_StructureToPtr (MonoObjectHandl
 
 
 	MonoMethod *method = mono_marshal_get_struct_to_ptr (mono_handle_class (obj));
+
+	/* The Framework zeroes the native buffer first, so padding bytes are 0 */
+	if (!delete_old)
+		memset (dst, 0, mono_class_native_size (mono_handle_class (obj), NULL));
 
 	gpointer pa [ ] = { MONO_HANDLE_RAW (obj), &dst, &delete_old };
 

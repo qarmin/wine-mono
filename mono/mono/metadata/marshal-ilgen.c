@@ -273,9 +273,11 @@ emit_fixed_buf_conv (MonoMethodBuilder *mb, MonoType *type, MonoType *etype, int
 			if (t == MONO_TYPE_CHAR && string_encoding != MONO_NATIVE_LPWSTR) {
 				if (to_object) {
 					mono_mb_emit_byte (mb, CEE_LDIND_U1);
+					mono_mb_emit_icall (mb, mono_marshal_ansi_to_wchar);
 					mono_mb_emit_byte (mb, CEE_STIND_I2);
 				} else {
 					mono_mb_emit_byte (mb, CEE_LDIND_U2);
+					mono_mb_emit_icall (mb, mono_marshal_wchar_to_ansi);
 					mono_mb_emit_byte (mb, CEE_STIND_I1);
 				}
 				usize = 1;
@@ -1182,9 +1184,11 @@ emit_struct_conv_full (MonoMethodBuilder *mb, MonoClass *klass, gboolean to_obje
 				if (t == MONO_TYPE_CHAR && ntype == MONO_NATIVE_U1 && string_encoding != MONO_NATIVE_LPWSTR) {
 					if (to_object) {
 						mono_mb_emit_byte (mb, CEE_LDIND_U1);
+						mono_mb_emit_icall (mb, mono_marshal_ansi_to_wchar);
 						mono_mb_emit_byte (mb, CEE_STIND_I2);
 					} else {
 						mono_mb_emit_byte (mb, CEE_LDIND_U2);
+						mono_mb_emit_icall (mb, mono_marshal_wchar_to_ansi);
 						mono_mb_emit_byte (mb, CEE_STIND_I1);
 					}
 				} else {

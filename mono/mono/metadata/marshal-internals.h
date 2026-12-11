@@ -17,6 +17,12 @@ mono_marshal_xdomain_copy_value_handle (MonoObjectHandle val, MonoError *error);
 void*
 mono_marshal_alloc_co_task_mem (size_t size);
 
+gint32
+mono_marshal_wchar_to_ansi (gint32 c);
+
+gint32
+mono_marshal_ansi_to_wchar (gint32 c);
+
 void
 mono_marshal_free_co_task_mem (void *ptr);
 

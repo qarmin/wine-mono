@@ -77,6 +77,31 @@ mono_marshal_realloc_co_task_mem (gpointer ptr, size_t size)
 	return CoTaskMemRealloc (ptr, size);
 }
 
+/* Ansi char fields convert through the code page like the Framework does ('?' for unmappable), not by truncation. */
+gint32
+mono_marshal_wchar_to_ansi (gint32 c)
+{
+	WCHAR w = (WCHAR) c;
+	char b = '?';
+	if (w < 0x80)
+		return w;
+	if (WideCharToMultiByte (CP_ACP, 0, &w, 1, &b, 1, NULL, NULL) != 1)
+		return '?';
+	return (guint8) b;
+}
+
+gint32
+mono_marshal_ansi_to_wchar (gint32 c)
+{
+	char b = (char) c;
+	WCHAR w = 0;
+	if ((guint8) b < 0x80)
+		return (guint8) b;
+	if (MultiByteToWideChar (CP_ACP, 0, &b, 1, &w, 1) != 1)
+		return 0;
+	return w;
+}
+
 char*
 ves_icall_System_Runtime_InteropServices_Marshal_StringToHGlobalAnsi (const gunichar2 *s, int length);
 

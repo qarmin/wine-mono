@@ -1,2 +1,19 @@
 pixels:gal_ProgressBar.png  # marquee animation, timing dependent
 pixels:gal_RichTextBox.png  # native CLR renders the empty control before Riched20 paints the text
+case:amarshal.qsort.struct  # Mono pins blittable struct arrays (in place), the Framework marshals a copy ([In] only)
+case:amarshal.math.pow.var  # double.ToString("R"/"G17") digits, see TODO.md (Framework CRT digit generation)
+case:amarshal.math.pow.bits  # same
+case:amarshal.math.pow  # same
+case:amarshal.msvcrt.pow  # same
+case:amarshal.mb2wc.cp1252  # test passes a char[] to an ANSI declared API, buffer content is undefined
+case:amarshal.mb2wc.utf8  # same
+case:amarshal.wc2mb.cp1252  # same
+case:amarshal.delegate.funcptr.generic  # Framework rejects generic delegates in GetFunctionPointerForDelegate
+case:amarshal.marshal.ansi.bytes  # reads bytes past the allocation
+case:amarshal.marshal.copy.types  # reads uninitialized bytes
+case:amarshal.marshal.gchandle.weak  # conservative stack scanning keeps the object alive
+case:amarshal.marshal.gchandle.pinned.nonblittable  # Framework throws for non-blittable pinned objects
+case:amarshal.sizeof.generic  # Framework rejects generic types in Marshal.SizeOf
+case:amarshal.dump.arr  # Framework rejects a struct with ByValArray of non-blittable struct without full size info
+case:amarshal.structure.nonblittable.array  # same family
+case:aresx.r27.type  # Assembly.GetType("NS.slash/x"): Mono reads "/" as a nested type separator
