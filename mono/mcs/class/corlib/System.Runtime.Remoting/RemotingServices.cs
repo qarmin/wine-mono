@@ -441,6 +441,8 @@ namespace System.Runtime.Remoting
 
 		public static ObjRef GetObjRefForProxy(MarshalByRefObject obj)
 		{
+			if (!IsTransparentProxy (obj))
+				throw new RemotingException ("The proxy is of an unsupported type.");
 			Identity ident = GetObjectIdentity(obj);
 			if (ident == null) return null;
 			else return ident.CreateObjRef(null);
