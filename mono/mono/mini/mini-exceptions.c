@@ -2159,7 +2159,7 @@ raise_first_chance_exception (MonoDomain *domain, MonoJitTlsData *jit_tls, MonoO
 {
 	static MonoClassField *count_field;
 	static MonoMethod *raise_method;
-	static MonoVTable *vtable;
+	MonoVTable *vtable;
 	ERROR_DECL (error);
 	MonoException *exc = NULL;
 	gpointer args [1];
@@ -2176,14 +2176,18 @@ raise_first_chance_exception (MonoDomain *domain, MonoJitTlsData *jit_tls, MonoO
 		raise_method = mono_class_get_method_from_name_checked (klass, "OnFirstChanceException", 1, 0, error);
 		mono_error_cleanup (error);
 		error_init (error);
-		vtable = mono_class_vtable_checked (domain, klass, error);
-		mono_error_cleanup (error);
-		error_init (error);
-		if (!count_field || !raise_method || !vtable) {
+		if (!count_field || !raise_method) {
 			raise_method = NULL;
 			return;
 		}
 	}
+
+	/* The vtable is per domain: a cached one dangles after the domain it came from is unloaded. */
+	vtable = mono_class_vtable_checked (domain, mono_class_get_appdomain_class (), error);
+	mono_error_cleanup (error);
+	error_init (error);
+	if (!vtable)
+		return;
 
 	mono_field_static_get_value_checked (vtable, count_field, &count, NULL_HANDLE_STRING, error);
 	mono_error_cleanup (error);

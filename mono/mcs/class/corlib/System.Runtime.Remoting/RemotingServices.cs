@@ -692,7 +692,7 @@ namespace System.Runtime.Remoting
 			{
 				if (url != null) 
 				{
-					string msg = String.Format ("Cannot create channel sink to connect to URL {0}. An appropriate channel has probably not been registered.", url); 
+					string msg = String.Format ("Cannot create channel sink to connect to URL '{0}'. An appropriate channel has probably not been registered.", url); 
 					throw new RemotingException (msg);
 				}
 				else 

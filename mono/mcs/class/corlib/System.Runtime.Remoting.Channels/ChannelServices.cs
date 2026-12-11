@@ -287,7 +287,7 @@ namespace System.Runtime.Remoting.Channels
 					IChannel regc = (IChannel) registeredChannels[n];
 					
 					if (regc.ChannelName == chnl.ChannelName && chnl.ChannelName != "")
-						throw new RemotingException ("Channel " + regc.ChannelName + " already registered");
+						throw new RemotingException ("The channel '" + regc.ChannelName + "' is already registered.");
 						
 					if (regc.ChannelPriority < chnl.ChannelPriority && pos==-1)
 						pos = n;

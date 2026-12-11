@@ -20,7 +20,7 @@ printf '<?xml version="1.0"?>\n<configuration><startup useLegacyV2RuntimeActivat
 [ -n "${LAUNCH:-}" ] && echo "$LAUNCH" >"$STAGE/launch.txt"
 [ -n "${LAUNCH_ENV:-}" ] && printf '%s\n' $LAUNCH_ENV >"$STAGE/launchenv.txt"
 [ -n "${SKIP_JIT:-}" ] && : >"$STAGE/skipjit.txt"
-i686-w64-mingw32-gcc -O2 -o "$STAGE/monohost.exe" "$HERE/monohost.c"
+i686-w64-mingw32-gcc -O2 -o "$STAGE/monohost.exe" "$HERE/monohost.c" -lpsapi
 cat >"$STAGE/launch.ps1" <<'PS'
 param($side, $exe, $secs, $job)
 $app = "$job\app"
