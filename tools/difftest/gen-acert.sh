@@ -24,10 +24,11 @@ openssl pkcs12 -export -nokeys -in leaf.pem -out leaf_nokey.pfx -passout pass:se
 openssl pkcs12 -export -keypbe AES-256-CBC -certpbe AES-256-CBC -macalg SHA1 -inkey leaf.key -in leaf.pem -out leaf_aes_sha1.pfx -passout pass:secret
 openssl crl2pkcs7 -nocrl -certfile chain.pem -certfile leaf.pem -outform der -out chain.p7b
 for n in leaf int ca ec; do openssl x509 -in $n.pem -outform der -out ${n}_der.bin; done
+for i in 1 2 3 4; do case $i in 1) san="DNS:a.test,DNS:b.test,DNS:c.test";; 2) san="DNS:*.x.test,DNS:a.x.test";; 3) san="DNS:b.test,DNS:a.test";; 4) san="email:e@x.test,URI:http://u.test/,DNS:q.test,DNS:p.test,IP:10.0.0.1";; esac; openssl req -x509 -newkey rsa:2048 -nodes -keyout /dev/null -out san$i.pem -subj "/CN=cn$i.test" -days 100 -addext "subjectAltName=$san" 2>/dev/null; openssl x509 -in san$i.pem -outform der -out san${i}_der.bin; done
 fi
 {
   echo "    static P() {"
-  for f in leaf_modern.pfx leaf_legacy.pfx leaf_nopass.pfx ec_modern.pfx ec_legacy.pfx leaf_nokey.pfx leaf_aes_sha1.pfx chain.p7b leaf_der.bin int_der.bin ca_der.bin ec_der.bin leaf.pem chain.pem; do
+  for f in leaf_modern.pfx leaf_legacy.pfx leaf_nopass.pfx ec_modern.pfx ec_legacy.pfx leaf_nokey.pfx leaf_aes_sha1.pfx chain.p7b leaf_der.bin int_der.bin ca_der.bin ec_der.bin san1_der.bin san2_der.bin san3_der.bin san4_der.bin leaf.pem chain.pem; do
     case $f in chain.p7b) k=chain_p7b;; leaf.pem) k=leaf_pem;; chain.pem) k=chain_pem;; *) k="${f%.*}";; esac
     echo "        D[\"$k\"] = \"$(base64 -w0 "$f")\";"
   done

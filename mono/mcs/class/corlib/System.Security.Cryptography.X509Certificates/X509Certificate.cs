@@ -141,6 +141,17 @@ namespace System.Security.Cryptography.X509Certificates
 			this.impl = X509Helper.InitFromCertificate (impl);
 		}
 
+		static byte[] ReadCertificateFile (string fileName)
+		{
+			try {
+				return File.ReadAllBytes (fileName);
+			} catch (FileNotFoundException) {
+				throw new CryptographicException (unchecked ((int)0x80070002));
+			} catch (DirectoryNotFoundException) {
+				throw new CryptographicException (unchecked ((int)0x80070003));
+			}
+		}
+
 		public X509Certificate (string fileName)
 			: this (fileName, (string)null, X509KeyStorageFlags.DefaultKeySet)
 		{
@@ -164,7 +175,7 @@ namespace System.Security.Cryptography.X509Certificates
 
 			ValidateKeyStorageFlags (keyStorageFlags);
 
-			var rawData = File.ReadAllBytes (fileName);
+			var rawData = ReadCertificateFile (fileName);
 			using (var safePasswordHandle = new SafePasswordHandle (password))
 				impl = X509Helper.Import (rawData, safePasswordHandle, keyStorageFlags);
 		}
@@ -177,7 +188,7 @@ namespace System.Security.Cryptography.X509Certificates
 
 			ValidateKeyStorageFlags (keyStorageFlags);
 
-			var rawData = File.ReadAllBytes (fileName);
+			var rawData = ReadCertificateFile (fileName);
 			using (var safePasswordHandle = new SafePasswordHandle (password))
 				impl = X509Helper.Import (rawData, safePasswordHandle, keyStorageFlags);
 		}

@@ -82,11 +82,26 @@ namespace Mono.Security.X509 {
 			public IntPtr hCertStore;
 		}
 
-		[DllImport ("crypt32")]
+		[DllImport ("crypt32", SetLastError = true)]
 		internal static extern SafeCertStoreHandle CertOpenStore([MarshalAs(UnmanagedType.LPStr)] string lpszStoreProvider, uint dwMsgAndCertEncodingType, IntPtr hCryptProv, uint dwFlags, [MarshalAs(UnmanagedType.LPWStr)] string pvProv);
 
 		[DllImport ("crypt32")]
 		internal static extern IntPtr CertEnumCertificatesInStore (SafeCertStoreHandle hCertStore, IntPtr pPrevCertContext);
+
+		[DllImport ("crypt32", SetLastError = true)]
+		static extern bool CertAddEncodedCertificateToStore (SafeCertStoreHandle hCertStore, uint dwCertEncodingType, byte[] pbCertEncoded, uint cbCertEncoded, uint dwAddDisposition, IntPtr ppCertContext);
+
+		[DllImport ("crypt32")]
+		static extern IntPtr CertDuplicateCertificateContext (IntPtr pCertContext);
+
+		[DllImport ("crypt32", SetLastError = true)]
+		static extern bool CertDeleteCertificateFromStore (IntPtr pCertContext);
+
+		[DllImport ("crypt32")]
+		static extern bool CertFreeCertificateContext (IntPtr pCertContext);
+
+		const uint X509_ASN_ENCODING_PKCS_7_ASN_ENCODING = 0x00010001;
+		const uint CERT_STORE_ADD_REPLACE_EXISTING = 3;
 
 		private string _name;
 		private StoreLocation _location;
@@ -113,8 +128,8 @@ namespace Mono.Security.X509 {
                 dwFlags |= 0x20000; 
 
 			_handle = CertOpenStore("System", 0x00010001, IntPtr.Zero, dwFlags, _name);
-            if (_handle.IsInvalid)
-                throw new CryptographicException ("CertOpenStore failed");
+			if (_handle.IsInvalid)
+				throw new CryptographicException (Marshal.GetLastWin32Error ());
 		}
 
 		// properties
@@ -129,8 +144,11 @@ namespace Mono.Security.X509 {
 					CERT_CONTEXT context = Marshal.PtrToStructure<CERT_CONTEXT> (cert_context);
 					byte[] raw_data = new byte[context.cbCertEncoded];
 					Marshal.Copy (context.pbCertEncoded, raw_data, 0, (int)context.cbCertEncoded);
-					X509Certificate cert = new X509Certificate(raw_data);
-					result.Add (cert);
+					try {
+						result.Add (new X509Certificate (raw_data));
+					} catch (CryptographicException) {
+						// the Windows store may hold certificates the managed parser rejects
+					}
 				}
 
 				return result;
@@ -153,7 +171,11 @@ namespace Mono.Security.X509 {
 
 		public void Clear () 
 		{
-			throw new NotImplementedException ("Mono.Security.X509.X509Store.Clear()");
+			IntPtr cert_context = IntPtr.Zero;
+			while ((cert_context = CertEnumCertificatesInStore (_handle, cert_context)) != IntPtr.Zero) {
+				IntPtr dup = CertDuplicateCertificateContext (cert_context);
+				CertDeleteCertificateFromStore (dup);
+			}
 		}
 
 		public void Close ()
@@ -163,7 +185,9 @@ namespace Mono.Security.X509 {
 
 		public void Import (X509Certificate certificate) 
 		{
-			throw new NotImplementedException ("Mono.Security.X509.X509Store.Import(X509Certificate)");
+			byte[] raw = certificate.RawData;
+			if (!CertAddEncodedCertificateToStore (_handle, X509_ASN_ENCODING_PKCS_7_ASN_ENCODING, raw, (uint) raw.Length, CERT_STORE_ADD_REPLACE_EXISTING, IntPtr.Zero))
+				throw new CryptographicException (Marshal.GetLastWin32Error ());
 		}
 
 		public void Import (X509Crl crl) 
@@ -173,7 +197,25 @@ namespace Mono.Security.X509 {
 
 		public void Remove (X509Certificate certificate) 
 		{
-			throw new NotImplementedException ("Mono.Security.X509.X509Store.Remove(X509Certificate)");
+			byte[] expected = certificate.RawData;
+			IntPtr cert_context = IntPtr.Zero;
+			while ((cert_context = CertEnumCertificatesInStore (_handle, cert_context)) != IntPtr.Zero) {
+				CERT_CONTEXT context = Marshal.PtrToStructure<CERT_CONTEXT> (cert_context);
+				byte[] raw_data = new byte[context.cbCertEncoded];
+				Marshal.Copy (context.pbCertEncoded, raw_data, 0, (int)context.cbCertEncoded);
+				if (raw_data.Length != expected.Length)
+					continue;
+				bool same = true;
+				for (int i = 0; i < raw_data.Length && same; i++)
+					same = raw_data [i] == expected [i];
+				if (same) {
+					IntPtr dup = CertDuplicateCertificateContext (cert_context);
+					CertFreeCertificateContext (cert_context);
+					if (!CertDeleteCertificateFromStore (dup))
+						throw new CryptographicException (Marshal.GetLastWin32Error ());
+					return;
+				}
+			}
 		}
 
 		public void Remove (X509Crl crl) 

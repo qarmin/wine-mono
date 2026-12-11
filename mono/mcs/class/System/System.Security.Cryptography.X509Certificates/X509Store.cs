@@ -74,9 +74,9 @@ namespace System.Security.Cryptography.X509Certificates {
 		public X509Store (StoreName storeName, StoreLocation storeLocation)
 		{
 			if ((storeName < StoreName.AddressBook) || (storeName > StoreName.TrustedPublisher))
-				throw new ArgumentException ("storeName");
+				throw new ArgumentException (Locale.GetText ("Illegal enum value: storeName."));
 			if ((storeLocation < StoreLocation.CurrentUser) || (storeLocation > StoreLocation.LocalMachine))
-				throw new ArgumentException ("storeLocation");
+				throw new ArgumentException (Locale.GetText ("Illegal enum value: storeLocation."));
 
 			switch (storeName) {
 			case StoreName.CertificateAuthority:
@@ -113,7 +113,7 @@ namespace System.Security.Cryptography.X509Certificates {
 		public X509Store (string storeName, StoreLocation storeLocation)
 		{
 			if ((storeLocation < StoreLocation.CurrentUser) || (storeLocation > StoreLocation.LocalMachine))
-				throw new ArgumentException ("storeLocation");
+				throw new ArgumentException (Locale.GetText ("Illegal enum value: storeLocation."));
 
 			_name = storeName;
 			_location = storeLocation;
@@ -173,9 +173,9 @@ namespace System.Security.Cryptography.X509Certificates {
 			if (certificate == null)
 				throw new ArgumentNullException ("certificate");
 			if (!IsOpen)
-				throw new CryptographicException (Locale.GetText ("Store isn't opened."));
+				throw new CryptographicException (Locale.GetText ("The X509 certificate store has not been opened."));
 			if (IsReadOnly)
-				throw new CryptographicException (Locale.GetText ("Store is read-only."));
+				throw new CryptographicException (unchecked ((int)0x80070005));
 
 			if (!Exists (certificate)) {
 				try {
@@ -197,9 +197,9 @@ namespace System.Security.Cryptography.X509Certificates {
 				return;
 
 			if (!IsOpen)
-				throw new CryptographicException (Locale.GetText ("Store isn't opened."));
+				throw new CryptographicException (Locale.GetText ("The X509 certificate store has not been opened."));
 			if (IsReadOnly)
-				throw new CryptographicException (Locale.GetText ("Store is read-only."));
+				throw new CryptographicException (unchecked ((int)0x80070005));
 
 			foreach (X509Certificate2 certificate in certificates) {
 				if (!Exists (certificate)) {
@@ -253,8 +253,13 @@ namespace System.Security.Cryptography.X509Certificates {
 			_flags = flags;
 
 			foreach (MX.X509Certificate x in store.Certificates) {
-				var cert2 = new X509Certificate2 (x.RawData);
-				cert2.Impl.PrivateKey = x.RSA;
+				X509Certificate2 cert2;
+				try {
+					cert2 = new X509Certificate2 (x.RawData);
+					cert2.Impl.PrivateKey = x.RSA;
+				} catch (CryptographicException) {
+					continue;
+				}
 				Certificates.Add (cert2);
 			}
 		}
@@ -264,13 +269,13 @@ namespace System.Security.Cryptography.X509Certificates {
 			if (certificate == null)
 				throw new ArgumentNullException ("certificate");
 			if (!IsOpen)
-				throw new CryptographicException (Locale.GetText ("Store isn't opened."));
+				throw new CryptographicException (Locale.GetText ("The X509 certificate store has not been opened."));
 
 			if (!Exists (certificate))
 				return;
 
 			if (IsReadOnly)
-				throw new CryptographicException (Locale.GetText ("Store is read-only."));
+				throw new CryptographicException (unchecked ((int)0x80070005));
 
 			try {
 				store.Remove (new MX.X509Certificate (certificate.RawData));
@@ -290,7 +295,7 @@ namespace System.Security.Cryptography.X509Certificates {
 				return;
 
 			if (!IsOpen)
-				throw new CryptographicException (Locale.GetText ("Store isn't opened."));
+				throw new CryptographicException (Locale.GetText ("The X509 certificate store has not been opened."));
 
 			bool delete = false;
 			foreach (X509Certificate2 certificate in certificates) {
@@ -301,7 +306,7 @@ namespace System.Security.Cryptography.X509Certificates {
 				return;
 
 			if (IsReadOnly)
-				throw new CryptographicException (Locale.GetText ("Store is read-only."));
+				throw new CryptographicException (unchecked ((int)0x80070005));
 
 			try {
 				foreach (X509Certificate2 certificate in certificates)

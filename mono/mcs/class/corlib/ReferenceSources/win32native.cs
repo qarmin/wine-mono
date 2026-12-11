@@ -61,9 +61,25 @@ namespace Microsoft.Win32
 
 		internal const FileAttributes FILE_ATTRIBUTE_DIRECTORY = FileAttributes.Directory;
 
+		[DllImport (KERNEL32, CharSet = CharSet.Unicode, EntryPoint = "FormatMessageW")]
+		static extern int FormatMessage (int dwFlags, IntPtr lpSource, uint dwMessageId, int dwLanguageId, IntPtr lpBuffer, int nSize, IntPtr arguments);
+
 		public static string GetMessage (int hr)
 		{
-			return "Error " + hr;
+			if (Path.DirectorySeparatorChar != '\\')
+				return "Error " + hr;
+			const int chars = 512;
+			IntPtr buffer = Marshal.AllocHGlobal (chars * 2);
+			try {
+				// FORMAT_MESSAGE_IGNORE_INSERTS | FROM_SYSTEM | ARGUMENT_ARRAY
+				int length = FormatMessage (0x3200, IntPtr.Zero, unchecked ((uint)hr), 0, buffer, chars, IntPtr.Zero);
+				if (length != 0)
+					return Marshal.PtrToStringUni (buffer, length);
+			} catch (Exception) {
+			} finally {
+				Marshal.FreeHGlobal (buffer);
+			}
+			return "Unknown error (0x" + hr.ToString ("x") + ")";
 		}
 
 		public static int MakeHRFromErrorCode (int errorCode)

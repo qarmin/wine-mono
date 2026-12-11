@@ -91,6 +91,8 @@ namespace Mono.Btls
 						try {
 							ImportAuthenticode (data);
 						} catch {
+							if (LooksLikePkcs12 (data))
+								throw new CryptographicException (unchecked ((int)0x80070056));
 							string msg = Locale.GetText ("Unable to decode certificate.");
 							// inner exception is the original (not second) exception
 							throw new CryptographicException (msg, e);
@@ -110,12 +112,24 @@ namespace Mono.Btls
 						try {
 							ImportAuthenticode (data);
 						} catch {
+							if (LooksLikePkcs12 (data))
+								throw new CryptographicException (unchecked ((int)0x80070056));
 							string msg = Locale.GetText ("Unable to decode certificate.");
 							// inner exception is the original (not second) exception
 							throw new CryptographicException (msg, e);
 						}
 					}
 				}
+			}
+		}
+
+		// a PFX that BoringSSL could not decrypt: the Framework reports a wrong password
+		static bool LooksLikePkcs12 (byte[] data)
+		{
+			try {
+				return X509Pal.Instance.GetCertContentType (data) == X509ContentType.Pkcs12;
+			} catch (Exception) {
+				return false;
 			}
 		}
 

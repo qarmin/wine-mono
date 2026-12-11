@@ -130,10 +130,41 @@ namespace System.Security.Cryptography {
 			RawData = asnEncodedData._raw;
 		}
 
+		[System.Runtime.InteropServices.DllImport ("crypt32.dll", SetLastError = true, CharSet = System.Runtime.InteropServices.CharSet.Ansi)]
+		static extern bool CryptFormatObject (uint dwCertEncodingType, uint dwFormatType, uint dwFormatStrType, IntPtr pFormatStruct, string lpszStructType, byte[] pbEncoded, uint cbEncoded, IntPtr pbFormat, ref uint pcbFormat);
+
+		// the Framework formats through CAPI; the managed formatters below are the fallback
+		string FormatNative (bool multiLine)
+		{
+			if (System.IO.Path.DirectorySeparatorChar != '\\')
+				return null;
+			try {
+				string oid = _oid != null && _oid.Value != null ? _oid.Value : String.Empty;
+				uint flags = multiLine ? 1u : 0u;
+				uint size = 0;
+				if (!CryptFormatObject (1, 0, flags, IntPtr.Zero, oid, _raw, (uint) _raw.Length, IntPtr.Zero, ref size))
+					return null;
+				IntPtr buffer = System.Runtime.InteropServices.Marshal.AllocHGlobal ((int) size);
+				try {
+					if (!CryptFormatObject (1, 0, flags, IntPtr.Zero, oid, _raw, (uint) _raw.Length, buffer, ref size))
+						return null;
+					return System.Runtime.InteropServices.Marshal.PtrToStringUni (buffer);
+				} finally {
+					System.Runtime.InteropServices.Marshal.FreeHGlobal (buffer);
+				}
+			} catch (Exception) {
+				return null;
+			}
+		}
+
 		public virtual string Format (bool multiLine) 
 		{
-			if (_raw == null)
+			if (_raw == null || _raw.Length == 0)
 				return String.Empty;
+
+			string native = FormatNative (multiLine);
+			if (native != null)
+				return native;
 
 			if (_oid == null)
 				return Default (multiLine);

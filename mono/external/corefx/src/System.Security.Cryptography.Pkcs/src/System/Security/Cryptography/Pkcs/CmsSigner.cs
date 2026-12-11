@@ -13,11 +13,8 @@ namespace System.Security.Cryptography.Pkcs
 {
     public sealed class CmsSigner
     {
-#if MONO
-        private static readonly Oid s_defaultAlgorithm = Oid.FromOidValue(Oids.Sha1, OidGroup.HashAlgorithm);
-#else
+        // the .NET Framework 4.8 default is SHA-256
         private static readonly Oid s_defaultAlgorithm = Oid.FromOidValue(Oids.Sha256, OidGroup.HashAlgorithm);
-#endif
 
         private SubjectIdentifierType _signerIdentifierType;
 
