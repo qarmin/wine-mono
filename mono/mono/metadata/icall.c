@@ -2991,20 +2991,23 @@ ves_icall_RuntimeType_get_Name (MonoReflectionTypeHandle reftype, MonoError *err
 	MonoDomain *domain = mono_domain_get ();
 	MonoType *type = MONO_HANDLE_RAW(reftype)->type; 
 	MonoClass *klass = mono_class_from_mono_type_internal (type);
-	// FIXME: this should be escaped in some scenarios with mono_identifier_escape_type_name_chars
-	// Determining exactly when to do so is fairly difficult, so for now we don't bother to avoid regressions
 	const char *klass_name = m_class_get_name (klass);
+	/* The Framework escapes the characters ,+&*[]\ of a simple type name (obfuscated assemblies; ResourceManager(Type) looks up "<Name>.resources") */
+	gboolean composite = type->type == MONO_TYPE_SZARRAY || type->type == MONO_TYPE_ARRAY || type->type == MONO_TYPE_PTR || type->type == MONO_TYPE_FNPTR;
+	char *escaped = composite ? NULL : mono_identifier_escape_type_name_chars (klass_name);
+	if (escaped)
+		klass_name = escaped;
 
+	MonoStringHandle res;
 	if (type->byref) {
 		char *n = g_strdup_printf ("%s&", klass_name);
-		MonoStringHandle res = mono_string_new_handle (domain, n, error);
-
+		res = mono_string_new_handle (domain, n, error);
 		g_free (n);
-
-		return res;
 	} else {
-		return mono_string_new_handle (domain, klass_name, error);
+		res = mono_string_new_handle (domain, klass_name, error);
 	}
+	g_free (escaped);
+	return res;
 }
 
 MonoStringHandle
