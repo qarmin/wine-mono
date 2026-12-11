@@ -2524,7 +2524,11 @@ mono_alc_load_raw_bytes (MonoAssemblyLoadContext *alc, guint8 *assembly_data, gu
 	MonoImage *image = mono_image_open_from_data_internal (alc, (char*)assembly_data, raw_assembly_len, TRUE, NULL, refonly, FALSE, NULL, NULL);
 
 	if (!image) {
-		mono_error_set_bad_image_by_name (error, "In memory assembly", "0x%p", assembly_data);
+		MonoAssembly *main_asm = mono_assembly_get_main ();
+		char *from_name = main_asm ? mono_stringify_assembly_name (&main_asm->aname) : NULL;
+		/* Framework text; the caller assembly is approximated by the entry assembly */
+		mono_error_set_bad_image_by_name (error, "In memory assembly", "Could not load file or assembly '%u bytes loaded from %s' or one of its dependencies. An attempt was made to load a program with an incorrect format.", raw_assembly_len, from_name ? from_name : "");
+		g_free (from_name);
 		return ass;
 	}
 
