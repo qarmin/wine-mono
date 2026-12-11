@@ -994,8 +994,13 @@ mono_thread_detach_internal (MonoInternalThread *thread)
 
 	LOCK_THREAD (thread);
 
-	thread->state |= ThreadState_Stopped;
-	thread->state &= ~ThreadState_Background;
+	if (thread->flags & MONO_THREAD_FLAG_ABORT_DELIVERED) {
+		thread->state |= ThreadState_Aborted;
+		thread->state &= ~(ThreadState_AbortRequested | ThreadState_Background);
+	} else {
+		thread->state |= ThreadState_Stopped;
+		thread->state &= ~ThreadState_Background;
+	}
 
 	UNLOCK_THREAD (thread);
 
@@ -1826,7 +1831,8 @@ ves_icall_System_Threading_Thread_Thread_internal (MonoThreadObjectHandle thread
 		return FALSE;
 	}
 
-	if ((internal->state & ThreadState_Aborted) != 0) {
+	if ((internal->state & (ThreadState_Aborted | ThreadState_AbortRequested)) != 0) {
+		internal->state = ThreadState_Aborted;
 		UNLOCK_THREAD (internal);
 		return TRUE;
 	}
@@ -2794,7 +2800,7 @@ request_thread_abort (MonoInternalThread *thread, MonoObjectHandle *state, gbool
 	}
 
 	if ((thread->state & ThreadState_Unstarted) != 0) {
-		thread->state |= ThreadState_Aborted;
+		thread->state |= ThreadState_AbortRequested;
 		UNLOCK_THREAD (thread);
 		return FALSE;
 	}
@@ -5096,6 +5102,7 @@ mono_thread_execute_interruption (MonoExceptionHandle *pexc)
 			ERROR_DECL (error);
 			exc = mono_exception_new_thread_abort (error);
 			mono_error_assert_ok (error); // FIXME
+			MONO_HANDLE_SETVAL (thread, flags, gsize, MONO_HANDLE_GETVAL (thread, flags) | MONO_THREAD_FLAG_ABORT_DELIVERED);
 			// thread->abort_exc = exc;
 			MONO_HANDLE_SET (thread, abort_exc, exc);
 		}

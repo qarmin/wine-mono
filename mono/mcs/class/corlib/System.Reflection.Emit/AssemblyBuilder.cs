@@ -1026,8 +1026,7 @@ namespace System.Reflection.Emit
 		}
 
 		private Exception not_supported () {
-			// Strange message but this is what MS.NET prints...
-			return new NotSupportedException ("The invoked member is not supported in a dynamic module.");
+			return new NotSupportedException ("The invoked member is not supported in a dynamic assembly.");
 		}
 
 		private void check_name_and_filename (string name, string fileName,

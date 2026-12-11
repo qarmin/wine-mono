@@ -13,3 +13,29 @@ case:amarshal.sizeof.generic  # Framework rejects generic types in Marshal.SizeO
 case:amarshal.dump.arr  # Framework rejects a struct with ByValArray of non-blittable struct without full size info
 case:amarshal.structure.nonblittable.array  # same family
 case:aresx.r27.type  # Assembly.GetType("NS.slash/x"): Mono reads "/" as a nested type separator
+case:adyn.codedom.simple  # harness: CodeDom starts mcs.exe as a child process, which runs on the native CLR here (no Wine hook), where it fails on String.Split(char, options); same for every codedom.* case below
+case:adyn.codedom.linq
+case:adyn.codedom.csharp5
+case:adyn.codedom.csharp6
+case:adyn.codedom.csharp7
+case:adyn.codedom.error
+case:adyn.codedom.error.syntax
+case:adyn.codedom.warning.count
+case:adyn.codedom.unsafe
+case:adyn.codedom.optimize
+case:adyn.codedom.define
+case:adyn.codedom.generated.info
+case:adyn.codedom.tofile
+case:adyn.codedom.compile.csc.version  # the Framework has no csc 3.5 compiler, Mono ignores CompilerVersion
+case:adyn.dyn.expando.events  # InvalidCastException message shows the nested type name 'NPC' on the Framework and 'P+NPC' on Mono
+case:adyn.expr.tryfault  # the Framework rejects TryFault in compiled lambdas (DynamicMethod), Mono accepts it
+case:adyn.expr.emitted.ilsize  # Compile() returns a DynamicMethod based delegate (RTDynamicMethod vs RuntimeMethodInfo)
+case:adyn.emit.type.info  # enum ToString order of zero valued TypeAttributes names, module name of an in-memory module
+case:adyn.emit.method.attrs  # MethodAttributes 0 is named PrivateScope on the Framework, ReuseSlot on Mono
+case:adyn.emit.dynamicmethod  # same
+case:adyn.emit.interface.missing  # Mono does not verify interface implementation completeness in TypeBuilder.CreateType
+case:adyn.emit.abstract.missing  # message of the TypeLoadException
+case:adyn.emit.dynamicmethod.visibility.fail  # message of the FieldAccessException
+case:adyn.emit.type.makegeneric.constraint  # message of the constraint violation ArgumentException
+case:adyn.gc.info  # Mono sgen has two generations (MaxGeneration 1), objects pinned by the conservative stack scan stay in generation 0
+case:adyn.gc.generation.promote

@@ -754,7 +754,7 @@ namespace System.Threading {
 		ThreadState ValidateThreadState ()
 		{
 			var state = GetState (Internal);
-			if ((state & ThreadState.Stopped) != 0)
+			if ((state & (ThreadState.Stopped | ThreadState.Aborted)) != 0)
 				throw new ThreadStateException ("Thread is dead; state can not be accessed.");
 			return state;
 		}

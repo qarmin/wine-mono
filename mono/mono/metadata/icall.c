@@ -1617,7 +1617,7 @@ ves_icall_System_RuntimeTypeHandle_internal_from_name (MonoStringHandle name,
 
 	if (MONO_HANDLE_IS_NULL (type)) {
 		if (throwOnError) {
-			char *tname = info.name_space ? g_strdup_printf ("%s.%s", info.name_space, info.name) : g_strdup (info.name);
+			char *tname = (info.name_space && info.name_space [0]) ? g_strdup_printf ("%s.%s", info.name_space, info.name) : g_strdup (info.name);
 			char *aname;
 			if (info.assembly.name)
 				aname = mono_stringify_assembly_name (&info.assembly);

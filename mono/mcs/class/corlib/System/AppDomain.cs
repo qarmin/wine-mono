@@ -1487,7 +1487,27 @@ namespace System {
 		[method: SecurityPermission (SecurityAction.LinkDemand, ControlAppDomain = true)]
 		public event UnhandledExceptionEventHandler UnhandledException;
 
-		public event EventHandler<FirstChanceExceptionEventArgs> FirstChanceException;
+		// Read by mini-exceptions.c to skip the managed call when nobody subscribed.
+		static int first_chance_subscribers;
+		EventHandler<FirstChanceExceptionEventArgs> first_chance_handlers;
+
+		public event EventHandler<FirstChanceExceptionEventArgs> FirstChanceException {
+			add {
+				lock (this) { first_chance_handlers = (EventHandler<FirstChanceExceptionEventArgs>)Delegate.Combine (first_chance_handlers, value); first_chance_subscribers = first_chance_handlers == null ? 0 : first_chance_handlers.GetInvocationList ().Length; }
+			}
+			remove {
+				lock (this) { first_chance_handlers = (EventHandler<FirstChanceExceptionEventArgs>)Delegate.Remove (first_chance_handlers, value); first_chance_subscribers = first_chance_handlers == null ? 0 : first_chance_handlers.GetInvocationList ().Length; }
+			}
+		}
+
+		// Called by the runtime when an exception is thrown, before the stack is searched for a handler.
+		static void OnFirstChanceException (Exception e)
+		{
+			var domain = CurrentDomain;
+			var handlers = domain.first_chance_handlers;
+			if (handlers != null)
+				handlers (domain, new FirstChanceExceptionEventArgs (e));
+		}
 
 		[MonoTODO]
 		public bool IsHomogenous {

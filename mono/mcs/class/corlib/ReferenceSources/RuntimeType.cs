@@ -170,7 +170,7 @@ namespace System
 				if (IsValueType)
 					return CreateInstanceInternal (this);
 
-				throw new MissingMethodException ("Default constructor not found for type " + FullName);
+				throw new MissingMethodException ("No parameterless constructor defined for this object.");
 			}
 
 			// TODO: .net does more checks in unmanaged land in RuntimeTypeHandle::CreateInstance

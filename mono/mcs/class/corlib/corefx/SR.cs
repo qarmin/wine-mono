@@ -838,7 +838,7 @@ partial class SR
 	public const string Arg_SynchronizationLockException = "Object synchronization method was called from an unsynchronized block of code.";
 	public const string Arg_SystemException = "System error.";
 	public const string Arg_TargetInvocationException = "Exception has been thrown by the target of an invocation.";
-	public const string Arg_TargetParameterCountException = "Number of parameters specified does not match the expected number.";
+	public const string Arg_TargetParameterCountException = "Parameter count mismatch.";
 	public const string Arg_DefaultValueMissingException = "Missing parameter does not have a default value.";
 	public const string Arg_ThreadStartException = "Thread failed to start.";
 	public const string Arg_ThreadStateException = "Thread was in an invalid state for the operation being executed.";

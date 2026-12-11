@@ -278,7 +278,7 @@ namespace System
 
 			if (!argsMatch) {
 				if (throwOnBindFailure)
-					throw new ArgumentException ("method arguments are incompatible");
+					throw new ArgumentException ("Cannot bind to the target method because its signature or security transparency is not compatible with that of the delegate type.");
 				else
 					return null;
 			}

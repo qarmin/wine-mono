@@ -157,7 +157,7 @@ mono_domain_from_appdomain_handle (MonoAppDomainHandle appdomain);
 static void
 mono_error_set_appdomain_unloaded (MonoError *error)
 {
-	mono_error_set_generic_error (error, "System", "AppDomainUnloadedException", "");
+	mono_error_set_generic_error (error, "System", "AppDomainUnloadedException", "Attempted to access an unloaded AppDomain.");
 }
 
 void

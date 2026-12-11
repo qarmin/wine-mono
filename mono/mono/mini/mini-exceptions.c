@@ -2153,6 +2153,51 @@ mono_get_exception_runtime_wrapped_checked (MonoObject *wrapped_exception_raw, M
 	HANDLE_FUNCTION_RETURN_OBJ (ret);
 }
 
+/* AppDomain.FirstChanceException: raised on the throwing thread before the first pass; exceptions escaping the handlers are dropped. */
+static void
+raise_first_chance_exception (MonoDomain *domain, MonoJitTlsData *jit_tls, MonoObject *obj)
+{
+	static MonoClassField *count_field;
+	static MonoMethod *raise_method;
+	static MonoVTable *vtable;
+	ERROR_DECL (error);
+	MonoException *exc = NULL;
+	gpointer args [1];
+	gint32 count = 0;
+
+	if (jit_tls->first_chance_active || !domain->domain)
+		return;
+
+	if (!raise_method) {
+		MonoClass *klass = mono_class_get_appdomain_class ();
+		if (!klass)
+			return;
+		count_field = mono_class_get_field_from_name_full (klass, "first_chance_subscribers", NULL);
+		raise_method = mono_class_get_method_from_name_checked (klass, "OnFirstChanceException", 1, 0, error);
+		mono_error_cleanup (error);
+		error_init (error);
+		vtable = mono_class_vtable_checked (domain, klass, error);
+		mono_error_cleanup (error);
+		error_init (error);
+		if (!count_field || !raise_method || !vtable) {
+			raise_method = NULL;
+			return;
+		}
+	}
+
+	mono_field_static_get_value_checked (vtable, count_field, &count, NULL_HANDLE_STRING, error);
+	mono_error_cleanup (error);
+	error_init (error);
+	if (!count)
+		return;
+
+	jit_tls->first_chance_active = TRUE;
+	args [0] = obj;
+	mono_runtime_try_invoke (raise_method, NULL, args, (MonoObject **)&exc, error);
+	mono_error_cleanup (error);
+	jit_tls->first_chance_active = FALSE;
+}
+
 /**
  * mono_handle_exception_internal:
  * \param ctx saved processor state
@@ -2312,6 +2357,9 @@ mono_handle_exception_internal (MonoContext *ctx, MonoObject *obj, gboolean resu
 			if (mono_ex && mono_trace_eval_exception (mono_object_class (mono_ex)))
 				mono_print_thread_dump_from_ctx (ctx);
 		}
+		if (!stack_overflow)
+			raise_first_chance_exception (domain, jit_tls, obj);
+
 		jit_tls->orig_ex_ctx_set = TRUE;
 		MONO_PROFILER_RAISE (exception_throw, (obj));
 		jit_tls->orig_ex_ctx_set = FALSE;

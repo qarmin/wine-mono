@@ -89,6 +89,7 @@ struct MonoJitTlsData {
 	MonoAbortFunction abort_func;
 	/* Used to implement --debug=casts */
 	MonoClass       *class_cast_from, *class_cast_to;
+	gboolean         first_chance_active;
 
 	/* Stores state needed by handler block with a guard */
 	MonoContext     ex_ctx;
