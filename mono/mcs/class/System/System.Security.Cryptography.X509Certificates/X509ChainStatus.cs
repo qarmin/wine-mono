@@ -56,6 +56,40 @@ namespace System.Security.Cryptography.X509Certificates {
 
 		// private stuff
 
+		// the Framework reports the Windows text of the CAPI chain error
+		static string GetWindowsInformation (X509ChainStatusFlags flags)
+		{
+			if (System.IO.Path.DirectorySeparatorChar != '\\')
+				return null;
+			uint hr;
+			switch (flags) {
+			case X509ChainStatusFlags.NotTimeValid: hr = 0x800B0101; break;
+			case X509ChainStatusFlags.NotTimeNested: hr = 0x800B0102; break;
+			case X509ChainStatusFlags.Revoked: hr = 0x80092010; break;
+			case X509ChainStatusFlags.NotSignatureValid: hr = 0x80096004; break;
+			case X509ChainStatusFlags.NotValidForUsage: hr = 0x800B0110; break;
+			case X509ChainStatusFlags.UntrustedRoot: hr = 0x800B0109; break;
+			case X509ChainStatusFlags.RevocationStatusUnknown: hr = 0x80092012; break;
+			case X509ChainStatusFlags.Cyclic: hr = 0x800B010A; break;
+			case X509ChainStatusFlags.InvalidExtension: hr = 0x800B0105; break;
+			case X509ChainStatusFlags.InvalidPolicyConstraints: hr = 0x800B0113; break;
+			case X509ChainStatusFlags.InvalidBasicConstraints: hr = 0x80096019; break;
+			case X509ChainStatusFlags.InvalidNameConstraints:
+			case X509ChainStatusFlags.HasNotSupportedNameConstraint:
+			case X509ChainStatusFlags.HasNotDefinedNameConstraint:
+			case X509ChainStatusFlags.HasNotPermittedNameConstraint:
+			case X509ChainStatusFlags.HasExcludedNameConstraint: hr = 0x800B0114; break;
+			case X509ChainStatusFlags.PartialChain: hr = 0x800B010A; break;
+			case X509ChainStatusFlags.CtlNotTimeValid: hr = 0x800B0101; break;
+			case X509ChainStatusFlags.CtlNotSignatureValid: hr = 0x80096004; break;
+			case X509ChainStatusFlags.CtlNotValidForUsage: hr = 0x800B0110; break;
+			case X509ChainStatusFlags.OfflineRevocation: hr = 0x80092013; break;
+			default: return null;
+			}
+			string message = new CryptographicException (unchecked ((int)hr)).Message;
+			return message.StartsWith ("Unknown error") ? null : message;
+		}
+
 		// note: flags isn't a flag (i.e. multiple values) when used here
 		static internal string GetInformation (X509ChainStatusFlags flags)
 		{
@@ -82,7 +116,7 @@ namespace System.Security.Cryptography.X509Certificates {
 			case X509ChainStatusFlags.CtlNotValidForUsage:
 			case X509ChainStatusFlags.OfflineRevocation:
 			case X509ChainStatusFlags.NoIssuanceChainPolicy:
-				return Locale.GetText (flags.ToString ()); // FIXME - add a better description
+				return GetWindowsInformation (flags) ?? Locale.GetText (flags.ToString ()); // FIXME - add a better description
 			case X509ChainStatusFlags.NoError:
 			default:
 				// should never happen
