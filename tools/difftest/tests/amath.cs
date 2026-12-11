@@ -27,6 +27,15 @@ class P {
         Console.WriteLine("Rem\t" + Hash(sbf.ToString()));
         var fs = new Dictionary<string, Func<float, float>> { {"fSin", x => (float)Math.Sin(x)}, {"fExp", x => (float)Math.Exp(x)}, {"fPow", x => (float)Math.Pow(Math.Abs(x), 1.7f)}, {"fSqrt", x => (float)Math.Sqrt(Math.Abs(x))}, {"fMul", x => x * 1.1f + x / 3f} };
         foreach (var kv in fs) { var sb = new StringBuilder(); foreach (var x in xs) sb.Append(BitConverter.ToInt32(BitConverter.GetBytes(kv.Value((float)x)), 0).ToString("x")).Append(' '); Console.WriteLine(kv.Key + "\t" + Hash(sb.ToString())); }
+        var sbc = new StringBuilder();
+        for (int i = 0; i < 400; i++) {
+            float a = (float)xs[i % xs.Count], b = (float)xs[(i * 7 + 3) % xs.Count], c = (float)xs[(i * 13 + 5) % xs.Count], d = (float)xs[(i * 31 + 1) % xs.Count];
+            float r1 = a * b + c * d, r2 = (a + b) * (c - d) / 3.1f, r3 = a / 3f * b / 7f + c, r4 = (float)((double)a * b * c) + d;
+            float acc = 0; for (int j = 0; j < 10; j++) acc += a * 0.1f + b * j;
+            byte by = (byte)(int)Math.Min(255, Math.Abs(a * 255f / 7.3f + 0.5f));
+            sbc.Append(BitConverter.ToInt32(BitConverter.GetBytes(r1), 0).ToString("x")).Append(' ').Append(BitConverter.ToInt32(BitConverter.GetBytes(r2), 0).ToString("x")).Append(' ').Append(BitConverter.ToInt32(BitConverter.GetBytes(r3), 0).ToString("x")).Append(' ').Append(BitConverter.ToInt32(BitConverter.GetBytes(r4), 0).ToString("x")).Append(' ').Append(BitConverter.ToInt32(BitConverter.GetBytes(acc), 0).ToString("x")).Append(' ').Append(by).Append('\n');
+            if (i % 50 == 49) { Console.WriteLine("floatchain." + (i / 50) + "\t" + Hash(sbc.ToString())); sbc.Length = 0; }
+        }
         var sbd = new StringBuilder(); foreach (var x in xs) sbd.Append(((decimal)Math.Round(x, 3)).ToString()).Append(' ').Append(Math.Round(x, 2).ToString("R")).Append(' ').Append(((float)x).ToString("R")).Append(' ');
         Console.WriteLine("RoundFmt\t" + Hash(sbd.ToString()));
     }
