@@ -196,6 +196,8 @@ namespace System.Runtime.Remoting
 		[System.Runtime.InteropServices.ComVisible (true)]
 		public static object Connect (Type classToProxy, string url)
 		{
+			if (classToProxy != null && !classToProxy.IsMarshalByRef && !classToProxy.IsInterface)
+				throw new RemotingException ("Trying to create a proxy to an unbound type.");
 			ObjRef objRef = new ObjRef (classToProxy, url, null);
 			return GetRemoteObject (objRef, classToProxy);
 		}
@@ -203,6 +205,8 @@ namespace System.Runtime.Remoting
 		[System.Runtime.InteropServices.ComVisible (true)]
 		public static object Connect (Type classToProxy, string url, object data)
 		{
+			if (classToProxy != null && !classToProxy.IsMarshalByRef && !classToProxy.IsInterface)
+				throw new RemotingException ("Trying to create a proxy to an unbound type.");
 			ObjRef objRef = new ObjRef (classToProxy, url, data);
 			return GetRemoteObject (objRef, classToProxy);
 		}
