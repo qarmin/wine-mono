@@ -5,6 +5,7 @@
 # LAUNCH=App.exe (optional) additionally starts that exe from the application directory on both sides for 25 seconds, recording whether it
 # stays alive, its exit code and stderr (launch.txt); SKIP_JIT=1 skips the JIT pass. This is what exposes obfuscated code that only becomes valid at run time.
 # LAUNCH_SECS=n changes the 25 second launch time.
+# LAUNCH_ENV="NAME=value NAME2=value" sets environment variables for the launched process on both sides (e.g. MONO_LOG_LEVEL=debug MONO_LOG_MASK=all).
 # Only top-level *.dll/*.exe/*.config/*.manifest files under 100 MB are shipped. Results: tmp/apps/<name>/{ref,mono}.txt and diff.txt.
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"; ROOT="$HERE/../.."
@@ -17,11 +18,13 @@ find "$src" -maxdepth 1 -type f \( -iname '*.dll' -o -iname '*.exe' -o -iname '*
 mcs -nologo -nostdlib -lib:"$API" -r:mscorlib.dll -r:System.dll -platform:x86 -debug- -out:"$STAGE/jitall.exe" "$HERE/apps/jitall.cs" "$HERE/targetfw.inc.cs"
 printf '<?xml version="1.0"?>\n<configuration><startup useLegacyV2RuntimeActivationPolicy="true"><supportedRuntime version="v4.0"/></startup></configuration>\n' >"$STAGE/jitall.exe.config"
 [ -n "${LAUNCH:-}" ] && echo "$LAUNCH" >"$STAGE/launch.txt"
+[ -n "${LAUNCH_ENV:-}" ] && printf '%s\n' $LAUNCH_ENV >"$STAGE/launchenv.txt"
 [ -n "${SKIP_JIT:-}" ] && : >"$STAGE/skipjit.txt"
 i686-w64-mingw32-gcc -O2 -o "$STAGE/monohost.exe" "$HERE/monohost.c"
 cat >"$STAGE/launch.ps1" <<'PS'
 param($side, $exe, $secs, $job)
 $app = "$job\app"
+if (Test-Path "$job\launchenv.txt") { Get-Content "$job\launchenv.txt" | ForEach-Object { $kv = $_ -split '=', 2; if ($kv.Count -eq 2) { Set-Item "env:$($kv[0])" $kv[1] } } }
 if ($side -eq 'mono') { $env:MONO_RT = 'C:\mono-rt'; $file = "$job\monohost.exe"; $a = "`"$app\$exe`"" } else { $file = "$app\$exe"; $a = '' }
 $psi = New-Object Diagnostics.ProcessStartInfo $file, $a
 $psi.WorkingDirectory = $app; $psi.UseShellExecute = $false; $psi.RedirectStandardError = $true; $psi.RedirectStandardOutput = $true
