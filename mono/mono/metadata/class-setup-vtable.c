@@ -890,7 +890,12 @@ mono_class_setup_vtable_full (MonoClass *klass, GList *in_setup)
 		}
 	}
 
-	mono_class_setup_vtable_general (klass, overrides, onum, in_setup);
+	{
+		/* Signatures of virtual methods mentioning a class of a missing assembly are parsed with that class as object (the Framework only fails when such a method is called) */
+		gboolean was_lenient = mono_metadata_set_lenient_class_parse (TRUE);
+		mono_class_setup_vtable_general (klass, overrides, onum, in_setup);
+		mono_metadata_set_lenient_class_parse (was_lenient);
+	}
 
 done:
 	g_free (overrides);

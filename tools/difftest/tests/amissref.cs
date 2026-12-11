@@ -44,6 +44,13 @@ class P {
         var imm = im.DefineMethod("M", MethodAttributes.Public | MethodAttributes.Virtual | MethodAttributes.HideBySig, typeof(void), Type.EmptyTypes);
         imm.GetILGenerator().Emit(OpCodes.Ret);
         im.CreateType();
+        var vm = am.DefineType("VirtMissing", TypeAttributes.Public | TypeAttributes.Class);
+        vm.DefineDefaultConstructor(MethodAttributes.Public);
+        var vmm = vm.DefineMethod("V", MethodAttributes.Public | MethodAttributes.Virtual | MethodAttributes.NewSlot | MethodAttributes.HideBySig, typeof(void), new[] { missT });
+        vmm.GetILGenerator().Emit(OpCodes.Ret);
+        var vmr = vm.DefineMethod("R", MethodAttributes.Public | MethodAttributes.Virtual | MethodAttributes.NewSlot | MethodAttributes.HideBySig, missT, Type.EmptyTypes);
+        il = vmr.GetILGenerator(); il.Emit(OpCodes.Ldnull); il.Emit(OpCodes.Ret);
+        vm.CreateType();
         var gen = am.DefineType("GenField", TypeAttributes.Public | TypeAttributes.Class);
         gen.DefineDefaultConstructor(MethodAttributes.Public);
         gen.DefineField("f", typeof(System.Collections.Generic.List<>).MakeGenericType(missT), FieldAttributes.Public);
@@ -81,7 +88,7 @@ class P {
             if (n != "Ret") T(n + ".prepare", () => { RuntimeHelpers.PrepareMethod(m.MethodHandle); return "ok"; });
             T(n + ".invoke", () => m.Invoke(null, n == "Par" ? new object[] { null } : null));
         }
-        foreach (string n in new[] { "FieldInst", "FieldStat", "BaseMissing", "ImplMissing", "GenField", "LocalUse" }) {
+        foreach (string n in new[] { "FieldInst", "FieldStat", "BaseMissing", "ImplMissing", "GenField", "VirtMissing", "LocalUse" }) {
             Type ct = null;
             T(n + ".gettype", () => { ct = asm.GetType(n); return ct != null; });
             if (ct == null) continue;

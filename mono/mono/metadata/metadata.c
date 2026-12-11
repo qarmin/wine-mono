@@ -1163,8 +1163,9 @@ mono_metadata_string_heap (MonoImage *meta, guint32 index)
 	}
 #endif
 
-	g_assertf (index < meta->heap_strings.size, " index = 0x%08x size = 0x%08x meta=%s ", index, meta->heap_strings.size, meta && meta->name ? meta->name : "unknown image" );
-	g_return_val_if_fail (index < meta->heap_strings.size, "");
+	/* Obfuscated assemblies contain decoy rows with out of range indexes; the Framework only fails when such a row is used (Wine Bugzilla 57545) */
+	if (G_UNLIKELY (index >= meta->heap_strings.size))
+		return "";
 	return meta->heap_strings.data + index;
 }
 
@@ -1233,8 +1234,8 @@ mono_metadata_user_string (MonoImage *meta, guint32 index)
 		index = dindex;
 	}
 #endif
-	g_assert (index < meta->heap_us.size);
-	g_return_val_if_fail (index < meta->heap_us.size, "");
+	if (G_UNLIKELY (index >= meta->heap_us.size))
+		return "";
 	return meta->heap_us.data + index;
 }
 
@@ -1251,7 +1252,10 @@ mono_metadata_blob_heap (MonoImage *meta, guint32 index)
 	 * blob value is optional, if the index == 0 and heap_blob.size == 0
 	 * assertion is hit, consider updating caller to use
 	 * mono_metadata_blob_heap_null_ok and handling a null return value. */
-	g_assert (!(index == 0 && meta->heap_blob.size == 0));
+	if (G_UNLIKELY (index == 0 && meta->heap_blob.size == 0)) {
+		static const char empty_blob [] = { 0, 0, 0, 0 };
+		return empty_blob;
+	}
 #ifdef ENABLE_METADATA_UPDATE
 	if (G_UNLIKELY (index >= meta->heap_blob.size && meta->delta_image)) {
 		MonoImage *dmeta;
@@ -1262,7 +1266,10 @@ mono_metadata_blob_heap (MonoImage *meta, guint32 index)
 		index = dindex;
 	}
 #endif
-	g_assert (index < meta->heap_blob.size);
+	if (G_UNLIKELY (index >= meta->heap_blob.size)) {
+		static const char empty_blob [] = { 0, 0, 0, 0 };
+		return empty_blob;
+	}
 	return meta->heap_blob.data + index;
 }
 
