@@ -151,12 +151,12 @@ namespace I18N.CJK
 
 		public override int GetCharCount (byte [] bytes, int index, int count)
 		{
-			return new ISO2022JPDecoder (allow_1byte_kana, allow_shift_io).GetCharCount (bytes, index, count);
+			return new ISO2022JPDecoder (allow_1byte_kana, allow_shift_io, DecoderFallback).GetCharCount (bytes, index, count);
 		}
 
 		public override int GetChars (byte [] bytes, int byteIndex, int byteCount, char [] chars, int charIndex)
 		{
-			return new ISO2022JPDecoder (allow_1byte_kana, allow_shift_io).GetChars (bytes, byteIndex, byteCount, chars, charIndex);
+			return new ISO2022JPDecoder (allow_1byte_kana, allow_shift_io, DecoderFallback).GetChars (bytes, byteIndex, byteCount, chars, charIndex);
 		}
 	}
 
@@ -629,11 +629,12 @@ namespace I18N.CJK
 		ISO2022JPMode m = ISO2022JPMode.ASCII;
 		bool shifted_in_conv, shifted_in_count;
 
-		static Encoding cp932;
-		static Encoding Cp932 {
+		Encoding cp932;
+		readonly DecoderFallback decoder_fallback;
+		Encoding Cp932 {
 			get {
 				if (cp932 == null)
-					cp932 = Encoding.GetEncoding (932);
+					cp932 = Encoding.GetEncoding (932, EncoderFallback.ReplacementFallback, decoder_fallback);
 				return cp932;
 			}
 		}
@@ -644,8 +645,9 @@ namespace I18N.CJK
 			return 1;
 		}
 
-		public ISO2022JPDecoder (bool allow1ByteKana, bool allowShiftIO)
+		public ISO2022JPDecoder (bool allow1ByteKana, bool allowShiftIO, DecoderFallback decoderFallback)
 		{
+			this.decoder_fallback = decoderFallback;
 			this.allow_shift_io = allowShiftIO;
 		}
 
