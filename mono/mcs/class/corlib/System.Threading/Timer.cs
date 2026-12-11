@@ -157,17 +157,17 @@ namespace System.Threading
 		bool Change (long dueTime, long period, bool first)
 		{
 			if (dueTime > MaxValue)
-				throw new ArgumentOutOfRangeException ("dueTime", "Due time too large");
+				throw new ArgumentOutOfRangeException ("dueTime", "Time-out interval must be less than 2^32-2.");
 
 			if (period > MaxValue)
-				throw new ArgumentOutOfRangeException ("period", "Period too large");
+				throw new ArgumentOutOfRangeException ("period", "Time-out interval must be less than 2^32-2.");
 
 			// Timeout.Infinite == -1, so this accept everything greater than -1
 			if (dueTime < Timeout.Infinite)
-				throw new ArgumentOutOfRangeException ("dueTime");
+				throw new ArgumentOutOfRangeException ("dueTime", "Number must be either non-negative and less than or equal to Int32.MaxValue or -1.");
 
 			if (period < Timeout.Infinite)
-				throw new ArgumentOutOfRangeException ("period");
+				throw new ArgumentOutOfRangeException ("period", "Number must be either non-negative and less than or equal to Int32.MaxValue or -1.");
 
 			if (disposed)
 				throw new ObjectDisposedException (null, Environment.GetResourceString ("ObjectDisposed_Generic"));

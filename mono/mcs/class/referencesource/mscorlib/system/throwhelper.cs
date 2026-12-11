@@ -104,6 +104,10 @@ namespace System {
         }
 
         internal static void ThrowInvalidOperationException(ExceptionResource resource) {
+#if MONO
+            if (resource == ExceptionResource.TaskT_TransitionToFinal_AlreadyCompleted)
+                throw new InvalidOperationException(SR.TaskT_TransitionToFinal_AlreadyCompleted);
+#endif
             throw new InvalidOperationException(Environment.GetResourceString(GetResourceName(resource)));
         }
 

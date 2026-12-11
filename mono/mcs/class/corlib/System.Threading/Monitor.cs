@@ -50,7 +50,7 @@ namespace System.Threading
 		static void ObjPulse(Object obj)
 		{
 			if (!Monitor_test_synchronised (obj))
-				throw new SynchronizationLockException("Object is not synchronized");
+				throw new SynchronizationLockException("Object synchronization method was called from an unsynchronized block of code.");
 
 			Monitor_pulse (obj);
 		}
@@ -61,7 +61,7 @@ namespace System.Threading
 		static void ObjPulseAll(Object obj)
 		{
 			if (!Monitor_test_synchronised (obj))
-				throw new SynchronizationLockException("Object is not synchronized");
+				throw new SynchronizationLockException("Object synchronization method was called from an unsynchronized block of code.");
 
 			Monitor_pulse_all (obj);
 		}
@@ -74,7 +74,7 @@ namespace System.Threading
 			if (millisecondsTimeout < 0 && millisecondsTimeout != (int) Timeout.Infinite)
 				throw new ArgumentOutOfRangeException ("millisecondsTimeout");
 			if (!Monitor_test_synchronised (obj))
-				throw new SynchronizationLockException ("Object is not synchronized");
+				throw new SynchronizationLockException ("Object synchronization method was called from an unsynchronized block of code.");
 
 			try {
 #if FEATURE_REMOTING

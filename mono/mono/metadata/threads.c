@@ -1827,7 +1827,7 @@ ves_icall_System_Threading_Thread_Thread_internal (MonoThreadObjectHandle thread
 
 	if ((internal->state & ThreadState_Unstarted) == 0) {
 		UNLOCK_THREAD (internal);
-		mono_error_set_exception_thread_state (error, "Thread has already been started.");
+		mono_error_set_exception_thread_state (error, "Thread is running or terminated; it cannot restart.");
 		return FALSE;
 	}
 
@@ -2064,7 +2064,7 @@ mono_thread_set_name (MonoInternalThread *this_obj,
 		UNLOCK_THREAD (this_obj);
 		
 		if (error)
-			mono_error_set_invalid_operation (error, "%s", "Thread.Name can only be set once.");
+			mono_error_set_invalid_operation (error, "%s", "This property has already been set and cannot be modified.");
 
 		if (!constant)
 			g_free ((char*)name8);
@@ -2141,6 +2141,11 @@ void
 ves_icall_System_Threading_Thread_SetPriority (MonoThreadObjectHandle this_obj, int priority, MonoError *error)
 {
 	MonoInternalThread *internal = thread_handle_to_internal_ptr (this_obj);
+
+	if (priority < 0 || priority > 4) {
+		mono_error_set_argument_out_of_range (error, NULL, "Value of flags is invalid.");
+		return;
+	}
 
 	LOCK_THREAD (internal);
 	internal->priority = priority;

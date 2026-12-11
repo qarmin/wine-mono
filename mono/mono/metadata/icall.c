@@ -319,8 +319,8 @@ array_set_value_impl (MonoArrayHandle arr_handle, MonoObjectHandle value_handle,
 		goto leave;
 	}
 
-#define WIDENING_MSG "not a widening conversion"
-#define WIDENING_ARG "value"
+#define WIDENING_MSG "Cannot widen from source type to target type either because the source type is a not a primitive type or the conversion cannot be accomplished."
+#define WIDENING_ARG NULL
 
 #define NO_WIDENING_CONVERSION G_STMT_START{				\
 		mono_error_set_argument (error, WIDENING_ARG, WIDENING_MSG); \
@@ -335,8 +335,7 @@ array_set_value_impl (MonoArrayHandle arr_handle, MonoObjectHandle value_handle,
 	}G_STMT_END
 
 #define INVALID_CAST G_STMT_START{					\
-		mono_get_runtime_callbacks ()->set_cast_details (vc, ec); \
-		mono_error_set_invalid_cast (error);			\
+		mono_error_set_generic_error (error, "System", "InvalidCastException", "Object cannot be stored in an array of this type."); \
 		break;							\
 	}G_STMT_END
 
@@ -713,7 +712,7 @@ ves_icall_System_Array_CreateInstanceImpl (MonoReflectionTypeHandle type, MonoAr
 		gint32 length = 0;
 		MONO_HANDLE_ARRAY_GETVAL (length, lengths, gint32, i);
 		if (length < 0) {
-			mono_error_set_argument_out_of_range (error, NULL, "MonoArgumentException:NULL");
+			mono_error_set_argument_out_of_range (error, "length", "Non-negative number required.");
 			return NULL_HANDLE_ARRAY;
 		}
 	}

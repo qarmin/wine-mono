@@ -1035,8 +1035,7 @@ namespace System
 
         public override int GetHashCode()
         {
-            // Simply XOR all the bits of the GUID 32 bits at a time.
-            return _a ^ Unsafe.Add(ref _a, 1) ^ Unsafe.Add(ref _a, 2) ^ Unsafe.Add(ref _a, 3);
+            return _a ^ (((int)_b << 16) | (int)(ushort)_c) ^ (((int)_f << 24) | _k);
         }
 
         // Returns true if and only if the guid represented

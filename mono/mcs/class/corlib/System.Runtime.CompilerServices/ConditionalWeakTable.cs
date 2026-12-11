@@ -239,7 +239,7 @@ namespace System.Runtime.CompilerServices
 					} else if (k == GC.EPHEMERON_TOMBSTONE && free_slot == -1) { //Add requires us to check for dupes :(
 						free_slot = idx;
 					} else if (k == key) {
-						throw new ArgumentException ("Key already in the list", "key");
+						throw new ArgumentException ("An item with the same key has already been added.");
 					}
 
 					if (++idx == len) //Wrap around

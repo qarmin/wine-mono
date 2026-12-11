@@ -1504,7 +1504,7 @@ mono_delegate_begin_invoke (MonoDelegate *delegate, gpointer *params)
 	g_assert (delegate);
 	mcast_delegate = (MonoMulticastDelegate *) delegate;
 	if (mcast_delegate->delegates != NULL) {
-		mono_error_set_argument (error, NULL, "The delegate must have only one target");
+		mono_error_set_argument (error, NULL, "The delegate must have only one target.");
 		mono_error_set_pending_exception (error);
 		return NULL;
 	}

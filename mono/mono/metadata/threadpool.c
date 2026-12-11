@@ -496,7 +496,7 @@ mono_threadpool_end_invoke (MonoAsyncResult *ares, MonoArray **out_args, MonoObj
 	mono_monitor_enter_internal ((MonoObject*) ares);
 
 	if (ares->endinvoke_called) {
-		mono_error_set_invalid_operation(error, "Delegate EndInvoke method called more than once");
+		mono_error_set_invalid_operation(error, "EndInvoke can only be called once for each asynchronous operation.");
 		mono_monitor_exit_internal ((MonoObject*) ares);
 		return NULL;
 	}

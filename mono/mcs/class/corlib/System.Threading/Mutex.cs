@@ -139,7 +139,7 @@ namespace System.Threading
 							    out error);
 			if (handle == (IntPtr)null) {
 				if (error == MonoIOError.ERROR_FILE_NOT_FOUND) {
-					throw new WaitHandleCannotBeOpenedException (Locale.GetText ("Named Mutex handle does not exist: ") + name);
+					throw new WaitHandleCannotBeOpenedException ("No handle of the given name exists.");
 				} else if (error == MonoIOError.ERROR_ACCESS_DENIED) {
 					throw new UnauthorizedAccessException ();
 				} else {
@@ -215,7 +215,7 @@ namespace System.Threading
 		public void ReleaseMutex() {
 			bool success = ReleaseMutex_internal(Handle);
 			if (!success) {
-				throw new ApplicationException ("Mutex is not owned");
+				throw new ApplicationException ("Object synchronization method was called from an unsynchronized block of code.");
 			}
 		}
 
