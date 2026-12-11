@@ -39,3 +39,8 @@ case:adyn.emit.dynamicmethod.visibility.fail  # message of the FieldAccessExcept
 case:adyn.emit.type.makegeneric.constraint  # message of the constraint violation ArgumentException
 case:adyn.gc.info  # Mono sgen has two generations (MaxGeneration 1), objects pinned by the conservative stack scan stay in generation 0
 case:adyn.gc.generation.promote
+case:aser.xs.soap  # XmlSerializer SOAP mapping compiles with csc/mcs as a child process, which runs on the native CLR in this harness
+case:aser.xslt.script  # msxsl:script compiles through the CodeDom child process, harness artifact
+case:aser.bf.exception  # serialized Exception size differs (Mono has fewer fields than the Framework Exception), 713 vs 804 bytes
+case:aser.bf.soap  # Framework SoapFormatter refuses generic types (List<int> inside Ser), Mono accepts them
+case:aser.dcs.collection.types  # Queue<T> internal layout differs from the Framework (_array capacity and extra fields)

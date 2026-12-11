@@ -34,3 +34,7 @@ Findings from checking third-party applications on the Windows VM (native .NET F
 - Install the Managed DirectX redist and .NET 3.5 (CLR 2.0, the real reference for Ceville) on `win10ltsc`, then rerun Ceville with `LAUNCH=Ceville.exe`. The VM has no GPU/OpenAL, so games cannot be run to the menu; consider a software renderer or only startup/exit smoke tests.
 - Compare more applications the same way (`~/Projekty/Kenik VMS Pro Setup_9.1.23.7.exe`, `uCMS_V7.8.23.7-W32.exe` not looked at yet); `innoextract` was added to `~/.claude/skills/NOT_SKILL/Dockerfile` (not yet in the running container).
 - Two agents (A: corlib/runtime, B: everything else) work in this tree through `tools/difftest/locked-run.sh` and `locked-make.sh`; their progress is in `tmp/DO_UNTIL_PROGRESS_A.md` and `tmp/DO_UNTIL_PROGRESS_B.md`, coordination in `tmp/COORD.md`.
+
+## adyn / aser findings (open)
+- adyn: InvalidCastException message for nested types, MakeGenericType constraint message, TypeBuilder.CreateType does not verify interface completeness, FieldAccessException message, GC.MaxGeneration/GetGeneration, Enum.ToString order for zero-valued flag names (26 known cases).
+- aser (XmlSerializer/DataContractSerializer/Json/BinaryFormatter/XmlWriter/XDocument/XSLT/XPath, 243 cases): 5 known differences, see known.txt. Queue<T> data contract layout and Exception binary size differ from the Framework.
