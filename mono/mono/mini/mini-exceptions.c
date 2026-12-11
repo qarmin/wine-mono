@@ -2284,7 +2284,9 @@ mono_handle_exception_internal (MonoContext *ctx, MonoObject *obj, gboolean resu
 		if (!strcmp (m_class_get_name (mono_ex->object.vtable->klass), "InvalidCastException")) {
 			char *from_name = mono_type_get_full_name (jit_tls->class_cast_from);
 			char *to_name = mono_type_get_full_name (jit_tls->class_cast_to);
-			char *msg = g_strdup_printf ("Unable to cast object of type '%s' to type '%s'.", from_name, to_name);
+			char *msg = jit_tls->class_cast_from == mono_defaults.transparent_proxy_class ?
+				g_strdup_printf ("Unable to cast transparent proxy to type '%s'.", to_name) :
+				g_strdup_printf ("Unable to cast object of type '%s' to type '%s'.", from_name, to_name);
 			mono_ex->message = mono_string_new_checked (domain, msg, error);
 			g_free (from_name);
 			g_free (to_name);
