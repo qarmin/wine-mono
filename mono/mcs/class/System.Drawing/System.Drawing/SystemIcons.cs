@@ -29,6 +29,8 @@
 // WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 //
 
+using System.Runtime.InteropServices;
+
 namespace System.Drawing {
 
 	// LAME: I don't see why the "old" (win 2.x) names were exposed in the fx :|
@@ -43,17 +45,32 @@ namespace System.Drawing {
 		private const int Question_ = 4;
 		private const int Shield_ = 5;
 
+		[DllImport ("user32.dll", EntryPoint = "LoadIconW")]
+		static extern IntPtr LoadIcon (IntPtr hInstance, IntPtr lpIconName);
+
+		// IDI_APPLICATION, IDI_ASTERISK, IDI_HAND, IDI_EXCLAMATION, IDI_QUESTION, IDI_SHIELD; the embedded icons are the fallback
+		static readonly int[] StockIconIds = { 32512, 32516, 32513, 32515, 32514, 32518 };
+		static readonly string[] EmbeddedIcons = { "Mono.ico", "Information.ico", "Error.ico", "Warning.ico", "Question.ico", "Shield.ico" };
+
+		static Icon LoadSystemIcon (int index)
+		{
+			if (!GDIPlus.RunningOnUnix ()) {
+				try {
+					IntPtr handle = LoadIcon (IntPtr.Zero, (IntPtr) StockIconIds [index]);
+					if (handle != IntPtr.Zero)
+						return Icon.FromHandle (handle);
+				} catch (Exception) {
+				}
+			}
+			// we use an internal .ctor to ensure the SystemIcons can't de disposed
+			return new Icon (EmbeddedIcons [index], true);
+		}
+
 		static SystemIcons ()
 		{
-			// we minimize the # of icons to load since most of them are duplicates
 			icons = new Icon [6];
-			// we use an internal .ctor to ensure the SystemIcons can't de disposed
-			icons [Application_Winlogo] = new Icon ("Mono.ico", true);
-			icons [Asterisk_Information] = new Icon ("Information.ico", true);
-			icons [Error_Hand] = new Icon ("Error.ico", true);
-			icons [Exclamation_Warning] = new Icon ("Warning.ico", true);
-			icons [Question_] = new Icon ("Question.ico", true);
-			icons [Shield_] = new Icon ("Shield.ico", true);
+			for (int i = 0; i < icons.Length; i++)
+				icons [i] = LoadSystemIcon (i);
 		}
 
 		private SystemIcons ()

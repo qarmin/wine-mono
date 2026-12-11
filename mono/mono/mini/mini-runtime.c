@@ -4345,6 +4345,9 @@ mini_init (const char *filename, const char *runtime_version)
 
 	MONO_VES_INIT_BEGIN ();
 
+	/* the Framework always puts the source and target type into InvalidCastException messages */
+	mini_debug_options.better_cast_details = TRUE;
+
 	CHECKED_MONO_INIT ();
 
 #if defined(__linux__)

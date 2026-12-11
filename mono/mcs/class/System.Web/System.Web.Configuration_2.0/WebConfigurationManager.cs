@@ -344,6 +344,19 @@ namespace System.Web.Configuration {
 		
 		internal static object GetSection (string sectionName, string path, HttpContext context)
 		{
+			if (HttpRuntime.AppDomainAppVirtualPath != null)
+				return GetSectionCore (sectionName, path, context);
+
+			try {
+				return GetSectionCore (sectionName, path, context);
+			} catch (NullReferenceException) {
+				// no hosting environment: callers fall back to the defaults like the Framework
+				return null;
+			}
+		}
+
+		static object GetSectionCore (string sectionName, string path, HttpContext context)
+		{
 			if (String.IsNullOrEmpty (sectionName))
 				return null;
 			

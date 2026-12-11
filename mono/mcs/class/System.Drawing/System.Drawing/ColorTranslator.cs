@@ -29,6 +29,7 @@
 // WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 //
  
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Globalization;
 
@@ -40,41 +41,65 @@ namespace System.Drawing {
 		{
 		}
 
+		static Dictionary<string, Color> htmlSystemColors;
+
 		public static Color FromHtml (string htmlColor)
 		{
-			if (string.IsNullOrEmpty (htmlColor)) return Color.Empty;
+			Color c = Color.Empty;
+			if (htmlColor == null || htmlColor.Length == 0)
+				return c;
 
-			switch (htmlColor.ToLowerInvariant ()) {
-			case "buttonface":
-			case "threedface":
-				return SystemColors.Control;
-			case "buttonhighlight":
-			case "threedlightshadow":
-				return SystemColors.ControlLightLight;
-			case "buttonshadow":
-				return SystemColors.ControlDark;
-			case "captiontext":
-				return SystemColors.ActiveCaptionText;
-			case "threeddarkshadow":
-				return SystemColors.ControlDarkDark;
-			case "threedhighlight":
-				return SystemColors.ControlLight;
-			case "background":
-				return SystemColors.Desktop;
-			case "buttontext":
-				return SystemColors.ControlText;
-			case "infobackground":
-				return SystemColors.Info;
-			// special case for Color.LightGray versus html's LightGrey (#340917)
-			case "lightgrey":
+			if (htmlColor [0] == '#' && (htmlColor.Length == 7 || htmlColor.Length == 4)) {
+				if (htmlColor.Length == 7) {
+					return Color.FromArgb (Convert.ToInt32 (htmlColor.Substring (1, 2), 16),
+						Convert.ToInt32 (htmlColor.Substring (3, 2), 16),
+						Convert.ToInt32 (htmlColor.Substring (5, 2), 16));
+				}
+				string r = Char.ToString (htmlColor [1]);
+				string g = Char.ToString (htmlColor [2]);
+				string b = Char.ToString (htmlColor [3]);
+				return Color.FromArgb (Convert.ToInt32 (r + r, 16), Convert.ToInt32 (g + g, 16), Convert.ToInt32 (b + b, 16));
+			}
+
+			if (String.Equals (htmlColor, "LightGrey", StringComparison.OrdinalIgnoreCase))
 				return Color.LightGray;
+
+			if (htmlSystemColors == null) {
+				var t = new Dictionary<string, Color> ();
+				t ["activeborder"] = SystemColors.ActiveBorder;
+				t ["activecaption"] = SystemColors.ActiveCaption;
+				t ["appworkspace"] = SystemColors.AppWorkspace;
+				t ["background"] = SystemColors.Desktop;
+				t ["buttonface"] = SystemColors.Control;
+				t ["buttonhighlight"] = SystemColors.ControlLightLight;
+				t ["buttonshadow"] = SystemColors.ControlDark;
+				t ["buttontext"] = SystemColors.ControlText;
+				t ["captiontext"] = SystemColors.ActiveCaptionText;
+				t ["graytext"] = SystemColors.GrayText;
+				t ["highlight"] = SystemColors.Highlight;
+				t ["highlighttext"] = SystemColors.HighlightText;
+				t ["inactiveborder"] = SystemColors.InactiveBorder;
+				t ["inactivecaption"] = SystemColors.InactiveCaption;
+				t ["inactivecaptiontext"] = SystemColors.InactiveCaptionText;
+				t ["infobackground"] = SystemColors.Info;
+				t ["infotext"] = SystemColors.InfoText;
+				t ["menu"] = SystemColors.Menu;
+				t ["menutext"] = SystemColors.MenuText;
+				t ["scrollbar"] = SystemColors.ScrollBar;
+				t ["window"] = SystemColors.Window;
+				t ["windowframe"] = SystemColors.WindowFrame;
+				t ["windowtext"] = SystemColors.WindowText;
+				t ["threeddarkshadow"] = SystemColors.ControlDarkDark;
+				t ["threedface"] = SystemColors.Control;
+				t ["threedhighlight"] = SystemColors.ControlLight;
+				t ["threedlightshadow"] = SystemColors.ControlLightLight;
+				t ["threedshadow"] = SystemColors.ControlDark;
+				htmlSystemColors = t;
 			}
 
-			if (htmlColor[0] == '#' && htmlColor.Length == 4)
-			{
-				char r = htmlColor[1], g = htmlColor[2], b = htmlColor[3];
-				htmlColor = new string ( new char [] { '#', r, r, g, g, b, b } );
-			}
+			Color known;
+			if (htmlSystemColors.TryGetValue (htmlColor.ToLower (System.Globalization.CultureInfo.InvariantCulture), out known))
+				return known;
 
 			TypeConverter converter = TypeDescriptor.GetConverter (typeof (Color));
 			return (Color) converter.ConvertFromString (htmlColor);

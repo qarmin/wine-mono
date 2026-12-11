@@ -192,8 +192,14 @@ namespace System.Globalization
                             break;
                         }
 
-                        num = num * 10 + digit;
+                        // The Framework checks the overflow before accumulating the next digit (so 2^28 <= n < 2^31 is accepted as the last digit)
                         if ((num & 0xF0000000) != 0)
+                        {
+                            return new TimeSpanToken(TTT.NumOverflow);
+                        }
+
+                        num = num * 10 + digit;
+                        if (num < 0)
                         {
                             return new TimeSpanToken(TTT.NumOverflow);
                         }

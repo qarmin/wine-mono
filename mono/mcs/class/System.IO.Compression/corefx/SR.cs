@@ -30,7 +30,7 @@ partial class SR
 	public const string CDCorrupt = "Central Directory corrupt.";
 	public const string CentralDirectoryInvalid = "Central Directory is invalid.";
 	public const string CreateInReadMode = "Cannot create entries on an archive opened in read mode.";
-	public const string CreateModeCapabilities = "Cannot use create mode on a non-writable stream.";
+	public const string CreateModeCapabilities = "Cannot use create mode on a non-writeable stream.";
 	public const string CreateModeCreateEntryWhileOpen = "Entries cannot be created while previously created entries are still open.";
 	public const string CreateModeWriteOnceAndOneEntryAtATime = "Entries in create mode may only be written to once, and only one entry may be held open at a time.";
 	public const string DateTimeOutOfRange = "The DateTimeOffset specified cannot be converted into a Zip file timestamp.";

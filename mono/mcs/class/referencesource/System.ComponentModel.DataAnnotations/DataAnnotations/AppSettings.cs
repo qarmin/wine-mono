@@ -15,7 +15,7 @@ using System.Diagnostics.CodeAnalysis;
 namespace System.ComponentModel.DataAnnotations {
     internal static class AppSettings {
 #if MONO
-        internal static readonly bool DisableRegEx = false;
+        internal static readonly bool DisableRegEx = true;
 #else
         private static volatile bool _settingsInitialized = false;
         private static object _appSettingsLock = new object();

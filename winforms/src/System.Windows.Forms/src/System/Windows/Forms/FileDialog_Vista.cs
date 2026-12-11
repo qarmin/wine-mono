@@ -52,7 +52,7 @@ namespace System.Windows.Forms
             }
         }
 
-        private void OnBeforeVistaDialog(FileDialogNative.IFileDialog dialog)
+        internal void OnBeforeVistaDialog(FileDialogNative.IFileDialog dialog)
         {
             dialog.SetDefaultExtension(DefaultExt);
             dialog.SetFileName(FileName);

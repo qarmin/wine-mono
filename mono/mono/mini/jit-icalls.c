@@ -1235,11 +1235,7 @@ mono_object_castclass_unbox (MonoObject *obj, MonoClass *klass)
 	if (mono_error_set_pending_exception (error))
 		return NULL;
 
-	if (mini_debug_options.better_cast_details) {
-		jit_tls->class_cast_from = oklass;
-		jit_tls->class_cast_to = klass;
-	}
-
+	/* the Framework's unbox failure message carries no type names, unlike castclass */
 	mono_set_pending_exception (mono_exception_from_name (mono_defaults.corlib,
 					"System", "InvalidCastException"));
 

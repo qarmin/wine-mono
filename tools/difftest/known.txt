@@ -1,0 +1,2 @@
+pixels:gal_ProgressBar.png  # marquee animation, timing dependent
+pixels:gal_RichTextBox.png  # native CLR renders the empty control before Riched20 paints the text

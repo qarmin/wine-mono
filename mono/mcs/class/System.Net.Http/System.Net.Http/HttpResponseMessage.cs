@@ -120,7 +120,7 @@ namespace System.Net.Http
 			if (IsSuccessStatusCode)
 				return this;
 
-			throw new HttpRequestException (string.Format ("{0} ({1})", (int) statusCode, ReasonPhrase));
+			throw new HttpRequestException (string.Format ("Response status code does not indicate success: {0} ({1}).", (int) statusCode, ReasonPhrase));
 		}
 		
 		public override string ToString ()

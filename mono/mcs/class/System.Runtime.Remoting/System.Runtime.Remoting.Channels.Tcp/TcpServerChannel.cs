@@ -39,8 +39,16 @@ using System.Runtime.Remoting.Channels;
 
 namespace System.Runtime.Remoting.Channels.Tcp
 {
-	public class TcpServerChannel : IChannelReceiver, IChannel
+	public class TcpServerChannel : IChannelReceiver, IChannel, ISecurableChannel
 	{
+		bool isSecured;
+
+		public bool IsSecured
+		{
+			get { return isSecured; }
+			set { isSecured = value; }
+		}
+
 		int port = 0;
 		string name = "tcp";
 		string host = null;

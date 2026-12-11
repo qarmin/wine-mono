@@ -185,7 +185,7 @@ namespace System.Web.UI.WebControls
 				unitName = "em";
 				indent = 1;
 			} else {
-				unitName = Unit.GetExtension (ssmi.Type);
+				unitName = ssmi.ToString (System.Globalization.CultureInfo.InvariantCulture).Substring (ssmi.Value.ToString (System.Globalization.CultureInfo.InvariantCulture).Length);
 				indent = ssmi.Value;
 			}
 

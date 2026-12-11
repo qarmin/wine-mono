@@ -3062,6 +3062,7 @@ mini_method_compile (MonoMethod *method, guint32 opts, MonoDomain *domain, JitFl
 	MonoCompile *cfg;
 	int i;
 	gboolean try_generic_shared, try_llvm = FALSE;
+	gboolean flow_order_il = FALSE;
 	MonoMethod *method_to_compile, *method_to_register;
 	gboolean method_is_gshared = FALSE;
 	gboolean run_cctors = (flags & JIT_FLAG_RUN_CCTORS) ? 1 : 0;
@@ -3138,6 +3139,7 @@ mini_method_compile (MonoMethod *method, guint32 opts, MonoDomain *domain, JitFl
 
 	cfg = g_new0 (MonoCompile, 1);
 	cfg->method = method_to_compile;
+	cfg->flow_order_il = flow_order_il;
 	cfg->mempool = mono_mempool_new ();
 	cfg->opt = opts;
 	cfg->run_cctors = run_cctors;
@@ -3422,6 +3424,11 @@ mini_method_compile (MonoMethod *method, guint32 opts, MonoDomain *domain, JitFl
 			}
 			mono_destroy_compile (cfg);
 			try_generic_shared = FALSE;
+			goto restart_compile;
+		}
+		if (cfg->exception_type == MONO_EXCEPTION_MONO_ERROR && mono_error_get_error_code (cfg->error) == MONO_ERROR_GENERIC && !flow_order_il && !compile_aot) {
+			mono_destroy_compile (cfg);
+			flow_order_il = TRUE;
 			goto restart_compile;
 		}
 		g_assert (cfg->exception_type != MONO_EXCEPTION_GENERIC_SHARING_FAILED);

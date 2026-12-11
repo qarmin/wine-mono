@@ -404,25 +404,9 @@ namespace System.Drawing
 				throw new ArgumentNullException ("pen");
 			if (points == null)
 				throw new ArgumentNullException ("points");
-			
-                        int length = points.Length;
-			Status status;
 
-                        if (length < 4)
-                                return;
-
-			for (int i = 0; i < length - 1; i += 3) {
-                                Point p1 = points [i];
-                                Point p2 = points [i + 1];
-                                Point p3 = points [i + 2];
-                                Point p4 = points [i + 3];
-
-                                status = GDIPlus.GdipDrawBezier (nativeObject, 
-							pen.NativePen,
-                                                        p1.X, p1.Y, p2.X, p2.Y, 
-                                                        p3.X, p3.Y, p4.X, p4.Y);
-				GDIPlus.CheckStatus (status);
-                        }
+			Status status = GDIPlus.GdipDrawBeziersI (nativeObject, pen.NativePen, points, points.Length);
+			GDIPlus.CheckStatus (status);
 		}
 
 		public void DrawBeziers (Pen pen, PointF [] points)
@@ -431,25 +415,9 @@ namespace System.Drawing
 				throw new ArgumentNullException ("pen");
 			if (points == null)
 				throw new ArgumentNullException ("points");
-			
-			int length = points.Length;
-			Status status;
 
-                        if (length < 4)
-                                return;
-
-			for (int i = 0; i < length - 1; i += 3) {
-                                PointF p1 = points [i];
-                                PointF p2 = points [i + 1];
-                                PointF p3 = points [i + 2];
-                                PointF p4 = points [i + 3];
-
-                                status = GDIPlus.GdipDrawBezier (nativeObject, 
-							pen.NativePen,
-                                                        p1.X, p1.Y, p2.X, p2.Y, 
-                                                        p3.X, p3.Y, p4.X, p4.Y);
-				GDIPlus.CheckStatus (status);
-                        }
+			Status status = GDIPlus.GdipDrawBeziers (nativeObject, pen.NativePen, points, points.Length);
+			GDIPlus.CheckStatus (status);
 		}
 
 		

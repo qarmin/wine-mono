@@ -309,6 +309,15 @@ namespace System
 				vt = (short)VarEnum.VT_ERROR;
 				lVal = ((ErrorWrapper)obj).ErrorCode;
 			}
+			else if (t == typeof (System.Reflection.Missing))
+			{
+				vt = (short)VarEnum.VT_ERROR;
+				lVal = unchecked ((int)0x80020004);
+			}
+			else if (t == typeof (DBNull))
+			{
+				vt = (short)VarEnum.VT_NULL;
+			}
 #if FEATURE_COMINTEROP
 			else if (t == typeof (UnknownWrapper))
 			{

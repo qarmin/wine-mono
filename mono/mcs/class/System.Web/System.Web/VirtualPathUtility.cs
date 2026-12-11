@@ -119,6 +119,8 @@ namespace System.Web {
 				throw new ArgumentNullException ("virtualPath");
 
 			virtualPath = Canonize (virtualPath);
+			if (IsAppRelative (virtualPath))
+				virtualPath = ToAbsolute (Normalize (virtualPath));
 
 			int dot = virtualPath.LastIndexOf ('.');
 			if (dot == -1 || dot == virtualPath.Length - 1 || dot < virtualPath.LastIndexOf ('/'))
@@ -131,7 +133,7 @@ namespace System.Web {
 		{
 			virtualPath = Normalize (virtualPath);
 			
-			if (IsAppRelative (virtualPath) && virtualPath.Length < 3) { // "~" or "~/"
+			if (IsAppRelative (virtualPath)) {
 				virtualPath = ToAbsolute (virtualPath);
 			}
 
@@ -210,14 +212,22 @@ namespace System.Web {
 			return res.ToString ();
 		}
 
+		static string CantMakeAppAbsolute (string virtualPath)
+		{
+			return String.Format ("The application relative virtual path '{0}' cannot be made absolute, because the path to the application is not known.", virtualPath);
+		}
+
 		static string ToAbsoluteInternal (string virtualPath)
 		{
-			if (IsAppRelative (virtualPath))
+			if (IsAppRelative (virtualPath)) {
+				if (HttpRuntime.AppDomainAppVirtualPath == null)
+					throw new HttpException (CantMakeAppAbsolute (virtualPath));
 				return ToAbsolute (virtualPath, HttpRuntime.AppDomainAppVirtualPath);
+			}
 			else if (IsAbsolute (virtualPath))
 				return Normalize (virtualPath);
 
-			throw new ArgumentOutOfRangeException ("Specified argument was out of the range of valid values.");
+			throw new ArgumentOutOfRangeException ("virtualPath");
 		}
 
 		public static string RemoveTrailingSlash (string virtualPath)
@@ -246,9 +256,12 @@ namespace System.Web {
 					return virtualPath;
 			}
 
+			if (virtualPath.Length > 0 && virtualPath [0] != '~')
+				throw new ArgumentException (String.Format ("The relative virtual path '{0}' is not allowed here.", virtualPath));
+
 			string apppath = HttpRuntime.AppDomainAppVirtualPath;
 			if (apppath == null)
-				throw new HttpException ("The path to the application is not known");
+				throw new HttpException (CantMakeAppAbsolute (virtualPath));
 
 			if (virtualPath.Length == 1 && virtualPath [0] == '~')
 				return apppath;
@@ -285,7 +298,7 @@ namespace System.Web {
 			}
 
 			if (virtualPath [0] != '/')
-				throw new ArgumentException (String.Format ("Relative path not allowed: '{0}'", virtualPath));
+				throw new ArgumentException (String.Format ("The relative virtual path '{0}' is not allowed here.", Canonize (virtualPath)));
 
 			if (normalize)
 				return Normalize (virtualPath);
@@ -296,14 +309,24 @@ namespace System.Web {
 
 		public static string ToAppRelative (string virtualPath)
 		{
+			if (virtualPath != null && virtualPath.Length > 0 && virtualPath [0] != '/' && virtualPath [0] != '~')
+				throw new ArgumentException (String.Format ("The relative virtual path '{0}' is not allowed here.", virtualPath));
+			if (IsAppRelative (virtualPath))
+				return Normalize (virtualPath);
+
 			string apppath = HttpRuntime.AppDomainAppVirtualPath;
 			if (apppath == null)
-				throw new HttpException ("The path to the application is not known");
+				throw new HttpException (String.Format ("The absolute virtual path '{0}' cannot be made application relative, because the path to the application is not known.", Normalize (virtualPath)));
 
-			return ToAppRelative (virtualPath, apppath);
+			return ToAppRelative (virtualPath, apppath, false);
 		}
 
 		public static string ToAppRelative (string virtualPath, string applicationPath)
+		{
+			return ToAppRelative (virtualPath, applicationPath, true);
+		}
+
+		static string ToAppRelative (string virtualPath, string applicationPath, bool nullIfOutside)
 		{
 			virtualPath = Normalize (virtualPath);
 			if (IsAppRelative (virtualPath))
@@ -323,7 +346,7 @@ namespace System.Web {
 			if (String.CompareOrdinal (virtualPath, 0, applicationPath, 0, appPath_lenght) == 0)
 				return "~" + virtualPath.Substring (appPath_lenght);
 
-			return virtualPath;
+			return nullIfOutside ? null : virtualPath;
 		}
 
 		static char [] path_sep = { '/' };
@@ -331,7 +354,7 @@ namespace System.Web {
 		internal static string Normalize (string path)
 		{
 			if (!IsRooted (path))
-				throw new ArgumentException (String.Format ("The relative virtual path '{0}' is not allowed here.", path));
+				throw new ArgumentException (String.Format ("The relative virtual path '{0}' is not allowed here.", path == null ? null : Canonize (path)));
 
 			if (path.Length == 1) // '/' or '~'
 				return path;

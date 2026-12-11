@@ -45,13 +45,12 @@ namespace System.Web.UI.WebControls
 	{
 		bool render_uplevel;
 		bool valid;
-		Color forecolor;
+		bool wasForeColorSet;
 		bool pre_render_called = false;
 
 		protected BaseValidator ()
 		{
 			this.valid = true;
-			this.ForeColor = Color.Red;
 		}
 
 		// New in NET1.1 sp1
@@ -59,7 +58,7 @@ namespace System.Web.UI.WebControls
 		[EditorBrowsable(EditorBrowsableState.Never)]
 		public override string AssociatedControlID {
 			get { return base.AssociatedControlID; }
-			set { base.AssociatedControlID = value; }
+			set { throw new NotSupportedException (SR.GetString (SR.Property_Not_Supported, "AssociatedControlID", GetType ().ToString ())); }
 		}
 
 		[Themeable (false)]
@@ -131,9 +130,9 @@ namespace System.Web.UI.WebControls
 
 		[DefaultValue(typeof (Color), "Red")]
 		public override Color ForeColor {
-			get { return forecolor; }
+			get { return base.ForeColor; }
 			set {
-				forecolor = value;
+				wasForeColorSet = true;
 				base.ForeColor = value;
 			}
 		}
@@ -306,6 +305,9 @@ namespace System.Web.UI.WebControls
 
 		protected internal override void OnInit (EventArgs e)
 		{
+			if (!wasForeColorSet && RenderingCompatibility < new Version (4, 0))
+				ForeColor = Color.Red;
+
 			Page page = Page;
 			/* according to an msdn article, this is done here */
 			if (page != null) {

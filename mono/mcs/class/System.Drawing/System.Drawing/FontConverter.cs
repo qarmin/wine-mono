@@ -69,149 +69,152 @@ namespace System.Drawing
 			return base.CanConvertTo (context, destinationType);
 		}
 
+		static string UnitName (GraphicsUnit unit)
+		{
+			switch (unit) {
+			case GraphicsUnit.Display: return "display";
+			case GraphicsUnit.Document: return "doc";
+			case GraphicsUnit.Point: return "pt";
+			case GraphicsUnit.Inch: return "in";
+			case GraphicsUnit.Millimeter: return "mm";
+			case GraphicsUnit.Pixel: return "px";
+			case GraphicsUnit.World: return "world";
+			}
+			return "";
+		}
+
 		public override object ConvertTo (ITypeDescriptorContext context,
 			CultureInfo culture,
 			object value,
 			Type destinationType)
 		{
-			if ((destinationType == typeof (string)) && (value is Font)) {
-				Font font = (Font) value;
+			if (destinationType == null)
+				throw new ArgumentNullException ("destinationType");
+
+			if (culture == null)
+				culture = CultureInfo.CurrentCulture;
+
+			if (destinationType == typeof (string)) {
+				Font font = value as Font;
+				if (font == null)
+					return "(none)";
+				string sep = culture.TextInfo.ListSeparator;
 				StringBuilder sb = new StringBuilder ();
-				sb.Append (font.Name).Append (culture.TextInfo.ListSeparator[0] + " ");
-				sb.Append (font.Size);
-
-				switch (font.Unit) {
-					// MS throws ArgumentException, if unit is set 
-					// to GraphicsUnit.Display
-					// Don't know what to append for GraphicsUnit.Display
-				case GraphicsUnit.Display:
-					sb.Append ("display"); break;
-
-				case GraphicsUnit.Document:
-					sb.Append ("doc"); break;
-
-				case GraphicsUnit.Point:
-					sb.Append ("pt"); break;
-
-				case GraphicsUnit.Inch:
-					sb.Append ("in"); break;
-
-				case GraphicsUnit.Millimeter:
-					sb.Append ("mm"); break;
-
-				case GraphicsUnit.Pixel:
-					sb.Append ("px"); break;
-
-				case GraphicsUnit.World:
-					sb.Append ("world"); break;
-				}
-
+				sb.Append (font.Name).Append (sep).Append (" ");
+				sb.Append (font.Size.ToString (culture));
+								sb.Append (UnitName (font.Unit));
 				if (font.Style != FontStyle.Regular)
-					sb.Append (culture.TextInfo.ListSeparator[0] + " style=").Append (font.Style);
-
+					sb.Append (sep).Append (" style=").Append (font.Style);
 				return sb.ToString ();
 			}
 
 			if ((destinationType == typeof (InstanceDescriptor)) && (value is Font)) {
 				Font font = (Font) value;
-				ConstructorInfo met = typeof(Font).GetTypeInfo ().GetConstructor (new Type[] {typeof(string), typeof(float), typeof(FontStyle), typeof(GraphicsUnit)});
-				object[] args = new object[4];
-				args [0] = font.Name;
-				args [1] = font.Size;
-				args [2] = font.Style;
-				args [3] = font.Unit;
-				return new InstanceDescriptor (met, args);
+				int argCount = 2;
+				if (font.GdiVerticalFont)
+					argCount = 6;
+				else if (font.GdiCharSet != 1)
+					argCount = 5;
+				else if (font.Unit != GraphicsUnit.Point)
+					argCount = 4;
+				else if (font.Style != FontStyle.Regular)
+					argCount = 3;
+				Type[] types = new Type[] { typeof (string), typeof (float), typeof (FontStyle), typeof (GraphicsUnit), typeof (byte), typeof (bool) };
+				object[] args = new object[] { font.Name, font.Size, font.Style, font.Unit, font.GdiCharSet, font.GdiVerticalFont };
+				Type[] ctorTypes = new Type[argCount];
+				object[] ctorArgs = new object[argCount];
+				Array.Copy (types, ctorTypes, argCount);
+				Array.Copy (args, ctorArgs, argCount);
+				ConstructorInfo met = typeof (Font).GetTypeInfo ().GetConstructor (ctorTypes);
+				return new InstanceDescriptor (met, ctorArgs);
 			}
-			
+
 			return base.ConvertTo (context, culture, value, destinationType);
 		}
 
 		public override object ConvertFrom (ITypeDescriptorContext context, CultureInfo culture, object value)
 		{
-			FontStyle	f_style;
-			float		f_size;
-			GraphicsUnit	f_unit;
-			string		font;
-			string		units;
-			string[]	fields;
-
-			if (! (value is string)) {
+			string text = value as string;
+			if (text == null)
 				return base.ConvertFrom (context, culture, value);
-			}
 
-			font = (string)value;
-			font = font.Trim ();
-
-			if (font.Length == 0) {
+			text = text.Trim ();
+			if (text.Length == 0)
 				return null;
-			}
 
-			if (culture == null) {
+			if (culture == null)
 				culture = CultureInfo.CurrentCulture;
-			}
 
-			// Format is FontFamily, size[<units>[, style=1,2,3]]
-			// This is a bit tricky since the comma can be used for styles and fields
-			fields = font.Split(new char[] {culture.TextInfo.ListSeparator[0]});
-			if (fields.Length < 1) {
-				throw new ArgumentException("Failed to parse font format");
-			}
+			char sep = culture.TextInfo.ListSeparator[0];
+			string name = text;
+			string sizeStr = null;
+			string styleStr = null;
+			float size = 8.25f;
+			FontStyle style = FontStyle.Regular;
+			GraphicsUnit units = GraphicsUnit.Point;
 
-			font = fields[0];
-			f_size = 8f;
-			units = "px";
-			f_unit = GraphicsUnit.Pixel;
-			if (fields.Length > 1) {	// We have a size
-				for (int i = 0; i < fields[1].Length; i++) {
-					if (Char.IsLetter(fields[1][i])) {
-						f_size = (float)TypeDescriptor.GetConverter(typeof(float)).ConvertFromString(context, culture, fields[1].Substring(0, i));
-						units = fields[1].Substring(i);
-						break;
+			int nameIndex = text.IndexOf (sep);
+			if (nameIndex > 0) {
+				name = text.Substring (0, nameIndex);
+				if (nameIndex < text.Length - 1) {
+					int styleIndex = text.IndexOf ("style=");
+					if (styleIndex != -1) {
+						styleStr = text.Substring (styleIndex);
+						if (!styleStr.StartsWith ("style=", StringComparison.Ordinal))
+							throw new ArgumentException (string.Format ("Text \"{0}\" cannot be parsed. The expected text format is \"{1}\".", text, "name" + sep + " size[units[" + sep + " style=style1[" + sep + " style2" + sep + " ...]]]"));
+						sizeStr = text.Substring (nameIndex + 1, styleIndex - nameIndex - 1);
+					} else {
+						sizeStr = text.Substring (nameIndex + 1);
+					}
+					if (sizeStr != null) {
+						sizeStr = sizeStr.Trim ();
+						if (sizeStr.Length > 0 && sizeStr[sizeStr.Length - 1] == sep)
+							sizeStr = sizeStr.Substring (0, sizeStr.Length - 1).Trim ();
+						if (sizeStr.Length == 0)
+							sizeStr = null;
 					}
 				}
-				if (units == "display") {
-					f_unit = GraphicsUnit.Display;
-				} else if (units == "doc") {
-					f_unit = GraphicsUnit.Document;
-				} else if (units == "pt") {
-					f_unit = GraphicsUnit.Point;
-				} else if (units == "in") {
-					f_unit = GraphicsUnit.Inch;
-				} else if (units == "mm") {
-					f_unit = GraphicsUnit.Millimeter;
-				} else if (units == "px") {
-					f_unit = GraphicsUnit.Pixel;
-				} else if (units == "world") {
-					f_unit = GraphicsUnit.World;
+			} else if (nameIndex == 0) {
+				name = "";
+			}
+
+			if (sizeStr != null) {
+				int unitStart = -1;
+				for (int i = 0; i < sizeStr.Length; i++) {
+					if (char.IsLetter (sizeStr[i])) { unitStart = i; break; }
+				}
+				string numStr = unitStart < 0 ? sizeStr : sizeStr.Substring (0, unitStart).Trim ();
+				if (unitStart >= 0) {
+					string unitStr = sizeStr.Substring (unitStart).Trim ();
+					switch (unitStr) {
+					case "display": units = GraphicsUnit.Display; break;
+					case "doc": units = GraphicsUnit.Document; break;
+					case "pt": units = GraphicsUnit.Point; break;
+					case "in": units = GraphicsUnit.Inch; break;
+					case "mm": units = GraphicsUnit.Millimeter; break;
+					case "px": units = GraphicsUnit.Pixel; break;
+					case "world": units = GraphicsUnit.World; break;
+					default: throw new ArgumentException (string.Format ("Text \"{0}\" cannot be parsed. The expected text format is \"{1}\".", text, "name" + sep + " size[units[" + sep + " style=style1[" + sep + " style2" + sep + " ...]]]"));
+					}
+				}
+				if (numStr.Length > 0)
+					size = (float) TypeDescriptor.GetConverter (typeof (float)).ConvertFromString (context, culture, numStr);
+			}
+
+			if (styleStr != null) {
+				string[] parts = styleStr.Substring (6).Split (sep);
+				foreach (string part in parts) {
+					string p = part.Trim ();
+					if (p.Length > 0)
+						style |= (FontStyle) Enum.Parse (typeof (FontStyle), p, true);
 				}
 			}
 
-			f_style = FontStyle.Regular;
-			if (fields.Length > 2) {	// We have style
-				string		compare;
+			name = name.Trim ();
+			if (name.Length >= 2 && name[0] == '"' && name[name.Length - 1] == '"')
+				name = name.Substring (1, name.Length - 2);
 
-				for (int i = 2; i < fields.Length; i++) {
-					compare = fields[i];
-
-					if (compare.IndexOf("Regular") != -1) {
-						f_style |= FontStyle.Regular;
-					}
-					if (compare.IndexOf("Bold") != -1) {
-						f_style |= FontStyle.Bold;
-					}
-					if (compare.IndexOf("Italic") != -1) {
-						f_style |= FontStyle.Italic;
-					}
-					if (compare.IndexOf("Strikeout") != -1) {
-						f_style |= FontStyle.Strikeout;
-					}
-					if (compare.IndexOf("Underline") != -1) {
-						f_style |= FontStyle.Underline;
-					}
-				}
-			}
-
-			return new Font (font, f_size, f_style, f_unit);
+			return new Font (name, size, style, units);
 		}
 
 		public override object CreateInstance (ITypeDescriptorContext context, IDictionary propertyValues)

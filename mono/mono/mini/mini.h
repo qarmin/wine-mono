@@ -613,7 +613,9 @@ enum {
 	BB_EXCEPTION_UNSAFE     = 1 << 3,
 	BB_EXCEPTION_HANDLER    = 1 << 4,
 	/* for Native Client, mark the blocks that can be jumped to indirectly */
-	BB_INDIRECT_JUMP_TARGET = 1 << 5 
+	BB_INDIRECT_JUMP_TARGET = 1 << 5,
+	/* flow order IL compilation: the bblock was already entered by method_to_ir */
+	BB_IL_ENTERED           = 1 << 6
 };
 
 typedef struct MonoMemcpyArgs {
@@ -1419,6 +1421,8 @@ typedef struct {
 	guint            gen_seq_points : 1;
 	/* Generate seq points for use by the debugger */
 	guint            gen_sdb_seq_points : 1;
+	/* Compile CIL bblocks in control flow order, for IL that reaches a block with a non-empty stack only through a later branch (obfuscators). */
+	guint            flow_order_il : 1;
 	guint            explicit_null_checks : 1;
 	guint            compute_gc_maps : 1;
 	guint            soft_breakpoints : 1;

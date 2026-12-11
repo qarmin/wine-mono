@@ -1998,6 +1998,12 @@ ves_icall_get_method_attributes (MonoMethod *method)
 	return method->flags;
 }
 
+MonoReflectionTypeHandle
+ves_icall_get_method_declaring_type (MonoMethod *method, MonoError *error)
+{
+	return mono_type_get_object_handle (mono_domain_get (), m_class_get_byval_arg (method->klass), error);
+}
+
 void
 ves_icall_get_method_info (MonoMethod *method, MonoMethodInfo *info, MonoError *error)
 {
@@ -2050,7 +2056,9 @@ ves_icall_System_MonoMethodInfo_get_retval_marshal (MonoMethod *method, MonoErro
 	MonoDomain *domain = mono_domain_get (); 
 	MonoReflectionMarshalAsAttributeHandle res = MONO_HANDLE_NEW (MonoReflectionMarshalAsAttribute, NULL);
 
-	MonoMarshalSpec **mspecs = g_new (MonoMarshalSpec*, mono_method_signature_internal (method)->param_count + 1);
+	MonoMethodSignature *msig = mono_method_signature_checked (method, error);
+	return_val_if_nok (error, res);
+	MonoMarshalSpec **mspecs = g_new (MonoMarshalSpec*, msig->param_count + 1);
 	mono_method_get_marshal_info (method, mspecs);
 
 	if (mspecs [0]) {
@@ -2059,7 +2067,7 @@ ves_icall_System_MonoMethodInfo_get_retval_marshal (MonoMethod *method, MonoErro
 	}
 		
 leave:
-	for (int i = mono_method_signature_internal (method)->param_count; i >= 0; i--)
+	for (int i = msig->param_count; i >= 0; i--)
 		if (mspecs [i])
 			mono_metadata_free_marshal_spec (mspecs [i]);
 	g_free (mspecs);
@@ -2920,6 +2928,10 @@ ves_icall_RuntimeTypeHandle_IsComObject (MonoReflectionTypeHandle ref_type, Mono
 	mono_class_init_checked (klass, error);
 	return_val_if_nok (error, FALSE);
 
+#ifndef DISABLE_COM
+	if (klass == mono_class_get_com_object_class ())
+		return TRUE;
+#endif
 	return mono_class_is_com_object (klass);
 }
 
@@ -3408,7 +3420,14 @@ MonoBoolean
 ves_icall_RuntimeMethodInfo_get_IsGenericMethod (MonoReflectionMethodHandle ref_method, MonoError *erro)
 {
 	MonoMethod *method = MONO_HANDLE_GETVAL (ref_method, method);
-	return mono_method_signature_internal (method)->generic_param_count != 0;
+	MonoMethodSignature *sig = mono_method_signature_checked (method, erro);
+	if (!sig) {
+		/* A signature type from a missing assembly must not make this metadata-only query fail like it does not on the Framework. */
+		mono_error_cleanup (erro);
+		error_init (erro);
+		return method->is_generic || (method->is_inflated && ((MonoMethodInflated*)method)->context.method_inst != NULL);
+	}
+	return sig->generic_param_count != 0;
 }
 
 MonoBoolean
@@ -3468,7 +3487,17 @@ ves_icall_RuntimeMethodInfo_GetGenericArguments (MonoReflectionMethodHandle ref_
 		}
 	}
 
-	int count = mono_method_signature_internal (method)->generic_param_count;
+	int count;
+	MonoMethodSignature *gsig = mono_method_signature_checked (method, error);
+	if (gsig) {
+		count = gsig->generic_param_count;
+	} else {
+		/* Generic arity comes from metadata; a signature type from a missing assembly must not make this fail. */
+		mono_error_cleanup (error);
+		error_init (error);
+		MonoGenericContainer *gc = mono_method_get_generic_container (method);
+		count = gc ? gc->type_argc : 0;
+	}
 	MonoArrayHandle res = mono_array_new_handle (domain, mono_defaults.systemtype_class, count, error);
 	return_val_if_nok (error, NULL_HANDLE_ARRAY);
 
@@ -3495,7 +3524,11 @@ ves_icall_InternalInvoke (MonoReflectionMethodHandle method_handle, MonoObjectHa
 	 * greater flexibility.
 	 */
 	MonoMethod *m = method->method;
-	MonoMethodSignature* const sig = mono_method_signature_internal (m);
+	MonoMethodSignature* const sig = mono_method_signature_checked (m, error);
+	if (!sig) {
+		*MONO_HANDLE_REF (exception_out) = NULL;
+		return NULL_HANDLE;
+	}
 	MonoImage *image = NULL;
 	int pcount = 0;
 	void *obj = this_arg;
@@ -3765,7 +3798,9 @@ ves_icall_InternalExecute (MonoReflectionMethodHandle method_handle, MonoObjectH
 
 	MonoDomain *domain = mono_object_domain (method); 
 	MonoMethod *m = method->method;
-	MonoMethodSignature *sig = mono_method_signature_internal (m);
+	MonoMethodSignature *sig = mono_method_signature_checked (m, error);
+	if (!sig)
+		return null_handle;
 	MonoArray *out_args;
 	MonoObject *result;
 	int i, j, outarg_count = 0;
@@ -6690,7 +6725,8 @@ ves_icall_System_Delegate_CreateDelegate_internal (MonoReflectionTypeHandle ref_
 	MonoType *type = MONO_HANDLE_GETVAL (ref_type, type);
 	MonoClass *delegate_class = mono_class_from_mono_type_internal (type);
 	MonoMethod *method = MONO_HANDLE_GETVAL (info, method);
-	MonoMethodSignature *sig = mono_method_signature_internal (method);
+	MonoMethodSignature *sig = mono_method_signature_checked (method, error);
+	return_val_if_nok (error, NULL_HANDLE);
 
 	mono_class_init_checked (delegate_class, error);
 	return_val_if_nok (error, NULL_HANDLE);
@@ -8217,7 +8253,8 @@ ves_icall_RuntimeParameterInfo_GetTypeModifiers (MonoReflectionTypeHandle rt, Mo
 	}
 
 	image = m_class_get_image (method->klass);
-	sig = mono_method_signature_internal (method);
+	sig = mono_method_signature_checked (method, error);
+	return_val_if_nok (error, NULL_HANDLE_ARRAY);
 	if (pos == -1)
 		type = sig->ret;
 	else

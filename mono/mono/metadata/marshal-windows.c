@@ -266,7 +266,6 @@ mono_string_ansi_to_builder_impl (MonoStringBuilderHandle sb, const char *text, 
 	if (len > capacity)
 		len = capacity;
 
-	MONO_HANDLE_SETRAW (sb, chunkPrevious, NULL);
 	mono_string_utf16_to_builder_copy (sb, ut, len, error);
 
 	g_free (ut);

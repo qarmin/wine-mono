@@ -142,7 +142,7 @@ namespace System.Web.UI.WebControls
 					break;
 				default:
 					type = FontSize.AsUnit;
-					unit = new Unit (value, culture);
+					unit = new Unit (value, culture, UnitType.Point);
 					return;
 			}
 			unit = Unit.Empty;

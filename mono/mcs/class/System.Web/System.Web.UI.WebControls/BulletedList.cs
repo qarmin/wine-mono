@@ -226,7 +226,7 @@ namespace System.Web.UI.WebControls
 		[EditorBrowsableAttribute (EditorBrowsableState.Never)]
 		public override int SelectedIndex {
 			get { return -1; }
-			set { throw new NotSupportedException (String.Format ("This property is not supported in {0}", GetType ())); }
+			set { throw new NotSupportedException ("Setting the SelectedIndex or SelectedValue properties of BulletedList is not supported."); }
 		}
 		
 		[EditorBrowsableAttribute (EditorBrowsableState.Never)]
@@ -238,7 +238,7 @@ namespace System.Web.UI.WebControls
 		[Bindable (false)]
 		public override string SelectedValue {
 			get { return string.Empty; }
-			set { throw new NotSupportedException (); }
+			set { throw new NotSupportedException (String.Format ("Setting the {0} property of {1} is not supported.", "SelectedValue", GetType ())); }
 		}
 		
 		[DefaultValueAttribute ("")]
@@ -310,7 +310,7 @@ namespace System.Web.UI.WebControls
 		[EditorBrowsable (EditorBrowsableState.Never)]
 		public override string Text {
 			get { return String.Empty; }
-			set { throw new NotSupportedException (); }
+			set { throw new NotSupportedException (String.Format ("Setting the {0} property of {1} is not supported.", "Text", GetType ())); }
 		}
 		
 		protected virtual void OnClick (BulletedListEventArgs e)

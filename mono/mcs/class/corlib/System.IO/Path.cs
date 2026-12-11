@@ -70,7 +70,7 @@ namespace System.IO {
 			if (path == null)
 				return null;
 
-			if (path.IndexOfAny (InvalidPathChars) != -1)
+			if (HasInvalidPathChars (path))
 				throw new ArgumentException ("Illegal characters in path.");
 
 			int iExt = findExtension (path);
@@ -110,10 +110,10 @@ namespace System.IO {
 			if (path2.Length == 0)
 				return path1;
 
-			if (path1.IndexOfAny (InvalidPathChars) != -1)
+			if (HasInvalidPathChars (path1))
 				throw new ArgumentException ("Illegal characters in path.");
 
-			if (path2.IndexOfAny (InvalidPathChars) != -1)
+			if (HasInvalidPathChars (path2))
 				throw new ArgumentException ("Illegal characters in path.");
 
 			//TODO???: UNC names
@@ -202,12 +202,15 @@ namespace System.IO {
 
 		public static string GetDirectoryName (string path)
 		{
+			if (DirectorySeparatorChar == '\\')
+				return WindowsGetDirectoryName (path);
+
 			// LAMESPEC: For empty string MS docs say both
 			// return null AND throw exception.  Seems .NET throws.
 			if (path == String.Empty)
 				throw new ArgumentException("Invalid path");
 
-			if (path == null || GetPathRoot (path) == path)
+			if (path == null || GetPathRoot (path) == (DirectorySeparatorChar == '\\' ? path.Replace (AltDirectorySeparatorChar, DirectorySeparatorChar) : path))
 				return null;
 
 			if (path.Trim ().Length == 0)
@@ -228,7 +231,9 @@ namespace System.IO {
 					return ret + DirectorySeparatorChar;
 				else if (l == 1 && DirectorySeparatorChar == '\\' && path.Length >= 2 && path [nLast] == VolumeSeparatorChar)
 					return ret + VolumeSeparatorChar;
-				else {
+				else if (DirectorySeparatorChar == '\\') {
+					return CleanPath (ret).Replace (AltDirectorySeparatorChar, DirectorySeparatorChar);
+				} else {
 					//
 					// Important: do not use CanonicalizePath here, use
 					// the custom CleanPath here, as this should not
@@ -251,7 +256,7 @@ namespace System.IO {
 			if (path == null)
 				return null;
 
-			if (path.IndexOfAny (InvalidPathChars) != -1)
+			if (HasInvalidPathChars (path))
 				throw new ArgumentException ("Illegal characters in path.");
 
 			int iExt = findExtension (path);
@@ -269,7 +274,7 @@ namespace System.IO {
 			if (path == null || path.Length == 0)
 				return path;
 
-			if (path.IndexOfAny (InvalidPathChars) != -1)
+			if (HasInvalidPathChars (path))
 				throw new ArgumentException ("Illegal characters in path.");
 
 			int nLast = path.LastIndexOfAny (PathSeparatorChars);
@@ -280,11 +285,37 @@ namespace System.IO {
 		}
 		public static string GetFileNameWithoutExtension (string path)
 		{
-			return ChangeExtension (GetFileName (path), null);
+			path = GetFileName (path);
+			if (path == null)
+				return null;
+			int dot = path.LastIndexOf ('.');
+			return dot == -1 ? path : path.Substring (0, dot);
 		}
 
 		public static string GetFullPath (string path)
 		{
+#if WIN_PLATFORM
+			if (path != null && DirectorySeparatorChar == '\\' && !IsDevicePath (path)) {
+				if (path.Length == 0 || path.Trim ().Length == 0)
+					throw new ArgumentException ("The path is not of a legal form.");
+				if (path.IndexOf ('\0') != -1)
+					throw new ArgumentException ("Illegal characters in path.");
+				string full = GetFullPathName (path.Substring (WindowsPathStartSkip (path)));
+				if (!IsDevicePath (full)) {
+					foreach (char c in full) {
+						if (c < 32 || c == '"' || c == '<' || c == '>' || c == '|' || c == '*' || c == '?')
+							throw new ArgumentException ("Illegal characters in path.");
+					}
+					for (int i = 0; i < full.Length; i++) {
+						if (full [i] == ':' && (i != 1 || !char.IsLetter (full [0])))
+							throw new NotSupportedException ("The given path's format is not supported.");
+					}
+				}
+				if (WindowsIsPathTooLong (full))
+					throw new PathTooLongException ();
+				return full;
+			}
+#endif
 			string fullpath = InsecureGetFullPath (path);
 
 			SecurityManager.EnsureElevatedPermissions (); // this is a no-op outside moonlight
@@ -304,27 +335,25 @@ namespace System.IO {
 
 #if WIN_PLATFORM
 		// http://msdn.microsoft.com/en-us/library/windows/desktop/aa364963%28v=vs.85%29.aspx
-		[DllImport("Kernel32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
-		private static extern int GetFullPathName(string path, int numBufferChars, StringBuilder buffer, ref IntPtr lpFilePartOrNull); 
+		[DllImport("Kernel32.dll", EntryPoint = "GetFullPathNameW", SetLastError = true)]
+		private static extern unsafe int GetFullPathName(char* path, int numBufferChars, char* buffer, IntPtr lpFilePartOrNull);
 
-		internal static string GetFullPathName(string path)
+		internal static unsafe string GetFullPathName(string path)
 		{
-			const int MAX_PATH = 260;
-			StringBuilder buffer = new StringBuilder(MAX_PATH);
-			IntPtr ptr = IntPtr.Zero;
-			int length = GetFullPathName(path, MAX_PATH, buffer, ref ptr);
+			char[] buffer = new char [260];
+			int length;
+			fixed (char* p = path) {
+				fixed (char* b = buffer)
+					length = GetFullPathName(p, buffer.Length, b, IntPtr.Zero);
+				if (length > buffer.Length) {
+					buffer = new char [length];
+					fixed (char* b = buffer)
+						length = GetFullPathName(p, buffer.Length, b, IntPtr.Zero);
+				}
+			}
 			if (length == 0)
-			{
-				int error = Marshal.GetLastWin32Error();
-				throw new IOException("Windows API call to GetFullPathName failed, Windows error code: " + error);
-			}
-			else if (length > MAX_PATH)
-			{
-				buffer = new StringBuilder(length);
-				GetFullPathName(path, length, buffer, ref ptr);
-			}
-
-			return buffer.ToString();
+				throw new IOException("Windows API call to GetFullPathName failed, Windows error code: " + Marshal.GetLastWin32Error());
+			return new string(buffer, 0, length);
 		}
 
 		internal static string WindowsDriveAdjustment (string path)
@@ -363,10 +392,20 @@ namespace System.IO {
 #endif
 
 		// insecure - do not call directly
+		static readonly char[] WildcardChars = { '*', '?' };
+
+		static bool IsDevicePath (string path)
+		{
+			return path.Length >= 4 && path [0] == '\\' && path [1] == '\\' && (path [2] == '?' || path [2] == '.') && path [3] == '\\';
+		}
+
 		internal static string InsecureGetFullPath (string path)
 		{
 			if (path == null)
 				throw new ArgumentNullException ("path");
+
+			if (DirectorySeparatorChar == '\\' && IsDevicePath (path))
+				return path;
 
 			if (path.Trim ().Length == 0) {
 				string msg = Locale.GetText ("The specified path is not of a legal form (empty).");
@@ -430,6 +469,140 @@ namespace System.IO {
 			return path;
 		}
 
+		// Ports of Path.GetDirectoryName/GetPathRoot of the .NET Framework 4.8 (new path handling, no full path checks)
+		static string WindowsGetDirectoryName (string path)
+		{
+			if (path == null)
+				return null;
+			WindowsCheckInvalidPathChars (path);
+
+			string normalized = WindowsNormalizeLimited (path);
+			int root = WindowsGetRootLength (normalized);
+			int i = normalized.Length;
+			if (i <= root)
+				return null;
+			while (i > root && normalized [--i] != DirectorySeparatorChar && normalized [i] != AltDirectorySeparatorChar) { }
+			return normalized.Substring (0, i);
+		}
+
+		static bool HasInvalidPathChars (string path)
+		{
+			return path.IndexOfAny (InvalidPathChars) != -1 && !(DirectorySeparatorChar == '\\' && WindowsIsDevice (path));
+		}
+
+		static int WindowsPathStartSkip (string path)
+		{
+			int start = 0;
+			while (start < path.Length && path [start] == ' ')
+				start++;
+			if (start > 0 && start < path.Length && IsDirectorySeparator (path [start]) ||
+				start + 1 < path.Length && path [start + 1] == VolumeSeparatorChar && (path [start] >= 'A' && path [start] <= 'Z' || path [start] >= 'a' && path [start] <= 'z'))
+				return start;
+			return 0;
+		}
+
+		static bool WindowsIsPathTooLong (string full)
+		{
+			if (full.Length >= 4 && full [0] == '\\' && (full [1] == '\\' || full [1] == '?') && full [2] == '?' && full [3] == '\\')
+				return false;
+			if (full.Length >= 260)
+				return true;
+			int last = 0;
+			for (int i = 0; i < full.Length; i++) {
+				if (IsDirectorySeparator (full [i])) {
+					if (i - last > 255)
+						return true;
+					last = i;
+				}
+			}
+			return full.Length - 1 - last > 255;
+		}
+
+		static bool WindowsIsDevice (string path)
+		{
+			return path.Length >= 4 && IsDirectorySeparator (path [0]) && IsDirectorySeparator (path [1]) && (path [2] == '.' || path [2] == '?') && IsDirectorySeparator (path [3]) ||
+				path.Length >= 4 && path [0] == '\\' && path [1] == '?' && path [2] == '?' && path [3] == '\\';
+		}
+
+		static void WindowsCheckInvalidPathChars (string path)
+		{
+			if (HasInvalidPathChars (path))
+				throw new ArgumentException (SR.Argument_InvalidPathChars);
+		}
+
+		static string WindowsNormalizeLimited (string path)
+		{
+			if (path.Length >= 4 && path [0] == '\\' && (path [1] == '\\' || path [1] == '?') && path [2] == '?' && path [3] == '\\')
+				return path;
+
+			string normalized = path;
+			int start = WindowsPathStartSkip (path);
+
+			bool needed = start != 0;
+			if (!needed) {
+				for (int i = 0; i < path.Length; i++) {
+					char c = path [i];
+					if (IsDirectorySeparator (c) && (c != DirectorySeparatorChar || (i > 0 && i + 1 < path.Length && IsDirectorySeparator (path [i + 1])))) {
+						needed = true;
+						break;
+					}
+				}
+			}
+
+			if (needed) {
+				var sb = new System.Text.StringBuilder (path.Length);
+				if (IsDirectorySeparator (path [start])) {
+					start++;
+					sb.Append (DirectorySeparatorChar);
+				}
+				for (int i = start; i < path.Length; i++) {
+					char c = path [i];
+					if (IsDirectorySeparator (c)) {
+						if (i + 1 < path.Length && IsDirectorySeparator (path [i + 1]))
+							continue;
+						c = DirectorySeparatorChar;
+					}
+					sb.Append (c);
+				}
+				normalized = sb.ToString ();
+			}
+
+			if (WindowsIsPathTooLong (normalized))
+				throw new PathTooLongException ();
+			if (string.IsNullOrWhiteSpace (normalized))
+				throw new ArgumentException ("The path is not of a legal form.");
+			return normalized;
+		}
+
+		static int WindowsGetRootLength (string path)
+		{
+			WindowsCheckInvalidPathChars (path);
+			int length = path.Length, i = 0, volumeSeparatorLength = 2, uncRootLength = 2;
+			bool extended = path.StartsWith (@"\\?\", StringComparison.Ordinal);
+			bool extendedUnc = path.StartsWith (@"\\?\UNC\", StringComparison.Ordinal);
+			if (extended) {
+				if (extendedUnc)
+					uncRootLength = 8;
+				else
+					volumeSeparatorLength += 4;
+			}
+
+			if ((!extended || extendedUnc) && length > 0 && IsDirectorySeparator (path [0])) {
+				i = 1;
+				if (extendedUnc || (length > 1 && IsDirectorySeparator (path [1]))) {
+					i = uncRootLength;
+					int n = 2;
+					while (i < length && (!IsDirectorySeparator (path [i]) || --n > 0))
+						i++;
+				}
+			} else if (length >= volumeSeparatorLength && path [volumeSeparatorLength - 1] == VolumeSeparatorChar) {
+				i = volumeSeparatorLength;
+				if (length >= volumeSeparatorLength + 1 && IsDirectorySeparator (path [volumeSeparatorLength]))
+					i++;
+			}
+			return i;
+		}
+
 		internal static bool IsDirectorySeparator (char c) {
 			return c == DirectorySeparatorChar || c == AltDirectorySeparatorChar;
 		}
@@ -437,6 +610,11 @@ namespace System.IO {
 		{
 			if (path == null)
 				return null;
+
+			if (DirectorySeparatorChar == '\\') {
+				string normalized = WindowsNormalizeLimited (path);
+				return normalized.Substring (0, WindowsGetRootLength (normalized));
+			}
 
 			if (path.Trim ().Length == 0)
 				throw new ArgumentException ("The specified path is not of a legal form.");
@@ -455,6 +633,9 @@ namespace System.IO {
 					return DirectorySeparatorStr;
 				else if (path.Length < 2)
 					return String.Empty;
+
+				if (IsDevicePath (path) && path.Length >= 6 && path [5] == ':')
+					return path.Length >= 7 && IsDirectorySeparator (path [6]) ? path.Substring (0, 7) : path.Substring (0, 6);
 
 				if (IsDirectorySeparator (path [0]) && IsDirectorySeparator (path[1])) {
 					// UNC: \\server or \\server\share
@@ -478,12 +659,15 @@ namespace System.IO {
 					if (path.Length >= 3 && (IsDirectorySeparator (path [2]))) len++;
 				} else
 					return Directory.GetCurrentDirectory ().Substring (0, 2);// + path.Substring (0, len);
-				return path.Substring (0, len);
+				return path.Substring (0, len).Replace (AltDirectorySeparatorChar, DirectorySeparatorChar);
 			}
 		}
 
 		// FIXME: Further limit the assertion when imperative Assert is implemented
 		[FileIOPermission (SecurityAction.Assert, Unrestricted = true)]
+		[DllImport ("kernel32.dll", EntryPoint = "GetTempFileNameW", CharSet = CharSet.Unicode, SetLastError = true)]
+		static extern uint GetTempFileNameW (string path, string prefix, uint unique, System.Text.StringBuilder buffer);
+
 		public static string GetTempFileName ()
 		{
 			FileStream f = null;
@@ -494,8 +678,15 @@ namespace System.IO {
 
 			SecurityManager.EnsureElevatedPermissions (); // this is a no-op outside moonlight
 
-			rnd = new Random ();
 			var tmp_path = GetTempPath ();
+			if (DirectorySeparatorChar == '\\') {
+				var sb = new System.Text.StringBuilder (260);
+				if (GetTempFileNameW (tmp_path, "tmp", 0, sb) == 0)
+					throw Marshal.GetExceptionForHR (unchecked ((int) 0x80070000) | Marshal.GetLastWin32Error ());
+				return sb.ToString ();
+			}
+
+			rnd = new Random ();
 			do {
 				num = rnd.Next ();
 				num++;
@@ -537,7 +728,7 @@ namespace System.IO {
 			if (path == null || path.Trim ().Length == 0)
 				return false;
 
-			if (path.IndexOfAny (InvalidPathChars) != -1)
+			if (HasInvalidPathChars (path))
 				throw new ArgumentException ("Illegal characters in path.");
 
 			int pos = findExtension (path);
@@ -560,7 +751,7 @@ namespace System.IO {
 			if (path == null || path.Length == 0)
 				return false;
 
-			if (path.IndexOfAny (InvalidPathChars) != -1)
+			if (HasInvalidPathChars (path))
 				throw new ArgumentException ("Illegal characters in path.");
 			return IsPathRooted (path.AsSpan());
 		}
@@ -570,10 +761,10 @@ namespace System.IO {
 #pragma warning disable 162
 			// return a new array as we do not want anyone to be able to change the values
 			if (Environment.IsRunningOnWindows) {
-				return new char [41] { '\x00', '\x01', '\x02', '\x03', '\x04', '\x05', '\x06', '\x07',
+				return new char [41] { '\x22', '\x3C', '\x3E', '\x7C', '\x00', '\x01', '\x02', '\x03', '\x04', '\x05', '\x06', '\x07',
 					'\x08', '\x09', '\x0A', '\x0B', '\x0C', '\x0D', '\x0E', '\x0F', '\x10', '\x11', '\x12', 
 					'\x13', '\x14', '\x15', '\x16', '\x17', '\x18', '\x19', '\x1A', '\x1B', '\x1C', '\x1D', 
-					'\x1E', '\x1F', '\x22', '\x3C', '\x3E', '\x7C', ':', '*', '?', '\\', '/' };
+					'\x1E', '\x1F', ':', '*', '?', '\\', '/' };
 			} else {
 				return new char [2] { '\x00', '/' };
 			}

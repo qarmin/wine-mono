@@ -37,8 +37,16 @@ using System.Threading;
 
 namespace System.Runtime.Remoting.Channels.Tcp
 {
-	public class TcpClientChannel : IChannelSender, IChannel
+	public class TcpClientChannel : IChannelSender, IChannel, ISecurableChannel
 	{
+		bool isSecured;
+
+		public bool IsSecured
+		{
+			get { return isSecured; }
+			set { isSecured = value; }
+		}
+
 		int priority = 1;					
 		string name = "tcp";
 		IClientChannelSinkProvider _sinkProvider;

@@ -358,6 +358,8 @@ namespace System.Web.UI.HtmlControls
 
 		protected internal override void Render (HtmlTextWriter output)
 		{
+			if (Page == null)
+				throw new HttpException ("HtmlForm cannot render without a reference to the Page instance.  Make sure your form has been added to the control tree.");
 			base.Render (output);
 		}
 	}

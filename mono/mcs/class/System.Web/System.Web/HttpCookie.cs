@@ -51,7 +51,7 @@ namespace System.Web
 		DateTime expires = DateTime.MinValue;
 		string name;
 		CookieFlags flags = 0;
-		NameValueCollection values;
+		CookieNVC values;
 		SameSiteMode sameSite;
 
 		[Obsolete]
@@ -195,7 +195,7 @@ namespace System.Web
 
 		public string Value {
 			get {
-				return HttpUtility.UrlDecode(values.ToString ());
+				return values.ToString (false);
 			}
 			set {
 				values.Clear ();
@@ -264,6 +264,11 @@ namespace System.Web
 
 			public override string ToString ()
 			{
+				return ToString (true);
+			}
+
+			public string ToString (bool urlEncode)
+			{
 				StringBuilder builder = new StringBuilder ("");
 
 				bool first_key = true;
@@ -280,12 +285,12 @@ namespace System.Web
 					       if (!first_val)
 						       builder.Append ("&");
 					       
-					       if (key != null && key.Length > 0) {
-                                                       builder.Append (HttpUtility.UrlEncode(key));
+					       if (key != null) {
+                                                       builder.Append (urlEncode ? HttpUtility.UrlEncodeUnicode(key) : key);
 						       builder.Append ("=");
 					       }
                                                if(v != null && v.Length > 0)
-                                                       builder.Append (HttpUtility.UrlEncode(v));
+                                                       builder.Append (urlEncode ? HttpUtility.UrlEncodeUnicode(v) : v);
 					       
 					       first_val = false;
 					}

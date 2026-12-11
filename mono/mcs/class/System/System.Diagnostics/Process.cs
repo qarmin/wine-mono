@@ -91,9 +91,20 @@ namespace System.Diagnostics
 		[MonitoringDescription ("Handles for this process.")]
 		public int HandleCount {
 			get {
+				if (Environment.IsRunningOnWindows && processId == Process.GetCurrentProcess ().Id) {
+					uint count;
+					if (GetProcessHandleCount (GetCurrentProcessHandle (), out count))
+						return (int) count;
+				}
 				return(0);
 			}
 		}
+
+		[DllImport ("kernel32.dll", EntryPoint = "GetCurrentProcess")]
+		static extern IntPtr GetCurrentProcessHandle ();
+
+		[DllImport ("kernel32.dll")]
+		static extern bool GetProcessHandleCount (IntPtr process, out uint count);
 
 		[DesignerSerializationVisibility (DesignerSerializationVisibility.Hidden), Browsable (false)]
 		[MonitoringDescription ("The main module of the process.")]

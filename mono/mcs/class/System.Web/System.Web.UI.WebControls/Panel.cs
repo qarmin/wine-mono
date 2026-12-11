@@ -57,21 +57,6 @@ namespace System.Web.UI.WebControls {
 				writer.AddStyleAttribute (HtmlTextWriterStyle.BackgroundImage, image);
 			}
 
-			if (!String.IsNullOrEmpty (DefaultButton) && Page != null) {
-				Control button = FindControl (DefaultButton);
-				if (button == null || !(button is IButtonControl))
-					throw new InvalidOperationException (String.Format ("The DefaultButton of '{0}' must be the ID of a control of type IButtonControl.", ID));
-
-				Page.ClientScript.RegisterWebFormClientScript ();
-
-				writer.AddAttribute ("onkeypress",
-						"javascript:return " + Page.WebFormScriptReference + ".WebForm_FireDefaultButton(event, '" + button.ClientID + "')");
-			}
-
-			if (Direction != ContentDirection.NotSet) {
-				writer.AddAttribute (HtmlTextWriterAttribute.Dir, Direction == ContentDirection.RightToLeft ? "rtl" : "ltr", false);
-			}
-
 			switch (ScrollBars) {
 			case ScrollBars.Auto:
 				writer.AddStyleAttribute (HtmlTextWriterStyle.Overflow, "auto");
@@ -88,10 +73,6 @@ namespace System.Web.UI.WebControls {
 			}
 
 
-			if (!Wrap) {
-				writer.AddStyleAttribute (HtmlTextWriterStyle.WhiteSpace, "nowrap");
-			}
-
 			string align = "";
 
 			switch (HorizontalAlign) {
@@ -103,6 +84,26 @@ namespace System.Web.UI.WebControls {
 
 			if (align != "")
 				writer.AddStyleAttribute (HtmlTextWriterStyle.TextAlign, align);
+
+			if (!Wrap) {
+				writer.AddStyleAttribute (HtmlTextWriterStyle.WhiteSpace, "nowrap");
+			}
+
+			if (Direction != ContentDirection.NotSet) {
+				writer.AddAttribute (HtmlTextWriterAttribute.Dir, Direction == ContentDirection.RightToLeft ? "rtl" : "ltr", false);
+			}
+
+			if (!String.IsNullOrEmpty (DefaultButton) && Page != null) {
+				Control button = FindControl (DefaultButton);
+				if (button == null || !(button is IButtonControl))
+					throw new InvalidOperationException (String.Format ("The DefaultButton of '{0}' must be the ID of a control of type IButtonControl.", ID));
+
+				Page.ClientScript.RegisterWebFormClientScript ();
+
+				writer.AddAttribute ("onkeypress",
+						"javascript:return " + Page.WebFormScriptReference + ".WebForm_FireDefaultButton(event, '" + button.ClientID + "')");
+			}
+
 		}
 		PanelStyle PanelStyle {
 			get { return (ControlStyle as PanelStyle); }

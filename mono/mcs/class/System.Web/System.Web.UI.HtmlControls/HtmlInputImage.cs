@@ -218,7 +218,7 @@ namespace System.Web.UI.HtmlControls
 				Attributes ["onclick"] += csm.GetClientValidationEvent (ValidationGroup);
 			}
 
-			PreProcessRelativeReference (writer,"src");
+			PreProcessRelativeReferenceAttribute (writer, "src");
 			base.RenderAttributes (writer);
 		}
 

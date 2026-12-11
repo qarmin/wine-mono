@@ -95,7 +95,7 @@ namespace System.Web.UI.WebControls
 
 		public override bool UseSubmitBehavior {
 			get { return false; }
-			set { throw new NotSupportedException (); }
+			set { throw new NotSupportedException (String.Format ("Setting the {0} property of {1} is not supported.", "UseSubmitBehavior", GetType ())); }
 		}
 
 		internal override string GetClientScriptEventReference ()

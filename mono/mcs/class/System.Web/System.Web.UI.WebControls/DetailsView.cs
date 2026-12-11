@@ -839,7 +839,7 @@ namespace System.Web.UI.WebControls
 			}
 			set {
 				if (value < -1)
-					throw new ArgumentOutOfRangeException ("PageIndex must be non-negative");
+					throw new ArgumentOutOfRangeException ("value");
 				if (pageIndex == value || value == -1)
 					return;
 				pageIndex = value;

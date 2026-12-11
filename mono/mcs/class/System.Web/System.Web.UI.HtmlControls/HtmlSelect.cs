@@ -607,51 +607,38 @@ namespace System.Web.UI.HtmlControls
 		
 		protected internal override void RenderChildren (HtmlTextWriter writer)
 		{
-			base.RenderChildren (writer);
+			bool selected = false;
+			bool isSingle = !Multiple;
 
-			if (items == null)
-				return;
-			
 			writer.WriteLine ();
-
-			bool done_sel = false;
-			
-			int count = items.Count;
-			for (int i = 0; i < count; i++) {
-				ListItem item = items[i];
-				writer.Indent++;
-				
-				/* Write the <option> elements this
-				 * way so that the output HTML matches
-				 * the ms version (can't make
-				 * HtmlTextWriterTag.Option an inline
-				 * element, cos that breaks other
-				 * stuff.)
-				 */
+			writer.Indent++;
+			ListItemCollection liCollection = Items;
+			int n = liCollection.Count;
+			for (int i = 0; i < n; i++) {
+				ListItem li = liCollection [i];
 				writer.WriteBeginTag ("option");
-				if (item.Selected && !done_sel) {
-
-					writer.WriteAttribute ("selected", "selected");
-
-					if (!Multiple) {
-						done_sel = true;
+				if (li.Selected) {
+					if (isSingle) {
+						if (selected)
+							throw new HttpException (SR.GetString (SR.HtmlSelect_Cant_Multiselect_In_Single_Mode));
+						selected = true;
 					}
+					writer.WriteAttribute ("selected", "selected");
 				}
-				
-				writer.WriteAttribute ("value", item.Value, true);
-				if (item.HasAttributes) {
-					AttributeCollection attrs = item.Attributes;
-					foreach (string key in attrs.Keys)
-						writer.WriteAttribute (key, HttpUtility.HtmlAttributeEncode (attrs [key]));
-				}
+
+				writer.WriteAttribute ("value", li.Value, true);
+
+				li.Attributes.Remove ("text");
+				li.Attributes.Remove ("value");
+				li.Attributes.Remove ("selected");
+
+				li.Attributes.Render (writer);
 				writer.Write (HtmlTextWriter.TagRightChar);
-				
-				writer.Write (HttpUtility.HtmlEncode(item.Text));
+				HttpUtility.HtmlEncode (li.Text, writer);
 				writer.WriteEndTag ("option");
 				writer.WriteLine ();
-
-				writer.Indent--;
 			}
+			writer.Indent--;
 		}
 
 		protected override object SaveViewState ()

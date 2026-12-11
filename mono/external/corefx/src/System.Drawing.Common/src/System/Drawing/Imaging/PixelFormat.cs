@@ -39,13 +39,13 @@ namespace System.Drawing.Imaging
         Extended = 0x00100000,
         Canonical = 0x00200000,
         /// <summary>
-        /// Specifies that pixel format is undefined.
-        /// </summary>
-        Undefined = 0,
-        /// <summary>
         /// Specifies that pixel format is a don't care.
         /// </summary>
         DontCare = 0,
+        /// <summary>
+        /// Specifies that pixel format is undefined.
+        /// </summary>
+        Undefined = 0,
         // makes it into devtools, we can change this.
         /// <summary>
         /// Specifies that pixel format is 1 bit per pixel indexed color. The color table therefore has two colors in it.

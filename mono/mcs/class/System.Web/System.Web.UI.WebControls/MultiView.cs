@@ -76,16 +76,19 @@ namespace System.Web.UI.WebControls
 		
 		public View GetActiveView ()
 		{
-			if (viewIndex < 0 || viewIndex >= Controls.Count)
-				throw new HttpException ("The ActiveViewIndex is not set to a valid View control");
-			return Controls [viewIndex] as View;
+			int activeViewIndex = ActiveViewIndex;
+			if (activeViewIndex >= Controls.Count)
+				throw new Exception (SR.GetString (SR.MultiView_ActiveViewIndex_out_of_range));
+			if (activeViewIndex < 0)
+				return null;
+			return Controls [activeViewIndex] as View;
 		}
 		
 		public void SetActiveView (View view)
 		{
 			int i = Controls.IndexOf (view);
 			if (i == -1)
-				throw new HttpException ("The provided view is not contained in the MultiView control.");
+				throw new HttpException (SR.GetString (SR.MultiView_view_not_found, view == null ? "null" : view.ID, ID));
 				
 			ActiveViewIndex = i;
 		}
@@ -101,13 +104,16 @@ namespace System.Web.UI.WebControls
 			}
 			set 
 			{
+				if (value < -1)
+					throw new ArgumentOutOfRangeException ("value", SR.GetString (SR.MultiView_ActiveViewIndex_less_than_minus_one, value));
+
 				if (Controls.Count == 0) {
 					initialIndex = value;
 					return;
 				}
 				
-				if (value < -1 || value >= Controls.Count)
-					throw new ArgumentOutOfRangeException ();
+				if (value >= Controls.Count)
+					throw new ArgumentOutOfRangeException ("value", SR.GetString (SR.MultiView_ActiveViewIndex_equal_or_greater_than_count, value, Controls.Count));
 
 				if (viewIndex != -1)
 					((View)Controls [viewIndex]).NotifyActivation (false);
@@ -221,8 +227,9 @@ namespace System.Web.UI.WebControls
 		{
 			if ((Controls.Count == 0) && (initialIndex != -1)) 
 				viewIndex = initialIndex;
-			if (viewIndex != -1)
-				GetActiveView ().Render (writer);
+			View activeView = GetActiveView ();
+			if (activeView != null)
+				activeView.Render (writer);
 		}
 	}
 }

@@ -171,6 +171,30 @@ namespace System.Security.Policy {
 
 		
 		[ComVisible (false)]
+		public T GetHostEvidence<T> () where T : EvidenceBase
+		{
+			return FindEvidence<T> (hostEvidenceList);
+		}
+
+		[ComVisible (false)]
+		public T GetAssemblyEvidence<T> () where T : EvidenceBase
+		{
+			return FindEvidence<T> (assemblyEvidenceList);
+		}
+
+		static T FindEvidence<T> (ArrayList list) where T : EvidenceBase
+		{
+			if (list != null) {
+				foreach (object o in list) {
+					T match = o as T;
+					if (match != null)
+						return match;
+				}
+			}
+			return null;
+		}
+
+		[ComVisible (false)]
 		public void Clear ()
 		{
 			if (hostEvidenceList != null)

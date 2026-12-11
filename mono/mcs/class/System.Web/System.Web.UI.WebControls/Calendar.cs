@@ -100,7 +100,7 @@ namespace System.Web.UI.WebControls
 
 			set {
 				if (value < -1)
-					throw new ArgumentOutOfRangeException ("The specified cell padding is less than -1.");
+					throw new ArgumentOutOfRangeException ("value");
 
 				ViewState ["CellPadding"] = value;
 			}
@@ -114,7 +114,7 @@ namespace System.Web.UI.WebControls
 
 			set {
 				if (value < -1)
-					throw new ArgumentOutOfRangeException ("The specified cell spacing is less than -1");
+					throw new ArgumentOutOfRangeException ("value");
 
 				ViewState ["CellSpacing"] = value;
 			}
@@ -146,7 +146,7 @@ namespace System.Web.UI.WebControls
 			set {
 				if (value != DayNameFormat.FirstLetter && value != DayNameFormat.FirstTwoLetters &&
 					value != DayNameFormat.Full && value != DayNameFormat.Short && value != DayNameFormat.Shortest) {
-					throw new ArgumentOutOfRangeException ("The specified day name format is not one of the DayNameFormat values.");
+					throw new ArgumentOutOfRangeException ("value");
 				}
 
 				ViewState ["DayNameFormat"] = value;
@@ -179,7 +179,7 @@ namespace System.Web.UI.WebControls
 
 			set {
 				if (value < FirstDayOfWeek.Sunday || value > FirstDayOfWeek.Default) {
-					throw new ArgumentOutOfRangeException ("The specified day name format is not one of the DayNameFormat values.");
+					throw new ArgumentOutOfRangeException ("value");
 				}
 
 				ViewState ["FirstDayOfWeek"] = value;
@@ -203,7 +203,7 @@ namespace System.Web.UI.WebControls
 
 			set {
 				if (value != NextPrevFormat.CustomText && value != NextPrevFormat.ShortMonth && value != NextPrevFormat.FullMonth)
-					throw new ArgumentOutOfRangeException ("The specified day name format is not one of the DayNameFormat values.");
+					throw new ArgumentOutOfRangeException ("value");
 
 				ViewState ["NextPrevFormat"] = value;
 			}
@@ -311,7 +311,7 @@ namespace System.Web.UI.WebControls
 			set {
 				if (value != CalendarSelectionMode.Day  && value != CalendarSelectionMode.DayWeek &&
 					value != CalendarSelectionMode.DayWeekMonth  && value != CalendarSelectionMode.None) {
-					throw new ArgumentOutOfRangeException ("The specified selection mode is not one of the CalendarSelectionMode values.");
+					throw new ArgumentOutOfRangeException ("value");
 				}
 				ViewState ["SelectionMode"] = value;
 			}
@@ -392,7 +392,7 @@ namespace System.Web.UI.WebControls
 
 			set {
 				if (value != TitleFormat.Month && value != TitleFormat.MonthYear) {
-					throw new ArgumentOutOfRangeException ("The specified title format is not one of the TitleFormat values.");
+					throw new ArgumentOutOfRangeException ("value");
 				}
 
 				ViewState ["TitleFormat"] = value;
@@ -658,7 +658,10 @@ namespace System.Web.UI.WebControls
 			if (ShowGridLines)
 				ts.GridLines = GridLines.Both;
 			ts.AddAttributesToRender (writer);
-			writer.AddAttribute (HtmlTextWriterAttribute.Id, ClientID);
+			if (UseAccessibleHeader)
+				writer.AddAttribute (HtmlTextWriterAttribute.Title, SR.GetString (SR.Calendar_TitleText));
+			if (ID != null)
+				writer.AddAttribute (HtmlTextWriterAttribute.Id, ClientID);
 			writer.RenderBeginTag (HtmlTextWriterTag.Table);
 
 			if (!String.IsNullOrEmpty (Caption))
@@ -765,7 +768,7 @@ namespace System.Web.UI.WebControls
 			TableCell cell;
 
 
-			writer.RenderBeginTag (HtmlTextWriterTag.Tr);
+			writer.Write ("<tr>");
 
 			if (SelectionMode == CalendarSelectionMode.DayWeek) {
 				cell = new TableCell();
@@ -796,9 +799,10 @@ namespace System.Web.UI.WebControls
 				dayName = dti.GetDayName (dayOfWeek);
 
 				if (UseAccessibleHeader) {
-					writer.AddAttribute (HtmlTextWriterAttribute.Abbr, dayName);
-					writer.AddAttribute (HtmlTextWriterAttribute.Scope, "col", false);
-					cell = new TableHeaderCell();
+					TableHeaderCell headerCell = new TableHeaderCell ();
+					headerCell.AbbreviatedText = dayName;
+					headerCell.Scope = TableHeaderScope.Column;
+					cell = headerCell;
 				} else
 					cell = new TableCell();
 
@@ -837,7 +841,7 @@ namespace System.Web.UI.WebControls
 					break;
 			}
 
-			writer.RenderEndTag ();
+			writer.Write ("</tr>");
 		}
 
 		void WriteDay (DateTime date, HtmlTextWriter writer, bool enabled)
@@ -908,7 +912,7 @@ namespace System.Web.UI.WebControls
 			lastDate = GetGlobalCalendar().AddDays (date, 6 * daysInAWeek); // Always six weeks per months
 
 			while (true) {
-				writer.RenderBeginTag (HtmlTextWriterTag.Tr);
+				writer.Write ("<tr>");
 
 				if (HasWeekSelectors (SelectionMode)) {	// Week selector
 					if (selectorCell == null) {
@@ -928,7 +932,7 @@ namespace System.Web.UI.WebControls
 					date = GetGlobalCalendar().AddDays (date, 1);
 				}
 
-				writer.RenderEndTag ();
+				writer.Write ("</tr>");
 				if (date >= lastDate)
 					break;
 			}
@@ -988,7 +992,7 @@ namespace System.Web.UI.WebControls
 			TableCell titleCell = new TableCell ();
 			Table tableTitle = new Table ();
 
-			writer.RenderBeginTag (HtmlTextWriterTag.Tr);
+			writer.Write ("<tr>");
 
 			titleCell.ColumnSpan = HasWeekSelectors (SelectionMode) ? 8 : 7;
 
@@ -1000,12 +1004,13 @@ namespace System.Web.UI.WebControls
 			titleCell.RenderBeginTag (writer);
 
 			// Table
+			tableTitle.CellSpacing = 0;
 			tableTitle.Width =  Unit.Percentage (100);
 			if (titleStyle != null && !titleStyle.IsEmpty)
 				tableTitle.ApplyStyle (titleStyle);
 
 			tableTitle.RenderBeginTag (writer);
-			writer.RenderBeginTag (HtmlTextWriterTag.Tr);
+			writer.Write ("<tr>");
 
 			if (ShowNextPrevMonth) { // Previous Table Data
 				cellNextPrev = new TableCell ();
@@ -1048,10 +1053,10 @@ namespace System.Web.UI.WebControls
 				cellNextPrev.RenderEndTag (writer);
 			}
 
-			writer.RenderEndTag ();
+			writer.Write ("</tr>");
 			tableTitle.RenderEndTag (writer);
 			titleCell.RenderEndTag (writer);
-			writer.RenderEndTag (); //tr
+			writer.Write ("</tr>");
 		}
 
 		string GetNextPrevFormatText (DateTime date, bool next)

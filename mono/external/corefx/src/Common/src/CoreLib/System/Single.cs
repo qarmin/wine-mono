@@ -220,15 +220,13 @@ namespace System
 
         public override int GetHashCode()
         {
-            var bits = BitConverter.SingleToInt32Bits(m_value);
-
-            // Optimized check for IsNan() || IsZero()
-            if (((bits - 1) & 0x7FFFFFFF) >= 0x7F800000)
+            if (m_value == 0)
             {
-                // Ensure that all NaNs and both zeros have the same hash code
-                bits &= 0x7F800000;
+                // Same hash code for 0 and -0; NaNs keep their bits like the .NET Framework
+                return 0;
             }
 
+            var bits = BitConverter.SingleToInt32Bits(m_value);
             return bits;
         }
 

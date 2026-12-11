@@ -354,11 +354,11 @@ namespace System.Web.UI.WebControls
 
 		void RenderInput (HtmlTextWriter w, bool enabled)
 		{
-			if (ClientID != null && ClientID.Length > 0)
+			if (ClientID != null)
 				w.AddAttribute (HtmlTextWriterAttribute.Id, ClientID);
 			w.AddAttribute (HtmlTextWriterAttribute.Type, render_type);
 			string nameAttr = NameAttribute;
-			if (nameAttr != null && nameAttr.Length > 0)
+			if (nameAttr != null)
 				w.AddAttribute (HtmlTextWriterAttribute.Name, nameAttr);
 			InternalAddAttributesToRender (w, enabled);
 			AddAttributesToRender (w);

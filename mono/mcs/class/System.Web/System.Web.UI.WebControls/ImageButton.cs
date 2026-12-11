@@ -96,7 +96,7 @@ namespace System.Web.UI.WebControls
 		[DesignerSerializationVisibility (DesignerSerializationVisibility.Hidden)]
 		public override bool GenerateEmptyAlternateText {
 			get { return false; }
-			set { throw new NotSupportedException (); }
+			set { throw new NotSupportedException (String.Format ("Setting the {0} property of {1} is not supported.", "GenerateEmptyAlternateText", GetType ())); }
 		}
 
 		[DefaultValue ("")]
@@ -145,7 +145,8 @@ namespace System.Web.UI.WebControls
 				page.VerifyRenderingInServerForm (this);
 			
 			writer.AddAttribute (HtmlTextWriterAttribute.Type, "image", false);
-			writer.AddAttribute (HtmlTextWriterAttribute.Name, UniqueID);
+			if (UniqueID != null)
+				writer.AddAttribute (HtmlTextWriterAttribute.Name, UniqueID);
 
 			base.AddAttributesToRender (writer);
 

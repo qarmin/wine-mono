@@ -62,36 +62,35 @@ namespace System.Web.UI.WebControls {
 		internal override string NameAttribute 
 		{
 			get {
-				string unique = UniqueID;
-				string gn = GroupName;
-				if (gn.Length == 0)
-					return unique;
-				int colon = -1;
-				if (unique != null) {
-					colon = unique.LastIndexOf (IdSeparator);
+				string name = GroupName;
+				string uid = UniqueID;
+
+				if (uid != null) {
+					int lastColon = uid.LastIndexOf (IdSeparator);
+					if (lastColon >= 0) {
+						if (name.Length > 0)
+							name = uid.Substring (0, lastColon + 1) + name;
+						else if (NamingContainer is RadioButtonList)
+							name = uid.Substring (0, lastColon);
+					}
+
+					if (name.Length == 0)
+						name = uid;
 				}
-				
-				if (colon == -1)
-					return gn;
-				
-				return unique.Substring (0, colon + 1) + gn;
+
+				return name;
 			}
 		}
 
 		internal string ValueAttribute {
 			get {
-				string val = (string)ViewState ["Value"];
-				if (val != null)
-					return val;
-				
-				string id = ID;
-				if (!String.IsNullOrEmpty (id))
-					return id;
-				else
-					return UniqueID;
-			}
-			set {
-				ViewState["Value"] = value;
+				string valueAttr = Attributes ["value"];
+				if (valueAttr == null) {
+					EnsureID ();
+					valueAttr = ID != null ? ID : UniqueID;
+				}
+
+				return valueAttr;
 			}
 		}
 

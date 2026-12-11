@@ -64,6 +64,11 @@ namespace System.IO {
 					return;
 				}
 			}
+			if (!Environment.IsUnix) {
+				this.path = driveName;
+				this.drive_format = "";
+				return;
+			}
 			throw new ArgumentException ("The drive name does not exist", "driveName");
 		}
 		

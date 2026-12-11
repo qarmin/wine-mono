@@ -330,40 +330,26 @@ namespace System.Web.UI.WebControls
 			if (s.Length > 0)
 				attributes.Add (HtmlTextWriterStyle.FontFamily, s);
 
+			if (!Size.IsEmpty)
+				attributes.Add (HtmlTextWriterStyle.FontSize, Size.ToString (System.Globalization.CultureInfo.InvariantCulture));
+
 			if (_owner.CheckBit ((int) Style.Styles.FontBold))
 				attributes.Add (HtmlTextWriterStyle.FontWeight, Bold ? "bold" : "normal");
 
 			if (_owner.CheckBit ((int) Style.Styles.FontItalic))
 				attributes.Add (HtmlTextWriterStyle.FontStyle, Italic ? "italic" : "normal");
 
-			if (!Size.IsEmpty)
-				attributes.Add (HtmlTextWriterStyle.FontSize, Size.ToString ());
-
-			// These styles are munged into a attribute decoration
 			s = String.Empty;
-			bool hasTextDecoration = false;
-
-			if (_owner.CheckBit ((int) Style.Styles.FontOverline)) {
-				if (Overline)
-					s += "overline ";
-				hasTextDecoration = true;
-			}
-
-			if (_owner.CheckBit ((int) Style.Styles.FontStrikeout)) {
-				if (Strikeout)
-					s += "line-through ";
-				hasTextDecoration = true;
-			}
-
-			if (_owner.CheckBit ((int) Style.Styles.FontUnderline)) {
-				if (Underline)
-					s += "underline ";
-				hasTextDecoration = true;
-			}
-
-			s = (s.Length > 0) ? s.Trim () : (alwaysRenderTextDecoration || hasTextDecoration) ? "none" : String.Empty;
+			if (Underline)
+				s = "underline";
+			if (Overline)
+				s += " overline";
+			if (Strikeout)
+				s += " line-through";
 			if (s.Length > 0)
 				attributes.Add (HtmlTextWriterStyle.TextDecoration, s);
+			else if (_owner.CheckBit ((int) Style.Styles.FontUnderline) || _owner.CheckBit ((int) Style.Styles.FontOverline) || _owner.CheckBit ((int) Style.Styles.FontStrikeout) || alwaysRenderTextDecoration)
+				attributes.Add (HtmlTextWriterStyle.TextDecoration, "none");
 		}
 		#endregion	// Private Methods
 

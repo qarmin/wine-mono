@@ -270,7 +270,7 @@ partial class SR
 	public const string Unhandled_Exception = "An unhandled exception occurred and the process was terminated.";
 	public const string Provider_must_implement_the_interface = "The provider class '{0}' must implement the class '{1}'.";
 	public const string Permission_set_not_found = "Could not find permission set named '{0}'.";
-	public const string Require_stable_string_hash_codes = "ASP.NET cannot operate when String hash code randomization is enabled for the current machine. Please verify that the registry key HKEY_LOCAL_MACHINE\\Software\\Microsoft\\.NETFramework\\UseRandomizedStringHashAlgorithm does not exist or is set to [DWORD] 0.";
+	public const string Require_stable_string_hash_codes = "ASP.NET can operate with String hash code randomization only when enabled per application via AppSettings configuration. Registry key HKEY_LOCAL_MACHINE\\Software\\Microsoft\\.NETFramework\\UseRandomizedStringHashAlgorithm and <runtime/UseRandomizedStringHashAlgorithm> configuration are not supported.";
 	public const string Server_variable_cannot_be_modified = "This server variable cannot be modified during request execution.";
 	public const string Cache_url_invalid = "The format of the CACHE_URL server variable is invalid.";
 	public const string Invalid_range = "Specified range is not valid.";
@@ -3160,7 +3160,7 @@ partial class SR
 	public const string Webevent_event_stack_trace = "Stack trace: {0}";
 	public const string Webevent_event_user_host_address = "User host address: {0}";
 	public const string Webevent_event_name_to_authenticate = "Name to authenticate: {0}";
-	public const string Webevent_event_custom_event_details = "Custom event details:";
+	public const string Webevent_event_custom_event_details = "Custom event details: ";
 	public const string Webevent_event_ViewStateException_information = "ViewStateException information:";
 	public const string Etw_Batch_Compilation = "Batch compilation: {0} files.";
 	public const string Etw_Success = "success";

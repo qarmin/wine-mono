@@ -36,7 +36,7 @@ partial class SR
 	public const string GdiplusUnknownImageFormat = "Image format is unknown.";
 	public const string GdiplusUnsupportedGdiplusVersion = "Current version of GDI+ does not support this feature.";
 	public const string GdiplusWrongState = "Bitmap region is already locked.";
-	public const string GlobalAssemblyCache = " (Global Assembly Cache)";
+	public const string GlobalAssemblyCache = "(Global Assembly Cache)";
 	public const string GraphicsBufferCurrentlyBusy = "BufferedGraphicsContext cannot be disposed of because a buffer operation is currently in progress.";
 	public const string GraphicsBufferQueryFail = "Screen-compatible bitmap cannot be created. The screen bitmap format cannot be determined.";
 	public const string ToolboxItemLocked = "Toolbox item cannot be modified.";

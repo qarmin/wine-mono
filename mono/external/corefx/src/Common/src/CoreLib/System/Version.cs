@@ -328,7 +328,7 @@ namespace System
             int majorEnd = input.IndexOf('.');
             if (majorEnd < 0)
             {
-                if (throwOnFailure) throw new ArgumentException(SR.Arg_VersionString, nameof(input));
+                if (throwOnFailure) throw new ArgumentException(SR.Arg_VersionString);
                 return null;
             }
 
@@ -345,7 +345,7 @@ namespace System
                     buildEnd += (minorEnd + 1);
                     if (input.Slice(buildEnd + 1).IndexOf('.') != -1)
                     {
-                        if (throwOnFailure) throw new ArgumentException(SR.Arg_VersionString, nameof(input));
+                        if (throwOnFailure) throw new ArgumentException(SR.Arg_VersionString);
                         return null;
                     }
                 }

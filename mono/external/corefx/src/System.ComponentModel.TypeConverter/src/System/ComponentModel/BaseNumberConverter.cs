@@ -84,7 +84,7 @@ namespace System.ComponentModel
                 }
                 catch (Exception e)
                 {
-                    throw new ArgumentException(SR.Format(SR.ConvertInvalidPrimitive, text, TargetType.Name), nameof(value), e);
+                    throw new Exception(SR.Format(SR.ConvertInvalidPrimitive, text, TargetType.Name), e);
                 }
             }
             return base.ConvertFrom(context, culture, value);

@@ -1223,7 +1223,6 @@ namespace System.Web.UI.WebControls
 				UserNameTextBox.ApplyStyle (_owner.TextBoxStyle);
 
 				Label UserNameLabel = new Label ();
-				UserNameLabel.ID = "UserNameLabel";
 				UserNameLabel.AssociatedControlID = "UserName";
 				UserNameLabel.Text = _owner.UserNameLabelText;
 				UserNameLabel.ApplyStyle (_owner.LabelStyle);
@@ -1333,7 +1332,6 @@ namespace System.Web.UI.WebControls
 				AnswerTextBox.ApplyStyle (_owner.TextBoxStyle);
 
 				Label AnswerLabel = new Label ();
-				AnswerLabel.ID = "AnswerLabel";
 				AnswerLabel.AssociatedControlID = "Answer";
 				AnswerLabel.Text = _owner.AnswerLabelText;
 				AnswerLabel.ApplyStyle (_owner.LabelStyle);

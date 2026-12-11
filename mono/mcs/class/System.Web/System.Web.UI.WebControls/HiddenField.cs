@@ -61,20 +61,20 @@ namespace System.Web.UI.WebControls
 		[EditorBrowsable (EditorBrowsableState.Never)]
 		public override bool EnableTheming {
 			get { return false; }
-			set { throw new NotSupportedException (); }
+			set { throw new NotSupportedException ("Control of type '" + GetType ().Name + "' does not support theming."); }
 		}
 
 		[DefaultValue ("")]
 		[EditorBrowsable (EditorBrowsableState.Never)]
 		public override string SkinID {
 			get { return String.Empty; }
-			set { throw new NotSupportedException (); }
+			set { throw new NotSupportedException ("Control of type '" + GetType ().Name + "' does not support theming."); }
 		}
 
 		[EditorBrowsable (EditorBrowsableState.Never)]
 		public override void Focus ()
 		{
-			throw new NotSupportedException ();
+			throw new NotSupportedException ("Control of type \'" + GetType ().Name + "\' does not support the Focus operation.");
 		}
 
 		protected virtual void OnValueChanged (EventArgs e)

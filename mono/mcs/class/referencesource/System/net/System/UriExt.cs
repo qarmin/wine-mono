@@ -62,7 +62,7 @@ namespace System {
                 if (IsImplicitFile)
                 {
 #if MONO
-                    if (uriKind == UriKind.RelativeOrAbsolute && m_String.Length > 0 && m_String[0] == '/' && !useDotNetRelativeOrAbsolute) {
+                    if (uriKind == UriKind.RelativeOrAbsolute && m_String.Length > 0 && m_String[0] == '/' && !useDotNetRelativeOrAbsolute && !IsWindowsFileSystem) {
                         // For original Mono behaviour where / is considered to be absolute path
                     }
                     else

@@ -11,7 +11,7 @@ namespace System.Runtime.Serialization
 	{
         internal CreateXmlSerializableDelegate GenerateCreateXmlSerializableDelegate()
         {
-				return () => new XmlDataContractInterpreter (this).CreateXmlSerializable ();
+				return () => InterpreterUnwrap.Call (() => new XmlDataContractInterpreter (this).CreateXmlSerializable ());
 		}
 	}
 	

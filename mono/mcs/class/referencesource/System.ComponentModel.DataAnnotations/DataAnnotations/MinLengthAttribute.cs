@@ -49,12 +49,8 @@ namespace System.ComponentModel.DataAnnotations {
             if (value is string str) {
                 length = str.Length;
             }
-            else if (CountPropertyHelper.TryGetCount(value, out var count))
-            {
-                length = count;
-            }
             else {
-                throw new InvalidCastException(String.Format(DataAnnotationsResources.LengthAttribute_InvalidValueType, value.GetType()));
+                length = ((Array)value).Length;
             }
 
             return length >= Length;

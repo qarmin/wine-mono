@@ -615,10 +615,29 @@ namespace System
             return ref DecCalc.VarDecCmp(d1, d2) < 0 ? ref d1 : ref d2;
         }
 
+        // Same algorithm as the .NET Framework (d1 - Truncate(d1 / d2) * d2), whose results are rounded to 28 digits unlike an exact modulo.
         public static decimal Remainder(decimal d1, decimal d2)
         {
-            DecCalc.VarDecMod(ref AsMutable(ref d1), ref AsMutable(ref d2));
-            return d1;
+            d2 = new decimal(in d2, (d2.flags & ~SignMask) | (d1.flags & SignMask));
+
+            if (Abs(ref d1) < Abs(ref d2))
+                return d1;
+            d1 -= d2;
+
+            if (d1 == 0)
+                d1 = new decimal(in d1, (d1.flags & ~SignMask) | (d2.flags & SignMask));
+
+            decimal dividedResult = Truncate(d1 / d2);
+            decimal multipliedResult = dividedResult * d2;
+            decimal result = d1 - multipliedResult;
+            if ((d1.flags & SignMask) != (result.flags & SignMask))
+            {
+                if (-0.0000000000000000000000000001m <= result && result <= 0.0000000000000000000000000001m)
+                    result = new decimal(in result, (result.flags & ~SignMask) | (d1.flags & SignMask));
+                else
+                    result += d2;
+            }
+            return result;
         }
 
         // Multiplies two Decimal values.
@@ -1039,8 +1058,7 @@ namespace System
 
         public static decimal operator %(decimal d1, decimal d2)
         {
-            DecCalc.VarDecMod(ref AsMutable(ref d1), ref AsMutable(ref d2));
-            return d1;
+            return Remainder(d1, d2);
         }
 
         public static bool operator ==(decimal d1, decimal d2)

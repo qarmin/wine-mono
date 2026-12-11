@@ -285,7 +285,7 @@ namespace System.Web.UI.WebControls
 			string cssClass = check_box.CssClass;
 			if (!String.IsNullOrEmpty (cssClass))
 				check_box.CssClass = String.Empty;
-			check_box.ID = repeatIndex.ToString (Helpers.InvariantCulture);
+			SetControlToRepeatID (this, check_box, repeatIndex);
 			check_box.Text = item.Text;
 			check_box.AutoPostBack = AutoPostBack;
 			check_box.Checked = item.Selected;

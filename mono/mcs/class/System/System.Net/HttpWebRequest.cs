@@ -389,20 +389,17 @@ namespace System.Net
 			get { return webHeaders["Expect"]; }
 			set {
 				CheckRequestStarted ();
-				string val = value;
-				if (val != null)
-					val = val.Trim ().ToLower ();
-
-				if (val == null || val.Length == 0) {
+				if (string.IsNullOrEmpty (value)) {
 					webHeaders.RemoveInternal ("Expect");
 					return;
 				}
 
-				if (val == "100-continue")
-					throw new ArgumentException ("100-Continue cannot be set with this property.",
+				string val = value.Trim ();
+				if (val.ToLowerInvariant () == "100-continue")
+					throw new ArgumentException ("100-Continue may not be set using this property.",
 								     "value");
 
-				webHeaders.CheckUpdate ("Expect", value);
+				webHeaders.CheckUpdate ("Expect", val);
 			}
 		}
 
@@ -435,9 +432,9 @@ namespace System.Net
 
 		public string Host {
 			get {
-				Uri uri = hostUri ?? Address;
-				return (hostUri == null || !hostHasPort) && Address.IsDefaultPort ?
-				    uri.Host : uri.Host + ":" + uri.Port;
+				if (hostUri == null)
+					return Address.IsDefaultPort ? Address.Host : Address.Host + ":" + Address.Port;
+				return hostHasPort ? hostUri.Host + ":" + hostUri.Port : hostUri.Host;
 			}
 			set {
 				CheckRequestStarted ();
@@ -447,7 +444,7 @@ namespace System.Net
 
 				Uri uri;
 				if ((value.IndexOf ('/') != -1) || (!TryGetHostUri (value, out uri)))
-					throw new ArgumentException (SR.net_invalid_host, nameof (value));
+					throw new ArgumentException (SR.net_invalid_host);
 
 				hostUri = uri;
 
@@ -659,7 +656,7 @@ namespace System.Net
 			set {
 				CheckRequestStarted ();
 
-				if (string.IsNullOrWhiteSpace (value)) {
+				if (string.IsNullOrEmpty (value)) {
 					webHeaders.RemoveInternal ("Transfer-Encoding");
 					return;
 				}

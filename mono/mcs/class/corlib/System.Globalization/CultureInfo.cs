@@ -298,7 +298,8 @@ namespace System.Globalization
 		internal string NativeCalendarName {
 			get {
 				if (!constructed) Construct ();
-				return native_calendar_names[(default_calendar_type >> CalendarTypeBits) - 1];
+				int index = (default_calendar_type >> CalendarTypeBits) - 1;
+				return native_calendar_names[index < native_calendar_names.Length ? index : 0];
 			}
 		}
 		
@@ -313,10 +314,26 @@ namespace System.Globalization
 			}
 		}
 
-		[MonoLimitation ("Optional calendars are not supported only default calendar is returned")]
 		public virtual Calendar[] OptionalCalendars {
 			get {
-				return new[] { Calendar };
+				int[] ids = CultureCalendars.Get (m_name.ToLowerInvariant ());
+				if (ids == null)
+					return new[] { Calendar };
+				var cals = new Calendar [ids.Length];
+				for (int i = 0; i < ids.Length; i++) {
+					switch (ids [i]) {
+					case 3: cals [i] = new JapaneseCalendar (); break;
+					case 4: cals [i] = new TaiwanCalendar (); break;
+					case 5: cals [i] = new KoreanCalendar (); break;
+					case 6: cals [i] = new HijriCalendar (); break;
+					case 7: cals [i] = new ThaiBuddhistCalendar (); break;
+					case 8: cals [i] = new HebrewCalendar (); break;
+					case 22: cals [i] = new PersianCalendar (); break;
+					case 23: cals [i] = new UmAlQuraCalendar (); break;
+					default: cals [i] = new GregorianCalendar ((GregorianCalendarTypes) ids [i]); break;
+					}
+				}
+				return cals;
 			}
 		}
 
@@ -1045,6 +1062,8 @@ namespace System.Globalization
 					return Calendar.CAL_UMALQURA;
 				case 4:
 					return Calendar.CAL_HIJRI;
+				case 5:
+					return Calendar.CAL_PERSIAN;
 				default:
 					throw new NotImplementedException ("CalendarType");
 				}
@@ -1067,6 +1086,9 @@ namespace System.Globalization
 				break;
 			case 4:
 				name = "System.Globalization.HijriCalendar";
+				break;
+			case 5:
+				name = "System.Globalization.PersianCalendar";
 				break;
 			default:
 				throw new NotImplementedException ("Unknown calendar type: " + calendarType);

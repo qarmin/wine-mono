@@ -231,7 +231,7 @@ namespace System.Data.Common
 
         // SqlClient
         internal const ApplicationIntent ApplicationIntent = System.Data.SqlClient.ApplicationIntent.ReadWrite;
-        internal const string ApplicationName = "Core .Net SqlClient Data Provider";
+        internal const string ApplicationName = ".Net SqlClient Data Provider";
         internal const string AttachDBFilename = "";
         internal const int ConnectTimeout = 15;
         internal const string CurrentLanguage = "";

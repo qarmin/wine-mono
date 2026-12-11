@@ -46,17 +46,18 @@ namespace System.Web.UI.WebControls {
 			bool listLayout = layout == RepeatLayout.OrderedList || layout == RepeatLayout.UnorderedList;
 
 			if (listLayout) {
-				if (user != null) {
-					if ((user.HasHeader || user.HasFooter || user.HasSeparators))
-						throw new InvalidOperationException ("The UnorderedList and OrderedList layouts do not support headers, footers or separators.");
-				}
+				if (user != null && (user.HasHeader || user.HasFooter || user.HasSeparators))
+					throw new InvalidOperationException (SR.GetString (SR.RepeatInfo_ListLayoutDoesNotSupportHeaderFooterSeparator));
 
-				if (OuterTableImplied)
-					throw new InvalidOperationException ("The UnorderedList and OrderedList layouts do not support implied outer tables.");
+				if (RepeatDirection != RepeatDirection.Vertical)
+					throw new InvalidOperationException (SR.GetString (SR.RepeatInfo_ListLayoutOnlySupportsVerticalLayout));
 
 				int cols = RepeatColumns;
-				if (cols > 1)
-					throw new InvalidOperationException ("The UnorderedList and OrderedList layouts do not support multi-column layouts.");
+				if (cols != 0 && cols != 1)
+					throw new InvalidOperationException (SR.GetString (SR.RepeatInfo_ListLayoutDoesNotSupportMultipleColumn));
+
+				if (OuterTableImplied)
+					throw new InvalidOperationException (SR.GetString (SR.RepeatInfo_ListLayoutDoesNotSupportImpliedOuterTable));
 			}
 			if (RepeatDirection == RepeatDirection.Vertical) {
 				if (listLayout)

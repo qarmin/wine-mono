@@ -126,13 +126,13 @@ System.Security.Authentication/InvalidCredentialException.cs
 System.Security.Authentication.ExtendedProtection/ChannelBinding.cs
 System.Security.Authentication.ExtendedProtection/ChannelBindingKind.cs
 System.Security.Authentication.ExtendedProtection/ExtendedProtectionPolicy.cs
-System.Security.Authentication.ExtendedProtection/ExtendedProtectionPolicyTypeConverter.cs
+../referencesource/System/security/system/security/Authentication/ExtendedProtection/ExtendedProtectionPolicyTypeConverter.cs
 System.Security.Authentication.ExtendedProtection/PolicyEnforcement.cs
 System.Security.Authentication.ExtendedProtection/ProtectionScenario.cs
-System.Security.Authentication.ExtendedProtection.Configuration/ConfigUtil.cs
-System.Security.Authentication.ExtendedProtection.Configuration/ExtendedProtectionPolicyElement.cs
-System.Security.Authentication.ExtendedProtection.Configuration/ServiceNameElement.cs
-System.Security.Authentication.ExtendedProtection.Configuration/ServiceNameElementCollection.cs
+../referencesource/System/security/system/security/Authentication/ExtendedProtection/Configuration/ExtendedProtectionConfigurationStrings.cs
+../referencesource/System/security/system/security/Authentication/ExtendedProtection/Configuration/ExtendedProtectionPolicyElement.cs
+../referencesource/System/security/system/security/Authentication/ExtendedProtection/Configuration/ServiceNameElement.cs
+../referencesource/System/security/system/security/Authentication/ExtendedProtection/Configuration/ServiceNameElementCollection.cs
 
 ../../../external/corefx/src/Common/src/System/Security/Cryptography/DerEncoder.cs
 ../../../external/corefx/src/Common/src/System/Security/Cryptography/DerSequenceReader.cs

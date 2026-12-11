@@ -218,7 +218,7 @@ namespace System.IO
 				string fp = Path.GetFullPath (dname);
 				if (!Directory.Exists (fp)) {
 					// don't leak the path information for isolated storage
-					string msg = Locale.GetText ("Could not find a part of the path \"{0}\".");
+					string msg = Locale.GetText ("Could not find a part of the path '{0}'.");
 					string fname = (anonymous) ? dname : Path.GetFullPath (path);
 					throw new DirectoryNotFoundException (String.Format (msg, fname));
 				}
@@ -246,7 +246,14 @@ namespace System.IO
 
 			/* Can we open non-files by name? */
 
-			if (MonoIO.GetFileType (safeHandle, out error) == MonoFileType.Disk) {
+			var openedType = MonoIO.GetFileType (safeHandle, out error);
+			if (openedType != MonoFileType.Disk && Path.DirectorySeparatorChar == '\\' && !anonymous) {
+				this.owner = false;
+				MonoIO.Close (nativeHandle, out error);
+				throw new NotSupportedException (SR.NotSupported_FileStreamOnNonFiles);
+			}
+
+			if (openedType == MonoFileType.Disk) {
 				this.canseek = true;
 				this.async = (options & FileOptions.Asynchronous) != 0;
 			} else {

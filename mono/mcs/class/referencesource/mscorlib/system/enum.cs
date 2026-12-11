@@ -36,7 +36,7 @@ namespace System
 
 #if MONO
                 if (!GetEnumValuesAndNames (enumType, out values, out names))
-                    Array.Sort (values, names, System.Collections.Generic.Comparer<ulong>.Default);
+                    SortStable (values, names);
 #else
                 GetEnumValuesAndNames(
                     enumType.GetTypeHandleInternal(),
@@ -258,6 +258,23 @@ namespace System
         internal static extern RuntimeType InternalGetUnderlyingType(RuntimeType enumType);
 
 #if MONO
+        // aliased values keep their declaration order, as in the .NET Framework: this decides which name ToString/GetName picks (HatchStyle.Cross/LargeGrid/Max)
+        private static void SortStable (ulong[] values, string[] names)
+        {
+            for (int i = 1; i < values.Length; i++) {
+                ulong v = values [i];
+                string n = names [i];
+                int j = i - 1;
+                while (j >= 0 && values [j] > v) {
+                    values [j + 1] = values [j];
+                    names [j + 1] = names [j];
+                    j--;
+                }
+                values [j + 1] = v;
+                names [j + 1] = n;
+            }
+        }
+
         [MethodImplAttribute(MethodImplOptions.InternalCall)]
         private static extern bool GetEnumValuesAndNames (RuntimeType enumType, out ulong[] values, out string[] names);
 #else

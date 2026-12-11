@@ -579,12 +579,25 @@ namespace System.Drawing
 				Marshal.StructureToPtr (lf, unmanaged_lf, false);
 				Status status = GDIPlus.GdipCreateFontFromLogfont (hdc, unmanaged_lf, out newObject);
 				GDIPlus.CheckStatus (status);
+				LOGFONT native = Marshal.PtrToStructure<LOGFONT> (unmanaged_lf);
+				FontStyle fontStyle = FontStyle.Regular;
+				if (native.lfWeight > 400)
+					fontStyle |= FontStyle.Bold;
+				if (native.lfItalic != 0)
+					fontStyle |= FontStyle.Italic;
+				if (native.lfUnderline != 0)
+					fontStyle |= FontStyle.Underline;
+				if (native.lfStrikeOut != 0)
+					fontStyle |= FontStyle.Strikeout;
+				float fontSize;
+				if (GDIPlus.GdipGetFontSize (newObject, out fontSize) != Status.Ok)
+					fontSize = Math.Abs (native.lfHeight);
+				return new Font (newObject, native.lfFaceName, fontStyle, fontSize);
 			}
 			finally
 			{
 				Marshal.FreeCoTaskMem (unmanaged_lf);
 			}
-			return new Font (newObject, "Microsoft Sans Serif", FontStyle.Regular, 10);
 		}
 
 		public float GetHeight ()

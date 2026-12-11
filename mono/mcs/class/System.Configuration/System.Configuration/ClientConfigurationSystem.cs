@@ -27,6 +27,7 @@
 //
 
 using System;
+using System.Collections.Generic;
 using System.Reflection;
 using System.Configuration.Internal;
 
@@ -56,18 +57,30 @@ namespace System.Configuration
 			}
 		}
 
+		readonly Dictionary<string, object> runtimeObjects = new Dictionary<string, object> ();
+
 		object IInternalConfigSystem.GetSection (string configKey)
 		{
-			ConfigurationSection s = Configuration.GetSection (configKey);
-			return s != null ? s.GetRuntimeObject () : null;
+			lock (runtimeObjects) {
+				object obj;
+				if (runtimeObjects.TryGetValue (configKey, out obj))
+					return obj;
+				ConfigurationSection s = Configuration.GetSection (configKey);
+				obj = s != null ? s.GetRuntimeObject () : null;
+				if (obj != null)
+					runtimeObjects [configKey] = obj;
+				return obj;
+			}
 		}
 
 		void IInternalConfigSystem.RefreshConfig (string sectionName)
 		{
+			lock (runtimeObjects)
+				runtimeObjects.Remove (sectionName);
 		}
 
 		bool IInternalConfigSystem.SupportsUserConfig {
-			get { return false; }
+			get { return true; }
 		}
 	}
 }

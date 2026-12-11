@@ -974,6 +974,7 @@ mono_string_utf16_to_builder_copy (MonoStringBuilderHandle sb, const gunichar2 *
 {
 	MonoArrayHandle chunkChars = MONO_HANDLE_NEW (MonoArray, NULL);
 	MonoStringBuilderHandle chunk = MONO_HANDLE_NEW (MonoStringBuilder, MONO_HANDLE_RAW (sb));
+	MonoStringBuilderHandle last = MONO_HANDLE_NEW (MonoStringBuilder, NULL);
 
 	guint capacity = mono_string_builder_capacity (sb);
 
@@ -981,12 +982,18 @@ mono_string_utf16_to_builder_copy (MonoStringBuilderHandle sb, const gunichar2 *
 
 	MONO_ENTER_NO_SAFEPOINTS;
 
+	/* Chunks before the last one may use only part of their array: their logical span ends where the next chunk starts. */
+	int span_limit = -1;
+
 	do {
 		MONO_HANDLE_GET (chunkChars, chunk, chunkChars);
-		const int maxLength = MONO_HANDLE_GETVAL (chunkChars, max_length);
+		int maxLength = MONO_HANDLE_GETVAL (chunkChars, max_length);
 		g_assert (maxLength >= 0);
 		const int chunkOffset = MONO_HANDLE_GETVAL (chunk, chunkOffset);
 		g_assert (chunkOffset >= 0);
+		if (span_limit >= 0 && span_limit - chunkOffset < maxLength)
+			maxLength = span_limit - chunkOffset;
+		span_limit = chunkOffset;
 		if (maxLength > 0 && chunkOffset < string_len) {
 			// Check that we will not overrun our boundaries.
 			int charsToCopy = MIN (string_len - chunkOffset, maxLength);
@@ -997,6 +1004,20 @@ mono_string_utf16_to_builder_copy (MonoStringBuilderHandle sb, const gunichar2 *
 		}
 		MONO_HANDLE_GET (chunk, chunk, chunkPrevious);
 	} while (MONO_HANDLE_BOOL (chunk));
+
+	/* Trailing chunks that are now empty keep their offsets, which breaks the offset/length chain
+	 * (Length, FindChunkForIndex). Fold the chunk holding the end of the text into sb itself. */
+	MONO_HANDLE_ASSIGN (chunk, sb);
+	while (MONO_HANDLE_GETVAL (chunk, chunkOffset) > 0 && MONO_HANDLE_GETVAL (chunk, chunkOffset) >= string_len)
+		MONO_HANDLE_GET (chunk, chunk, chunkPrevious);
+	if (MONO_HANDLE_RAW (chunk) != MONO_HANDLE_RAW (sb)) {
+		MONO_HANDLE_GET (chunkChars, chunk, chunkChars);
+		MONO_HANDLE_SETRAW (sb, chunkChars, MONO_HANDLE_RAW (chunkChars));
+		MONO_HANDLE_GET (last, chunk, chunkPrevious);
+		MONO_HANDLE_SETRAW (sb, chunkPrevious, MONO_HANDLE_RAW (last));
+		MONO_HANDLE_SETVAL (sb, chunkLength, int, MONO_HANDLE_GETVAL (chunk, chunkLength));
+		MONO_HANDLE_SETVAL (sb, chunkOffset, int, MONO_HANDLE_GETVAL (chunk, chunkOffset));
+	}
 
 	MONO_EXIT_NO_SAFEPOINTS;
 }
@@ -1033,7 +1054,6 @@ mono_string_utf8len_to_builder (MonoStringBuilderHandle sb, const char *text, gs
 		copied = capacity;
 
 	if (!gerror) {
-		MONO_HANDLE_SETRAW (sb, chunkPrevious, NULL);
 		mono_string_utf16_to_builder_copy (sb, ut, copied, error);
 	} else {
 		// FIXME? Set error?

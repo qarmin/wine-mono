@@ -34,8 +34,16 @@ using System.Text.RegularExpressions;
 
 namespace System.Runtime.Remoting.Channels.Tcp
 {
-	public class TcpChannel : IChannelReceiver, IChannel, IChannelSender
+	public class TcpChannel : IChannelReceiver, IChannel, IChannelSender, ISecurableChannel
 	{
+		bool isSecured;
+
+		public bool IsSecured
+		{
+			get { return isSecured; }
+			set { isSecured = value; }
+		}
+
 		private TcpClientChannel _clientChannel;
 		private TcpServerChannel _serverChannel;
 		private string _name = "tcp";

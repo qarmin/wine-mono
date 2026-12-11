@@ -156,7 +156,7 @@ namespace System.Net
 		}
 
 		public bool SupportsPipelining {
-			get { return HttpVersion.Version11.Equals (protocolVersion); }
+			get { return protocolVersion == null || HttpVersion.Version11.Equals (protocolVersion); }
 		}
 
 

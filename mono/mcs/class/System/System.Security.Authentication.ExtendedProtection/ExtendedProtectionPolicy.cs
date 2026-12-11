@@ -1,102 +1,212 @@
+//------------------------------------------------------------------------------
 //
-// ExtendedProtectionPolicy.cs 
+// Copyright (c) Microsoft Corporation.  All rights reserved.
 //
-// Authors:
-//      Atsushi Enomoto  <atsushi@ximian.com>
-//
+//------------------------------------------------------------------------------
 
-//
-// Copyright (C) 2010 Novell, Inc (http://novell.com)
-//
-// Permission is hereby granted, free of charge, to any person obtaining
-// a copy of this software and associated documentation files (the
-// "Software"), to deal in the Software without restriction, including
-// without limitation the rights to use, copy, modify, merge, publish,
-// distribute, sublicense, and/or sell copies of the Software, and to
-// permit persons to whom the Software is furnished to do so, subject to
-// the following conditions:
-// 
-// The above copyright notice and this permission notice shall be
-// included in all copies or substantial portions of the Software.
-// 
-// THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
-// EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
-// MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
-// NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
-// LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
-// OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
-// WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
-//
 using System;
 using System.Collections;
 using System.ComponentModel;
+using System.Net;
+using System.Runtime.InteropServices;
 using System.Runtime.Serialization;
 using System.Security.Permissions;
+using System.Text;
 
 namespace System.Security.Authentication.ExtendedProtection
 {
-	[MonoTODO]
-	[Serializable]
-	[TypeConverter (typeof (ExtendedProtectionPolicyTypeConverter))]
-	public class ExtendedProtectionPolicy : ISerializable
-	{
-		[MonoTODO ("Not implemented.")]
-		public ExtendedProtectionPolicy (PolicyEnforcement policyEnforcement)
-		{
-			// Do not throw NotImplementedException - System.ServiceModel.Channels.HttpTransportBindingElement tests
-			// instantiate this type
-		}
+    /// <summary>
+    /// This class contains the necessary settings for specifying how Extended Protection 
+    /// should behave. Use one of the Build* methods to create an instance of this type.
+    /// </summary>
+    [Serializable]
+    [TypeConverter(typeof(ExtendedProtectionPolicyTypeConverter))]
+    public class ExtendedProtectionPolicy : ISerializable
+    {
+        private const string policyEnforcementName = "policyEnforcement";
+        private const string protectionScenarioName = "protectionScenario";
+        private const string customServiceNamesName = "customServiceNames";
+        private const string customChannelBindingName = "customChannelBinding";
 
-		public ExtendedProtectionPolicy (PolicyEnforcement policyEnforcement, ChannelBinding customChannelBinding)
-		{
-			throw new NotImplementedException ();
-		}
+        private ServiceNameCollection customServiceNames;
+        private PolicyEnforcement policyEnforcement;
+        private ProtectionScenario protectionScenario;
+        private ChannelBinding customChannelBinding;
 
-		public ExtendedProtectionPolicy (PolicyEnforcement policyEnforcement, ProtectionScenario protectionScenario, ICollection customServiceNames)
-		{
-			throw new NotImplementedException ();
-		}
+        public ExtendedProtectionPolicy(PolicyEnforcement policyEnforcement, 
+                                        ProtectionScenario protectionScenario,
+                                        ServiceNameCollection customServiceNames)
+        {
+            if (policyEnforcement == PolicyEnforcement.Never)
+            {
+                throw new ArgumentException(SR.GetString(SR.security_ExtendedProtectionPolicy_UseDifferentConstructorForNever), "policyEnforcement");
+            }
+            if (customServiceNames != null && customServiceNames.Count == 0)
+            {
+                throw new ArgumentException(SR.GetString(SR.security_ExtendedProtectionPolicy_NoEmptyServiceNameCollection), "customServiceNames");
+            }
 
-		public ExtendedProtectionPolicy (PolicyEnforcement policyEnforcement, ProtectionScenario protectionScenario, ServiceNameCollection customServiceNames)
-		{
-			throw new NotImplementedException ();
-		}
+            this.policyEnforcement = policyEnforcement;
+            this.protectionScenario = protectionScenario;
+            this.customServiceNames = customServiceNames;
+        }
 
-		protected ExtendedProtectionPolicy (SerializationInfo info, StreamingContext context)
-		{
-			throw new NotImplementedException ();
-		}
+        public ExtendedProtectionPolicy(PolicyEnforcement policyEnforcement,
+                                        ProtectionScenario protectionScenario,
+                                        ICollection customServiceNames)
+            : this(policyEnforcement, protectionScenario, 
+                   customServiceNames == null ? (ServiceNameCollection)null : new ServiceNameCollection(customServiceNames))
+        {
+        }
 
-		public ChannelBinding CustomChannelBinding {
-			get { throw new NotImplementedException (); }
-		}
+        public ExtendedProtectionPolicy(PolicyEnforcement policyEnforcement,
+                                        ChannelBinding customChannelBinding)
+        {
+            if (policyEnforcement == PolicyEnforcement.Never)
+            {
+                throw new ArgumentException(SR.GetString(SR.security_ExtendedProtectionPolicy_UseDifferentConstructorForNever), "policyEnforcement");
+            }
+            if (customChannelBinding == null)
+            {
+                throw new ArgumentNullException("customChannelBinding");
+            }
 
-		public ServiceNameCollection CustomServiceNames {
-			get { throw new NotImplementedException (); }
-		}
+            this.policyEnforcement = policyEnforcement;
+            this.protectionScenario = ProtectionScenario.TransportSelected;
+            this.customChannelBinding = customChannelBinding;
+        }
 
-		public static bool OSSupportsExtendedProtection {
-			get { throw new NotImplementedException (); }
-		}
+        public ExtendedProtectionPolicy(PolicyEnforcement policyEnforcement)
+        {
+            // this is the only constructor which allows PolicyEnforcement.Never.
+            this.policyEnforcement = policyEnforcement;
+            this.protectionScenario = ProtectionScenario.TransportSelected;
+        }
 
-		public PolicyEnforcement PolicyEnforcement {
-			get { throw new NotImplementedException (); }
-		}
+        protected ExtendedProtectionPolicy(SerializationInfo info, StreamingContext context)
+        {
+            policyEnforcement = (PolicyEnforcement)info.GetInt32(policyEnforcementName);
+            protectionScenario = (ProtectionScenario)info.GetInt32(protectionScenarioName);
+            customServiceNames = (ServiceNameCollection)info.GetValue(customServiceNamesName, typeof(ServiceNameCollection));
 
-		public ProtectionScenario ProtectionScenario {
-			get { throw new NotImplementedException (); }
-		}
+            byte[] channelBindingData = (byte[])info.GetValue(customChannelBindingName, typeof(byte[]));
+            if (channelBindingData != null)
+            {
+                customChannelBinding = new HGlobalChannelBinding(channelBindingData);
+            }
+        }
 
-		[MonoTODO]
-		public override string ToString ()
-		{
-			return base.ToString ();
-		}
+        public ServiceNameCollection CustomServiceNames
+        {
+            get { return customServiceNames; }
+        }
 
-		[SecurityPermission (SecurityAction.LinkDemand, SerializationFormatter = true)]
-		void ISerializable.GetObjectData (SerializationInfo info, StreamingContext context)
-		{
-			throw new NotImplementedException ();
-		}
-	}
+        public PolicyEnforcement PolicyEnforcement
+        {
+            get { return policyEnforcement; }
+        }
+
+        public ProtectionScenario ProtectionScenario
+        {
+            get { return protectionScenario; }
+        }
+
+        public ChannelBinding CustomChannelBinding
+        {
+            get { return customChannelBinding; }
+        }
+
+        public override string ToString()
+        {
+            StringBuilder sb = new StringBuilder();
+            sb.Append("ProtectionScenario=");
+            sb.Append(protectionScenario.ToString());
+            sb.Append("; PolicyEnforcement=");
+            sb.Append(policyEnforcement.ToString());
+
+            sb.Append("; CustomChannelBinding=");
+            if (customChannelBinding == null)
+            {
+                sb.Append("<null>");
+            }
+            else
+            {
+                sb.Append(customChannelBinding.ToString());
+            }
+
+            sb.Append("; ServiceNames=");
+            if (customServiceNames == null) 
+            {
+                sb.Append("<null>");
+            }
+            else 
+            {
+                bool first = true;
+                foreach (string serviceName in customServiceNames) 
+                {
+                    if (first) 
+                    {
+                        first = false;
+                    }
+                    else 
+                    {
+                        sb.Append(", ");
+                    }
+
+                    sb.Append(serviceName);
+                }
+            }
+
+            return sb.ToString();
+        }
+
+        public static bool OSSupportsExtendedProtection
+        {
+            get
+            {
+                return Environment.OSVersion.Platform == PlatformID.Win32NT;
+            }
+        }
+
+        [SecurityPermissionAttribute(SecurityAction.LinkDemand, SerializationFormatter = true)]
+        void ISerializable.GetObjectData(SerializationInfo info, StreamingContext context)
+        {
+            info.AddValue(policyEnforcementName, (int)policyEnforcement);
+            info.AddValue(protectionScenarioName, (int)protectionScenario);
+            info.AddValue(customServiceNamesName, customServiceNames, typeof(ServiceNameCollection));
+
+            if (customChannelBinding == null)
+            {
+                info.AddValue(customChannelBindingName, null, typeof(byte[]));
+            }
+            else
+            {
+                byte[] channelBindingData = new byte[customChannelBinding.Size];
+                Marshal.Copy(customChannelBinding.DangerousGetHandle(), channelBindingData, 0, customChannelBinding.Size);
+                info.AddValue(customChannelBindingName, channelBindingData, typeof(byte[]));
+            }
+        }
+    }
+}
+
+namespace System.Security.Authentication.ExtendedProtection
+{
+    internal sealed class HGlobalChannelBinding : ChannelBinding
+    {
+        internal HGlobalChannelBinding(byte[] data)
+        {
+            handle = Marshal.AllocHGlobal(data.Length);
+            Marshal.Copy(data, 0, handle, data.Length);
+            Size = data.Length;
+        }
+
+        public override int Size { get; }
+
+        protected override bool ReleaseHandle()
+        {
+            Marshal.FreeHGlobal(handle);
+            SetHandle(IntPtr.Zero);
+            return true;
+        }
+    }
 }

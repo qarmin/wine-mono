@@ -68,17 +68,17 @@ namespace System.Web.UI.WebControls
 		
 		public override bool ConvertEmptyStringToNull {
 			get { return true; }
-			set { throw new NotSupportedException (); }
+			set { throw new NotSupportedException (String.Format ("Setting the {0} property of {1} is not supported.", "ConvertEmptyStringToNull", GetType ())); }
 		}
 
 		public override string DataFormatString {
 			get { return string.Empty; }
-			set { throw new NotSupportedException (); }
+			set { throw new NotSupportedException (String.Format ("Setting the {0} property of {1} is not supported.", "DataFormatString", GetType ())); }
 		}
 
 		public override bool InsertVisible {
 			get { return true; }
-			set { throw new NotSupportedException (); }
+			set { throw new NotSupportedException (String.Format ("Setting the {0} property of {1} is not supported.", "InsertVisible", GetType ())); }
 		}
 		
 		[MonoTODO ("Support other data types")]

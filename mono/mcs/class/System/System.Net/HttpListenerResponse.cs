@@ -356,7 +356,7 @@ namespace System.Net {
 			}
 
 			if (headers ["Server"] == null)
-				headers.SetInternal ("Server", "Mono-HTTPAPI/1.0");
+				headers.SetInternal ("Server", "Microsoft-HTTPAPI/2.0");
 
 			CultureInfo inv = CultureInfo.InvariantCulture;
 			if (headers ["Date"] == null)

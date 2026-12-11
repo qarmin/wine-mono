@@ -26,6 +26,12 @@ Mono.Globalization.Unicode/SimpleCollator.cs
 Mono.Globalization.Unicode/SortKey.cs
 Mono.Globalization.Unicode/SortKeyBuffer.cs
 Mono.Globalization.Unicode/Normalization.cs
+Mono.Globalization.Unicode/NormalizationOverrides.cs
+System.Globalization/CharUnicodeInfoOverrides.cs
+Mono.Globalization.Unicode/CollationIgnorableOverrides.cs
+Mono.Globalization.Unicode/CollationOrderOverrides.cs
+Mono.Globalization.Unicode/CollationSymbolOverrides.cs
+Mono.Globalization.Unicode/NormalizationFlagOverrides.cs
 Mono.Globalization.Unicode/NormalizationTableUtil.cs
 Mono/CertificateImportFlags.cs
 Mono/DependencyInjector.cs
@@ -412,6 +418,7 @@ System.Runtime.InteropServices/UCOMITypeComp.cs
 System.Runtime.InteropServices/UCOMITypeLib.cs
 ../../../external/corert/src/System.Private.Interop/src/System/Runtime/InteropServices/CustomQueryInterfaceMode.cs
 System.Runtime.InteropServices/ComEventsHelper.cs
+System.Runtime.InteropServices/ComDispatch.cs
 
 System.Runtime.InteropServices.WindowsRuntime/DesignerNamespaceResolveEventArgs.cs
 System.Runtime.InteropServices.WindowsRuntime/NamespaceResolveEventArgs.cs
@@ -831,6 +838,8 @@ System.Security.Principal/WindowsIdentity.cs
 System.Security.Principal/WindowsImpersonationContext.cs
 System.Security.Principal/WindowsPrincipal.cs
 System.Text/EncodingHelper.cs
+System.Text/Win32CodePageEncoding.cs
+System.Text/Win32BestFitExceptions.cs
 System.Text/EncodingHelper.WebAssembly.cs
 System.Threading/CompressedStack.cs
 System.Threading/HostExecutionContext.cs
@@ -859,6 +868,8 @@ ReferenceSources/__ConsoleStream.cs
 ReferenceSources/Array.cs
 ReferenceSources/BCLDebug.cs
 ReferenceSources/CalendarData.cs
+ReferenceSources/CultureEras.cs
+ReferenceSources/CultureCalendars.cs
 ReferenceSources/CompatibilitySwitches.cs
 ReferenceSources/CultureData.cs
 ReferenceSources/DefaultBinder.cs

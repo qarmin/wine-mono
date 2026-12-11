@@ -37,8 +37,16 @@ using Win32 = System.Runtime.Remoting.Channels.Ipc.Win32;
 
 namespace System.Runtime.Remoting.Channels.Ipc
 {
-        public class IpcClientChannel : IChannelSender, IChannel
+        public class IpcClientChannel : IChannelSender, IChannel, ISecurableChannel
         {
+                bool isSecured;
+
+                public bool IsSecured
+                {
+                        get { return isSecured; }
+                        set { isSecured = value; }
+                }
+
                 IChannelSender _innerChannel;
 
                 public IpcClientChannel ()

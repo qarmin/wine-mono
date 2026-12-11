@@ -548,7 +548,9 @@ namespace System.Text
                                 result = new UTF32Encoding(true, true);
                                 break;
                             default:
-                                result = (Encoding)(EncodingHelper.InvokeI18N ("GetEncoding", codepage));
+                                result = Win32CodePages.TryCreate (codepage);
+                                if (result == null)
+                                    result = (Encoding)(EncodingHelper.InvokeI18N ("GetEncoding", codepage));
                                 if (result == null)
                                     throw new NotSupportedException(string.Format("Encoding {0} data could not be found. Make sure you have correct international codeset assembly installed and enabled.", codepage));
                                 break;

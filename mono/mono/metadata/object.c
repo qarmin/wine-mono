@@ -4676,7 +4676,9 @@ prepare_run_main (MonoMethod *method, int argc, char *argv[])
 	mono_error_assert_ok (error);
 
 	mono_runtime_class_init_full (vt, error);
-	mono_error_assert_ok (error);
+	/* A failing static constructor is remembered in the vtable and rethrown when Main is invoked, which reports it as a normal unhandled exception. */
+	mono_error_cleanup (error);
+	error_init (error);
 
 	sig = mono_method_signature_internal (method);
 	if (!sig) {

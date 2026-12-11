@@ -87,7 +87,7 @@ namespace System.Web.UI.WebControls {
 			set {
 				// LAMESPEC: undocumented (but like Table.CellPadding)
 				if (value < 0)
-					throw new ArgumentOutOfRangeException ("< 0");
+					throw new ArgumentOutOfRangeException ("value");
 				ViewState ["ColumnSpan"] = value;
 			}
 		}
@@ -115,7 +115,7 @@ namespace System.Web.UI.WebControls {
 			set {
 				// LAMESPEC: undocumented (but like Table.CellPadding)
 				if (value < 0)
-					throw new ArgumentOutOfRangeException ("< 0");
+					throw new ArgumentOutOfRangeException ("value");
 				ViewState ["RowSpan"] = value;
 			}
 		}
@@ -185,17 +185,22 @@ namespace System.Web.UI.WebControls {
 			if (i > 0)
 				writer.AddAttribute (HtmlTextWriterAttribute.Rowspan, i.ToString (Helpers.InvariantCulture), false);
 			string[] ahci = AssociatedHeaderCellID;
-			if (ahci.Length > 1) {
+			if (ahci.Length > 0) {
 				StringBuilder sb = new StringBuilder ();
-				for (i = 0; i < ahci.Length - 1; i++) {
-					sb.Append (ahci [i]);
-					sb.Append (",");
+				Control namingContainer = NamingContainer;
+				bool first = true;
+				foreach (string id in ahci) {
+					TableHeaderCell headerCell = namingContainer.FindControl (id) as TableHeaderCell;
+					if (headerCell == null)
+						throw new HttpException (SR.GetString (SR.TableCell_AssociatedHeaderCellNotFound, id));
+					if (!first)
+						sb.Append (" ");
+					first = false;
+					sb.Append (headerCell.ClientID);
 				}
-				sb.Append (ahci.Length - 1);
-				writer.AddAttribute (HtmlTextWriterAttribute.Headers, sb.ToString ());
-			} else if (ahci.Length == 1) {
-				// most common case (without a StringBuilder)
-				writer.AddAttribute (HtmlTextWriterAttribute.Headers, ahci [0]);
+				string val = sb.ToString ();
+				if (val.Length > 0)
+					writer.AddAttribute (HtmlTextWriterAttribute.Headers, val);
 			}
 		}
 

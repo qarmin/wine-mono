@@ -105,7 +105,40 @@ namespace System.Runtime.InteropServices
 
 		public static object BindToMoniker (string monikerName)
 		{
-			throw new NotImplementedException ();
+			if (!Environment.IsRunningOnWindows)
+				throw new PlatformNotSupportedException ();
+			IBindCtx bindCtx;
+			Marshal.ThrowExceptionForHR (OleNative.CreateBindCtx (0, out bindCtx));
+			try {
+				uint eaten;
+				IMoniker moniker;
+				Marshal.ThrowExceptionForHR (OleNative.MkParseDisplayName (bindCtx, monikerName, out eaten, out moniker));
+				try {
+					Guid iid = new Guid ("00000000-0000-0000-C000-000000000046");
+					object result;
+					moniker.BindToObject (bindCtx, null, ref iid, out result);
+					return result;
+				} finally {
+					ReleaseComObject (moniker);
+				}
+			} finally {
+				ReleaseComObject (bindCtx);
+			}
+		}
+
+		static class OleNative
+		{
+			[DllImport ("ole32.dll")]
+			internal static extern int CreateBindCtx (uint reserved, out IBindCtx bindCtx);
+
+			[DllImport ("ole32.dll", CharSet = CharSet.Unicode)]
+			internal static extern int MkParseDisplayName (IBindCtx bindCtx, string displayName, out uint eaten, out IMoniker moniker);
+
+			[DllImport ("ole32.dll", CharSet = CharSet.Unicode)]
+			internal static extern int CLSIDFromProgID (string progId, out Guid clsid);
+
+			[DllImport ("oleaut32.dll")]
+			internal static extern int GetActiveObject (ref Guid clsid, IntPtr reserved, [MarshalAs (UnmanagedType.IUnknown)] out object obj);
 		}
 
 
@@ -427,7 +460,13 @@ namespace System.Runtime.InteropServices
 
 		public static object GetActiveObject (string progID)
 		{
-			throw new NotImplementedException ();
+			if (!Environment.IsRunningOnWindows)
+				throw new PlatformNotSupportedException ();
+			Guid clsid;
+			Marshal.ThrowExceptionForHR (OleNative.CLSIDFromProgID (progID, out clsid));
+			object obj;
+			Marshal.ThrowExceptionForHR (OleNative.GetActiveObject (ref clsid, IntPtr.Zero, out obj));
+			return obj;
 		}
 
 #if !MOBILE
@@ -1588,6 +1627,7 @@ namespace System.Runtime.InteropServices
 			const int MSEE_E_APPDOMAINUNLOADED = unchecked ((int)0x80131014L);
 			const int COR_E_APPLICATION = unchecked ((int)0x80131600L);
 			const int E_INVALIDARG = unchecked ((int)0x80070057);
+			const int E_ACCESSDENIED = unchecked ((int)0x80070005);
 			const int COR_E_ARGUMENTOUTOFRANGE = unchecked ((int)0x80131502L);
 			const int COR_E_ARITHMETIC = unchecked ((int)0x80070216);
 			const int COR_E_ARRAYTYPEMISMATCH = unchecked ((int)0x80131503L);
@@ -1660,6 +1700,8 @@ namespace System.Runtime.InteropServices
 					return new AppDomainUnloadedException ();
 				case COR_E_APPLICATION:
 					return new ApplicationException ();
+				case E_ACCESSDENIED:
+					return new UnauthorizedAccessException ();
 				case E_INVALIDARG:
 					return new ArgumentException ();
 				case COR_E_ARGUMENTOUTOFRANGE:
@@ -1898,7 +1940,7 @@ namespace System.Runtime.InteropServices
 
 		public static int FinalReleaseComObject (object o)
 		{
-			while (ReleaseComObject (o) != 0);
+			while (ReleaseComObject (o) > 0);
 			return 0;
 		}
 

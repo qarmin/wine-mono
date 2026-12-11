@@ -283,6 +283,11 @@ namespace Mono.Globalization.Unicode
 
 		public static bool IsSortable (int cp)
 		{
+			// Windows 10 data (CompareInfo.IsSortable of every BMP char)
+			if (0xE000 <= cp && cp <= 0xF8FF || cp == 0xFEFF)
+				return false;
+			if (cp == 0xAD || cp == 0x34F || cp == 0xECC || cp == 0x1806 || 0x2060 <= cp && cp <= 0x2064 || cp == 0x3190 || cp == 0x3191 || 0xFE00 <= cp && cp <= 0xFE0F)
+				return true;
 			// LAMESPEC: they should strictly match with
 			// IsIgnorable() result, but sometimes it does not.
 			if (!IsIgnorable (cp))
@@ -311,6 +316,9 @@ namespace Mono.Globalization.Unicode
 			if (cp == 0)
 				return true;
 			if ((flag & 1) != 0) {
+				int over = CollationIgnorableOverrides.Lookup (cp);
+				if (over != 0)
+					return over > 0;
 				UnicodeCategory uc = Char.GetUnicodeCategory ((char) cp);
 				// This check eliminates some extraneous code areas
 				if (uc == UnicodeCategory.OtherNotAssigned)

@@ -229,6 +229,8 @@ namespace System.Globalization
 
 		internal int[] CalendarIds {
 			get {
+				if (this.waCalendars == null && !string.IsNullOrEmpty (sRealName))
+					this.waCalendars = CultureCalendars.Get (sRealName.ToLowerInvariant ());
 				if (this.waCalendars == null) {
 					// Need this specialization because GetJapaneseCalendarDTFI/GetTaiwanCalendarDTFI depend on
 					// optional calendars

@@ -174,7 +174,8 @@ ves_icall_System_Globalization_CalendarData_fill_calendar_data (MonoCalendarData
 
 	domain = mono_domain_get ();
 
-	s = mono_string_new_handle (domain, idx2string (ci->nativename), error);
+	/* The calendar name, not the culture name; the .NET Framework reports e.g. "Gregorian Calendar". */
+	s = mono_string_new_handle (domain, ci->native_calendar_names [0] != 0 ? dtidx2string (ci->native_calendar_names [0]) : idx2string (ci->nativename), error);
 	return_val_if_nok (error, FALSE);
 	MONO_HANDLE_SET (this_obj, NativeName, s);
 

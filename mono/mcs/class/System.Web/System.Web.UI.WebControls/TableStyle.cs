@@ -89,7 +89,7 @@ namespace System.Web.UI.WebControls {
 			}
 			set {
 				if (value < -1)
-					throw new ArgumentOutOfRangeException ("< -1");
+					throw new ArgumentOutOfRangeException ("value");
 				ViewState ["CellPadding"] = value;
 				SetBit ((int) TableStyles.CellPadding);
 			}
@@ -107,7 +107,7 @@ namespace System.Web.UI.WebControls {
 			}
 			set {
 				if (value < -1)
-					throw new ArgumentOutOfRangeException ("< -1");
+					throw new ArgumentOutOfRangeException ("value");
 				ViewState ["CellSpacing"] = value;
 				SetBit ((int) TableStyles.CellSpacing);
 			}

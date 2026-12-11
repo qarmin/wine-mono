@@ -79,7 +79,7 @@ namespace System.Web.UI.WebControls {
 				if (value == null || value.Length < 2)
 					ViewState ["AccessKey"] = value;
 				else
-					throw new ArgumentException ("AccessKey can only be null, empty or a single character", "value");
+					throw new ArgumentOutOfRangeException ("value", "AccessKey too long, cannot be more than one character.");
 			}
 		}
 

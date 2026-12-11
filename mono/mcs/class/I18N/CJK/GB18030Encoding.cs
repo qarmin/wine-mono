@@ -69,7 +69,7 @@ namespace I18N.CJK
 		public override int GetMaxByteCount (int len)
 		{
 			// non-GB2312 characters in \u0080 - \uFFFF
-			return len * 4;
+			return (len + 1) * 4;
 		}
 
 		public override int GetMaxCharCount (int len)

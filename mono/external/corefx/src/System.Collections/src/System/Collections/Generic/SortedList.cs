@@ -172,7 +172,7 @@ namespace System.Collections.Generic
                     {
                         if (comparer.Compare(keys[i - 1], keys[i]) == 0)
                         {
-                            throw new ArgumentException(SR.Format(SR.Argument_AddingDuplicate, keys[i]));
+                            throw new ArgumentException("An entry with the same key already exists.");
                         }
                     }
                 }
@@ -189,7 +189,7 @@ namespace System.Collections.Generic
             if (key == null) throw new ArgumentNullException(nameof(key));
             int i = Array.BinarySearch<TKey>(keys, 0, _size, key, comparer);
             if (i >= 0)
-                throw new ArgumentException(SR.Format(SR.Argument_AddingDuplicate, key), nameof(key));
+                throw new ArgumentException("An entry with the same key already exists.");
             Insert(~i, key, value);
         }
 
@@ -557,7 +557,7 @@ namespace System.Collections.Generic
         private TValue GetByIndex(int index)
         {
             if (index < 0 || index >= _size)
-                throw new ArgumentOutOfRangeException(nameof(index), index, SR.ArgumentOutOfRange_Index);
+                throw new ArgumentOutOfRangeException(nameof(index), SR.ArgumentOutOfRange_Index);
             return values[index];
         }
 
@@ -585,7 +585,7 @@ namespace System.Collections.Generic
         private TKey GetKey(int index)
         {
             if (index < 0 || index >= _size)
-                throw new ArgumentOutOfRangeException(nameof(index), index, SR.ArgumentOutOfRange_Index);
+                throw new ArgumentOutOfRangeException(nameof(index), SR.ArgumentOutOfRange_Index);
             return keys[index];
         }
 
@@ -709,7 +709,7 @@ namespace System.Collections.Generic
         public void RemoveAt(int index)
         {
             if (index < 0 || index >= _size)
-                throw new ArgumentOutOfRangeException(nameof(index), index, SR.ArgumentOutOfRange_Index);
+                throw new ArgumentOutOfRangeException(nameof(index), SR.ArgumentOutOfRange_Index);
             _size--;
             if (index < _size)
             {

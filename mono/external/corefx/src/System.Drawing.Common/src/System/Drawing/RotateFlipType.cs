@@ -9,6 +9,7 @@ namespace System.Drawing
     /// </summary>
     public enum RotateFlipType
     {
+        Rotate180FlipXY = RotateNoneFlipNone, // FW declares the aliased names in this order, which decides what ToString() prints
         RotateNoneFlipNone = 0,
         Rotate90FlipNone = 1,
         Rotate180FlipNone = 2,
@@ -23,7 +24,6 @@ namespace System.Drawing
         Rotate270FlipY = Rotate90FlipX,
         RotateNoneFlipXY = Rotate180FlipNone,
         Rotate90FlipXY = Rotate270FlipNone,
-        Rotate180FlipXY = RotateNoneFlipNone,
         Rotate270FlipXY = Rotate90FlipNone
     }
 }

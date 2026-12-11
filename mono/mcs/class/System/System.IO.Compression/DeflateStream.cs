@@ -69,10 +69,20 @@ namespace System.IO.Compression
 		internal DeflateStream (Stream compressedStream, CompressionMode mode, bool leaveOpen, bool gzip)
 		{
 			if (compressedStream == null)
-				throw new ArgumentNullException ("compressedStream");
+				throw new ArgumentNullException ("stream");
 
-			if (mode != CompressionMode.Compress && mode != CompressionMode.Decompress)
-				throw new ArgumentException ("mode");
+			switch (mode) {
+			case CompressionMode.Decompress:
+				if (!compressedStream.CanRead)
+					throw new ArgumentException ("The base stream is not readable.", "stream");
+				break;
+			case CompressionMode.Compress:
+				if (!compressedStream.CanWrite)
+					throw new ArgumentException ("The base stream is not writeable.", "stream");
+				break;
+			default:
+				throw new ArgumentException ("Enum value was out of legal range.", "mode");
+			}
 
 			this.base_stream = compressedStream;
 
@@ -100,8 +110,15 @@ namespace System.IO.Compression
 		}
 
 		internal DeflateStream (Stream stream, CompressionLevel compressionLevel, bool leaveOpen, bool gzip)
-			: this (stream, CompressionMode.Compress, leaveOpen, gzip)
+			: this (stream, CheckLevel (compressionLevel), leaveOpen, gzip)
 		{
+		}
+
+		static CompressionMode CheckLevel (CompressionLevel compressionLevel)
+		{
+			if (compressionLevel < CompressionLevel.Optimal || compressionLevel > CompressionLevel.NoCompression)
+				throw new ArgumentOutOfRangeException ("compressionLevel");
+			return CompressionMode.Compress;
 		}		
 
 		~DeflateStream () => Dispose (false);
@@ -507,8 +524,7 @@ namespace System.IO.Compression
 				error = "Internal error";
 				break;
 			case -3: // Z_DATA_ERROR
-				error = "Corrupted data";
-				break;
+				throw new InvalidDataException ("Found invalid data while decoding.");
 			case -4: // Z_MEM_ERROR
 				error = "Not enough memory";
 				break;

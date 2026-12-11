@@ -79,7 +79,7 @@ namespace System.Web.UI.WebControls {
 		[EditorBrowsable (EditorBrowsableState.Never)]
 		public override void Focus ()
 		{
-			throw new NotSupportedException ();
+			throw new NotSupportedException ("Control of type \'" + GetType ().Name + "\' does not support the Focus operation.");
 		}
 
 		protected override ControlCollection CreateControlCollection ()

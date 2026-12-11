@@ -2,6 +2,12 @@ Wine Mono is a package containing Framework Mono and other projects, intended as
 
 ---
 
+### THIS FORK: differences from the .NET Framework 4.8
+
+This fork looks for behavioural differences between Mono (as shipped in Wine Mono) and the real .NET Framework 4.8 and fixes them. Everything is tested on a Windows VM, never under Wine: the same programs run on the native CLR and on the Mono runtime built from this tree, and the results are compared automatically. See [tools/difftest/README.md](tools/difftest/README.md) for the harness (`setup.sh`, `run.sh`, `apps.sh` for third-party applications, generated tests and fuzzers) and [CLAUDE.md](CLAUDE.md) for the testing policy. Known open problems are in [TODO.md](TODO.md). Because of the fixes, the vendored directories under `mono/`, `winforms/` etc. are no longer unmodified upstream snapshots; the changes are in the commits after the vendoring commit.
+
+---
+
 ### SOURCE CODE
 
 To obtain the source code, clone it from gitlab:

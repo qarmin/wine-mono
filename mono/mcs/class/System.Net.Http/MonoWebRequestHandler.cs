@@ -496,10 +496,12 @@ namespace System.Net.Http
 					wresponse = (HttpWebResponse)await wrequest.GetResponseAsync ().ConfigureAwait (false);
 				}
 			} catch (WebException we) {
+				if (we.Status == WebExceptionStatus.Timeout)
+					throw new TaskCanceledException ("A task was canceled.", we);
 				if (we.Status != WebExceptionStatus.RequestCanceled)
-					throw new HttpRequestException ("An error occurred while sending the request", we);
+					throw new HttpRequestException ("An error occurred while sending the request.", we);
 			} catch (System.IO.IOException ex) {
-				throw new HttpRequestException ("An error occurred while sending the request", ex);
+				throw new HttpRequestException ("An error occurred while sending the request.", ex);
 			}
 
 			if (cancellationToken.IsCancellationRequested) {

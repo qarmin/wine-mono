@@ -69,9 +69,12 @@ namespace System.Reflection {
 			return info;
 		}
 
+		[MethodImplAttribute(MethodImplOptions.InternalCall)]
+		static extern Type get_declaring_type (IntPtr handle);
+
 		internal static Type GetDeclaringType (IntPtr handle)
 		{
-			return GetMethodInfo (handle).parent;
+			return get_declaring_type (handle);
 		}
 
 		internal static Type GetReturnType (IntPtr handle)

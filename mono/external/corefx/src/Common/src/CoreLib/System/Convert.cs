@@ -2810,6 +2810,25 @@ namespace System
             }
         }
 
+        // .NET Framework distinguishes a bad character from a bad length; the decoder here only reports failure, so classify it the same way.
+        private static unsafe string Base64ErrorMessage(Char* ptr, Int32 length)
+        {
+            int n = 0;
+            for (int i = 0; i < length; i++)
+            {
+                char c = ptr[i];
+                if ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '+' || c == '/') { n = (n + 1) & 3; continue; }
+                if (c == ' ' || c == '\n' || c == '\r' || c == '\t') continue;
+                if (c != '=') return SR.Format_BadBase64Char;
+                if (i == length - 1) return n == 3 ? SR.Format_BadBase64Char : SR.Format_BadBase64CharArrayLength;
+                int j = i + 1;
+                while (j < length - 1 && (ptr[j] == ' ' || ptr[j] == '\n' || ptr[j] == '\r' || ptr[j] == '\t')) j++;
+                if (j == length - 1 && ptr[j] == '=') return n == 2 ? SR.Format_BadBase64Char : SR.Format_BadBase64CharArrayLength;
+                return SR.Format_BadBase64Char;
+            }
+            return n != 0 ? SR.Format_BadBase64CharArrayLength : SR.Format_BadBase64Char;
+        }
+
         /// <summary>
         /// Convert Base64 encoding characters to bytes:
         ///  - Compute result length exactly by actually walking the input;
@@ -2848,7 +2867,7 @@ namespace System
 
             // Convert Base64 chars into bytes:
             if (!TryFromBase64Chars(new ReadOnlySpan<char>(inputPtr, inputLength), decodedBytes, out int _))
-                throw new FormatException(SR.Format_BadBase64Char);
+                throw new FormatException(Base64ErrorMessage(inputPtr, inputLength));
 
             // Note that the number of bytes written can differ from resultLength if the caller is modifying the array
             // as it is being converted. Silently ignore the failure.

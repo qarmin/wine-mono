@@ -689,7 +689,7 @@ namespace System.Threading {
 			if (object.ReferenceEquals (this, CurrentThread)) {
 				if ((ApartmentState)Internal.apartment_state == ApartmentState.Unknown)
 					throw new NotImplementedException ("Cannot set current thread Apartment State");
-				return false;
+				return (ApartmentState)Internal.apartment_state == state;
 			}
 
 			if ((ThreadState & ThreadState.Unstarted) == 0)

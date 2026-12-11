@@ -2185,7 +2185,7 @@ mono_handle_exception_internal (MonoContext *ctx, MonoObject *obj, gboolean resu
 	g_assert (ctx != NULL);
 	if (!obj) {
 		MonoException *ex = mono_get_exception_null_reference ();
-		MonoString *msg = mono_string_new_checked (domain, "Object reference not set to an instance of an object", error);
+		MonoString *msg = mono_string_new_checked (domain, "Object reference not set to an instance of an object.", error);
 		mono_error_assert_ok (error);
 		MONO_OBJECT_SETREF_INTERNAL (ex, message, msg);
 		obj = (MonoObject *)ex;
@@ -2258,6 +2258,8 @@ mono_handle_exception_internal (MonoContext *ctx, MonoObject *obj, gboolean resu
 			}
 			g_free (msg);
 		}
+		/* the details belong to this exception only, otherwise a later unbox failure would pick them up */
+		jit_tls->class_cast_from = NULL;
 	}
 
 	if (!call_filter)

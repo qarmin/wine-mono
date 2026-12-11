@@ -61,7 +61,7 @@ namespace System.Web.UI
 		[EditorBrowsable (EditorBrowsableState.Never)]
 		public override bool EnableTheming {
 			get { return false; }
-			set { throw new NotSupportedException (); }
+			set { throw new NotSupportedException (SR.GetString (SR.NoThemingSupport, GetType ().Name)); }
 		}
 		
 		[Browsable (false)]
@@ -69,7 +69,7 @@ namespace System.Web.UI
 		[EditorBrowsable (EditorBrowsableState.Never)]
 		public override string SkinID {
 			get { return string.Empty; }
-			set { throw new NotSupportedException (); }
+			set { throw new NotSupportedException (SR.GetString (SR.NoThemingSupport, GetType ().Name)); }
 		}
 		
 		[Browsable (false)]
@@ -77,6 +77,13 @@ namespace System.Web.UI
 		[EditorBrowsable (EditorBrowsableState.Never)]
 		public override bool Visible { 
 			get { return false; }
+			set { throw new NotSupportedException (SR.GetString (SR.ControlNonVisual, GetType ().Name)); }
+		}
+
+		[Browsable (false)]
+		[EditorBrowsable (EditorBrowsableState.Never)]
+		public override ClientIDMode ClientIDMode {
+			get { return base.ClientIDMode; }
 			set { throw new NotSupportedException (); }
 		}
 
@@ -101,7 +108,7 @@ namespace System.Web.UI
 		[EditorBrowsable (EditorBrowsableState.Never)]
 		public override void Focus ()
 		{
-			throw new NotSupportedException ();
+			throw new NotSupportedException (SR.GetString (SR.NoFocusSupport, GetType ().Name));
 		}
 		
 		event EventHandler System.Web.UI.IHierarchicalDataSource.DataSourceChanged {

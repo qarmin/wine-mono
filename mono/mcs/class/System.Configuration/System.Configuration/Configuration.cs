@@ -137,7 +137,7 @@ namespace System.Configuration {
 				if (streamName != null)
 					Load ();
 			} catch (XmlException ex) {
-				throw new ConfigurationErrorsException (ex.Message, ex, streamName, 0);
+				throw new ConfigurationErrorsException (ex.Message, ex, streamName, ex.LineNumber);
 			}
 		}
 		
@@ -287,6 +287,7 @@ namespace System.Configuration {
 			if (sec == null) {
 				DefaultSection ds = new DefaultSection ();
 				ds.SectionHandler = secObj as IConfigurationSectionHandler;
+				ds.SectionInformation.SetName (config.Name);
 				sec = ds;
 			}
 			sec.Configuration = this;
@@ -320,7 +321,10 @@ namespace System.Configuration {
 		internal ConfigurationSectionGroup GetSectionGroupInstance (SectionGroupInfo group)
 		{
 			ConfigurationSectionGroup gr = group.CreateInstance () as ConfigurationSectionGroup;
-			if (gr != null) gr.Initialize (this, group);
+			if (gr != null) {
+				gr.Initialize (this, group);
+				gr.SetName (group.Name);
+			}
 			return gr;
 		}
 		

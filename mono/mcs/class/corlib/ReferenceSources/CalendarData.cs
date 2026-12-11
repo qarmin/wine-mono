@@ -66,14 +66,32 @@ namespace System.Globalization
 
 		public static int nativeGetTwoDigitYearMax (int calID)
 		{
-			// -1 mean OS does not override default BCL max year
+			// -1 mean OS does not override default BCL max year; Windows 10 reports these (2049 instead of the BCL default 2029)
+			switch (calID) {
+			case 1: case 2: case 9: case 10: case 11: case 12:
+				return 2049;
+			case 5:
+				return 4382;
+			case 7:
+				return 2592;
+			case 8:
+				return 5810;
+			case 22:
+				return 1429;
+			}
 			return -1;
 		}
 
 		static bool nativeGetCalendarData (CalendarData data, string localeName, int calendarId)
 		{
 			// TODO: Convert calendar-id to mono runtime calendar-id when it's used
-			if (data.fill_calendar_data (localeName.ToLowerInvariant (), calendarId)) {
+			string lower = localeName.ToLowerInvariant ();
+			if (data.fill_calendar_data (lower, calendarId)) {
+				string era, abbreviatedEra;
+				if ((CalendarId)calendarId == CalendarId.GREGORIAN && CultureEras.TryGet (lower, out era, out abbreviatedEra)) {
+					data.saEraNames = new[] { era };
+					data.saAbbrevEraNames = new[] { abbreviatedEra };
+				}
 				if ((CalendarId)calendarId == CalendarId.HEBREW) {
 					// HACK: Generate leap month names because the native code does not do it
 					// and tests would fail to round-trip dates on leap years.

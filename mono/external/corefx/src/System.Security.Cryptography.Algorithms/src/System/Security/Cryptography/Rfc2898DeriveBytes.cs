@@ -34,12 +34,14 @@ namespace System.Security.Cryptography
 
         public Rfc2898DeriveBytes(byte[] password, byte[] salt, int iterations, HashAlgorithmName hashAlgorithm)
         {
+            if (string.IsNullOrEmpty(hashAlgorithm.Name))
+                throw new ArgumentException(SR.Cryptography_HashAlgorithmNameNullOrEmpty, nameof(hashAlgorithm));
             if (salt == null)
-                throw new ArgumentNullException(nameof(salt));
+                throw new ArgumentNullException("value");
             if (salt.Length < MinimumSaltSize)
-                throw new ArgumentException(SR.Cryptography_PasswordDerivedBytes_FewBytesSalt, nameof(salt));
+                throw new ArgumentException(SR.Cryptography_PasswordDerivedBytes_FewBytesSalt);
             if (iterations <= 0)
-                throw new ArgumentOutOfRangeException(nameof(iterations), SR.ArgumentOutOfRange_NeedPosNum);
+                throw new ArgumentOutOfRangeException("value", SR.ArgumentOutOfRange_NeedPosNum);
             if (password == null)
                 throw new NullReferenceException();  // This "should" be ArgumentNullException but for compat, we throw NullReferenceException.
 
@@ -83,10 +85,12 @@ namespace System.Security.Cryptography
         {
             if (saltSize < 0)
                 throw new ArgumentOutOfRangeException(nameof(saltSize), SR.ArgumentOutOfRange_NeedNonNegNum);
+            if (string.IsNullOrEmpty(hashAlgorithm.Name))
+                throw new ArgumentException(SR.Cryptography_HashAlgorithmNameNullOrEmpty, nameof(hashAlgorithm));
             if (saltSize < MinimumSaltSize)
-                throw new ArgumentException(SR.Cryptography_PasswordDerivedBytes_FewBytesSalt, nameof(saltSize));
+                throw new ArgumentException(SR.Cryptography_PasswordDerivedBytes_FewBytesSalt);
             if (iterations <= 0)
-                throw new ArgumentOutOfRangeException(nameof(iterations), SR.ArgumentOutOfRange_NeedPosNum);
+                throw new ArgumentOutOfRangeException("value", SR.ArgumentOutOfRange_NeedPosNum);
 
             _salt = Helpers.GenerateRandom(saltSize);
             _iterations = (uint)iterations;

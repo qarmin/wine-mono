@@ -2257,6 +2257,11 @@ namespace System {
                         // There is no Authority component, save the Path index
                         // 
                         m_Flags |= ((Flags)idx | Flags.UnknownHostType);
+#if MONO
+                        // Keep only the scheme in m_String when the path is rebuilt from the unicode string, otherwise it gets appended twice
+                        if (m_iriParsing && (m_Flags & Flags.HasUnicode) != 0)
+                            PrivateParseMinimalIri(m_String.Substring(0, idx), idx);
+#endif
                         return ParsingError.None;
                     }
                 }
@@ -2267,6 +2272,11 @@ namespace System {
                     // There is no Authority component, save the Path index
                     // 
                     m_Flags |= ((Flags)idx | Flags.UnknownHostType);
+#if MONO
+                    // Keep only the scheme in m_String when the path is rebuilt from the unicode string, otherwise it gets appended twice
+                    if (m_iriParsing && (m_Flags & Flags.HasUnicode) != 0)
+                        PrivateParseMinimalIri(m_String.Substring(0, idx), idx);
+#endif
                     return ParsingError.None;
                 }
 

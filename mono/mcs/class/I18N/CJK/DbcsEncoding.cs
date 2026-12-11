@@ -98,7 +98,7 @@ namespace I18N.CJK
 		{
 			if (charCount < 0)
 				throw new ArgumentOutOfRangeException("charCount", Strings.GetString("ArgRange_NonNegative"));
-			return charCount * 2;
+			return (charCount + 1) * 2;
 		}
 		
 		// Get the maximum number of characters needed to decode a

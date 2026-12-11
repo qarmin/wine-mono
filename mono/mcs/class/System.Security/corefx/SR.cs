@@ -3,8 +3,8 @@
 //
 namespace System.Security.Cryptography.Translation {
 	partial class SR {
-		public const string Cryptography_DataProtector_InvalidAppNameOrPurpose = "Invalid application name and/or purpose";
-		public const string Cryptography_DataProtector_InvalidPurpose = "Invalid data protection purpose";
+		public const string Cryptography_DataProtector_InvalidAppNameOrPurpose = "Application names and purposes must contain at least one character which is not white space.";
+		public const string Cryptography_DataProtector_InvalidPurpose = "The purpose of the protected blob does not match the expected purpose value of this data protector instance.";
 		public const string ArgumentOutOfRange_Index = "Index was out of range.  Must be non-negative and less than the size of the collection.";
 		public const string Arg_EmptyOrNullString = "String cannot be empty or null.";
 		public const string Cryptography_Partial_Chain = "A certificate chain could not be built to a trusted root authority.";
@@ -20,8 +20,8 @@ namespace System.Security.Cryptography.Translation {
 		public const string Cryptography_Xml_InvalidEncryptionProperty = "Malformed encryption property element.";
 		public const string Cryptography_Xml_InvalidKeySize = "The key size should be a non negative integer.";
 		public const string Cryptography_Xml_InvalidReference = "Malformed reference element.";
-		public const string Cryptography_Xml_InvalidSignatureLength = "The length of the signature with a MAC should be less than the hash output length.";
-		public const string Cryptography_Xml_InvalidSignatureLength2 = "The length in bits of the signature with a MAC should be a multiple of 8.";
+		public const string Cryptography_Xml_InvalidSignatureLength = "The length of the signature with a MAC should be less than the hash output length.  ";
+		public const string Cryptography_Xml_InvalidSignatureLength2 = "The length in bits of the signature with a MAC should be a multiple of 8.  ";
 		public const string Cryptography_Xml_InvalidX509IssuerSerialNumber = "X509 issuer serial number is invalid.";
 		public const string Cryptography_Xml_KeyInfoRequired = "A KeyInfo element is required to check the signature.";
 		public const string Cryptography_Xml_KW_BadKeySize = "The length of the encrypted data in Key Wrap is either 32, 40 or 48 bytes.";
@@ -39,8 +39,8 @@ namespace System.Security.Cryptography.Translation {
 		public const string Cryptography_Xml_SignatureMethodRequired = "A signature method is required.";
 		public const string Cryptography_Xml_SignatureValueRequired = "Signature requires a SignatureValue.";
 		public const string Cryptography_Xml_SignedInfoRequired = "Signature requires a SignedInfo.";
-		public const string Cryptography_Xml_TransformIncorrectInputType = "The input type was invalid for this transform.";
-		public const string Cryptography_Xml_IncorrectObjectType = "Type of input object is invalid.";
+		public const string Cryptography_Xml_TransformIncorrectInputType = "The input type was invalid for this transform. ";
+		public const string Cryptography_Xml_IncorrectObjectType = "Type of input object is invalid. ";
 		public const string Cryptography_Xml_UnknownTransform = "Unknown transform has been encountered.";
 		public const string Cryptography_Xml_UriNotResolved = "Unable to resolve Uri {0}.";
 		public const string Cryptography_Xml_UriNotSupported = " The specified Uri is not supported.";

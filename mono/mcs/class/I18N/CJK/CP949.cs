@@ -32,7 +32,7 @@ namespace I18N.CJK
         // Get the human-readable name for this encoding.
         public override String EncodingName
         {
-            get { return "Korean (UHC)"; }
+            get { return "Korean"; }
         }
 
         // Get the mail agent header name for this encoding.

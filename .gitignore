@@ -31,3 +31,37 @@
 /usr/
 /wine-build.zip
 /tmp/
+
+# build outputs inside the vendored sources
+/FNA/abi/
+/monoDX/**/*.dll
+/monoDX/FixupConstructors/FixupConstructors.exe
+/winforms/**/.built
+/winforms/**/*.dll
+/winforms/**/*.resources
+/winforms/**/*.flags
+/winforms/**/SR.resources.cs
+/winforms-datavisualization/**/.built
+/winforms-datavisualization/**/*.dll
+/winforms-datavisualization/**/*.resources
+/winforms-datavisualization/**/*.flags
+/winforms-datavisualization/**/SR.resources.cs
+/wpf/**/.built
+/wpf/**/*.dll
+/wpf/**/*.resources
+/wpf/**/*.flags
+/wpf/**/*.generated.cs
+/wpf/xaml2cs/xaml2cs.exe
+/wpf/src/Microsoft.DotNet.Wpf/src/PresentationFramework/ColumnDefinition.cs
+/wpf/src/Microsoft.DotNet.Wpf/src/PresentationFramework/RowDefinition.cs
+/wpf/src/Microsoft.DotNet.Wpf/src/WindowsBase/PackageXmlStringTable.cs
+/monoDX/**/.built
+
+# crash dumps, scratch and editor files
+core.[0-9]*
+/core
+*.dmp
+__pycache__/
+*.pyc
+.idea/
+.vscode/

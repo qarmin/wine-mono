@@ -5,12 +5,12 @@
 partial class SR
 {
 	public const string Arg_NonZeroLowerBound = "The lower bound of target array must be zero.";
-	public const string Arg_WrongType = "The value '{0}' is not of type '{1}' and cannot be used in this generic collection.";
+	public const string Arg_WrongType = "The value \"{0}\" is not of type \"{1}\" and cannot be used in this generic collection.";
 	public const string Arg_ArrayPlusOffTooSmall = "Destination array is not long enough to copy all the items in the collection. Check array index and length.";
 	public const string ArgumentOutOfRange_NeedNonNegNum = "Non-negative number required.";
 	public const string ArgumentOutOfRange_SmallCapacity = "capacity was less than the current size.";
 	public const string Argument_InvalidOffLen = "Offset and length were out of bounds for the array or count is greater than the number of elements from index to the end of the source collection.";
-	public const string Argument_AddingDuplicate = "An item with the same key has already been added. Key: {0}";
+	public const string Argument_AddingDuplicate = "An item with the same key has already been added.";
 	public const string InvalidOperation_ConcurrentOperationsNotSupported = "Operations that change non-concurrent collections must have exclusive access. A concurrent update was performed on this collection and corrupted its state. The collection's state is no longer correct.";
 	public const string InvalidOperation_EmptyQueue = "Queue empty.";
 	public const string InvalidOperation_EnumOpCantHappen = "Enumeration has either not started or has already finished.";
@@ -28,7 +28,7 @@ partial class SR
 	public const string Arg_RankMultiDimNotSupported = "Only single dimensional arrays are supported for the requested action.";
 	public const string Argument_ArrayTooLarge = "The input array length must not exceed Int32.MaxValue / {0}. Otherwise BitArray.Length would exceed Int32.MaxValue.";
 	public const string Argument_InvalidArrayType = "Target array type is not compatible with the type of items in the collection.";
-	public const string ArgumentOutOfRange_BiggerThanCollection = "Must be less than or equal to the size of the collection.";
+	public const string ArgumentOutOfRange_BiggerThanCollection = "Larger than collection size.";
 	public const string ArgumentOutOfRange_Index = "Index was out of range. Must be non-negative and less than the size of the collection.";
 	public const string ExternalLinkedListNode = "The LinkedList node does not belong to current LinkedList.";
 	public const string LinkedListEmpty = "The LinkedList is empty.";
@@ -37,9 +37,9 @@ partial class SR
 	public const string SortedSet_LowerValueGreaterThanUpperValue = "Must be less than or equal to upperValue.";
 	public const string Serialization_InvalidOnDeser = "OnDeserialization method was called while the object was not being deserialized.";
 	public const string Serialization_MismatchedCount = "The serialized Count information doesn't match the number of items.";
-	public const string Serialization_MissingKeys = "The keys for this dictionary are missing.";
+	public const string Serialization_MissingKeys = "The Keys for this Hashtable are missing.";
 	public const string Serialization_MissingValues = "The values for this dictionary are missing.";
-	public const string Arg_KeyNotFoundWithKey = "The given key '{0}' was not present in the dictionary.";
+	public const string Arg_KeyNotFoundWithKey = "The given key was not present in the dictionary.";
 	public const string BlockingCollection_Add_ConcurrentCompleteAdd = "CompleteAdding may not be used concurrently with additions to the collection.";
 	public const string BlockingCollection_Add_Failed = "The underlying collection didn't accept the item.";
 	public const string BlockingCollection_CantAddAnyWhenCompleted = "At least one of the specified collections is marked as complete with regards to additions.";
@@ -95,12 +95,12 @@ partial class SR
 	public const string TextParseFailedFormat = "Text \"{0}\" cannot be parsed. The expected text format is \"{1}\".";
 	public const string PropertyValueInvalidEntry = "IDictionary parameter contains at least one entry that is not valid. Ensure all values are consistent with the object's properties.";
 	public const string ArgumentException_BufferNotFromPool = "The buffer is not associated with this pool and may not be returned to it.";
-	public const string Arg_FileIsDirectory_Name = "The target file '{0}' is a directory, not a file.";
+	public const string Arg_FileIsDirectory_Name = "The target file \"{0}\" is a directory, not a file.";
 	public const string Arg_HandleNotAsync = "Handle does not support asynchronous operations. The parameters to the FileStream constructor may need to be changed to indicate that the handle was opened synchronously (that is, it was not opened for overlapped I/O).";
 	public const string Arg_HandleNotSync = "Handle does not support synchronous operations. The parameters to the FileStream constructor may need to be changed to indicate that the handle was opened asynchronously (that is, it was opened explicitly for overlapped I/O).";
 	public const string Arg_InvalidFileAttrs = "Invalid File or Directory attributes value.";
 	public const string Arg_InvalidHandle = "Invalid handle.";
-	public const string Arg_InvalidSearchPattern = "Search pattern cannot contain '..' to move up directories and can be contained only internally in file/directory names, as in 'a..b'.";
+	public const string Arg_InvalidSearchPattern = "Search pattern cannot contain \"..\" to move up directories and can be contained only internally in file/directory names, as in \"a..b\".";
 	public const string Arg_Path2IsRooted = "Second path fragment must not be a drive or UNC name.";
 	public const string Arg_PathIsVolume = "Path must not be a drive.";
 	public const string ArgumentNull_FileName = "File name cannot be null.";
@@ -113,7 +113,7 @@ partial class SR
 	public const string Argument_FileNotResized = "The stream's length cannot be changed.";
 	public const string Argument_InvalidAppendMode = "Append access can be requested only in write-only mode.";
 	public const string Argument_InvalidFileModeAndAccessCombo = "Combining FileMode: {0} with FileAccess: {1} is invalid.";
-	public const string Argument_InvalidPathChars = "Illegal characters in path '{0}'.";
+	public const string Argument_InvalidPathChars = "Illegal characters in path.";
 	public const string Argument_InvalidSeekOrigin = "Invalid seek origin.";
 	public const string Argument_InvalidSubPath = "The directory specified, '{0}', is not a subdirectory of '{1}'.";
 	public const string Argument_PathEmpty = "Path cannot be the empty string or all whitespace.";
@@ -130,7 +130,7 @@ partial class SR
 	public const string IO_FileTooLongOrHandleNotSync = "IO operation will not work. Most likely the file will become too long or the handle was not opened to support synchronous IO operations.";
 	public const string IO_PathNotFound_NoPathName = "Could not find a part of the path.";
 	public const string IO_PathNotFound_Path = "Could not find a part of the path '{0}'.";
-	public const string IO_PathTooLong = "The specified file name or path is too long, or a component of the specified path is too long.";
+	public const string IO_PathTooLong = "The specified path, file name, or both are too long. The fully qualified file name must be less than 260 characters, and the directory name must be less than 248 characters.";
 	public const string IO_SeekAppendOverwrite = "Unable seek backward to overwrite data that previously existed in a file opened in Append mode.";
 	public const string IO_SetLengthAppendTruncate = "Unable to truncate data that previously existed in a file opened in Append mode.";
 	public const string IO_SharingViolation_File = "The process cannot access the file '{0}' because it is being used by another process.";
@@ -449,7 +449,7 @@ partial class SR
 	public const string ArgumentOutOfRange_GenericPositive = "Value must be positive.";
 	public const string ArgumentOutOfRange_MustBePositive = "'{0}' must be greater than zero.";
 	public const string InvalidOperation_ComputerName = "Computer name could not be obtained.";
-	public const string InvalidOperation_GetVersion = "OSVersion's call to GetVersionEx failed";
+	public const string InvalidOperation_GetVersion = "OSVersion's call to GetVersionEx failed.";
 	public const string PersistedFiles_NoHomeDirectory = "The home directory of the current user could not be determined.";
 	public const string Argument_BadResourceScopeTypeBits = "Unknown value for the ResourceScope: {0}  Too many resource type bits may be set.";
 	public const string Argument_BadResourceScopeVisibilityBits = "Unknown value for the ResourceScope: {0}  Too many resource visibility bits may be set.";
@@ -564,7 +564,7 @@ partial class SR
 	public const string Cryptography_CryptoStream_FlushFinalBlockTwice = "FlushFinalBlock() method was called twice on a CryptoStream. It can only be called once.";
 	public const string Cryptography_DefaultAlgorithm_NotSupported = "This platform does not allow the automatic selection of an algorithm.";
 	public const string Cryptography_HashNotYetFinalized = "Hash must be finalized before the hash value is retrieved.";
-	public const string Cryptography_InvalidFeedbackSize = "Specified feedback size is not valid for this algorithm.";
+	public const string Cryptography_InvalidFeedbackSize = "Specified feedback size is invalid.";
 	public const string Cryptography_InvalidBlockSize = "Specified block size is not valid for this algorithm.";
 	public const string Cryptography_InvalidCipherMode = "Specified cipher mode is not valid for this algorithm.";
 	public const string Cryptography_InvalidIVSize = "Specified initialization vector (IV) does not match the block size for this algorithm.";
@@ -776,7 +776,7 @@ partial class SR
 	public const string Arg_InvalidCastException = "Specified cast is not valid.";
 	public const string Arg_InvalidHexStyle = "With the AllowHexSpecifier bit set in the enum bit field, the only other valid bits that can be combined into the enum value must be a subset of those in HexNumber.";
 	public const string Arg_InvalidOperationException = "Operation is not valid due to the current state of the object.";
-	public const string Arg_OleAutDateInvalid = " Not a legal OleAut date.";
+	public const string Arg_OleAutDateInvalid = "Not a legal OleAut date.";
 	public const string Arg_OleAutDateScale = "OleAut date did not convert to a DateTime correctly.";
 	public const string Arg_InvalidRuntimeTypeHandle = "Invalid RuntimeTypeHandle.";
 	public const string Arg_IOException = "I/O error occurred.";
@@ -815,7 +815,7 @@ partial class SR
 	public const string Arg_Need2DArray = "Array was not a two-dimensional array.";
 	public const string Arg_Need3DArray = "Array was not a three-dimensional array.";
 	public const string Arg_NegativeArgCount = "Argument count must not be negative.";
-	public const string Arg_NotFiniteNumberException = "Arg_NotFiniteNumberException = Number encountered was not a finite quantity.";
+	public const string Arg_NotFiniteNumberException = "Number encountered was not a finite quantity.";
 	public const string Arg_NotGenericParameter = "Method may only be called on a Type for which Type.IsGenericParameter is true.";
 	public const string Arg_NotImplementedException = "The method or operation is not implemented.";
 	public const string Arg_NotSupportedException = "Specified method is not supported.";
@@ -827,7 +827,7 @@ partial class SR
 	public const string Arg_PlatformNotSupported = "Operation is not supported on this platform.";
 	public const string Arg_ParamName_Name = "Parameter name: {0}";
 	public const string Arg_PathEmpty = "The path is empty.";
-	public const string Arg_PathIllegalUNC_Path = "The UNC path '{0}' should be of the form \\\\\\\\server\\\\share.";
+	public const string Arg_PathIllegalUNC_Path = "The UNC path '{0}' should be of the form \\\\server\\share.";
 	public const string Arg_RankException = "Attempted to operate on an array with the incorrect number of dimensions.";
 	public const string Arg_RankIndices = "Indices length does not match the array rank.";
 	public const string Arg_RanksAndBounds = "Number of lengths and lowerBounds must match.";
@@ -885,7 +885,7 @@ partial class SR
 	public const string Argument_InvalidCharSequence = "Invalid Unicode code point found at index {0}.";
 	public const string Argument_InvalidCharSequenceNoIndex = "String contains invalid Unicode code points.";
 	public const string Argument_InvalidCodePageBytesIndex = "Unable to translate bytes {0} at index {1} from specified code page to Unicode.";
-	public const string Argument_InvalidCodePageConversionIndex = "Unable to translate Unicode character \\\\u{0:X4} at index {1} to specified code page.";
+	public const string Argument_InvalidCodePageConversionIndex = "Unable to translate Unicode character \\u{0:X4} at index {1} to specified code page.";
 	public const string Argument_InvalidCultureName = "Culture name '{0}' is not supported.";
 	public const string Argument_InvalidDateTimeKind = "Invalid DateTimeKind value.";
 	public const string Argument_InvalidDateTimeStyles = "An undefined DateTimeStyles value is being used.";
@@ -898,7 +898,7 @@ partial class SR
 	public const string Argument_InvalidNativeDigitCount = "The NativeDigits array must contain exactly ten members.";
 	public const string Argument_InvalidNativeDigitValue = "Each member of the NativeDigits array must be a single text element (one or more UTF16 code points) with a Unicode Nd (Number, Decimal Digit) property indicating it is a digit.";
 	public const string Argument_InvalidNeutralRegionName = "The region name {0} should not correspond to neutral culture; a specific culture name is required.";
-	public const string Argument_InvalidNormalizationForm = "Invalid normalization form.";
+	public const string Argument_InvalidNormalizationForm = "Invalid or unsupported normalization form.";
 	public const string Argument_InvalidREG_TZI_FORMAT = "The REG_TZI_FORMAT structure is corrupt.";
 	public const string Argument_InvalidResourceCultureName = "The given culture name '{0}' cannot be used to locate a resource file. Resource filenames must consist of only letters, numbers, hyphens or underscores.";
 	public const string Argument_InvalidSerializedString = "The specified serialized string '{0}' is not supported.";
@@ -921,7 +921,7 @@ partial class SR
 	public const string ArgumentOutOfRange_NeedValidId = "The ID parameter must be in the range {0} through {1}.";
 	public const string Argument_InvalidTypeName = "The name of the type is invalid.";
 	public const string Argument_PathFormatNotSupported_Path = "The format of the path '{0}' is not supported.";
-	public const string Argument_RecursiveFallback = "Recursive fallback not allowed for character \\\\u{0:X4}.";
+	public const string Argument_RecursiveFallback = "Recursive fallback not allowed for character \\u{0:X4}.";
 	public const string Argument_RecursiveFallbackBytes = "Recursive fallback not allowed for bytes {0}.";
 	public const string Argument_ResultCalendarRange = "The result is out of the supported range for this calendar. The result should be between {0} (Gregorian date) and {1} (Gregorian date), inclusive.";
 	public const string Argument_TimeSpanHasSeconds = "The TimeSpan parameter cannot be specified more precisely than whole minutes.";
@@ -933,7 +933,7 @@ partial class SR
 	public const string Argument_UTCOutOfRange = "The UTC time represented when the offset is applied must be between year 0 and 10,000.";
 	public const string ArgumentException_OtherNotArrayOfCorrectLength = "Object is not a array with the same number of elements as the array to compare it to.";
 	public const string ArgumentException_TupleIncorrectType = "Argument must be of type {0}.";
-	public const string ArgumentException_TupleLastArgumentNotATuple = "The last element of an eight element tuple must be a Tuple.";
+	public const string ArgumentException_TupleLastArgumentNotATuple = "The last element of an eight element Tuple must be a Tuple.";
 	public const string ArgumentException_ValueTupleIncorrectType = "Argument must be of type {0}.";
 	public const string ArgumentException_ValueTupleLastArgumentNotAValueTuple = "The last element of an eight element ValueTuple must be a ValueTuple.";
 	public const string ArgumentNull_ArrayElement = "At least one element in the specified array was null.";
@@ -1003,10 +1003,10 @@ partial class SR
 	public const string CollectionCorrupted = "A prior operation on this collection was interrupted by an exception. Collection's state is no longer trusted.";
 	public const string Exception_EndOfInnerExceptionStack = "--- End of inner exception stack trace ---";
 	public const string Exception_WasThrown = "Exception of type '{0}' was thrown.";
-	public const string Format_BadBase64Char = "The input is not a valid Base-64 string as it contains a non-base 64 character, more than two padding characters, or an illegal character among the padding characters.";
+	public const string Format_BadBase64Char = "The input is not a valid Base-64 string as it contains a non-base 64 character, more than two padding characters, or an illegal character among the padding characters. ";
 	public const string Format_BadBase64CharArrayLength = "Invalid length for a Base-64 char array or string.";
 	public const string Format_BadBoolean = "String was not recognized as a valid Boolean.";
-	public const string Format_BadFormatSpecifier = "Format specifier '{0}' was invalid.";
+	public const string Format_BadFormatSpecifier = "Format specifier was invalid.";
 	public const string Format_NoFormatSpecifier = "No format specifiers were provided.";
 	public const string Format_BadQuote = "Cannot find a matching quote character for the character '{0}'.";
 	public const string Format_EmptyInputString = "Input string was either empty or contained only whitespace.";
@@ -1021,7 +1021,7 @@ partial class SR
 	public const string Format_ExtraJunkAtEnd = "Additional non-parsable characters are at the end of the string.";
 	public const string Format_GuidUnrecognized = "Unrecognized Guid format.";
 	public const string Format_IndexOutOfRange = "Index (zero based) must be greater than or equal to zero and less than the size of the argument list.";
-	public const string Format_InvalidGuidFormatSpecification = "Format String can be only 'D', 'd', 'N', 'n', 'P', 'p', 'B', 'b', 'X' or 'x'.";
+	public const string Format_InvalidGuidFormatSpecification = "Format String can be only \"D\", \"d\", \"N\", \"n\", \"P\", \"p\", \"B\", \"b\", \"X\" or \"x\".";
 	public const string Format_InvalidString = "Input string was not in a correct format.";
 	public const string Format_NeedSingleChar = "String must be exactly one character long.";
 	public const string Format_NoParsibleDigits = "Could not find any recognizable digits.";
@@ -1052,7 +1052,7 @@ partial class SR
 	public const string InvalidOperation_CannotRestoreUnsupressedFlow = "Cannot restore context flow when it is not suppressed.";
 	public const string InvalidOperation_CannotSupressFlowMultipleTimes = "Context flow is already suppressed.";
 	public const string InvalidOperation_CannotUseAFCMultiple = "AsyncFlowControl object can be used only once to call Undo().";
-	public const string InvalidOperation_AsyncFlowCtrlCtxMismatch = "AsyncFlowControl objects can be used to restore flow only on a Context that had its flow suppressed.";
+	public const string InvalidOperation_AsyncFlowCtrlCtxMismatch = "AsyncFlowControl objects can be used to restore flow only on the Context that had its flow suppressed.";
 	public const string InvalidOperation_AsyncIOInProgress = "The stream is currently in use by a previous operation on the stream.";
 	public const string InvalidProgram_Default = "Common Language Runtime detected an invalid program.";
 	public const string InvalidProgram_Specific = "Common Language Runtime detected an invalid program. The body of method '{0}' is invalid.";
@@ -1075,7 +1075,7 @@ partial class SR
 	public const string Lazy_ToString_ValueNotCreated = "Value is not created.";
 	public const string Lazy_Value_RecursiveCallsToValue = "ValueFactory attempted to access the Value property of this instance.";
 	public const string MissingConstructor_Name = "Constructor on type '{0}' not found.";
-	public const string MustUseCCRewrite = "An assembly (probably '{1}') must be rewritten using the code contracts binary rewriter (CCRewrite) because it is calling Contract.{0} and the CONTRACTS_FULL symbol is defined.  Remove any explicit definitions of the CONTRACTS_FULL symbol from your project and rebuild.  CCRewrite can be downloaded from http://go.microsoft.com/fwlink/?LinkID=169180. \\r\\nAfter the rewriter is installed, it can be enabled in Visual Studio from the project's Properties page on the Code Contracts pane.  Ensure that 'Perform Runtime Contract Checking' is enabled, which will define CONTRACTS_FULL.";
+	public const string MustUseCCRewrite = "An assembly (probably \"{1}\") must be rewritten using the code contracts binary rewriter (CCRewrite) because it is calling Contract.{0} and the CONTRACTS_FULL symbol is defined.  Remove any explicit definitions of the CONTRACTS_FULL symbol from your project and rebuild.  CCRewrite can be downloaded from http://go.microsoft.com/fwlink/?LinkID=169180. \\r\\nAfter the rewriter is installed, it can be enabled in Visual Studio from the project's Properties page on the Code Contracts pane.  Ensure that \"Perform Runtime Contract Checking\" is enabled, which will define CONTRACTS_FULL.";
 	public const string NotSupported_MaxWaitHandles = "The number of WaitHandles must be less than or equal to 64.";
 	public const string NotSupported_NoCodepageData = "No data is available for encoding {0}. For information on defining a custom encoding, see the documentation for the Encoding.RegisterProvider method.";
 	public const string NotSupported_StringComparison = "The string comparison type passed in is currently not supported.";
@@ -1101,7 +1101,7 @@ partial class SR
 	public const string SpinWait_SpinUntil_ArgumentNull = "The condition argument is null.";
 	public const string Serialization_CorruptField = "The value of the field '{0}' is invalid.  The serialized data is corrupt.";
 	public const string Serialization_InvalidData = "An error occurred while deserializing the object.  The serialized data is corrupt.";
-	public const string Serialization_InvalidEscapeSequence = "The serialized data contained an invalid escape sequence '\\\\{0}'.";
+	public const string Serialization_InvalidEscapeSequence = "The serialized data contained an invalid escape sequence '\\{0}'.";
 	public const string Serialization_InvalidType = "Only system-provided types can be passed to the GetUninitializedObject method. '{0}' is not a valid instance of a type.";
 	public const string SpinWait_SpinUntil_TimeoutWrong = "The timeout must represent a value between -1 and Int32.MaxValue, inclusive.";
 	public const string Threading_AbandonedMutexException = "The wait completed due to an abandoned mutex.";
@@ -1115,7 +1115,7 @@ partial class SR
 	public const string TypeInitialization_Type_NoTypeAvailable = "A type initializer threw an exception. To determine which type, inspect the InnerException's StackTrace property.";
 	public const string Verification_Exception = "Operation could destabilize the runtime.";
 	public const string Arg_EnumFormatUnderlyingTypeAndObjectMustBeSameType = "Enum underlying type and the object must be same type or object. Type passed in was '{0}'; the enum underlying type was '{1}'.";
-	public const string Format_InvalidEnumFormatSpecification = "Format String can be only 'G', 'g', 'X', 'x', 'F', 'f', 'D' or 'd'.";
+	public const string Format_InvalidEnumFormatSpecification = "Format String can be only \"G\", \"g\", \"X\", \"x\", \"F\", \"f\", \"D\" or \"d\".";
 	public const string Arg_MustBeEnumBaseTypeOrEnum = "The value passed in must be an enum base or an underlying type for an enum, such as an Int32.";
 	public const string Arg_EnumUnderlyingTypeAndObjectMustBeSameType = "Enum underlying type and the object must be same type or object must be a String. Type passed in was '{0}'; the enum underlying type was '{1}'.";
 	public const string Arg_MustBeType = "Type must be a type provided by the runtime.";
@@ -1152,15 +1152,15 @@ partial class SR
 	public const string InvalidCast_Empty = "Object cannot be cast to Empty.";
 	public const string Arg_UnknownTypeCode = "Unknown TypeCode value.";
 	public const string Format_BadDatePattern = "Could not determine the order of year, month, and date from '{0}'.";
-	public const string Format_BadDateTime = "String '{0}' was not recognized as a valid DateTime.";
-	public const string Format_BadDateTimeCalendar = "The DateTime represented by the string '{0}' is not supported in calendar '{1}'.";
-	public const string Format_BadDayOfWeek = "String '{0}' was not recognized as a valid DateTime because the day of week was incorrect.";
-	public const string Format_DateOutOfRange = "The DateTime represented by the string '{0}' is out of range.";
-	public const string Format_MissingIncompleteDate = "There must be at least a partial date with a year present in the input string '{0}'.";
-	public const string Format_OffsetOutOfRange = "The time zone offset of string '{0}' must be within plus or minus 14 hours.";
+	public const string Format_BadDateTime = "String was not recognized as a valid DateTime.";
+	public const string Format_BadDateTimeCalendar = "The DateTime represented by the string is not supported in calendar {0}.";
+	public const string Format_BadDayOfWeek = "String was not recognized as a valid DateTime because the day of week was incorrect.";
+	public const string Format_DateOutOfRange = "The DateTime represented by the string is out of range.";
+	public const string Format_MissingIncompleteDate = "There must be at least a partial date with a year present in the input.";
+	public const string Format_OffsetOutOfRange = "The time zone offset must be within plus or minus 14 hours.";
 	public const string Format_RepeatDateTimePattern = "DateTime pattern '{0}' appears more than once with different values.";
-	public const string Format_UnknownDateTimeWord = "The string '{0}' was not recognized as a valid DateTime. There is an unknown word starting at index '{1}'.";
-	public const string Format_UTCOutOfRange = "The UTC representation of the date '{0}' falls outside the year range 1-9999.";
+	public const string Format_UnknownDateTimeWord = "The string was not recognized as a valid DateTime. There is an unknown word starting at index {1}.";
+	public const string Format_UTCOutOfRange = "The UTC representation of the date falls outside the year range 1-9999.";
 	public const string RFLCT_Ambiguous = "Ambiguous match found.";
 	public const string AggregateException_ctor_DefaultMessage = "One or more errors occurred.";
 	public const string AggregateException_ctor_InnerExceptionNull = "An element of innerExceptions was null.";
@@ -1275,7 +1275,7 @@ partial class SR
 	public const string EE_MissingMethod = "Method not found: '{0}'.";
 	public const string EE_MissingField = "Field not found: '{0}'.";
 	public const string UnauthorizedAccess_RegistryKeyGeneric_Key = "Access to the registry key '{0}' is denied.";
-	public const string UnknownError_Num = "Unknown error '{0}'.";
+	public const string UnknownError_Num = "Unknown error \"{0}\".";
 	public const string Argument_NeedStructWithNoRefs = "The specified Type must be a struct containing no references.";
 	public const string ArgumentOutOfRange_AddressSpace = "The number of bytes cannot exceed the virtual address space on a 32 bit machine.";
 	public const string ArgumentOutOfRange_UIntPtrMax = "The length of the buffer must be less than the maximum UIntPtr value for your platform.";
@@ -1300,7 +1300,7 @@ partial class SR
 	public const string ObjectDisposed_ViewAccessorClosed = "Cannot access a closed accessor.";
 	public const string ArgumentOutOfRange_PositionLessThanCapacityRequired = "The position may not be greater or equal to the capacity of the accessor.";
 	public const string Arg_EndOfStreamException = "Attempted to read past the end of the stream.";
-	public const string Argument_InvalidHandle = "'handle' has been disposed or is an invalid handle.";
+	public const string Argument_InvalidHandle = "The handle is invalid.";
 	public const string Argument_AlreadyBoundOrSyncHandle = "'handle' has already been bound to the thread pool, or was not opened for asynchronous I/O.";
 	public const string Argument_PreAllocatedAlreadyAllocated = "'preAllocated' is already in use.";
 	public const string Argument_NativeOverlappedAlreadyFree = "'overlapped' has already been freed.";
@@ -1513,7 +1513,7 @@ partial class SR
 	public const string InvalidOperation_WrongAsyncResultOrEndWriteCalledMultiple = "Either the IAsyncResult object did not come from the corresponding async method on this type, or EndWrite was called multiple times with the same IAsyncResult.";
 	public const string ArgumentOutOfRange_Week_ISO = "The week parameter must be in the range 1 through 53.";
 	public const string net_uri_BadAuthority = "Invalid URI: The Authority/Host could not be parsed.";
-	public const string net_uri_BadAuthorityTerminator = "Invalid URI: The Authority/Host cannot end with a backslash character ('\\\\').";
+	public const string net_uri_BadAuthorityTerminator = "Invalid URI: The Authority/Host cannot end with a backslash character ('\\').";
 	public const string net_uri_BadFormat = "Invalid URI: The format of the URI could not be determined.";
 	public const string net_uri_NeedFreshParser = "The URI parser instance passed into 'uriParser' parameter is already registered with the scheme name '{0}'.";
 	public const string net_uri_AlreadyRegistered = "A URI scheme name '{0}' already has a registered custom parser.";
@@ -1526,7 +1526,7 @@ partial class SR
 	public const string net_uri_SchemeLimit = "Invalid URI: The Uri scheme is too long.";
 	public const string net_uri_EmptyUri = "Invalid URI: The URI is empty.";
 	public const string net_uri_InvalidUriKind = "The value '{0}' passed for the UriKind parameter is invalid.";
-	public const string net_uri_MustRootedPath = "Invalid URI: A Dos path must be rooted, for example, 'c:\\\\'.";
+	public const string net_uri_MustRootedPath = "Invalid URI: A Dos path must be rooted, for example, 'c:\\'.";
 	public const string net_uri_NotAbsolute = "This operation is not supported for a relative URI.";
 	public const string net_uri_PortOutOfRange = "A derived type '{0}' has reported an invalid value for the Uri port '{1}'.";
 	public const string net_uri_SizeLimit = "Invalid URI: The Uri string is too long.";
@@ -1577,7 +1577,7 @@ partial class SR
 	public const string Cryptography_PartialBlock = "The input data is not a complete block.";
 	public const string Cryptography_PasswordDerivedBytes_FewBytesSalt = "Salt is not at least eight bytes.";
 	public const string Cryptography_RC2_EKS40 = "EffectiveKeySize value must be at least 40 bits.";
-	public const string Cryptography_RC2_EKSKS = "KeySize value must be at least as large as the EffectiveKeySize value.";
+	public const string Cryptography_RC2_EKSKS = "EffectiveKeySize value must be at least as large as the KeySize value.";
 	public const string Cryptography_RC2_EKSKS2 = "EffectiveKeySize must be the same as KeySize in this implementation.";
 	public const string Cryptography_Rijndael_BlockSize = "BlockSize must be 128 in this implementation.";
 	public const string Cryptography_TransformBeyondEndOfBuffer = "Attempt to transform beyond end of buffer.";
@@ -1585,7 +1585,7 @@ partial class SR
 	public const string Cryptography_UnknownPaddingMode = "Unknown padding mode used.";
 	public const string Cryptography_UnexpectedTransformTruncation = "CNG provider unexpectedly terminated encryption or decryption prematurely.";
 	public const string Cryptography_UnsupportedPaddingMode = "The specified PaddingMode is not supported.";
-	public const string NotSupported_Method = "Method not supported.";
+	public const string NotSupported_Method = "Method is not supported.";
 	public const string Cryptography_AlgorithmTypesMustBeVisible = "Algorithms added to CryptoConfig must be accessable from outside their assembly.";
 	public const string Cryptography_AddNullOrEmptyName = "CryptoConfig cannot add a mapping for a null or empty name.";
 }

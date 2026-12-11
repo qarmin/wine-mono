@@ -6,7 +6,7 @@ partial class SR
 {
 	public const string Argument_AddAttribute = "An attribute cannot be added to content.";
 	public const string Argument_AddNode = "A node of type {0} cannot be added to content.";
-	public const string Argument_AddNonWhitespace = "Non-whitespace characters cannot be added to content.";
+	public const string Argument_AddNonWhitespace = "Non white space characters cannot be added to content.";
 	public const string Argument_ConvertToString = "The argument cannot be converted to a string.";
 	public const string Argument_InvalidExpandedName = "'{0}' is an invalid expanded name.";
 	public const string Argument_InvalidPIName = "'{0}' is an invalid name for a processing instruction.";

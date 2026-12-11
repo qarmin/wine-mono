@@ -87,7 +87,7 @@ namespace System.IO
 			switch (error) {
 			// FIXME: add more exception mappings here
 			case MonoIOError.ERROR_FILE_NOT_FOUND:
-				message = String.Format ("Could not find file \"{0}\"", path);
+				message = String.Format ("Could not find file '{0}'.", path);
 				return new FileNotFoundException (message, path);
 
 			case MonoIOError.ERROR_TOO_MANY_OPEN_FILES:
@@ -96,7 +96,7 @@ namespace System.IO
 				return new IOException ("Too many open files", unchecked((int)0x80070000) | (int)error);
 				
 			case MonoIOError.ERROR_PATH_NOT_FOUND:
-				message = String.Format ("Could not find a part of the path \"{0}\"", path);
+				message = String.Format ("Could not find a part of the path '{0}'.", path);
 				return new DirectoryNotFoundException (message);
 
 			case MonoIOError.ERROR_ACCESS_DENIED:

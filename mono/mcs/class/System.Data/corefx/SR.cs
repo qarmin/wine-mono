@@ -21,7 +21,7 @@ partial class SR
 	public const string ADP_EmptyString = "Expecting non-empty string for '{0}' parameter.";
 	public const string ADP_InvalidEnumerationValue = "The {0} enumeration value, {1}, is invalid.";
 	public const string ADP_InvalidKey = "Invalid keyword, contain one or more of 'no characters', 'control characters', 'leading or trailing whitespace' or 'leading semicolons'.";
-	public const string ADP_InvalidValue = "The value contains embedded nulls (\\\\u0000).";
+	public const string ADP_InvalidValue = "The value contains embedded nulls (\\u0000).";
 	public const string Xml_SimpleTypeNotSupported = "DataSet doesn't support 'union' or 'list' as simpleType.";
 	public const string Xml_MissingAttribute = "Invalid {0} syntax: missing required '{1}' attribute.";
 	public const string Xml_ValueOutOfRange = "Value '{1}' is invalid for attribute '{0}'.";
@@ -36,7 +36,7 @@ partial class SR
 	public const string Xml_InvalidSelector = "Invalid XPath selection inside selector node: {0}.";
 	public const string Xml_InvalidKey = "Invalid 'Key' node inside constraint named: {0}.";
 	public const string Xml_DuplicateConstraint = "The constraint name {0} is already used in the schema.";
-	public const string Xml_CannotConvert = " Cannot convert '{0}' to type '{1}'.";
+	public const string Xml_CannotConvert = "Cannot convert '{0}' to type '{1}'.";
 	public const string Xml_MissingRefer = "Missing '{0}' part in '{1}' constraint named '{2}'.";
 	public const string Xml_MismatchKeyLength = "Invalid Relation definition: different length keys.";
 	public const string Xml_CircularComplexType = "DataSet doesn't allow the circular reference in the ComplexType named '{0}'.";
@@ -261,7 +261,7 @@ partial class SR
 	public const string DataTable_NoName = "TableName is required when it is part of a DataSet.";
 	public const string DataTable_MultipleSimpleContentColumns = "DataTable already has a simple content column.";
 	public const string DataTable_MissingPrimaryKey = "Table doesn't have a primary key.";
-	public const string DataTable_InvalidSortString = " {0} isn't a valid Sort string entry.";
+	public const string DataTable_InvalidSortString = "{0} isn't a valid Sort string entry.";
 	public const string DataTable_CanNotSerializeDataTableHierarchy = "Cannot serialize the DataTable. A DataTable being used in one or more DataColumn expressions is not a descendant of current DataTable.";
 	public const string DataTable_CanNotRemoteDataTable = "This DataTable can only be remoted as part of DataSet. One or more Expression Columns has reference to other DataTable(s).";
 	public const string DataTable_CanNotSetRemotingFormat = "Cannot have different remoting format property value for DataSet and DataTable.";
@@ -291,7 +291,7 @@ partial class SR
 	public const string DataStorage_InvalidStorageType = "Invalid storage type: {0}.";
 	public const string DataStorage_ProblematicChars = "The DataSet Xml persistency does not support the value '{0}' as Char value, please use Byte storage instead.";
 	public const string DataStorage_SetInvalidDataType = "Type of value has a mismatch with column type";
-	public const string DataStorage_IComparableNotDefined = " Type '{0}' does not implement IComparable interface. Comparison cannot be done.";
+	public const string DataStorage_IComparableNotDefined = "Type '{0}' does not implement IComparable interface. Comparison cannot be done.";
 	public const string DataView_SetFailed = "Cannot set {0}.";
 	public const string DataView_SetDataSetFailed = "Cannot change DataSet on a DataViewManager that's already the default view for a DataSet.";
 	public const string DataView_SetRowStateFilter = "RowStateFilter cannot show ModifiedOriginals and ModifiedCurrents at the same time.";
@@ -316,7 +316,7 @@ partial class SR
 	public const string Range_Argument = "Min ({0}) must be less than or equal to max ({1}) in a Range object.";
 	public const string Range_NullRange = "This is a null range.";
 	public const string RecordManager_MinimumCapacity = "MinimumCapacity must be non-negative.";
-	public const string SqlConvert_ConvertFailed = " Cannot convert object of type '{0}' to object of type '{1}'.";
+	public const string SqlConvert_ConvertFailed = "Cannot convert object of type '{0}' to object of type '{1}'.";
 	public const string DataSet_DefaultDataException = "Data Exception.";
 	public const string DataSet_DefaultConstraintException = "Constraint Exception.";
 	public const string DataSet_DefaultDeletedRowInaccessibleException = "Deleted rows inaccessible.";
@@ -480,7 +480,7 @@ partial class SR
 	public const string Arg_RankMultiDimNotSupported = "Only single dimensional arrays are supported for the requested action.";
 	public const string Arg_RemoveArgNotFound = "Cannot remove the specified item because it was not found in the specified Collection.";
 	public const string ArgumentOutOfRange_NeedNonNegNum = "Non-negative number required.";
-	public const string ADP_DeriveParametersNotSupported = "{0} DeriveParameters only supports CommandType.StoredProcedure, not CommandType. {1}.";
+	public const string ADP_DeriveParametersNotSupported = "{0} DeriveParameters only supports CommandType.StoredProcedure, not CommandType.{1}.";
 	public const string ADP_NoStoredProcedureExists = "The stored procedure '{0}' doesn't exist.";
 	public const string ADP_MissingConnectionOptionValue = "Use of key '{0}' requires the key '{1}' to be present.";
 	public const string ADP_InvalidConnectionOptionValueLength = "The value's length for key '{0}' exceeds it's limit of '{1}'.";
@@ -557,7 +557,7 @@ partial class SR
 	public const string SQL_CultureIdError = "The Collation specified by SQL Server is not supported.";
 	public const string SQL_OperationCancelled = "Operation cancelled by user.";
 	public const string SQL_SevereError = "A severe error occurred on the current command.  The results, if any, should be discarded.";
-	public const string SQL_SSPIGenerateError = "Failed to generate SSPI context.";
+	public const string SQL_SSPIGenerateError = "The target principal name is incorrect.  Cannot generate SSPI context.";
 	public const string SQL_KerberosTicketMissingError = "Cannot authenticate using Kerberos. Ensure Kerberos has been initialized on the client with 'kinit' and a Service Principal Name has been registered for the SQL Server to allow Kerberos authentication.";
 	public const string SQL_SqlServerBrowserNotAccessible = "Cannot connect to SQL Server Browser. Ensure SQL Server Browser has been started.";
 	public const string SQL_InvalidSSPIPacketSize = "Invalid SSPI packet size.";
@@ -570,7 +570,7 @@ partial class SR
 	public const string SQL_Timeout_Login_Begin = "Connection Timeout Expired.  The timeout period elapsed at the start of the login phase.  This could be because of insufficient time provided for connection timeout.";
 	public const string SQL_Timeout_Login_ProcessConnectionAuth = "Connection Timeout Expired.  The timeout period elapsed while attempting to authenticate the login.  This could be because the server failed to authenticate the user or the server was unable to respond back in time.";
 	public const string SQL_Timeout_PostLogin = "Connection Timeout Expired.  The timeout period elapsed during the post-login phase.  The connection could have timed out while waiting for server to complete the login process and respond; Or it could have timed out while attempting to create multiple active connections.";
-	public const string SQL_Timeout_FailoverInfo = "This failure occurred while attempting to connect to the {0} server.";
+	public const string SQL_Timeout_FailoverInfo = "This failure occured while attempting to connect to the {0} server.";
 	public const string SQL_Timeout_RoutingDestinationInfo = "This failure occurred while attempting to connect to the routing destination. The duration spent while attempting to connect to the original server was - [Pre-Login] initialization={0}; handshake={1}; [Login] initialization={2}; authentication={3}; [Post-Login] complete={4};  ";
 	public const string SQL_Duration_PreLogin_Begin = "The duration spent while attempting to connect to this server was - [Pre-Login] initialization={0};";
 	public const string SQL_Duration_PreLoginHandshake = "The duration spent while attempting to connect to this server was - [Pre-Login] initialization={0}; handshake={1}; ";
@@ -617,7 +617,7 @@ partial class SR
 	public const string SqlMisc_TruncationMaxDataMessage = "Data returned is larger than 2Gb in size. Use SequentialAccess command behavior in order to get all of the data.";
 	public const string SqlMisc_SubclassMustOverride = "Subclass did not override a required method.";
 	public const string SqlUdtReason_NoUdtAttribute = "no UDT attribute";
-	public const string SQLUDT_InvalidSqlType = "Specified type is not registered on the target server. {0}.";
+	public const string SQLUDT_InvalidSqlType = "Specified type is not registered on the target server.{0}.";
 	public const string Sql_InternalError = "Internal Error";
 	public const string ADP_OperationAborted = "Operation aborted.";
 	public const string ADP_OperationAbortedExceptionMessage = "Operation aborted due to an exception (see InnerException for details).";
@@ -629,7 +629,7 @@ partial class SR
 	public const string InvalidSchemaTableOrdinals = "Invalid column ordinals in schema table.  ColumnOrdinals, if present, must not have duplicates or gaps.";
 	public const string SQL_EnumeratedRecordMetaDataChanged = "Metadata for field '{0}' of record '{1}' did not match the original record's metadata.";
 	public const string SQL_EnumeratedRecordFieldCountChanged = "Number of fields in record '{0}' does not match the number in the original record.";
-	public const string GT_Disabled = "Global Transactions are not enabled for this Azure SQL Database. Please contact Azure SQL Database support for assistance.";
+	public const string GT_Disabled = "Global Transactions are not enabled for this Azure SQL Database. Please contact Azure SQL DB support for assistance.";
 	public const string SQL_UnknownSysTxIsolationLevel = "Unrecognized System.Transactions.IsolationLevel enumeration value: {0}.";
 	public const string SQLNotify_AlreadyHasCommand = "This SqlCommand object is already associated with another SqlDependency object.";
 	public const string SqlDependency_DatabaseBrokerDisabled = "The SQL Server Service Broker for the current database is not enabled, and as a result query notifications are not supported.  Please enable the Service Broker for this database if you wish to use notifications.";
@@ -721,7 +721,7 @@ partial class SR
 	public const string Snix_Read = "A transport-level error has occurred when receiving results from the server.";
 	public const string Snix_Close = "A transport-level error has occurred during connection clean-up.";
 	public const string Snix_SendRows = "A transport-level error has occurred while sending information to the server.";
-	public const string Snix_ProcessSspi = "A transport-level error has occurred during SSPI handshake.";
+	public const string Snix_ProcessSspi = "A transport-level error has occured during SSPI handshake.";
 	public const string LocalDB_FailedGetDLLHandle = "Local Database Runtime: Cannot load SQLUserInstance.dll.";
 	public const string LocalDB_MethodNotFound = "Invalid SQLUserInstance.dll found at the location specified in the registry. Verify that the Local Database Runtime feature of SQL Server Express is properly installed.";
 	public const string LocalDB_UnobtainableMessage = "Cannot obtain Local Database Runtime error message";
@@ -752,8 +752,8 @@ partial class SR
 	public const string SNI_PN5 = "SMux Provider";
 	public const string SNI_PN6 = "SSL Provider";
 	public const string SNI_PN7 = "TCP Provider";
-	public const string SNI_PN8 = "";
-	public const string SNI_PN9 = "SQL Network Interfaces";
+	public const string SNI_PN8 = "VIA Provider";
+	public const string SNI_PN9 = "";
 	public const string AZURESQL_GenericEndpoint = ".database.windows.net";
 	public const string AZURESQL_GermanEndpoint = ".database.cloudapi.de";
 	public const string AZURESQL_UsGovEndpoint = ".database.usgovcloudapi.net";
@@ -786,14 +786,14 @@ partial class SR
 	public const string MDF_TooManyRestrictions = "More restrictions were provided than the requested schema ('{0}') supports.";
 	public const string MDF_DataTableDoesNotExist = "The collection '{0}' is missing from the metadata XML.";
 	public const string MDF_UndefinedCollection = "The requested collection ({0}) is not defined.";
-	public const string MDF_UnsupportedVersion = " requested collection ({0}) is not supported by this version of the provider.";
+	public const string MDF_UnsupportedVersion = "The requested collection ({0}) is not supported by this version of the provider.";
 	public const string MDF_MissingRestrictionColumn = "One or more of the required columns of the restrictions collection is missing.";
 	public const string MDF_MissingRestrictionRow = "A restriction exists for which there is no matching row in the restrictions collection.";
 	public const string MDF_IncorrectNumberOfDataSourceInformationRows = "The DataSourceInformation table must contain exactly one row.";
 	public const string MDF_MissingDataSourceInformationColumn = "One of the required DataSourceInformation tables columns is missing.";
 	public const string MDF_AmbigousCollectionName = "The collection name '{0}' matches at least two collections with the same name but with different case, but does not match any of them exactly.";
 	public const string MDF_UnableToBuildCollection = "Unable to build schema collection '{0}';";
-	public const string ADP_InvalidArgumentLength = "The length of argument '{0}' exceeds its limit of '{1}'.";
+	public const string ADP_InvalidArgumentLength = "The length of argument '{0}' exceeds it's limit of '{1}'.";
 	public const string ADP_MustBeReadOnly = "{0} must be marked as read only.";
 	public const string ADP_InvalidMixedUsageOfSecureAndClearCredential = "Cannot use Credential with UserID, UID, Password, or PWD connection string keywords.";
 	public const string ADP_InvalidMixedUsageOfSecureCredentialAndIntegratedSecurity = "Cannot use Credential with Integrated Security connection string keyword.";
@@ -801,16 +801,16 @@ partial class SR
 	public const string SQL_ChangePasswordConflictsWithSSPI = "ChangePassword can only be used with SQL authentication, not with integrated security.";
 	public const string SQL_ChangePasswordRequiresYukon = "ChangePassword requires SQL Server 9.0 or later.";
 	public const string SQL_ChangePasswordUseOfUnallowedKey = "The keyword '{0}' must not be specified in the connectionString argument to ChangePassword.";
-	public const string SQL_ParsingErrorWithState = "Internal connection fatal error. Error state: {0}.";
-	public const string SQL_ParsingErrorValue = "Internal connection fatal error. Error state: {0}, Value: {1}.";
+	public const string SQL_ParsingErrorWithState = "Internal connection fatal error. Error state: {0}";
+	public const string SQL_ParsingErrorValue = "Internal connection fatal error. Error state: {0}, Value: {1}";
 	public const string ADP_InvalidMixedUsageOfAccessTokenAndIntegratedSecurity = "Cannot set the AccessToken property if the 'Integrated Security' connection string keyword has been set to 'true' or 'SSPI'.";
 	public const string ADP_InvalidMixedUsageOfAccessTokenAndUserIDPassword = "Cannot set the AccessToken property if 'UserID', 'UID', 'Password', or 'PWD' has been specified in connection string.";
 	public const string ADP_InvalidMixedUsageOfCredentialAndAccessToken = "Cannot set the Credential property if the AccessToken property is already set.";
-	public const string SQL_ParsingErrorFeatureId = "Internal connection fatal error. Error state: {0}, Feature Id: {1}.";
-	public const string SQL_ParsingErrorAuthLibraryType = "Internal connection fatal error. Error state: {0}, Authentication Library Type: {1}.";
+	public const string SQL_ParsingErrorFeatureId = "Internal connection fatal error. Error state: {0}, Feature Id: {1}";
+	public const string SQL_ParsingErrorAuthLibraryType = "Internal connection fatal error. Error state: {0}, Authentication Library Type: {1}";
 	public const string ADP_CollectionIsParent = "The {0} with is already contained by this {1}.";
 	public const string ADP_InvalidDataDirectory = "The DataDirectory substitute is not a string.";
-	public const string ADP_QuotePrefixNotSet = "{0} requires an open connection when the quote prefix has not been set.";
+	public const string ADP_QuotePrefixNotSet = "{0} requires open connection when the quote prefix has not been set.";
 	public const string MDF_InvalidRestrictionValue = "'{2}' is not a valid value for the '{1}' restriction of the '{0}' schema collection.";
 	public const string MDF_UndefinedPopulationMechanism = "The population mechanism '{0}' is not defined.";
 	public const string ODBC_ODBCCommandText = "OdbcCommandBuilder.DeriveParameters failed because the OdbcCommand.CommandText property value is an invalid multipart name";
@@ -820,7 +820,7 @@ partial class SR
 	public const string ADP_NumericToDecimalOverflow = "The numerical value is too large to fit into a 96 bit decimal.";
 	public const string ADP_DbRecordReadOnly = "'{0}' cannot be called when the record is read only.";
 	public const string ADP_OffsetOutOfRangeException = "Offset must refer to a location within the value.";
-	public const string ODBC_GetSchemaRestrictionRequired = "The ODBC managed provider requires that the TABLE_NAME restriction be specified and non-null for the GetSchema indexes collection.";
+	public const string ODBC_GetSchemaRestrictionRequired = "\"The ODBC managed provider requires that the TABLE_NAME restriction be specified and non-null for the GetSchema indexes collection.";
 	public const string ADP_OdbcNoTypesFromProvider = "The ODBC provider did not return results from SQLGETTYPEINFO.";
 	public const string OdbcConnection_ConnectionStringTooLong = "Connection string exceeds maximum allowed length of {0}.";
 	public const string Odbc_UnknownSQLType = "Unknown SQL type - {0}.";

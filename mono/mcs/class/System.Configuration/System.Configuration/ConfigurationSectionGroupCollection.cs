@@ -103,7 +103,8 @@ namespace System.Configuration {
 
 		public override IEnumerator GetEnumerator ()
 		{
-			return group.Groups.AllKeys.GetEnumerator ();
+			foreach (string key in group.Groups.AllKeys)
+				yield return this [key];
 		}
 
 		public string GetKey (int index)

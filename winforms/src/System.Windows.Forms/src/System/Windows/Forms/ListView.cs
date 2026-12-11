@@ -944,12 +944,12 @@ namespace System.Windows.Forms {
         ]
         public bool HideSelection {
             get {
-                return listViewState[LISTVIEWSTATE_hideSelection];
+                return !listViewState[LISTVIEWSTATE_hideSelection];
             }
 
             set {
                 if (HideSelection != value) {
-                    listViewState[LISTVIEWSTATE_hideSelection] = value;
+                    listViewState[LISTVIEWSTATE_hideSelection] = !value;
                     UpdateStyles();
                 }
             }

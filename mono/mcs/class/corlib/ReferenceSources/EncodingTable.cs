@@ -822,7 +822,7 @@ ENC ("x-x-big5", 950),
             for (i = 0; i < lastCodePageItem; i++)
             {
                 arrayEncodingInfo[i] = new EncodingInfo(codePageDataPtr[i].codePage, CodePageDataItem.CreateString(codePageDataPtr[i].Names, 0),
-                    Environment.GetResourceString("Globalization.cp_" + codePageDataPtr[i].codePage));
+                    Environment.GetResourceStringEncodingName(codePageDataPtr[i].codePage));
             }
             
             return arrayEncodingInfo;

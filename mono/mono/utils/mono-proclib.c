@@ -30,6 +30,8 @@
 
 #ifdef HOST_WIN32
 #include <windows.h>
+#include <psapi.h>
+#include <tlhelp32.h>
 #endif
 
 #if defined(_POSIX_VERSION)
@@ -696,6 +698,58 @@ get_pid_session_id (int pid, MonoProcessError *error)
 }
 
 
+#ifdef HOST_WIN32
+static gint64
+get_win32_process_data (int pid, MonoProcessData data, MonoProcessError *error)
+{
+	gint64 result = 0;
+	if (data == MONO_PROCESS_NUM_THREADS) {
+		HANDLE snap = CreateToolhelp32Snapshot (TH32CS_SNAPTHREAD, 0);
+		THREADENTRY32 te;
+		if (snap == INVALID_HANDLE_VALUE)
+			return 0;
+		te.dwSize = sizeof (te);
+		if (Thread32First (snap, &te)) {
+			do {
+				if ((int)te.th32OwnerProcessID == pid)
+					result++;
+			} while (Thread32Next (snap, &te));
+		}
+		CloseHandle (snap);
+		if (error)
+			*error = result ? MONO_PROCESS_ERROR_NONE : MONO_PROCESS_ERROR_NOT_FOUND;
+		return result;
+	}
+
+	HANDLE h = OpenProcess (PROCESS_QUERY_LIMITED_INFORMATION | PROCESS_VM_READ, FALSE, pid);
+	if (!h) {
+		h = OpenProcess (PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pid);
+		if (!h) {
+			if (error)
+				*error = MONO_PROCESS_ERROR_NOT_FOUND;
+			return 0;
+		}
+	}
+	PROCESS_MEMORY_COUNTERS_EX pmc;
+	memset (&pmc, 0, sizeof (pmc));
+	if (K32GetProcessMemoryInfo (h, (PROCESS_MEMORY_COUNTERS*)&pmc, sizeof (pmc))) {
+		switch (data) {
+		case MONO_PROCESS_WORKING_SET: result = pmc.WorkingSetSize; break;
+		case MONO_PROCESS_WORKING_SET_PEAK: result = pmc.PeakWorkingSetSize; break;
+		case MONO_PROCESS_PRIVATE_BYTES: result = pmc.PrivateUsage; break;
+		case MONO_PROCESS_VIRTUAL_BYTES: result = pmc.PagefileUsage; break;
+		case MONO_PROCESS_VIRTUAL_BYTES_PEAK: result = pmc.PeakPagefileUsage; break;
+		case MONO_PROCESS_FAULTS: result = pmc.PageFaultCount; break;
+		default: break;
+		}
+		if (error)
+			*error = MONO_PROCESS_ERROR_NONE;
+	}
+	CloseHandle (h);
+	return result;
+}
+#endif
+
 /**
  * mono_process_get_data:
  * \param pid pid of the process
@@ -711,6 +765,21 @@ mono_process_get_data_with_error (gpointer pid, MonoProcessData data, MonoProces
 
 	if (error)
 		*error = MONO_PROCESS_ERROR_OTHER;
+
+#ifdef HOST_WIN32
+	switch (data) {
+	case MONO_PROCESS_NUM_THREADS:
+	case MONO_PROCESS_WORKING_SET:
+	case MONO_PROCESS_WORKING_SET_PEAK:
+	case MONO_PROCESS_PRIVATE_BYTES:
+	case MONO_PROCESS_VIRTUAL_BYTES:
+	case MONO_PROCESS_VIRTUAL_BYTES_PEAK:
+	case MONO_PROCESS_FAULTS:
+		return get_win32_process_data (rpid, data, error);
+	default:
+		break;
+	}
+#endif
 
 	switch (data) {
 	case MONO_PROCESS_NUM_THREADS:

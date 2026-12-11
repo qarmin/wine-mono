@@ -66,6 +66,7 @@ namespace System.Globalization
 #pragma warning disable 649
 		int regionId;
 		string iso2Name;
+		string regionName;
 		string iso3Name;
 		string win3Name;
 		string englishName;
@@ -78,9 +79,11 @@ namespace System.Globalization
 		
 		public RegionInfo (int culture)
 		{
-			if (!GetByTerritory (CultureInfo.GetCultureInfo (culture)))
+			var ci = CultureInfo.GetCultureInfo (culture);
+			if (!GetByTerritory (ci))
 				throw new ArgumentException (
 					String.Format ("Region ID {0} (0x{0:X4}) is not a supported region.", culture), "culture");
+			regionName = ci.Name;
 		}
 
 		public RegionInfo (string name)
@@ -89,10 +92,13 @@ namespace System.Globalization
 				throw new ArgumentNullException ();
 
 			if (construct_internal_region_from_name (name.ToUpperInvariant ())) {
+				regionName = name.ToUpperInvariant ();
 				return;
 			}
-			if (!GetByTerritory (CultureInfo.GetCultureInfo (name)))
+			var ci = CultureInfo.GetCultureInfo (name);
+			if (!GetByTerritory (ci))
 				throw new ArgumentException (String.Format ("Region name {0} is not supported.", name), "name");
+			regionName = ci.Name;
 		}
 
 		RegionInfo (CultureInfo ci)
@@ -113,6 +119,7 @@ namespace System.Globalization
 				throw new NotImplementedException ("Neutral region info");
 
 			construct_internal_region_from_name (ci.Territory.ToUpperInvariant ());
+			regionName = ci.Name;
 		}
 
 		bool GetByTerritory (CultureInfo ci)
@@ -178,7 +185,7 @@ namespace System.Globalization
 		}
 
 		public virtual string Name {
-			get { return iso2Name; }
+			get { return regionName ?? iso2Name; }
 		}
 
 		public virtual string ThreeLetterISORegionName {

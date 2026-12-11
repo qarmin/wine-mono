@@ -30,7 +30,7 @@ partial class SR
 	public const string Xml_MessageWithErrorPosition = "{0} Line {1}, position {2}.";
 	public const string Xml_UnexpectedTokenEx = "'{0}' is an unexpected token. The expected token is '{1}'.";
 	public const string Xml_UnexpectedTokens2 = "'{0}' is an unexpected token. The expected token is '{1}' or '{2}'.";
-	public const string Xml_ExpectingWhiteSpace = "'{0}' is an unexpected token. Expecting whitespace.";
+	public const string Xml_ExpectingWhiteSpace = "'{0}' is an unexpected token. Expecting white space.";
 	public const string Xml_TagMismatchEx = "The '{0}' start tag on line {1} position {2} does not match the end tag of '{3}'.";
 	public const string Xml_UnexpectedEndTag = "Unexpected end tag.";
 	public const string Xml_UnknownNs = "'{0}' is an undeclared prefix.";
@@ -39,7 +39,7 @@ partial class SR
 	public const string Xml_MissingRoot = "Root element is missing.";
 	public const string Xml_MultipleRoots = "There are multiple root elements.";
 	public const string Xml_InvalidRootData = "Data at the root level is invalid.";
-	public const string Xml_XmlDeclNotFirst = "Unexpected XML declaration. The XML declaration must be the first node in the document, and no whitespace characters are allowed to appear before it.";
+	public const string Xml_XmlDeclNotFirst = "Unexpected XML declaration. The XML declaration must be the first node in the document, and no white space characters are allowed to appear before it.";
 	public const string Xml_InvalidXmlDecl = "Syntax for an XML declaration is invalid.";
 	public const string Xml_InvalidNodeType = "'{0}' is an invalid XmlNodeType.";
 	public const string Xml_InvalidPIName = "'{0}' is an invalid name for processing instructions.";
@@ -97,7 +97,7 @@ partial class SR
 	public const string Xml_NotEnoughSpaceForSurrogatePair = "The buffer is not large enough to fit a surrogate pair. Please provide a buffer of size at least 2 characters.";
 	public const string Xml_EmptyUrl = "The URL cannot be empty.";
 	public const string Xml_UnexpectedNodeInSimpleContent = "Unexpected node type {0}. {1} method can only be called on elements with simple or empty content.";
-	public const string Xml_InvalidWhitespaceCharacter = "The Whitespace or SignificantWhitespace node can contain only XML whitespace characters. '{0}' is not an XML white space character.";
+	public const string Xml_InvalidWhitespaceCharacter = "The Whitespace or SignificantWhitespace node can contain only XML white space characters. '{0}' is not an XML white space character.";
 	public const string Xml_IncompatibleConformanceLevel = "Cannot change conformance checking to {0}. Make sure the ConformanceLevel in XmlReaderSettings is set to Auto for wrapping scenarios.";
 	public const string Xml_LimitExceeded = "The input document has exceeded a limit set by {0}.";
 	public const string Xml_ClosedOrErrorReader = "The XmlReader is closed or in error state.";
@@ -125,7 +125,7 @@ partial class SR
 	public const string Xml_InvalidContentModel = "Invalid content model.";
 	public const string Xml_FragmentId = "Fragment identifier '{0}' cannot be part of the system identifier '{1}'.";
 	public const string Xml_ExpectPcData = "Expecting 'PCDATA'.";
-	public const string Xml_ExpectNoWhitespace = "Whitespace not allowed before '?', '*', or '+'.";
+	public const string Xml_ExpectNoWhitespace = "White space not allowed before '?', '*', or '+'.";
 	public const string Xml_ExpectOp = "Expecting '?', '*', or '+'.";
 	public const string Xml_InvalidAttributeType = "'{0}' is an invalid attribute type.";
 	public const string Xml_InvalidAttributeType1 = "Invalid attribute type.";
@@ -152,7 +152,7 @@ partial class SR
 	public const string Xml_XmlPrefix = "Prefix \"xml\" is reserved for use by XML and can be mapped only to namespace name \"http://www.w3.org/XML/1998/namespace\".";
 	public const string Xml_XmlnsPrefix = "Prefix \"xmlns\" is reserved for use by XML.";
 	public const string Xml_NamespaceDeclXmlXmlns = "Prefix '{0}' cannot be mapped to namespace name reserved for \"xml\" or \"xmlns\".";
-	public const string Xml_NonWhitespace = "Only whitespace characters should be used.";
+	public const string Xml_NonWhitespace = "Only white space characters should be used.";
 	public const string Xml_DupXmlDecl = "Cannot write XML declaration. WriteStartDocument method has already written it.";
 	public const string Xml_CannotWriteXmlDecl = "Cannot write XML declaration. XML declaration can be only at the beginning of the document.";
 	public const string Xml_NoRoot = "Document does not have a root element.";
@@ -164,7 +164,7 @@ partial class SR
 	public const string Xml_RedefinePrefix = "The prefix '{0}' cannot be redefined from '{1}' to '{2}' within the same start element tag.";
 	public const string Xml_DtdAlreadyWritten = "The DTD has already been written out.";
 	public const string Xml_InvalidCharsInIndent = "XmlWriterSettings.{0} can contain only valid XML text content characters when XmlWriterSettings.CheckCharacters is true. {1}";
-	public const string Xml_IndentCharsNotWhitespace = "XmlWriterSettings.{0} can contain only valid XML whitespace characters when XmlWriterSettings.CheckCharacters and XmlWriterSettings.NewLineOnAttributes are true.";
+	public const string Xml_IndentCharsNotWhitespace = "XmlWriterSettings.{0} can contain only valid XML white space characters when XmlWriterSettings.CheckCharacters and XmlWriterSettings.NewLineOnAttributes are true.";
 	public const string Xml_ConformanceLevelFragment = "Make sure that the ConformanceLevel setting is set to ConformanceLevel.Fragment or ConformanceLevel.Auto if you want to write an XML fragment. ";
 	public const string Xml_InvalidQuote = "Invalid XML attribute quote character. Valid attribute quote characters are ' and \".";
 	public const string Xml_UndefPrefix = "An undefined prefix is in use.";
@@ -335,7 +335,7 @@ partial class SR
 	public const string Sch_FractionDigitsFacetInvalid = "The FractionDigits constraining facet is invalid - {0}";
 	public const string Sch_PatternFacetInvalid = "The Pattern constraining facet is invalid - {0}";
 	public const string Sch_EnumerationFacetInvalid = "The Enumeration constraining facet is invalid - {0}";
-	public const string Sch_InvalidWhiteSpace = "The whitespace character, '{0}', is invalid.";
+	public const string Sch_InvalidWhiteSpace = "The white space character, '{0}', is invalid.";
 	public const string Sch_UnknownFacet = "This is an unknown facet.";
 	public const string Sch_LengthAndMinMax = "It is an error for both length and minLength or maxLength to be present.";
 	public const string Sch_MinLengthGtMaxLength = "MinLength is greater than MaxLength.";
@@ -456,7 +456,7 @@ partial class SR
 	public const string Sch_AnyElementNS = "any element in namespace '{0}'";
 	public const string Sch_AnyElement = "any element";
 	public const string Sch_InvalidTextInEmpty = "The element cannot contain text. Content model is empty.";
-	public const string Sch_InvalidWhitespaceInEmpty = "The element cannot contain whitespace. Content model is empty.";
+	public const string Sch_InvalidWhitespaceInEmpty = "The element cannot contain white space. Content model is empty.";
 	public const string Sch_InvalidPIComment = "The element cannot contain comment or processing instruction. Content model is empty.";
 	public const string Sch_InvalidAttributeRef = "If ref is present, all of 'simpleType', 'form', 'type', and 'use' must be absent.";
 	public const string Sch_OptionalDefaultAttribute = "The 'use' attribute must be optional (or absent) if the default attribute is present.";
@@ -644,7 +644,7 @@ partial class SR
 	public const string Xdom_standalone = "Wrong value for the XML declaration standalone attribute of '{0}'.";
 	public const string Xdom_Ent_Innertext = "The 'InnerText' of an 'Entity' node is read-only and cannot be set.";
 	public const string Xdom_EntRef_SetVal = "'EntityReference' nodes have no support for setting value.";
-	public const string Xdom_WS_Char = "The string for whitespace contains an invalid character.";
+	public const string Xdom_WS_Char = "The string for white space contains an invalid character.";
 	public const string Xdom_Node_SetVal = "Cannot set a value on node type '{0}'.";
 	public const string Xdom_Empty_LocalName = "The local name for elements or attributes cannot be null or an empty string.";
 	public const string Xdom_Set_InnerXml = "Cannot set the 'InnerXml' for the current node because it is either read-only or cannot have children.";
@@ -1030,7 +1030,7 @@ partial class SR
 	public const string XmlIl_UnknownDocument = "Data source '{0}' cannot be located.";
 	public const string XmlIl_UnknownParam = "Supplied XsltArgumentList does not contain a parameter with local name '{0}' and namespace '{1}'.";
 	public const string XmlIl_UnknownExtObj = "Cannot find a script or an extension object associated with namespace '{0}'.";
-	public const string XmlIl_CantStripNav = "Whitespace cannot be stripped from input documents that have already been loaded. Provide the input document as an XmlReader instead.";
+	public const string XmlIl_CantStripNav = "White space cannot be stripped from input documents that have already been loaded. Provide the input document as an XmlReader instead.";
 	public const string XmlIl_ExtensionError = "An error occurred during a call to extension function '{0}'. See InnerException for a complete description of the error.";
 	public const string XmlIl_TopLevelAttrNmsp = "XmlWriter cannot process the sequence returned by the query, because it contains an attribute or namespace node.";
 	public const string XmlIl_NoExtensionMethod = "Extension object '{0}' does not contain a matching '{1}' method that has {2} parameter(s).";
@@ -1080,7 +1080,7 @@ partial class SR
 	public const string ArrayTypeIsNotSupported = "Array of type {0} is not supported.";
 	public const string Xml_MissingSerializationCodeException = "Type '{0}' cannot be serialized by XmlSerializer, serialization code for the type is missing. Consult the SDK documentation for adding it as a root serialization type. http://go.microsoft.com/fwlink/?LinkId=613136";
 	public const string Xslt_UpperCaseFirstNotSupported = "Uppercase-First sorting option is not supported.";
-	public const string XmlPregenTypeDynamic = "Cannot pre-generate serialization code for type '{0}'. Pre-generation of serialization assemblies is not supported for dynamic types. Save the assembly and load it from disk to use it with XmlSerialization.";
+	public const string XmlPregenTypeDynamic = "Cannot pre-generate serialization assembly for type '{0}'. Pre-generation of serialization assemblies is not supported for dynamic types. Save the assembly and load it from disk to use it with XmlSerialization.";
 	public const string XmlPregenOrphanType = "Cannot pre-generate serializer for multiple assemblies. Type '{0}' does not belong to assembly {1}.";
 	public const string ErrSerializerExists = "Cannot generate serialization code {0} because the code file already exists. Use /{1} to force an overwrite of the existing file.";
 	public const string ErrDirectoryExists = "Cannot generate serialization code '{0}' because a directory with the same name already exists.";

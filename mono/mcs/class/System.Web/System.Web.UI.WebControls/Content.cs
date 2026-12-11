@@ -44,7 +44,7 @@ namespace System.Web.UI.WebControls
 		[IDReferencePropertyAttribute (typeof(ContentPlaceHolder))]
 		public string ContentPlaceHolderID {
 			get { return String.Empty; }
-			set { throw new NotSupportedException (); }
+			set { throw new NotSupportedException (String.Format ("Setting the {0} property of {1} is not supported.", "ContentPlaceHolderID", GetType ())); }
 		}
 
 		[DesignerSerializationVisibility (DesignerSerializationVisibility.Hidden)]

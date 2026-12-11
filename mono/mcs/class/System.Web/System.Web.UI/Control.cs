@@ -316,7 +316,7 @@ namespace System.Web.UI
 				}
 
 				var ps = WebConfigurationManager.GetSection ("system.web/pages") as PagesSection;
-				effectiveClientIDMode = ps.ClientIDMode;
+				effectiveClientIDMode = ps != null ? ps.ClientIDMode : ClientIDMode.Predictable;
 
 				return effectiveClientIDMode.Value;
 			}	
@@ -2021,6 +2021,18 @@ namespace System.Web.UI
 		// validation won't take place. Also, the SupportsEventValidation attribute must be
 		// present on the control for validation to take place.
 		//
+		internal void ValidateEvent (String uniqueId)
+		{
+			ValidateEvent (uniqueId, String.Empty);
+		}
+
+		internal bool EnableLegacyRendering { get { return false; } }
+
+		internal bool HasRenderDelegate ()
+		{
+			return HasRenderMethodDelegate ();
+		}
+
 		internal void ValidateEvent (String uniqueId, String argument)
 		{
 			Page page = Page;
@@ -2057,7 +2069,7 @@ namespace System.Web.UI
 			get { return viewStateMode;  }
 			set {
 				if (value < ViewStateMode.Inherit || value > ViewStateMode.Disabled)
-					throw new ArgumentOutOfRangeException ("An attempt was made to set this property to a value that is not in the ViewStateMode enumeration.");
+					throw new ArgumentOutOfRangeException ("value");
 
 				viewStateMode = value;
 			}

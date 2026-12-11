@@ -5562,9 +5562,8 @@ mono_arch_emit_inst_for_method (MonoCompile *cfg, MonoMethod *cmethod, MonoMetho
 	int opcode = 0;
 
 	if (cmethod->klass == mono_class_try_get_math_class ()) {
-		if (strcmp (cmethod->name, "Tan") == 0) {
-			opcode = OP_TAN;
-		} else if (strcmp (cmethod->name, "Atan") == 0) {
+		/* Tan stays an icall: the Framework returns NaN for |x| >= 2^63 (see sysmath.c) */
+		if (strcmp (cmethod->name, "Atan") == 0) {
 			opcode = OP_ATAN;
 		} else if (strcmp (cmethod->name, "Sqrt") == 0) {
 			opcode = OP_SQRT;

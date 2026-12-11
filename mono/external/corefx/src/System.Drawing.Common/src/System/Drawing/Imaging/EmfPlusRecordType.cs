@@ -84,6 +84,7 @@ namespace System.Drawing.Imaging
         // we list all the GDI records here so that they can be part of the
         // same enumeration type which is used in the enumeration callback.
 
+        EmfMin = 1,
         EmfHeader = 1,
         EmfPolyBezier = 2,
         EmfPolygon = 3,
@@ -207,7 +208,6 @@ namespace System.Drawing.Imaging
         EmfColorMatchToTargetW = 121, // EMR_COLORMATCHTOTARGETW,
         EmfCreateColorSpaceW = 122, // EMR_CREATECOLORSPACEW,
         EmfMax = 122,
-        EmfMin = 1,
 
         // That is the END of the GDI EMF records.
 
@@ -215,8 +215,9 @@ namespace System.Drawing.Imaging
         // a bit of room here for the addition of any new GDI
         // records that may be added later.
 
-        EmfPlusRecordBase = 0x00004000,
+        Max = Total - 1,
         Invalid = EmfPlusRecordBase,
+        EmfPlusRecordBase = 0x00004000,
         Header,
         EndOfFile,
 
@@ -284,7 +285,6 @@ namespace System.Drawing.Imaging
 
         Total,
 
-        Max = Total - 1,
         Min = Header
     }
 }

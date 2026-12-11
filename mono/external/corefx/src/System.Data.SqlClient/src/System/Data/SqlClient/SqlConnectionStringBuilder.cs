@@ -208,11 +208,30 @@ namespace System.Data.SqlClient
         {
             get
             {
+                string passThrough = PassThroughKeyword(keyword);
+                if (passThrough != null)
+                {
+                    object stored;
+                    return base.TryGetValue(passThrough, out stored) ? stored : PassThroughDefault(passThrough);
+                }
                 Keywords index = GetIndex(keyword);
                 return GetAt(index);
             }
             set
             {
+                string passThrough = PassThroughKeyword(keyword);
+                if (passThrough != null)
+                {
+                    if (null != value)
+                    {
+                        base[passThrough] = passThrough == DbConnectionStringKeywords.NetworkLibrary ? (object)ConvertToString(value) : ConvertToBoolean(value);
+                    }
+                    else
+                    {
+                        base.Remove(passThrough);
+                    }
+                    return;
+                }
                 if (null != value)
                 {
                     Keywords index = GetIndex(keyword);
@@ -605,6 +624,8 @@ namespace System.Data.SqlClient
         }
 
 
+        public override bool IsFixedSize { get { return true; } }
+
         public override ICollection Keys
         {
             get
@@ -640,7 +661,7 @@ namespace System.Data.SqlClient
         public override bool ContainsKey(string keyword)
         {
             ADP.CheckArgumentNull(keyword, nameof(keyword));
-            return s_keywords.ContainsKey(keyword);
+            return s_keywords.ContainsKey(keyword) || PassThroughKeyword(keyword) != null;
         }
 
         private static bool ConvertToBoolean(object value)
@@ -720,6 +741,11 @@ namespace System.Data.SqlClient
         public override bool Remove(string keyword)
         {
             ADP.CheckArgumentNull(keyword, nameof(keyword));
+            string passThrough = PassThroughKeyword(keyword);
+            if (passThrough != null)
+            {
+                return base.Remove(passThrough);
+            }
             Keywords index;
             if (s_keywords.TryGetValue(keyword, out index))
             {
@@ -854,12 +880,26 @@ namespace System.Data.SqlClient
         public override bool ShouldSerialize(string keyword)
         {
             ADP.CheckArgumentNull(keyword, nameof(keyword));
+            string passThrough = PassThroughKeyword(keyword);
+            if (passThrough != null)
+            {
+                return base.ShouldSerialize(passThrough);
+            }
             Keywords index;
             return s_keywords.TryGetValue(keyword, out index) && base.ShouldSerialize(s_validKeywords[(int)index]);
         }
 
         public override bool TryGetValue(string keyword, out object value)
         {
+            string passThrough = PassThroughKeyword(keyword);
+            if (passThrough != null)
+            {
+                if (!base.TryGetValue(passThrough, out value))
+                {
+                    value = PassThroughDefault(passThrough);
+                }
+                return true;
+            }
             Keywords index;
             if (s_keywords.TryGetValue(keyword, out index))
             {
@@ -885,6 +925,23 @@ namespace System.Data.SqlClient
             DbConnectionStringSynonyms.NET,
             DbConnectionStringSynonyms.NETWORK
         };
+
+        // Framework keywords that the cross-platform SqlClient does not implement: kept in the connection string, otherwise ignored.
+        private static string PassThroughKeyword(string keyword)
+        {
+            if (keyword == null) return null;
+            if (string.Equals(keyword, DbConnectionStringKeywords.AsynchronousProcessing, StringComparison.OrdinalIgnoreCase) || string.Equals(keyword, DbConnectionStringSynonyms.Async, StringComparison.OrdinalIgnoreCase)) return DbConnectionStringKeywords.AsynchronousProcessing;
+            if (string.Equals(keyword, DbConnectionStringKeywords.ConnectionReset, StringComparison.OrdinalIgnoreCase)) return DbConnectionStringKeywords.ConnectionReset;
+            if (string.Equals(keyword, DbConnectionStringKeywords.ContextConnection, StringComparison.OrdinalIgnoreCase)) return DbConnectionStringKeywords.ContextConnection;
+            if (string.Equals(keyword, DbConnectionStringKeywords.NetworkLibrary, StringComparison.OrdinalIgnoreCase) || string.Equals(keyword, DbConnectionStringSynonyms.NET, StringComparison.OrdinalIgnoreCase) || string.Equals(keyword, DbConnectionStringSynonyms.NETWORK, StringComparison.OrdinalIgnoreCase)) return DbConnectionStringKeywords.NetworkLibrary;
+            return null;
+        }
+
+        private static object PassThroughDefault(string canonical)
+        {
+            if (canonical == DbConnectionStringKeywords.NetworkLibrary) return "";
+            return canonical == DbConnectionStringKeywords.ConnectionReset;
+        }
 
         private Exception UnsupportedKeyword(string keyword)
         {

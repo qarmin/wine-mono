@@ -305,7 +305,7 @@ public abstract class ByteSafeEncoding : MonoSafeEncoding
 						("charCount",
 						 Strings.GetString("ArgRange_NonNegative"));
 				}
-				return charCount;
+				return charCount + 1;
 			}
 
 	// Get the maximum number of characters needed to decode a
@@ -381,7 +381,8 @@ public abstract class ByteSafeEncoding : MonoSafeEncoding
 			{
 				get
 				{
-					return encodingName;
+					string name = base.EncodingName;
+					return name == CodePage.ToString (System.Globalization.CultureInfo.InvariantCulture) ? encodingName : name;
 				}
 			}
 

@@ -572,6 +572,8 @@ namespace System
             }
 
 
+            ulong unrounded = val;
+
             // round & scale down
             if (((int)val & (1 << 10)) != 0)
             {
@@ -582,6 +584,7 @@ namespace System
                     // overflow
                     tmp = (tmp >> 1) | 0x8000000000000000;
                     exp += 1;
+                    unrounded = tmp;
                 }
                 val = tmp;
             }
@@ -604,8 +607,14 @@ namespace System
                 }
                 else
                 {
-                    // denormalized
-                    val >>= (-exp + 11 + 1);
+                    // denormalized: round to nearest even at the final bit like the Framework (plain shift truncated 9.88131291682493E-324 to Epsilon)
+                    int shift = -exp + 11 + 1;
+                    ulong mant = unrounded >> shift;
+                    ulong rem = unrounded & ((1UL << shift) - 1);
+                    ulong half = 1UL << (shift - 1);
+                    if (rem > half || (rem == half && (mant & 1) != 0))
+                        mant++;
+                    val = mant;
                 }
             }
             else if (exp >= 0x7FF)

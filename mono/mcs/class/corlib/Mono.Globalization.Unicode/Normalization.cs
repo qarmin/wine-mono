@@ -63,7 +63,24 @@ namespace System.Text
 			else
 				Combine (sb, 0, checkType);
 
-			return sb != null ? sb.ToString () : source;
+			string result = sb != null ? sb.ToString () : source;
+			return result.IndexOf ('\u1b35') >= 0 ? ComposeBalinese (result) : result;
+		}
+
+		// The composition tables lack the Balinese vowel + tedung pairs
+		static string ComposeBalinese (string s)
+		{
+			const string bases = "\u1b05\u1b07\u1b09\u1b0b\u1b0d\u1b11\u1b3a\u1b3c\u1b3e\u1b3f\u1b42";
+			const string composed = "\u1b06\u1b08\u1b0a\u1b0c\u1b0e\u1b12\u1b3b\u1b3d\u1b40\u1b41\u1b43";
+			var sb = new StringBuilder (s.Length);
+			for (int i = 0; i < s.Length; i++) {
+				int k;
+				if (s [i] == '\u1b35' && sb.Length > 0 && (k = bases.IndexOf (sb [sb.Length - 1])) >= 0)
+					sb [sb.Length - 1] = composed [k];
+				else
+					sb.Append (s [i]);
+			}
+			return sb.ToString ();
 		}
 
 		private static StringBuilder Combine (string source, int start, int checkType)
@@ -251,8 +268,9 @@ namespace System.Text
 		{
 			int [] buf = null;
 			int start = 0;
+			string overridden;
 			for (int i = 0; i < source.Length; i++)
-				if (QuickCheck (source [i], checkType) == NormalizationCheck.No)
+				if (QuickCheck (source [i], checkType) == NormalizationCheck.No || NormalizationOverrides.TryGet (source [i], checkType == 3, out overridden))
 					DecomposeChar (ref sb, ref buf, source,
 						i, checkType, ref start);
 			if (sb != null)
@@ -302,16 +320,30 @@ namespace System.Text
 			sb.Append (s, start, i - start);
 			if (buf == null)
 				buf = new int [19];
+			string replacement;
+			if (NormalizationOverrides.TryGet (s [i], checkType == 3, out replacement)) {
+				sb.Append (replacement);
+				start = i + 1;
+				return;
+			}
 			int n = GetCanonical (s [i], buf, 0, checkType);
 			for (int x = 0; x < n; x++) {
-				if (buf [x] < char.MaxValue)
+				if (buf [x] <= char.MaxValue)
 					sb.Append ((char) buf [x]);
 				else { // surrogate
-					sb.Append ((char) (buf [x] >> 10 + 0xD800));
-					sb.Append ((char) ((buf [x] & 0x0FFF) + 0xDC00));
+					sb.Append ((char) (0xD800 + ((buf [x] - 0x10000) >> 10)));
+					sb.Append ((char) (0xDC00 + ((buf [x] - 0x10000) & 0x3FF)));
 				}
 			}
 			start = i + 1;
+		}
+
+		static NormalizationCheck QuickCheckForIsNormalized (char c, int type)
+		{
+			bool normalized;
+			if (NormalizationFlagOverrides.TryGet (c, type, out normalized))
+				return normalized ? NormalizationCheck.Yes : NormalizationCheck.No;
+			return QuickCheck (c, type);
 		}
 
 		public static NormalizationCheck QuickCheck (char c, int type)
@@ -425,8 +457,30 @@ namespace System.Text
 			return bufIdx;
 		}
 
+		static void CheckCodePoints (string source)
+		{
+			for (int i = 0; i < source.Length; i++) {
+				char c = source [i];
+				bool bad;
+				if (char.IsHighSurrogate (c)) {
+					if (i + 1 < source.Length && char.IsLowSurrogate (source [i + 1])) {
+						bad = (char.ConvertToUtf32 (c, source [i + 1]) & 0xFFFE) == 0xFFFE;
+						if (!bad) {
+							i++;
+							continue;
+						}
+					} else
+						throw new ArgumentException ("Invalid Unicode code point found at index " + (i + 1 < source.Length ? i + 1 : i) + ".", "strInput");
+				} else
+					bad = char.IsLowSurrogate (c) || (c >= '\uFDD0' && c <= '\uFDEF') || c == '\uFFFE' || c == '\uFFFF';
+				if (bad)
+					throw new ArgumentException ("Invalid Unicode code point found at index " + i + ".", "strInput");
+			}
+		}
+
 		public static bool IsNormalized (string source, NormalizationForm normalizationForm)
 		{
+			CheckCodePoints (source);
 			switch (normalizationForm) {
 			default:
 				return IsNormalized (source, 0);
@@ -441,6 +495,12 @@ namespace System.Text
 
 		public static bool IsNormalized (string source, int type)
 		{
+			if (type == 1 || type == 3) {
+				string replacement;
+				foreach (char c in source)
+					if (NormalizationOverrides.TryGet (c, type != 1, out replacement) && replacement != c.ToString ())
+						return false;
+			}
 			int prevCC = -1;
 			for (int i = 0; i < source.Length; ) {
 				int cc = GetCombiningClass (source [i]);
@@ -448,7 +508,7 @@ namespace System.Text
 					return false;
 				prevCC = cc;
 
-				switch (QuickCheck (source [i], type)) {
+				switch (QuickCheckForIsNormalized (source [i], type)) {
 				case NormalizationCheck.Yes:
 					i++;
 					break;
@@ -478,6 +538,7 @@ namespace System.Text
 
 		public static string Normalize (string source, NormalizationForm normalizationForm)
 		{
+			CheckCodePoints (source);
 			switch (normalizationForm) {
 			default:
 				return Normalization.Normalize (source, 0);

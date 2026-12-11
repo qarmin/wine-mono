@@ -1343,7 +1343,6 @@ namespace System.Web.UI.WebControls
 					UserName.ApplyStyle (_owner.TextBoxStyle);
 
 					Label UserNameLabel = new Label ();
-					UserNameLabel.ID = "UserNameLabel";
 					UserNameLabel.AssociatedControlID = "UserName";
 					UserNameLabel.Text = _owner.UserNameLabelText;
 
@@ -1366,8 +1365,7 @@ namespace System.Web.UI.WebControls
 				CurrentPassword.ApplyStyle (_owner.TextBoxStyle);
 
 				Label CurrentPasswordLabel = new Label ();
-				CurrentPasswordLabel.ID = "CurrentPasswordLabel";
-				CurrentPasswordLabel.AssociatedControlID = "CurrentPasswordLabel";
+				CurrentPasswordLabel.AssociatedControlID = "CurrentPassword";
 				CurrentPasswordLabel.Text = _owner.PasswordLabelText;
 
 				RequiredFieldValidator CurrentPasswordRequired = new RequiredFieldValidator ();
@@ -1388,7 +1386,6 @@ namespace System.Web.UI.WebControls
 				NewPassword.ApplyStyle (_owner.TextBoxStyle);
 
 				Label NewPasswordLabel = new Label ();
-				NewPasswordLabel.ID = "NewPasswordLabel";
 				NewPasswordLabel.AssociatedControlID = "NewPassword";
 				NewPasswordLabel.Text = _owner.NewPasswordLabelText;
 
@@ -1419,8 +1416,7 @@ namespace System.Web.UI.WebControls
 				ConfirmNewPassword.ApplyStyle (_owner.TextBoxStyle);
 
 				Label ConfirmNewPasswordLabel = new Label ();
-				ConfirmNewPasswordLabel.ID = "ConfirmNewPasswordLabel";
-				ConfirmNewPasswordLabel.AssociatedControlID = "ConfirmNewPasswordLabel";
+				ConfirmNewPasswordLabel.AssociatedControlID = "ConfirmNewPassword";
 				ConfirmNewPasswordLabel.Text = _owner.ConfirmNewPasswordLabelText;
 
 				RequiredFieldValidator ConfirmNewPasswordRequired = new RequiredFieldValidator ();

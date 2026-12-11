@@ -864,7 +864,7 @@ namespace System.Configuration
 				PropertySourceInfo rootInfo = new PropertySourceInfo(_reader);
 				_elementTagName = _reader.Name;
 				_values.SetValue(_reader.Name, null, ConfigurationValueFlags.Modified, rootInfo);
-				_values.SetValue(DefaultCollectionPropertyName, defaultCollection, ConfigurationValueFlags.Modified, rootInfo);
+				_values.SetValue(DefaultCollectionPropertyName, GetDefaultCollection (), ConfigurationValueFlags.Modified, rootInfo);
 				_bElementPresent = true;
 			}
 
@@ -893,7 +893,7 @@ namespace System.Configuration
 					} else if (this is ConfigurationSection && reader.LocalName == "configSource") {
 						/* ignore */
 					} else if (!OnDeserializeUnrecognizedAttribute (reader.LocalName, reader.Value))
-						throw new ConfigurationErrorsException ("Unrecognized attribute '" + reader.LocalName + "'.", reader);
+						throw new ConfigurationErrorsException ("Unrecognized attribute '" + reader.LocalName + "'. Note that attribute names are case-sensitive.", reader);
 
 					continue;
 				}
@@ -955,13 +955,17 @@ namespace System.Configuration
 			modified = false;
 				
 			foreach (PropertyInformation prop in ElementInformation.Properties)
-				if (!String.IsNullOrEmpty(prop.Name) && prop.IsRequired && !readProps.ContainsKey (prop)) {
-					PropertyInformation p = ElementInformation.Properties [prop.Name];
-					if (p == null) {
-						object val = OnRequiredPropertyNotFound (prop.Name);
-						if (!object.Equals (val, prop.DefaultValue))
-							_values.SetValue(prop.Name, val, ConfigurationValueFlags.Default, null);
+				if (!String.IsNullOrEmpty(prop.Name) && prop.IsRequired && !_values.Contains (prop.Name) && (!serializeCollectionKey || prop.IsKey)) {
+					object val;
+					try {
+						val = OnRequiredPropertyNotFound (prop.Name);
+					} catch (ConfigurationErrorsException e) {
+						if (e.Filename != null)
+							throw;
+						throw new ConfigurationErrorsException (e.BareMessage, reader);
 					}
+					if (!object.Equals (val, prop.DefaultValue))
+						_values.SetValue(prop.Name, val, ConfigurationValueFlags.Default, null);
 				}
 
 			PostDeserialize ();

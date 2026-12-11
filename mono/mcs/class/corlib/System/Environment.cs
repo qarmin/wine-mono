@@ -377,10 +377,37 @@ namespace System {
 		/// <summary>
 		/// Get the amount of physical memory mapped to process
 		/// </summary>
-		[MonoTODO ("Currently always returns zero")]
 		public static long WorkingSet {
 			[EnvironmentPermission (SecurityAction.Demand, Unrestricted=true)]
-			get { return 0; }
+			get { return IsRunningOnWindows ? GetWindowsWorkingSet () : 0; }
+		}
+
+		[StructLayout (LayoutKind.Sequential)]
+		struct ProcessMemoryCounters {
+			public int cb;
+			public int PageFaultCount;
+			public UIntPtr PeakWorkingSetSize;
+			public UIntPtr WorkingSetSize;
+			public UIntPtr QuotaPeakPagedPoolUsage;
+			public UIntPtr QuotaPagedPoolUsage;
+			public UIntPtr QuotaPeakNonPagedPoolUsage;
+			public UIntPtr QuotaNonPagedPoolUsage;
+			public UIntPtr PagefileUsage;
+			public UIntPtr PeakPagefileUsage;
+		}
+
+		[DllImport ("kernel32.dll")]
+		static extern IntPtr GetCurrentProcess ();
+
+		[DllImport ("kernel32.dll")]
+		static extern bool K32GetProcessMemoryInfo (IntPtr process, out ProcessMemoryCounters counters, int size);
+
+		static long GetWindowsWorkingSet ()
+		{
+			ProcessMemoryCounters c;
+			if (!K32GetProcessMemoryInfo (GetCurrentProcess (), out c, Marshal.SizeOf (typeof (ProcessMemoryCounters))))
+				return 0;
+			return (long) (ulong) c.WorkingSetSize;
 		}
 
 		[MethodImplAttribute (MethodImplOptions.InternalCall)]

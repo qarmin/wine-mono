@@ -206,16 +206,7 @@ namespace System.Data.SqlClient
 
         internal SqlConnectionString(string connectionString) : base(connectionString, GetParseSynonyms())
         {
-            ThrowUnsupportedIfKeywordSet(KEY.AsynchronousProcessing);
-            ThrowUnsupportedIfKeywordSet(KEY.Connection_Reset);
-            ThrowUnsupportedIfKeywordSet(KEY.Context_Connection);
-
-            // Network Library has its own special error message
-            if (ContainsKey(KEY.Network_Library))
-            {
-                throw SQL.NetworkLibraryKeywordNotSupported();
-            }
-
+            // Asynchronous Processing, Connection Reset, Context Connection and Network Library are accepted and ignored like in the Framework's managed parser.
             _integratedSecurity = ConvertValueToIntegratedSecurity();
             _encrypt = ConvertValueToBoolean(KEY.Encrypt, DEFAULT.Encrypt);
             _enlist = ConvertValueToBoolean(KEY.Enlist, DEFAULT.Enlist);

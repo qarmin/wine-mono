@@ -481,6 +481,41 @@ mini_set_inline_failure (MonoCompile *cfg, const char *msg)
 		} \
 	} while (0)
 
+static gboolean
+flow_order_in_clause (MonoMethodHeader *header, int offset)
+{
+	for (int c = 0; c < header->num_clauses; c++) {
+		MonoExceptionClause *clause = &header->clauses [c];
+		if ((offset >= clause->try_offset && offset < clause->try_offset + clause->try_len) ||
+			(offset >= clause->handler_offset && offset < clause->handler_offset + clause->handler_len) ||
+			((clause->flags & MONO_EXCEPTION_CLAUSE_FILTER) && offset >= clause->data.filter_offset && offset < clause->handler_offset))
+			return TRUE;
+	}
+	return FALSE;
+}
+
+/*
+ * Flow order mode: pick the next CIL bblock to compile. Prefer the lowest uncompiled bblock whose predecessor was already compiled
+ * (its entry stack is known), then an uncompiled one inside an exception clause. Never reached code outside clauses is skipped. Returns NULL when every bblock has been compiled.
+ */
+static MonoBasicBlock*
+flow_order_pick_bblock (MonoCompile *cfg, MonoMethodHeader *header)
+{
+	MonoBasicBlock *any = NULL;
+	int len = header->code_size;
+
+	for (int i = 0; i < len; i++) {
+		MonoBasicBlock *b = cfg->cil_offset_to_bb [i];
+		if (!b || (b->flags & BB_IL_ENTERED))
+			continue;
+		if (b->in_count > 0 || b->in_scount > 0)
+			return b;
+		if (!any && flow_order_in_clause (header, i))
+			any = b;
+	}
+	return any;
+}
+
 /* Emit conversions so both operands of a binary opcode are of the same type */
 static void
 add_widen_op (MonoCompile *cfg, MonoInst *ins, MonoInst **arg1_ref, MonoInst **arg2_ref)
@@ -3180,9 +3215,8 @@ handle_unbox (MonoCompile *cfg, MonoClass *klass, MonoInst **sp, int context_use
 		MONO_EMIT_NEW_BIALU (cfg, OP_COMPARE, -1, eclass_reg, element_class->dreg);
 		MONO_EMIT_NEW_COND_EXC (cfg, NE_UN, "InvalidCastException");
 	} else {
-		mini_save_cast_details (cfg, m_class_get_element_class (klass), obj_reg, FALSE);
+		/* the Framework's unbox failure message carries no type names, unlike castclass */
 		mini_emit_class_check (cfg, eclass_reg, m_class_get_element_class (klass));
-		mini_reset_cast_details (cfg);
 	}
 
 	NEW_BIALU_IMM (cfg, add, OP_ADD_IMM, alloc_dreg (cfg, STACK_MP), obj_reg, MONO_ABI_SIZEOF (MonoObject));
@@ -6587,6 +6621,7 @@ mono_method_to_ir (MonoCompile *cfg, MonoMethod *method, MonoBasicBlock *start_b
 	if (cfg->llvm_only && cfg->interp)
 		emit_llvmonly_interp_entry (cfg, header);
 
+	const gboolean flow_order = cfg->flow_order_il && cfg->method == method;
 	skip_dead_blocks = !dont_verify;
 	if (skip_dead_blocks) {
 		original_bb = bb = mono_basic_block_split (method, cfg->error, header);
@@ -6601,7 +6636,24 @@ mono_method_to_ir (MonoCompile *cfg, MonoMethod *method, MonoBasicBlock *start_b
 	start_new_bblock = 0;
 	MonoOpcodeEnum il_op; il_op = MonoOpcodeEnum_Invalid;
 
-	for (guchar *next_ip = ip; ip < end; ip = next_ip) {
+	for (guchar *next_ip = ip; ; ip = next_ip) {
+		if (flow_order && start_new_bblock) {
+			cfg->cbb->cil_length = ip - cfg->cbb->cil_code;
+			MonoBasicBlock *pick = flow_order_pick_bblock (cfg, header);
+			if (!pick)
+				break;
+			tblock = pick;
+			ip = next_ip = pick->cil_code;
+			start_new_bblock = 2;
+			sp = stack_start;
+			if (skip_dead_blocks) {
+				for (bb = original_bb; bb && !(ip - header->code >= bb->start && ip - header->code < bb->end); bb = bb->next)
+					;
+				g_assert (bb);
+			}
+		}
+		if (ip >= end)
+			break;
 		MonoOpcodeEnum previous_il_op = il_op;
 		const guchar *tmp_ip = ip;
 		const int op_size = mono_opcode_value_and_size (&tmp_ip, end, &il_op);
@@ -6617,7 +6669,8 @@ mono_method_to_ir (MonoCompile *cfg, MonoMethod *method, MonoBasicBlock *start_b
 		context_used = 0;
 
 		if (start_new_bblock) {
-			cfg->cbb->cil_length = ip - cfg->cbb->cil_code;
+			if (!flow_order)
+				cfg->cbb->cil_length = ip - cfg->cbb->cil_code;
 			if (start_new_bblock == 2) {
 				g_assert (ip == tblock->cil_code);
 			} else {
@@ -6643,6 +6696,16 @@ mono_method_to_ir (MonoCompile *cfg, MonoMethod *method, MonoBasicBlock *start_b
 					sp = stack_start;
 					CHECK_UNVERIFIABLE (cfg);
 				}
+				if (flow_order && (tblock->flags & BB_IL_ENTERED)) {
+					MONO_INST_NEW (cfg, ins, OP_BR);
+					ins->inst_target_bb = tblock;
+					MONO_ADD_INS (cfg->cbb, ins);
+					start_new_bblock = 1;
+					next_ip = ip;
+					continue;
+				}
+				if (flow_order)
+					cfg->cbb->cil_length = ip - cfg->cbb->cil_code;
 				cfg->cbb->next_bb = tblock;
 				cfg->cbb = tblock;
 				for (i = 0; i < cfg->cbb->in_scount; ++i) {
@@ -6655,6 +6718,9 @@ mono_method_to_ir (MonoCompile *cfg, MonoMethod *method, MonoBasicBlock *start_b
 				class_inits = NULL;
 			}
 		}
+
+		if (flow_order)
+			cfg->cbb->flags |= BB_IL_ENTERED;
 
 		/*
 		 * Methods with AggressiveInline flag could be inlined even if the class has a cctor.
@@ -8315,6 +8381,24 @@ calli_end:
 				UNVERIFIED;
 
 			sp--;
+
+			if (flow_order && sp [0]->opcode == OP_ICONST) {
+				/* Like the Framework JIT, do not import the never taken side of a constant branch (opaque predicates). */
+				gboolean taken = is_true ? sp [0]->inst_c0 != 0 : sp [0]->inst_c0 == 0;
+				GET_BBLOCK (cfg, tblock, taken ? target : next_ip);
+				link_bblock (cfg, cfg->cbb, tblock);
+				if (sp != stack_start) {
+					handle_stack_args (cfg, stack_start, sp - stack_start);
+					CHECK_UNVERIFIABLE (cfg);
+				}
+				MONO_INST_NEW (cfg, ins, OP_BR);
+				ins->inst_target_bb = tblock;
+				MONO_ADD_INS (cfg->cbb, ins);
+				start_new_bblock = 1;
+				sp = stack_start;
+				inline_costs += BRANCH_COST;
+				break;
+			}
 
 			GET_BBLOCK (cfg, tblock, target);
 			link_bblock (cfg, cfg->cbb, tblock);
@@ -11573,7 +11657,8 @@ mono_ldptr:
 	if (start_new_bblock != 1)
 		UNVERIFIED;
 
-	cfg->cbb->cil_length = ip - cfg->cbb->cil_code;
+	if (!flow_order)
+		cfg->cbb->cil_length = ip - cfg->cbb->cil_code;
 	if (cfg->cbb->next_bb) {
 		/* This could already be set because of inlining, #693905 */
 		MonoBasicBlock *bb = cfg->cbb;

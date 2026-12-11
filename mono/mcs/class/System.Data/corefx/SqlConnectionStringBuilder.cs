@@ -14,11 +14,17 @@ namespace System.Data.SqlClient
 		[Obsolete("This property is ignored beginning in .NET Framework 4.5." +
 			"For more information about SqlClient support for asynchronous programming, see" +
 			"https://docs.microsoft.com/en-us/dotnet/framework/data/adonet/asynchronous-programming")]
-		public bool AsynchronousProcessing { get; set; }
+		public bool AsynchronousProcessing {
+			get => (bool) this["Asynchronous Processing"];
+			set => this["Asynchronous Processing"] = value;
+		}
 
 		[Obsolete("ConnectionReset has been deprecated.  SqlConnection will ignore the 'connection reset'" +
 			"keyword and always reset the connection")]
-		public bool ConnectionReset { get; set; }
+		public bool ConnectionReset {
+			get => (bool) this["Connection Reset"];
+			set => this["Connection Reset"] = value;
+		}
 
 		[MonoTODO("Not implemented in corefx: https://github.com/dotnet/corefx/issues/22474")]
 		public SqlAuthenticationMethod Authentication {
@@ -28,14 +34,14 @@ namespace System.Data.SqlClient
 
 		[MonoTODO("Not implemented in corefx: https://github.com/dotnet/corefx/issues/22474")]
 		public bool ContextConnection {
-			get => throw new NotImplementedException();
-			set => throw new NotImplementedException();
+			get => (bool) this["Context Connection"];
+			set => this["Context Connection"] = value;
 		}
 
 		[MonoTODO("Not implemented in corefx: https://github.com/dotnet/corefx/issues/22474")]
 		public string NetworkLibrary {
-			get => throw new NotImplementedException();
-			set => throw new NotImplementedException();
+			get => (string) this["Network Library"];
+			set => this["Network Library"] = value;
 		}
 
 		[MonoTODO("Not implemented in corefx: https://github.com/dotnet/corefx/issues/22474")]

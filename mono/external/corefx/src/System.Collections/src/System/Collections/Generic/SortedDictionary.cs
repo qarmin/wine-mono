@@ -979,7 +979,7 @@ namespace System.Collections.Generic
             bool ret = base.AddIfNotPresent(item);
             if (!ret)
             {
-                throw new ArgumentException(SR.Format(SR.Argument_AddingDuplicate, item));
+                throw new ArgumentException("An entry with the same key already exists.");
             }
             return ret;
         }

@@ -4,7 +4,7 @@
 
 partial class SR
 {
-	public const string Atom10SpecRequiresTextConstruct = "The Atom10 specification requires '{0}' to have one of these values: \\\"text\\\", \\\"html\\\", \\\"xhtml\\\", however this value is '{1}' in the document being deserialized.";
+	public const string Atom10SpecRequiresTextConstruct = "The Atom10 specification requires '{0}' to have one of these values: \"text\", \"html\", \"xhtml\", however this value is '{1}' in the document being deserialized.";
 	public const string DocumentFormatterDoesNotHaveDocument = "The document formatter must be configured with a document.";
 	public const string ErrorInLine = "Error in line {0} position {1}.";
 	public const string ErrorParsingDateTime = "An error was encountered when parsing a DateTime value in the XML.";
@@ -16,7 +16,7 @@ partial class SR
 	public const string FeedAuthorsIgnoredOnWrite = "The feed's authors were not serialized as part of serializing the feed in RSS 2.0 format.";
 	public const string FeedContributorsIgnoredOnWrite = "The feed's contributors were not serialized as part of serializing the feed in RSS 2.0 format.";
 	public const string FeedCreatedNullCategory = "The feed created a null category.";
-	public const string FeedCreatedNullItem = "The feed created a null item.";
+	public const string FeedCreatedNullItem = "=The feed created a null item.";
 	public const string FeedCreatedNullPerson = "The feed created a null person.";
 	public const string FeedFormatterDoesNotHaveFeed = "The syndication feed formatter must be configured with a syndication feed.";
 	public const string FeedHasNonContiguousItems = "The feed being deserialized has non-contiguous sets of items in it. This is not supported by '{0}'.";

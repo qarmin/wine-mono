@@ -229,15 +229,13 @@ namespace System
         [MethodImpl(MethodImplOptions.AggressiveInlining)] // 64-bit constants make the IL unusually large that makes the inliner to reject the method
         public override int GetHashCode()
         {
-            var bits = BitConverter.DoubleToInt64Bits(m_value);
-
-            // Optimized check for IsNan() || IsZero()
-            if (((bits - 1) & 0x7FFFFFFFFFFFFFFF) >= 0x7FF0000000000000)
+            if (m_value == 0)
             {
-                // Ensure that all NaNs and both zeros have the same hash code
-                bits &= 0x7FF0000000000000;
+                // Same hash code for 0 and -0; NaNs keep their bits like the .NET Framework
+                return 0;
             }
 
+            var bits = BitConverter.DoubleToInt64Bits(m_value);
             return unchecked((int)bits) ^ ((int)(bits >> 32));
         }
 

@@ -184,9 +184,9 @@ namespace System.Web.UI.WebControls {
 
 			set 
 			{
-				if (value.Value < 0) 
+				if (value.Type == UnitType.Percentage || value.Value < 0) 
 				{
-					throw new ArgumentOutOfRangeException("Value", value.Value, "BorderWidth must not be negative");
+					throw new ArgumentOutOfRangeException("value", "BorderWidth must be a non-negative number and cannot be a percentage.");
 				}
 
 				viewstate["BorderWidth"] = value;
@@ -397,6 +397,13 @@ namespace System.Web.UI.WebControls {
 			BorderStyle	bs;
 			Unit		u;
 
+			if (CheckBit ((int) Styles.ForeColor)) 
+			{
+				color = (Color)viewstate["ForeColor"];
+				if (!color.IsEmpty)
+					attributes.Add (HtmlTextWriterStyle.Color, ColorTranslator.ToHtml(color));
+			}
+
 			if (CheckBit ((int) Styles.BackColor))
 			{
 				color = (Color)viewstate["BackColor"];
@@ -417,7 +424,7 @@ namespace System.Web.UI.WebControls {
 				if (!u.IsEmpty) {
 					if (u.Value > 0)
 						have_width = true;
-					attributes.Add (HtmlTextWriterStyle.BorderWidth, u.ToString ());
+					attributes.Add (HtmlTextWriterStyle.BorderWidth, u.ToString (System.Globalization.CultureInfo.InvariantCulture));
 				}
 			}
 
@@ -432,28 +439,21 @@ namespace System.Web.UI.WebControls {
 				attributes.Add (HtmlTextWriterStyle.BorderStyle, "solid");
 			}
 
-			if (CheckBit ((int) Styles.ForeColor)) 
-			{
-				color = (Color)viewstate["ForeColor"];
-				if (!color.IsEmpty)
-					attributes.Add (HtmlTextWriterStyle.Color, ColorTranslator.ToHtml(color));
-			}
+			Font.FillStyleAttributes (attributes, AlwaysRenderTextDecoration);
 
 			if (CheckBit ((int) Styles.Height)) 
 			{
 				u = (Unit)viewstate["Height"];
 				if (!u.IsEmpty)
-					attributes.Add (HtmlTextWriterStyle.Height, u.ToString());
+					attributes.Add (HtmlTextWriterStyle.Height, u.ToString(System.Globalization.CultureInfo.InvariantCulture));
 			}
 
 			if (CheckBit ((int) Styles.Width)) 
 			{
 				u = (Unit)viewstate["Width"];
 				if (!u.IsEmpty)
-					attributes.Add (HtmlTextWriterStyle.Width, u.ToString());
+					attributes.Add (HtmlTextWriterStyle.Width, u.ToString(System.Globalization.CultureInfo.InvariantCulture));
 			}
-
-			Font.FillStyleAttributes (attributes, AlwaysRenderTextDecoration);
 		}
 
 		public virtual void CopyFrom(Style s) 

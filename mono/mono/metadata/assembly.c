@@ -1513,6 +1513,18 @@ mono_assembly_remap_version (MonoAssemblyName *aname, MonoAssemblyName *dest_ana
 	return aname;
 }
 
+/* Obfuscated assemblies carry decoy AssemblyRef rows whose blob indexes are out of range; the Framework ignores them. */
+static void
+sanitize_assemblyref_blob_cols (MonoImage *image, guint32 *cols)
+{
+	if (image_is_dynamic (image))
+		return;
+	if (cols [MONO_ASSEMBLYREF_HASH_VALUE] >= image->heap_blob.size)
+		cols [MONO_ASSEMBLYREF_HASH_VALUE] = 0;
+	if (cols [MONO_ASSEMBLYREF_PUBLIC_KEY] >= image->heap_blob.size)
+		cols [MONO_ASSEMBLYREF_PUBLIC_KEY] = 0;
+}
+
 /**
  * mono_assembly_get_assemblyref:
  * \param image pointer to the \c MonoImage to extract the information from.
@@ -1531,6 +1543,7 @@ mono_assembly_get_assemblyref (MonoImage *image, int index, MonoAssemblyName *an
 	t = &image->tables [MONO_TABLE_ASSEMBLYREF];
 
 	mono_metadata_decode_row (t, index, cols, MONO_ASSEMBLYREF_SIZE);
+	sanitize_assemblyref_blob_cols (image, cols);
 
 	// ECMA-335: II.22.5 - AssemblyRef
 	// HashValue can be null or non-null.  If non-null it's an index into the blob heap
@@ -1700,8 +1713,7 @@ mono_assembly_get_assemblyref_checked (MonoImage *image, int index, MonoAssembly
 		if (!mono_metadata_decode_row_checked (image, t, index, cols, MONO_ASSEMBLYREF_SIZE, error))
 			return FALSE;
 	}
-
-
+	sanitize_assemblyref_blob_cols (image, cols);
 
 	// ECMA-335: II.22.5 - AssemblyRef
 	// HashValue can be null or non-null.  If non-null it's an index into the blob heap

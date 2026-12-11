@@ -116,17 +116,9 @@ namespace System.Net {
 
 #if ENTITY_ENCODE_HIGH_ASCII_CHARS
 
-#if MONO
-                        // MS starts encoding with &# from 160 and stops at 255.
-                        // We don't do that. One reason is the 65308/65310 unicode
-                        // characters that look like '<' and '>'.
-                        if (ch >= 160 && !char.IsSurrogate (ch)) {
-                            valueToEncode = ch;
-#else
                         if (ch >= 160 && ch < 256) {
                             // The seemingly arbitrary 160 comes from RFC
                             valueToEncode = ch;
-#endif
                         } else
 #endif // ENTITY_ENCODE_HIGH_ASCII_CHARS
                         if (encodeConformance == UnicodeEncodingConformance.Strict && Char.IsSurrogate(ch)) {
@@ -299,11 +291,7 @@ namespace System.Net {
                         }
                     }
 #if ENTITY_ENCODE_HIGH_ASCII_CHARS
-                    else if (ch >= 160 
-#if !MONO
-						&& ch < 256
-#endif
-					) {
+                    else if (ch >= 160 && ch < 256) {
                         return s.Length - cch;
                     }
 #endif // ENTITY_ENCODE_HIGH_ASCII_CHARS

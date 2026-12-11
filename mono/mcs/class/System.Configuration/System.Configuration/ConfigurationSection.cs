@@ -190,14 +190,7 @@ namespace System.Configuration
 		[MonoInternalNote ("find the proper location for the decryption stuff")]
 		protected internal virtual void DeserializeSection (XmlReader reader)
 		{
-			try
-			{
-				DoDeserializeSection (reader);
-			}
-			catch (ConfigurationErrorsException ex)
-			{
-				throw new ConfigurationErrorsException(String.Format("Error deserializing configuration section {0}: {1}", this.SectionInformation.Name, ex.Message));
-			}
+			DoDeserializeSection (reader);
 		}
 
 		internal void DeserializeConfigSource (string basePath)

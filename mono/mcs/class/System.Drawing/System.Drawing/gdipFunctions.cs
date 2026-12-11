@@ -587,6 +587,10 @@ namespace System.Drawing
 		[DllImport(GdiPlus)]
 		static internal extern Status GdipDrawBezierI (IntPtr graphics, IntPtr pen, int x1, int y1, int x2, int y2, int x3, int y3, int x4, int y4);
 		[DllImport(GdiPlus)]
+		static internal extern Status GdipDrawBeziers (IntPtr graphics, IntPtr pen, PointF [] points, int count);
+		[DllImport(GdiPlus)]
+		static internal extern Status GdipDrawBeziersI (IntPtr graphics, IntPtr pen, Point [] points, int count);
+		[DllImport(GdiPlus)]
 		static internal extern Status GdipDrawEllipseI (IntPtr graphics, IntPtr pen, int x, int y, int width, int height);
 		[DllImport(GdiPlus)]
 		static internal extern Status GdipDrawEllipse (IntPtr graphics, IntPtr pen, float x, float y, float width, float height);

@@ -4712,7 +4712,7 @@ namespace System
                     if (name == null)
                         throw new ArgumentNullException("name");
 #if MONO
-                    throw new NotImplementedException ();
+                    return System.Runtime.InteropServices.ComDispatch.InvokeDispMethod (target, name, bindingFlags, providedArgs, culture == null ? 0x0409 : culture.LCID, namedParams);
 #else
                     bool[] isByRef = modifiers == null ? null : modifiers[0].IsByRefArray;
                     
@@ -4727,7 +4727,7 @@ namespace System
                 else
                 {
 #if MONO
-                    throw new NotImplementedException ();
+                    return System.Runtime.InteropServices.ComDispatch.InvokeDispMethod (target, name, bindingFlags, providedArgs, culture == null ? 0x0409 : culture.LCID, namedParams);
 #else
                     #region TransparentProxy case
                     return ((MarshalByRefObject)target).InvokeMember(name, bindingFlags, binder, providedArgs, modifiers, culture, namedParams);

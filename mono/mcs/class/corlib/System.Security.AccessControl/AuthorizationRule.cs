@@ -69,7 +69,7 @@ namespace System.Security.AccessControl {
 			this.accessMask = accessMask;
 			this.isInherited = isInherited;
 			this.inheritanceFlags = inheritanceFlags;
-			this.propagationFlags = propagationFlags;
+			this.propagationFlags = inheritanceFlags == InheritanceFlags.None ? PropagationFlags.None : propagationFlags;
 		}
 
 		public IdentityReference IdentityReference

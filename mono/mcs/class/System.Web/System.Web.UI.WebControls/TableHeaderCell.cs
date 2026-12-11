@@ -88,7 +88,7 @@ namespace System.Web.UI.WebControls {
 
 				switch (Scope) {
 				case TableHeaderScope.Column:
-					writer.AddAttribute (HtmlTextWriterAttribute.Scope, "column", false);
+					writer.AddAttribute (HtmlTextWriterAttribute.Scope, "col", false);
 					break;
 				case TableHeaderScope.Row:
 					writer.AddAttribute (HtmlTextWriterAttribute.Scope, "row", false);

@@ -56,16 +56,33 @@ ves_icall_System_Math_ModF (gdouble x, gdouble *d)
 	return modf (x, d);
 }
 
+#if defined (HOST_WIN32) && defined (__i386__) && defined (__GNUC__)
+/* The Framework JIT emits fsin/fcos on x86: results differ from the CRT in the last digit, out-of-range arguments are returned unchanged */
+#define MONO_X87_SINCOS 1
+#endif
+
 gdouble 
 ves_icall_System_Math_Sin (gdouble x)
 {
+#ifdef MONO_X87_SINCOS
+	double r;
+	__asm__ ("fsin" : "=t" (r) : "0" (x));
+	return r;
+#else
 	return sin (x);
+#endif
 }
 
 gdouble 
 ves_icall_System_Math_Cos (gdouble x)
 {
+#ifdef MONO_X87_SINCOS
+	double r;
+	__asm__ ("fcos" : "=t" (r) : "0" (x));
+	return r;
+#else
 	return cos (x);
+#endif
 }
 
 gdouble 
@@ -77,7 +94,17 @@ ves_icall_System_Math_Cbrt (gdouble x)
 gdouble 
 ves_icall_System_Math_Tan (gdouble x)
 {
+#ifdef MONO_X87_SINCOS
+	if (fabs (x) >= 9223372036854775808.0 || x - x != 0)
+		return NAN;
+	{
+		double r;
+		__asm__ ("fptan\n\tfstp %%st(0)" : "=t" (r) : "0" (x));
+		return r;
+	}
+#else
 	return tan (x);
+#endif
 }
 
 gdouble 
@@ -131,6 +158,9 @@ ves_icall_System_Math_Atan (gdouble x)
 gdouble 
 ves_icall_System_Math_Atan2 (gdouble y, gdouble x)
 {
+	/* The .NET Framework (MSVC CRT) returns NaN when both arguments are infinite. */
+	if (isinf (x) && isinf (y))
+		return NAN;
 	return atan2 (y, x);
 }
 

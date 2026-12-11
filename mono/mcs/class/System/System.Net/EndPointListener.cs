@@ -240,7 +240,7 @@ namespace System.Net {
 
 			foreach (ListenerPrefix p in coll) {
 				if (p.Path == prefix.Path) //TODO: code
-					throw new HttpListenerException (400, "Prefix already in use.");
+					throw new HttpListenerException (183, "Prefix already in use.");
 			}
 			coll.Add (prefix);
 		}
@@ -322,7 +322,7 @@ namespace System.Net {
 				if (prefs.ContainsKey (prefix)) {
 					HttpListener other = (HttpListener) prefs [prefix];
 					if (other != listener) // TODO: code.
-						throw new HttpListenerException (400, "There's another listener for " + prefix);
+						throw new HttpListenerException (183, "There's another listener for " + prefix);
 					return;
 				}
 				p2 = (Hashtable) prefs.Clone ();

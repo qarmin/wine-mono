@@ -677,6 +677,7 @@ namespace System.Resources {
         private void HandleResourceStreamMissing(String fileName)
         {
             // Keep people from bothering me about resources problems
+#if !MONO
             if (_mediator.MainAssembly == typeof(Object).Assembly && _mediator.BaseName.Equals("mscorlib"))
             {
                 // This would break CultureInfo & all our exceptions.
@@ -686,6 +687,7 @@ namespace System.Resources {
                 string mesgFailFast = "mscorlib" + ResourceManager.ResFileExtension + " couldn't be found!  Large parts of the BCL won't work!";
                 System.Environment.FailFast(mesgFailFast);
             }
+#endif
             // We really don't think this should happen - we always
             // expect the neutral locale's resources to be present.
             String resName = String.Empty;

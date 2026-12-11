@@ -510,6 +510,23 @@ namespace System.Web.UI.WebControls {
 				ViewState ["ValidationGroup"] = value;
 			}
 		}
+
+		internal static void SetControlToRepeatID (Control owner, Control controlToRepeat, int index)
+		{
+			string idSuffix = index.ToString (Helpers.InvariantCulture);
+			if (owner.EffectiveClientIDMode == ClientIDMode.Static) {
+				if (String.IsNullOrEmpty (owner.ID)) {
+					controlToRepeat.ID = idSuffix;
+					controlToRepeat.ClientIDMode = ClientIDMode.AutoID;
+				} else {
+					controlToRepeat.ID = owner.ID + "_" + idSuffix;
+					controlToRepeat.ClientIDMode = ClientIDMode.Inherit;
+				}
+			} else {
+				controlToRepeat.ID = idSuffix;
+				controlToRepeat.ClientIDMode = ClientIDMode.Inherit;
+			}
+		}
 	}
 }
 

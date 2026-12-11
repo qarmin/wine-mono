@@ -1,444 +1,723 @@
-//
-// System.Web.UI.WebControls.TextBox.cs
-//
-// Authors:
-//	Ben Maurer (bmaurer@novell.com)
-//
-// (C) 2005 Novell, Inc (http://www.novell.com)
-//
-// Permission is hereby granted, free of charge, to any person obtaining
-// a copy of this software and associated documentation files (the
-// "Software"), to deal in the Software without restriction, including
-// without limitation the rights to use, copy, modify, merge, publish,
-// distribute, sublicense, and/or sell copies of the Software, and to
-// permit persons to whom the Software is furnished to do so, subject to
-// the following conditions:
-// 
-// The above copyright notice and this permission notice shall be
-// included in all copies or substantial portions of the Software.
-// 
-// THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
-// EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
-// MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
-// NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
-// LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
-// OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
-// WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
-//
-
-using System.Collections.Specialized;
-using System.ComponentModel;
-using System.Security.Permissions;
-using System.Text;
+//------------------------------------------------------------------------------
+// <copyright file="TextBox.cs" company="Microsoft">
+//     Copyright (c) Microsoft Corporation.  All rights reserved.
+// </copyright>
+//------------------------------------------------------------------------------
 
 namespace System.Web.UI.WebControls {
+    using System;
+    using System.Collections.Specialized;
+    using System.ComponentModel;
+    using System.Drawing.Design;
+    using System.Globalization;
+    using System.Web;
+    using System.Web.UI;
+    using System.Web.Util;
 
-	// CAS
-	[AspNetHostingPermissionAttribute (SecurityAction.LinkDemand, Level = AspNetHostingPermissionLevel.Minimal)]
-	[AspNetHostingPermissionAttribute (SecurityAction.InheritanceDemand, Level = AspNetHostingPermissionLevel.Minimal)]
-	// attributes
-	[DataBindingHandler ("System.Web.UI.Design.TextDataBindingHandler, " + Consts.AssemblySystem_Design)]
-	[DefaultEvent ("TextChanged")]
-	[DefaultProperty ("Text")]
-	[ValidationProperty ("Text")]
-	[ControlBuilder (typeof (TextBoxControlBuilder))]
-	[Designer ("System.Web.UI.Design.WebControls.PreviewControlDesigner, " + Consts.AssemblySystem_Design, "System.ComponentModel.Design.IDesigner")]
-	[ParseChildren (true, "Text")]
-	[ControlValueProperty ("Text", null)]
-	[SupportsEventValidation]
-	public class TextBox : WebControl, IPostBackDataHandler
-	, IEditableTextControl, ITextControl
-	{
-		readonly static string [] VCardValues = new string [] {
-			null,
-			null,
-			"vCard.Cellular",
-			"vCard.Company",
-			"vCard.Department",
-			"vCard.DisplayName",
-			"vCard.Email",
-			"vCard.FirstName",
-			"vCard.Gender",
-			"vCard.Home.City",
-			"HomeCountry",
-			"vCard.Home.Fax",
-			"vCard.Home.Phone",
-			"vCard.Home.State",
-			"vCard.Home.StreetAddress",
-			"vCard.Home.ZipCode",
-			"vCard.Home.page",
-			"vCard.JobTitle",
-			"vCard.LastName",
-			"vCard.MiddleName",
-			"vCard.Notes",
-			"vCard.Office",
-			"vCard.Pager",
-			"vCard.Business.City",
-			"BusinessCountry",
-			"vCard.Business.Fax",
-			"vCard.Business.Phone",
-			"vCard.Business.State",
-			"vCard.Business.StreetAddress",
-			"vCard.Business.Url",
-			"vCard.Business.ZipCode",
-			"search"
-		};
+    /// <devdoc>
+    /// <para>Interacts with the parser to build a <see cref='System.Web.UI.WebControls.TextBox'/> control.</para>
+    /// </devdoc>
+    public class TextBoxControlBuilder : ControlBuilder {
 
-		protected override void AddAttributesToRender (HtmlTextWriter writer)
-		{
-			Page page = Page;
-			if (page != null)
-				page.VerifyRenderingInServerForm (this);
-			
-			switch (TextMode) {
-			case TextBoxMode.MultiLine:
-				if (Columns != 0)
-					writer.AddAttribute (HtmlTextWriterAttribute.Cols, Columns.ToString (), false);
-				else
-					writer.AddAttribute (HtmlTextWriterAttribute.Cols, "20", false);
-				
-				if (Rows != 0)
-					writer.AddAttribute (HtmlTextWriterAttribute.Rows, Rows.ToString (), false);
-				else
-					writer.AddAttribute (HtmlTextWriterAttribute.Rows, "2", false);
 
-				if (!Wrap)
-					writer.AddAttribute (HtmlTextWriterAttribute.Wrap, "off", false);
-				
-				break;
-				
-			case TextBoxMode.SingleLine:
-			case TextBoxMode.Password:
-				
-				if (TextMode == TextBoxMode.Password)
-					writer.AddAttribute (HtmlTextWriterAttribute.Type, "password", false);
-				else {
-					writer.AddAttribute (HtmlTextWriterAttribute.Type, "text", false);
-					if (Text.Length > 0)
-						writer.AddAttribute (HtmlTextWriterAttribute.Value, Text);
-				}
-				
-				if (Columns != 0)
-					writer.AddAttribute (HtmlTextWriterAttribute.Size, Columns.ToString (), false);
-		
-				if (MaxLength != 0)
-					writer.AddAttribute (HtmlTextWriterAttribute.Maxlength, MaxLength.ToString (), false);
+        /// <internalonly/>
+        /// <devdoc>
+        ///    Specifies whether white space literals are allowed.
+        /// </devdoc>
+        public override bool AllowWhitespaceLiterals() {
+            return false;
+        }
 
-				if (AutoCompleteType != AutoCompleteType.None && TextMode == TextBoxMode.SingleLine)
-					if (AutoCompleteType != AutoCompleteType.Disabled)
-						writer.AddAttribute (HtmlTextWriterAttribute.VCardName, VCardValues [(int) AutoCompleteType]);
-					else
-						writer.AddAttribute (HtmlTextWriterAttribute.AutoComplete, "off", false);
-				break;	
-			}
 
-			if (AutoPostBack) {
-				writer.AddAttribute ("onkeypress", "if (WebForm_TextBoxKeyHandler(event) == false) return false;", false);
+        public override bool HtmlDecodeLiterals() {
+            // TextBox text gets rendered as an encoded attribute value or encoded content.
 
-				if (page != null) {
-					string onchange = page.ClientScript.GetPostBackEventReference (GetPostBackOptions (), true);
-					onchange = String.Concat ("setTimeout('", onchange.Replace ("\\", "\\\\").Replace ("'", "\\'"), "', 0)");
-					writer.AddAttribute (HtmlTextWriterAttribute.Onchange, BuildScriptAttribute ("onchange", onchange));
-				}
-			} else if (page != null)
-				page.ClientScript.RegisterForEventValidation (UniqueID, String.Empty);
-				
+            // At parse time text specified as an attribute gets decoded, and so text specified as a
+            // literal needs to go through the same process.
 
-			if (ReadOnly)
-				writer.AddAttribute (HtmlTextWriterAttribute.ReadOnly, "ReadOnly", false);
+            return true;
+        }
+    }
 
-			writer.AddAttribute (HtmlTextWriterAttribute.Name, UniqueID);
-			
-			base.AddAttributesToRender (writer);
-		}
 
-		protected override void AddParsedSubObject (object obj)
-		{
-			LiteralControl l = obj as LiteralControl;
-			if (l != null)
-				Text = l.Text;
-		}
 
-		protected internal
-		override void OnPreRender (EventArgs e)
-		{
-			// What do i do here?
-			base.OnPreRender (e);
-			if (AutoPostBack) {
-				RegisterKeyHandlerClientScript ();
-			}
+    /// <devdoc>
+    ///    <para>Constructs a text box and defines its properties.</para>
+    /// </devdoc>
+    [
+    ControlBuilderAttribute(typeof(TextBoxControlBuilder)),
+    ControlValueProperty("Text"),
+    DataBindingHandler("System.Web.UI.Design.TextDataBindingHandler, " + AssemblyRef.SystemDesign),
+    DefaultProperty("Text"),
+    ValidationProperty("Text"),
+    DefaultEvent("TextChanged"),
+    Designer("System.Web.UI.Design.WebControls.PreviewControlDesigner, " + AssemblyRef.SystemDesign),
+    ParseChildren(true, "Text"),
+    SupportsEventValidation,
+    ]
+    public class TextBox : WebControl, IPostBackDataHandler, IEditableTextControl {
 
-			Page page = Page;
-			if (page != null && IsEnabled)
-				page.RegisterEnabledControl (this);
-		}
+        private static readonly object EventTextChanged = new Object();
 
-		protected internal
-		override void Render (HtmlTextWriter writer)
-		{
-			// Why didn't msft just override RenderContents!?
-			RenderBeginTag (writer);
-			if (TextMode == TextBoxMode.MultiLine) {
-				writer.WriteLine ();
-				HttpUtility.HtmlEncode (Text, writer);
-			}
-			
-			RenderEndTag (writer);
-		}
-		
-		protected virtual
-		bool LoadPostData (string postDataKey, NameValueCollection postCollection)
-		{
-			ValidateEvent (postDataKey, String.Empty);
-			if (Text != postCollection [postDataKey]) {
-				Text = postCollection [postDataKey];
-				return true;
-			}
-			
-			return false;
-		}
+        private const string _textBoxKeyHandlerCall = "if (WebForm_TextBoxKeyHandler(event) == false) return false;";
 
-		protected virtual
-		void RaisePostDataChangedEvent ()
-		{
-			if (CausesValidation)
-				Page.Validate (ValidationGroup);
-			OnTextChanged (EventArgs.Empty);
-		}
+        private const int DefaultMutliLineRows = 2;
+        private const int DefaultMutliLineColumns = 20;
 
-		bool IPostBackDataHandler.LoadPostData (string postDataKey, NameValueCollection postCollection)
-		{
-			return LoadPostData (postDataKey, postCollection);
-		}
-	
-		void IPostBackDataHandler.RaisePostDataChangedEvent ()
-		{
-			RaisePostDataChangedEvent ();
-		}
+        /// <devdoc>
+        /// <para>Initializes a new instance of the <see cref='System.Web.UI.WebControls.TextBox'/> class.</para>
+        /// </devdoc>
+        public TextBox() : base(HtmlTextWriterTag.Input) {
+        }
 
-		protected override object SaveViewState ()
-		{
-			if (TextMode == TextBoxMode.Password)
-				ViewState.SetItemDirty ("Text", false);
-			return base.SaveViewState ();
-		}
-	
-		PostBackOptions GetPostBackOptions () {
-			PostBackOptions options = new PostBackOptions (this);
-			options.ActionUrl = null;
-			options.ValidationGroup = null;
-			options.Argument = String.Empty;
-			options.RequiresJavaScriptProtocol = false;
-			options.ClientSubmit = true;
-			
-			Page page = Page;
-			options.PerformValidation = CausesValidation && page != null && page.AreValidatorsUplevel (ValidationGroup);
-			if (options.PerformValidation)
-				options.ValidationGroup = ValidationGroup;
 
-			return options;
-		}
+        [
+        DefaultValue(AutoCompleteType.None),
+        Themeable(false),
+        WebCategory("Behavior"),
+        WebSysDescription(SR.TextBox_AutoCompleteType)
+        ]
+        public virtual AutoCompleteType AutoCompleteType {
+            get {
+                object obj = ViewState["AutoCompleteType"];
+                return (obj == null) ? AutoCompleteType.None : (AutoCompleteType) obj;
+            }
+            set {
+                if (value < AutoCompleteType.None || value > AutoCompleteType.Enabled) {
+                    throw new ArgumentOutOfRangeException("value");
+                }
+                ViewState["AutoCompleteType"] = value;
+            }
+        }
 
-		void RegisterKeyHandlerClientScript () {
 
-			if (!Page.ClientScript.IsClientScriptBlockRegistered (typeof (TextBox), "KeyHandler")) {
-				StringBuilder script=new StringBuilder();
-				script.AppendLine ("function WebForm_TextBoxKeyHandler(event) {");
-				script.AppendLine ("\tvar target = event.target;");
-				script.AppendLine ("\tif ((target == null) || (typeof(target) == \"undefined\")) target = event.srcElement;");
-				script.AppendLine ("\tif (event.keyCode == 13) {");
-				script.AppendLine ("\t\tif ((typeof(target) != \"undefined\") && (target != null)) {");
-				script.AppendLine ("\t\t\tif (typeof(target.onchange) != \"undefined\") {");
-				script.AppendLine ("\t\t\t\ttarget.onchange();");
-				script.AppendLine ("\t\t\t\tevent.cancelBubble = true;");
-				script.AppendLine ("\t\t\t\tif (event.stopPropagation) event.stopPropagation();");
-				script.AppendLine ("\t\t\t\treturn false;");
-				script.AppendLine ("\t\t\t}");
-				script.AppendLine ("\t\t}");
-				script.AppendLine ("\t}");
-				script.AppendLine ("\treturn true;");
-				script.AppendLine ("}");
-				Page.ClientScript.RegisterClientScriptBlock (typeof (TextBox), "KeyHandler", script.ToString(), true);
-			}
-		}
+        /// <devdoc>
+        ///    <para>Gets or sets a value indicating whether an automatic
+        ///       postback to the server will occur whenever the user changes the
+        ///       content of the text box.</para>
+        /// </devdoc>
+        [
+        DefaultValue(false),
+        Themeable(false),
+        WebCategory("Behavior"),
+        WebSysDescription(SR.TextBox_AutoPostBack),
+        ]
+        public virtual bool AutoPostBack {
+            get {
+                object b = ViewState["AutoPostBack"];
+                return((b == null) ? false : (bool)b);
+            }
+            set {
+                ViewState["AutoPostBack"] = value;
+            }
+        }
 
-		[DefaultValue (AutoCompleteType.None)]
-		[Themeable (false)]
-		public virtual AutoCompleteType AutoCompleteType 
-		{
-			get {
-				object o = ViewState ["AutoCompleteType"];
-				return o != null ? (AutoCompleteType) o : AutoCompleteType.None;
-			}
-			set {
-				ViewState ["AutoCompleteType"] = value;
-			}
-		}
-		
-		[DefaultValue(false)]
-		[Themeable (false)]
-		[WebSysDescription ("")]
-		[WebCategory ("Behavior")]
-		public virtual bool AutoPostBack {
-			get {
-				return ViewState.GetBool ("AutoPostBack", false);
-			}
-			set {
-				ViewState ["AutoPostBack"] = value;
-			}
-		}
 
-		[DefaultValue (false)]
-		[Themeable (false)]
-		public virtual bool CausesValidation
-		{
-			get {
-				return ViewState.GetBool ("CausesValidation", false);
-			}
-			set {
-				ViewState["CausesValidation"] = value;
-			}
-		}
+        [
+        DefaultValue(false),
+        Themeable(false),
+        WebCategory("Behavior"),
+        WebSysDescription(SR.AutoPostBackControl_CausesValidation)
+        ]
+        public virtual bool CausesValidation {
+            get {
+                object b = ViewState["CausesValidation"];
+                return((b == null) ? false : (bool)b);
+            }
+            set {
+                ViewState["CausesValidation"] = value;
+            }
+        }
 
-		[DefaultValue(0)]
-		[WebSysDescription ("")]
-		[WebCategory ("Appearance")]
-		public virtual int Columns {
-			get {
-				return ViewState.GetInt ("Columns", 0);
-			}
-			set {
-				if (value < 0)
-					throw new ArgumentOutOfRangeException("value", "Columns value has to be 0 for 'not set' or bigger than 0.");
-				else
-					ViewState ["Columns"] = value;
-			}
-		}
 
-		[DefaultValue(0)]
-		[Themeable (false)]
-		[WebSysDescription ("")]
-		[WebCategory ("Behavior")]
-		public virtual int MaxLength {
-			get {
-				return ViewState.GetInt ("MaxLength", 0);
-			}
-			set {
-				if (value < 0)
-					throw new ArgumentOutOfRangeException("value", "MaxLength value has to be 0 for 'not set' or bigger than 0.");
-				else
-					ViewState ["MaxLength"] = value;
-			}
-		}
+        /// <devdoc>
+        ///    <para>Gets or sets the display
+        ///       width of the text box in characters.</para>
+        /// </devdoc>
+        [
+        WebCategory("Appearance"),
+        DefaultValue(0),
+        WebSysDescription(SR.TextBox_Columns)
+        ]
+        public virtual int Columns {
+            get {
+                object o = ViewState["Columns"];
+                return((o == null) ? 0 : (int)o);
+            }
+            set {
+                if (value < 0) {
+                    throw new ArgumentOutOfRangeException("Columns", SR.GetString(SR.TextBox_InvalidColumns));
+                }
+                ViewState["Columns"] = value;
+            }
+        }
 
-		[Bindable(true)]
-		[DefaultValue(false)]
-		[Themeable (false)]
-		[WebSysDescription ("")]
-		[WebCategory ("Behavior")]
-		public virtual bool ReadOnly {
-			get {
-				return ViewState.GetBool ("ReadOnly", false);
-			}
-			set {
-				ViewState ["ReadOnly"] = value;
-			}
-		}
 
-		[DefaultValue(0)]
-		[Themeable (false)]
-		[WebSysDescription ("")]
-		[WebCategory ("Behavior")]
-		public virtual int Rows {
-			get {
-				return ViewState.GetInt ("Rows", 0);
-			}
-			set {
-				if (value < 0)
-					throw new ArgumentOutOfRangeException("value", "Rows value has to be 0 for 'not set' or bigger than 0.");
-				else
-					ViewState ["Rows"] = value;
-			}
-		}
-	
-#if HAVE_CONTROL_ADAPTERS
-		protected virtual new
-#else		
-		protected override
-#endif
-		HtmlTextWriterTag TagKey {
-			get {
-				return TextMode == TextBoxMode.MultiLine ? HtmlTextWriterTag.Textarea : HtmlTextWriterTag.Input;
-			}
-		}
+        /// <devdoc>
+        ///    <para>Gets or sets the maximum number of characters allowed in the text box.</para>
+        /// </devdoc>
+        [
+        DefaultValue(0),
+        Themeable(false),
+        WebCategory("Behavior"),
+        WebSysDescription(SR.TextBox_MaxLength),
+        ]
+        public virtual int MaxLength {
+            get {
+                object o = ViewState["MaxLength"];
+                return((o == null) ? 0 : (int)o);
+            }
+            set {
+                if (value < 0) {
+                    throw new ArgumentOutOfRangeException("value");
+                }
+                ViewState["MaxLength"] = value;
+            }
+        }
 
-		[Bindable(true, BindingDirection.TwoWay)]
-		[DefaultValue("")]
-		[PersistenceMode(PersistenceMode.EncodedInnerDefaultProperty)]
-		[Localizable (true)]
-		[Editor ("System.ComponentModel.Design.MultilineStringEditor," + Consts.AssemblySystem_Design, "System.Drawing.Design.UITypeEditor, " + Consts.AssemblySystem_Drawing)]
-		[WebSysDescription ("")]
-		[WebCategory ("Appearance")]
-		public virtual string Text {
-			get {
-				return ViewState.GetString ("Text", "");
-			}
-			set {
-				ViewState ["Text"] = value;
-			}
-		}
-	
-		[DefaultValue(TextBoxMode.SingleLine)]
-		[Themeable (false)]
-		[WebSysDescription ("")]
-		[WebCategory ("Behavior")]
-		public virtual TextBoxMode TextMode {
-			get {
-				return (TextBoxMode) ViewState.GetInt ("TextMode", (int) TextBoxMode.SingleLine);
-			}
-			set {
-				ViewState ["TextMode"] = (int) value;
-			}
-		}
 
-		[Themeable (false)]
-		[DefaultValue ("")]
-		public virtual string ValidationGroup
-		{
-			get {
-				return ViewState.GetString ("ValidationGroup", "");
-			}
-			set {
-				ViewState ["ValidationGroup"] = value;
-			}
-		}
-	
-		[DefaultValue(true)]
-		[WebSysDescription ("")]
-		[WebCategory ("Layout")]
-		public virtual bool Wrap {
-			get {
-				return ViewState.GetBool ("Wrap", true);
-			}
-			set {
-				ViewState ["Wrap"] = value;
-			}
-		}
+        /// <devdoc>
+        ///    <para>
+        ///       Gets or sets the behavior mode of the text box.</para>
+        /// </devdoc>
+        [
+        DefaultValue(TextBoxMode.SingleLine),
+        Themeable(false),
+        WebCategory("Behavior"),
+        WebSysDescription(SR.TextBox_TextMode)
+        ]
+        public virtual TextBoxMode TextMode {
+            get {
+                object mode = ViewState["Mode"];
+                return((mode == null) ? TextBoxMode.SingleLine : (TextBoxMode)mode);
+            }
+            set {
+                if (value < TextBoxMode.SingleLine || value > TextBoxMode.Week) {
+                    throw new ArgumentOutOfRangeException("value");
+                }
+                ViewState["Mode"] = value;
+            }
+        }
 
-		protected virtual void OnTextChanged (EventArgs e)
-		{
-			EventHandler h = (EventHandler) Events [TextChangedEvent];
-			if (h != null)
-				h (this, e);
-		}
-		
-		static readonly object TextChangedEvent = new object ();
 
-		[WebSysDescription ("")]
-		[WebCategory ("Action")]
-		public event EventHandler TextChanged {
-			add { Events.AddHandler (TextChangedEvent, value); }
-			remove { Events.RemoveHandler (TextChangedEvent, value); }
-		}
-	}
+        /// <devdoc>
+        ///    <para>Whether the textbox is in read-only mode.</para>
+        /// </devdoc>
+        [
+        Bindable(true),
+        DefaultValue(false),
+        Themeable(false),
+        WebCategory("Behavior"),
+        WebSysDescription(SR.TextBox_ReadOnly)
+        ]
+        public virtual bool ReadOnly {
+            get {
+                object o = ViewState["ReadOnly"];
+                return((o == null) ? false : (bool)o);
+            }
+            set {
+                ViewState["ReadOnly"] = value;
+            }
+        }
+
+
+        /// <devdoc>
+        ///    <para> Gets or sets the display height of a multiline text box.</para>
+        /// </devdoc>
+        [
+        DefaultValue(0),
+        Themeable(false),
+        WebCategory("Behavior"),
+        WebSysDescription(SR.TextBox_Rows)
+        ]
+        public virtual int Rows {
+            get {
+                object o = ViewState["Rows"];
+                return((o == null) ? 0 : (int)o);
+            }
+            set {
+                if (value < 0) {
+                    throw new ArgumentOutOfRangeException("Rows", SR.GetString(SR.TextBox_InvalidRows));
+                }
+                ViewState["Rows"] = value;
+            }
+        }
+
+        /// <devdoc>
+        ///    Determines whether the Text must be stored in view state, to
+        ///    optimize the size of the saved state.
+        /// </devdoc>
+        private bool SaveTextViewState {
+            get {
+                // 
+
+
+                // Must be saved when
+                // 1. There is a registered event handler for SelectedIndexChanged
+                // 2. Control is not enabled or visible, because the browser's post data will not include this control
+                // 3. The instance is a derived instance, which might be overriding the OnTextChanged method
+
+                if (TextMode == TextBoxMode.Password) {
+                    return false;
+                }
+
+                if ((Events[EventTextChanged] != null) ||
+                    (IsEnabled == false) ||
+                    (Visible == false) ||
+                    (ReadOnly) ||
+                    (this.GetType() != typeof(TextBox))) {
+                    return true;
+                }
+
+                return false;
+            }
+        }
+
+
+        /// <devdoc>
+        ///    <para>A protected property. Gets the HTML tag
+        ///       for the text box control.</para>
+        /// </devdoc>
+        protected override HtmlTextWriterTag TagKey {
+            get {
+                if (TextMode == TextBoxMode.MultiLine)
+                    return HtmlTextWriterTag.Textarea;
+                else
+                    return HtmlTextWriterTag.Input;
+            }
+        }
+
+
+        /// <devdoc>
+        ///    <para> Gets
+        ///       or sets the text content of the text box.</para>
+        /// </devdoc>
+        [
+        Localizable(true),
+        Bindable(true, BindingDirection.TwoWay),
+        WebCategory("Appearance"),
+        DefaultValue(""),
+        WebSysDescription(SR.TextBox_Text),
+        PersistenceMode(PersistenceMode.EncodedInnerDefaultProperty),
+        Editor("System.ComponentModel.Design.MultilineStringEditor," + AssemblyRef.SystemDesign, typeof(UITypeEditor))
+        ]
+        public virtual string Text {
+            get {
+                string s = (string)ViewState["Text"];
+                return((s == null) ? String.Empty : s);
+            }
+            set {
+                ViewState["Text"] = value;
+            }
+        }
+
+
+        [
+        WebCategory("Behavior"),
+        Themeable(false),
+        DefaultValue(""),
+        WebSysDescription(SR.PostBackControl_ValidationGroup)
+        ]
+        public virtual string ValidationGroup {
+            get {
+                string s = (string)ViewState["ValidationGroup"];
+                return((s == null) ? string.Empty : s);
+            }
+            set {
+                ViewState["ValidationGroup"] = value;
+            }
+        }
+
+
+        /// <devdoc>
+        ///    Gets or sets a value indicating whether the
+        ///    text content wraps within the text box.
+        /// </devdoc>
+        [
+        WebCategory("Layout"),
+        DefaultValue(true),
+        WebSysDescription(SR.TextBox_Wrap)
+        ]
+        public virtual bool Wrap {
+            get {
+                object b = ViewState["Wrap"];
+                return((b == null) ? true : (bool)b);
+            }
+            set {
+                ViewState["Wrap"] = value;
+            }
+        }
+
+        // internal for unit testing
+        internal virtual bool SupportsVCard {
+            get {
+                return Context != null && Context.Request.Browser["supportsVCard"] == "true";
+            }
+        }
+
+        /// <devdoc>
+        ///    <para>Occurs when the content of the text box is
+        ///       changed upon server postback.</para>
+        /// </devdoc>
+        [
+        WebCategory("Action"),
+        WebSysDescription(SR.TextBox_OnTextChanged)
+        ]
+        public event EventHandler TextChanged {
+            add {
+                Events.AddHandler(EventTextChanged, value);
+            }
+            remove {
+                Events.RemoveHandler(EventTextChanged, value);
+            }
+        }
+
+
+        /// <internalonly/>
+        /// <devdoc>
+        /// </devdoc>
+        protected override void AddAttributesToRender(HtmlTextWriter writer) {
+
+            // Make sure we are in a form tag with runat=server.
+            Page page = Page;
+            if (page != null) {
+                page.VerifyRenderingInServerForm(this);
+            }
+
+            string uniqueID = UniqueID;
+            if (uniqueID != null) {
+                writer.AddAttribute(HtmlTextWriterAttribute.Name, uniqueID);
+            }
+
+            TextBoxMode mode = TextMode;
+
+            if (mode == TextBoxMode.MultiLine) {
+                // MultiLine renders as textarea
+
+                int rows = Rows;
+                int columns = Columns;
+                bool adapterRenderZeroRowCol = false;
+
+                if (!false) {
+                    // VSWhidbey 497755
+                    if (rows == 0) {
+                        rows = DefaultMutliLineRows;
+                    }
+                    if (columns == 0) {
+                        columns = DefaultMutliLineColumns;
+                    }
+                }
+
+                if (rows > 0 || adapterRenderZeroRowCol) {
+                    writer.AddAttribute(HtmlTextWriterAttribute.Rows, rows.ToString(NumberFormatInfo.InvariantInfo));
+                }
+
+                if (columns > 0 || adapterRenderZeroRowCol) {
+                    writer.AddAttribute(HtmlTextWriterAttribute.Cols, columns.ToString(NumberFormatInfo.InvariantInfo));
+                }
+
+                if (!Wrap) {
+                    writer.AddAttribute(HtmlTextWriterAttribute.Wrap,"off");
+                }
+            }
+            else {
+                // Everything else renders as input
+
+                if (mode != TextBoxMode.SingleLine || String.IsNullOrEmpty(Attributes["type"])) {
+                    // If the developer specified a custom type (like an HTML 5 type), use that type instead of "text".
+                    // The call to base.AddAttributesToRender at the end of this method will add the custom type if specified.
+                    writer.AddAttribute(HtmlTextWriterAttribute.Type, GetTypeAttributeValue(mode));
+                }
+
+                AutoCompleteType autoCompleteType = AutoCompleteType;
+                if (mode == TextBoxMode.SingleLine &&
+                    autoCompleteType != AutoCompleteType.None &&
+                    autoCompleteType != AutoCompleteType.Enabled &&
+                    autoCompleteType != AutoCompleteType.Disabled &&
+                    SupportsVCard) {
+
+                    // Renders the vcard_name attribute so that client browsers can support autocomplete
+                    string name = GetVCardAttributeValue(autoCompleteType);
+                    writer.AddAttribute(HtmlTextWriterAttribute.VCardName, name);
+                }
+
+                if (autoCompleteType == AutoCompleteType.Disabled &&
+                    (RenderingCompatibility >= VersionUtil.Framework45 || mode >= TextBoxMode.Color || (SupportsVCard && mode == TextBoxMode.SingleLine))) {
+                    // Only render autocomplete="off" when one of the following is true
+                    // - 4.5 or higher rendering compat is being used
+                    // - any of the new HTML5 modes are being used
+                    // - browser supports vCard AND mode is SingleLine (this is the legacy pre-4.5 behavior)
+                    writer.AddAttribute(HtmlTextWriterAttribute.AutoComplete, "off");
+                }
+
+                if (autoCompleteType == AutoCompleteType.Enabled) {
+                    // Since Enabled is a new value in .NET 4.5 we don't need back-compat switches
+                    writer.AddAttribute(HtmlTextWriterAttribute.AutoComplete, "on");
+                }
+
+                if (mode != TextBoxMode.Password) {
+                    // only render value if we're not a password
+                    string s = Text;
+                    if (s.Length > 0) {
+                        writer.AddAttribute(HtmlTextWriterAttribute.Value, s);
+                    }
+                }
+
+                int n = MaxLength;
+                if (n > 0) {
+                    writer.AddAttribute(HtmlTextWriterAttribute.Maxlength, n.ToString(NumberFormatInfo.InvariantInfo));
+                }
+                n = Columns;
+                if (n > 0) {
+                    writer.AddAttribute(HtmlTextWriterAttribute.Size, n.ToString(NumberFormatInfo.InvariantInfo));
+                }
+            }
+
+            if (ReadOnly) {
+                writer.AddAttribute(HtmlTextWriterAttribute.ReadOnly, "readonly");
+            }
+
+            if (AutoPostBack && (page != null) && true) {
+                string onChange = null;
+                if (HasAttributes) {
+                    onChange = Attributes["onchange"];
+                    if (onChange != null) {
+                        onChange = ClientScriptManager.EnsureEndsWithSemicolon(onChange);
+                        Attributes.Remove("onchange");
+                    }
+                }
+
+                PostBackOptions options = new PostBackOptions(this, String.Empty);
+
+                // ASURT 98368
+                // Need to merge the autopostback script with the user script
+                if (CausesValidation) {
+                    options.PerformValidation = true;
+                    options.ValidationGroup = ValidationGroup;
+                }
+
+                if (page.Form != null) {
+                    options.AutoPostBack = true;
+                }
+
+                onChange = ClientScriptManager.EnsureEndsWithSemicolon(onChange) + page.ClientScript.GetPostBackEventReference(options, true);
+                writer.AddAttribute(HtmlTextWriterAttribute.Onchange, onChange);
+
+                // VSWhidbey 482068: Enter key should be preserved in mult-line
+                // textbox so the textBoxKeyHandlerCall should not be hooked up
+                if (mode != TextBoxMode.MultiLine) {
+                    string onKeyPress = _textBoxKeyHandlerCall;
+                    if (HasAttributes) {
+                        string userOnKeyPress = Attributes["onkeypress"];
+                        if (userOnKeyPress != null) {
+                            onKeyPress += userOnKeyPress;
+                            Attributes.Remove("onkeypress");
+                        }
+                    }
+                    writer.AddAttribute("onkeypress", onKeyPress);
+                }
+
+                if (false) {
+                    writer.AddAttribute("language", "javascript", false);
+                }
+            }
+            else if (page != null) {
+                page.ClientScript.RegisterForEventValidation(this.UniqueID, String.Empty);
+            }
+
+            if (Enabled && !IsEnabled && SupportsDisabledAttribute) {
+                // We need to do the cascade effect on the server, because the browser
+                // only renders as disabled, but doesn't disable the functionality.
+                writer.AddAttribute(HtmlTextWriterAttribute.Disabled, "disabled");
+            }
+
+            base.AddAttributesToRender(writer);
+        }
+
+        /// <internalonly/>
+        /// <devdoc>
+        ///    Overridden to only allow literal controls to be added as Text property.
+        /// </devdoc>
+        protected override void AddParsedSubObject(object obj) {
+            if (obj is LiteralControl) {
+                Text = ((LiteralControl)obj).Text;
+            }
+            else {
+                throw new HttpException(SR.GetString(SR.Cannot_Have_Children_Of_Type, "TextBox", obj.GetType().Name.ToString(CultureInfo.InvariantCulture)));
+            }
+        }
+
+        internal static string GetTypeAttributeValue(TextBoxMode mode) {
+            switch (mode) {
+                case TextBoxMode.SingleLine: return "text";
+                case TextBoxMode.Password: return "password";
+                case TextBoxMode.Color: return "color";
+                case TextBoxMode.Date: return "date";
+                case TextBoxMode.DateTime: return "datetime";
+                case TextBoxMode.DateTimeLocal: return "datetime-local";
+                case TextBoxMode.Email: return "email";
+                case TextBoxMode.Month: return "month";
+                case TextBoxMode.Number: return "number";
+                case TextBoxMode.Range: return "range";
+                case TextBoxMode.Search: return "search";
+                case TextBoxMode.Phone: return "tel";
+                case TextBoxMode.Time: return "time";
+                case TextBoxMode.Url: return "url";
+                case TextBoxMode.Week: return "week";
+                case TextBoxMode.MultiLine:
+                    // falling through on purpose
+                default:
+                    // the default case could only happen if
+                    //  - someone forces an out-of-range value as a TextBoxMode and passes it in
+                    //  - a new TextBoxMode value gets added, in which case it should be handled as an explicit case above
+                    throw new InvalidOperationException();
+            }
+        }
+
+        internal static string GetVCardAttributeValue(AutoCompleteType type) {
+            switch (type) {
+                case AutoCompleteType.None:
+                case AutoCompleteType.Disabled:
+                case AutoCompleteType.Enabled:
+                    // should not happen
+                    throw new InvalidOperationException();
+                case AutoCompleteType.Search:
+                    return "search";
+                case AutoCompleteType.HomeCountryRegion:
+                    return "HomeCountry";
+                case AutoCompleteType.BusinessCountryRegion:
+                    return "BusinessCountry";
+                default:
+                    string result = Enum.Format(typeof(AutoCompleteType), type, "G");
+                    // Business and Home properties need to be prefixed with "."
+                    if (result.StartsWith("Business", StringComparison.Ordinal)) {
+                        result = result.Insert(8, ".");
+                    }
+                    else if (result.StartsWith("Home", StringComparison.Ordinal)) {
+                        result = result.Insert(4, ".");
+                    }
+                    return "vCard." + result;
+            }
+        }
+
+        /// <internalonly/>
+        protected internal override void OnPreRender(EventArgs e) {
+            base.OnPreRender(e);
+
+            Page page = Page;
+            if ((page != null) && IsEnabled) {
+                if (SaveTextViewState == false) {
+                    // Store a client-side array of enabled control, so we can re-enable them on
+                    // postback (in case they are disabled client-side)
+                    // Postback is needed when view state for the Text property is disabled
+                    page.RegisterEnabledControl(this);
+                }
+
+                if (AutoPostBack) {
+                    
+                    
+                    
+                }
+            }
+        }
+
+
+        /// <internalonly/>
+        /// <devdoc>
+        /// <para>Loads the posted text box content if it is different
+        /// from the last posting.</para>
+        /// </devdoc>
+        bool IPostBackDataHandler.LoadPostData(string postDataKey, NameValueCollection postCollection) {
+            return LoadPostData(postDataKey, postCollection);
+        }
+
+
+        /// <internalonly/>
+        /// <devdoc>
+        /// <para>Loads the posted text box content if it is different
+        /// from the last posting.</para>
+        /// </devdoc>
+        protected virtual bool LoadPostData(string postDataKey, NameValueCollection postCollection) {
+            ValidateEvent(postDataKey, String.Empty);
+
+            string current = Text;
+            string postData = postCollection[postDataKey];
+
+            // VSWhidbey 442850: Everett had current.Equals(postData), and it is
+            // equivalent to the option StringComparison.Ordinal in Whidbey
+            if (!ReadOnly && !current.Equals(postData, StringComparison.Ordinal)) {
+                Text = postData;
+                return true;
+            }
+            return false;
+        }
+
+
+
+        /// <devdoc>
+        /// <para> Raises the <see langword='TextChanged'/> event.</para>
+        /// </devdoc>
+        protected virtual void OnTextChanged(EventArgs e) {
+            EventHandler onChangeHandler = (EventHandler)Events[EventTextChanged];
+            if (onChangeHandler != null) onChangeHandler(this,e);
+        }
+
+
+        /// <internalonly/>
+        /// <devdoc>
+        /// <para>Invokes the <see cref='System.Web.UI.WebControls.TextBox.OnTextChanged'/> method
+        /// whenever posted data for the text box has changed.</para>
+        /// </devdoc>
+        void IPostBackDataHandler.RaisePostDataChangedEvent() {
+            RaisePostDataChangedEvent();
+        }
+
+
+        /// <internalonly/>
+        /// <devdoc>
+        /// <para>Invokes the <see cref='System.Web.UI.WebControls.TextBox.OnTextChanged'/> method
+        /// whenever posted data for the text box has changed.</para>
+        /// </devdoc>
+        protected virtual void RaisePostDataChangedEvent() {
+            if (AutoPostBack && !Page.IsPostBackEventControlRegistered) {
+                // VSWhidbey 204824
+                Page.AutoPostBackControl = this;
+
+                if (CausesValidation) {
+                     Page.Validate(ValidationGroup);
+                }
+             }
+             OnTextChanged(EventArgs.Empty);
+        }
+
+
+        /// <internalonly/>
+        /// <devdoc>
+        /// </devdoc>
+        protected internal override void Render(HtmlTextWriter writer) {
+            RenderBeginTag(writer);
+            //Dev10 Bug 483896: Original TextBox rendering in MultiLine mode suffers from the
+            //problem of losing the first newline. We fixed this bug by always rendering a newline
+            //before rendering the value of the Text property.
+            if (TextMode == TextBoxMode.MultiLine) {
+                //Dev11 Bug 437709 fix: We do not want to encode the extra new line that we are
+                //rendering. However we are doing this only for 4.5 or later frameworks for back-compat.
+                if (RenderingCompatibility >= VersionUtil.Framework45) {
+                    writer.Write(System.Environment.NewLine);
+                    HttpUtility.HtmlEncode(Text, writer);
+                }
+                else {
+                    HttpUtility.HtmlEncode(System.Environment.NewLine + Text, writer);
+                }
+            }
+            RenderEndTag(writer);
+        }
+
+        protected override object SaveViewState() {
+            if (SaveTextViewState == false) {
+                ViewState.SetItemDirty("Text", false);
+            }
+            return base.SaveViewState();
+        }
+    }
 }

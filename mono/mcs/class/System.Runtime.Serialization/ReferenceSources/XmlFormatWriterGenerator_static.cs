@@ -7,18 +7,32 @@ using System.Xml;
 
 namespace System.Runtime.Serialization
 {
+	// The Framework emits IL; the interpreters use reflection, whose TargetInvocationException must not leak.
+	internal static class InterpreterUnwrap
+	{
+		public static T Call<T> (Func<T> f)
+		{
+			try { return f (); } catch (System.Reflection.TargetInvocationException ex) when (ex.InnerException != null) { System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture (ex.InnerException).Throw (); throw; }
+		}
+
+		public static void Call (Action f)
+		{
+			try { f (); } catch (System.Reflection.TargetInvocationException ex) when (ex.InnerException != null) { System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture (ex.InnerException).Throw (); }
+		}
+	}
+
 	internal partial class XmlFormatWriterGenerator
 	{
 		partial class CriticalHelper
 		{
 			internal XmlFormatClassWriterDelegate GenerateClassWriter(ClassDataContract classContract)
 			{
-				return (XmlWriterDelegator xw, object obj, XmlObjectSerializerWriteContext ctx, ClassDataContract ctr) => new XmlFormatWriterInterpreter (classContract).WriteToXml (xw, obj, ctx, ctr);
+				return (XmlWriterDelegator xw, object obj, XmlObjectSerializerWriteContext ctx, ClassDataContract ctr) => InterpreterUnwrap.Call (() => new XmlFormatWriterInterpreter (classContract).WriteToXml (xw, obj, ctx, ctr));
 			}
 
 			internal XmlFormatCollectionWriterDelegate GenerateCollectionWriter(CollectionDataContract collectionContract)
 			{
-				return (XmlWriterDelegator xw, object obj, XmlObjectSerializerWriteContext ctx, CollectionDataContract ctr) => new XmlFormatWriterInterpreter (collectionContract).WriteCollectionToXml (xw, obj, ctx, ctr);
+				return (XmlWriterDelegator xw, object obj, XmlObjectSerializerWriteContext ctx, CollectionDataContract ctr) => InterpreterUnwrap.Call (() => new XmlFormatWriterInterpreter (collectionContract).WriteCollectionToXml (xw, obj, ctx, ctr));
 			}
 		}
 	}

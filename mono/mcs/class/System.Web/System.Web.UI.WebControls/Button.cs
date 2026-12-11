@@ -114,7 +114,8 @@ namespace System.Web.UI.WebControls
 				page.VerifyRenderingInServerForm (this);
 			
 			writer.AddAttribute (HtmlTextWriterAttribute.Type, UseSubmitBehavior ? "submit" : "button", false);
-			writer.AddAttribute (HtmlTextWriterAttribute.Name, UniqueID);
+			if (UniqueID != null)
+				writer.AddAttribute (HtmlTextWriterAttribute.Name, UniqueID);
 			writer.AddAttribute (HtmlTextWriterAttribute.Value, Text);
 
 			string onclick = OnClientClick;

@@ -136,7 +136,7 @@ namespace System
 		internal T InternalArray__IReadOnlyList_get_Item<T> (int index)
 		{
 			if (unchecked ((uint) index) >= unchecked ((uint) Length))
-				throw new ArgumentOutOfRangeException ("index");
+				throw new ArgumentOutOfRangeException ("index", Environment.GetResourceString ("ArgumentOutOfRange_Index"));
 
 			T value;
 			// Do not change this to call GetGenericValue_icall directly, due to special casing in the runtime.
@@ -190,7 +190,7 @@ namespace System
 		internal T InternalArray__get_Item<T> (int index)
 		{
 			if (unchecked ((uint) index) >= unchecked ((uint) Length))
-				throw new ArgumentOutOfRangeException ("index");
+				throw new ArgumentOutOfRangeException ("index", Environment.GetResourceString ("ArgumentOutOfRange_Index"));
 
 			T value;
 			// Do not change this to call GetGenericValue_icall directly, due to special casing in the runtime.
@@ -201,7 +201,7 @@ namespace System
 		internal void InternalArray__set_Item<T> (int index, T item)
 		{
 			if (unchecked ((uint) index) >= unchecked ((uint) Length))
-				throw new ArgumentOutOfRangeException ("index");
+				throw new ArgumentOutOfRangeException ("index", Environment.GetResourceString ("ArgumentOutOfRange_Index"));
 
 			object[] oarray = this as object [];
 			if (oarray != null) {
@@ -528,18 +528,18 @@ namespace System
 		public static void Clear (Array array, int index, int length)
 		{
 			if (array == null)
-				throw new ArgumentNullException ("array");
+				throw new ArgumentNullException ("array", SR.ArgumentNull_Array);
 			if (length < 0)
-				throw new IndexOutOfRangeException ("length < 0");
+				throw new IndexOutOfRangeException ();
 
 			int low = array.GetLowerBound (0);
 			if (index < low)
-				throw new IndexOutOfRangeException ("index < lower bound");
+				throw new IndexOutOfRangeException ();
 			index = index - low;
 
 			// re-ordered to avoid possible integer overflow
 			if (index > array.Length - length)
-				throw new IndexOutOfRangeException ("index + length > size");
+				throw new IndexOutOfRangeException ();
 
 			ClearInternal (array, index, length);
 		}
@@ -666,6 +666,10 @@ namespace System
 		// This is related to System.Runtime.Reliability.CER
 		public static void ConstrainedCopy (Array sourceArray, int sourceIndex, Array destinationArray, int destinationIndex, int length)
 		{
+			if (sourceArray == null)
+				throw new ArgumentNullException ("source");
+			if (destinationArray == null)
+				throw new ArgumentNullException ("dest");
 			Copy (sourceArray, sourceIndex, destinationArray, destinationIndex, length);
 		}
 

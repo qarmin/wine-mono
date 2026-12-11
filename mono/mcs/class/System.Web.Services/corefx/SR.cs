@@ -257,7 +257,7 @@ partial class Res
 	public const string CanTSpecifyElementOnEncodedMessagePartsPart = "The element attribute is not allowed on encoded message parts. The erroneous part is named '{0}' in message '{1}'.";
 	public const string indexMustBeBetweenAnd0Inclusive = "index must be between 0 and {0}, inclusive.";
 	public const string BPConformanceHeaderFault = "WebMethod {0} on WebService {1} claims conformance. Using SOAP header with {2}={3}.{4} is not allowed on conformant methods. ";
-	public const string WsdlGenRpcLitAnonimousType = "Method {0}.{1} can not be reflected. Parameter '{2}' may not be used with Rpc\\\\Literal SOAP messages because it is declared using an anonymous schema type, only top-level named types can be used with rpc\\\\literal SOAP messages.";
+	public const string WsdlGenRpcLitAnonimousType = "Method {0}.{1} can not be reflected. Parameter '{2}' may not be used with Rpc\\Literal SOAP messages because it is declared using an anonymous schema type, only top-level named types can be used with rpc\\literal SOAP messages.";
 	public const string StackTraceEnd = "--- End of inner exception stack trace ---";
 	public const string CodeRemarks = "<remarks/>";
 	public const string CodegenWarningDetails = "CODEGEN: {0}";

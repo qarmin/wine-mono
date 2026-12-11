@@ -126,17 +126,11 @@ namespace System.Drawing
 		private Icon (IntPtr handle)
 		{
 			this.handle = handle;
-			if (GDIPlus.RunningOnUnix ()) {
+			// GdipCreateBitmapFromHICON flattens the alpha channel of 32bpp icons to a 1 bit mask
+			bitmap = GDIPlus.RunningOnWindows () ? BitmapWithAlphaFromHandle (handle) : null;
+			if (bitmap == null)
 				bitmap = Bitmap.FromHicon (handle);
-				iconSize = new Size (bitmap.Width, bitmap.Height);
-				// FIXME: we need to convert the bitmap into an icon
-			} else {
-				IconInfo ii;
-				GDIPlus.GetIconInfo (handle, out ii);
-
-				bitmap = (Bitmap) Image.FromHbitmap (ii.hbmColor);
-				iconSize = new Size (bitmap.Width, bitmap.Height);
-			}
+			iconSize = new Size (bitmap.Width, bitmap.Height);
 			undisposable = true;
 		}
 #endif
@@ -164,6 +158,16 @@ namespace System.Drawing
 					if (((ide.height == size.Height) || (ide.width == size.Width)) && !ide.ignore) {
 						id = i;
 						break;
+					}
+				}
+
+				// the OS picks the image with the highest color depth among those of the requested size
+				if (id != UInt16.MaxValue) {
+					IconDirEntry matched = iconDir.idEntries [id];
+					for (ushort i = 0; i < count; i++) {
+						IconDirEntry ide = iconDir.idEntries [i];
+						if (!ide.ignore && ide.width == matched.width && ide.height == matched.height && ide.bitCount > iconDir.idEntries [id].bitCount)
+							id = i;
 					}
 				}
 
@@ -206,9 +210,100 @@ namespace System.Drawing
 				iconSize.Width = size.Width;
 			}
 
+			if (count == 0 && original.handle != IntPtr.Zero && GDIPlus.RunningOnWindows ()) {
+				// icon created from a handle has no directory: let the OS pick/scale the right image
+				IntPtr copy = CopyImage (original.handle, 1 /* IMAGE_ICON */, size.Width, size.Height, 0);
+				if (copy != IntPtr.Zero) {
+					handle = copy;
+					bitmap = Bitmap.FromHicon (copy);
+					return;
+				}
+			}
+
 			if (original.bitmap != null)
 				bitmap = (Bitmap) original.bitmap.Clone ();
 		}
+
+		[StructLayout (LayoutKind.Sequential)]
+		struct BITMAPINFOHEADER
+		{
+			public int biSize;
+			public int biWidth;
+			public int biHeight;
+			public short biPlanes;
+			public short biBitCount;
+			public int biCompression;
+			public int biSizeImage;
+			public int biXPelsPerMeter;
+			public int biYPelsPerMeter;
+			public int biClrUsed;
+			public int biClrImportant;
+		}
+
+		[StructLayout (LayoutKind.Sequential)]
+		struct BITMAP
+		{
+			public int bmType;
+			public int bmWidth;
+			public int bmHeight;
+			public int bmWidthBytes;
+			public short bmPlanes;
+			public short bmBitsPixel;
+			public IntPtr bmBits;
+		}
+
+		[DllImport ("gdi32.dll", EntryPoint = "GetObjectW")]
+		static extern int GetObject (IntPtr hObject, int nCount, ref BITMAP lpObject);
+
+		[DllImport ("gdi32.dll")]
+		static extern int GetDIBits (IntPtr hdc, IntPtr hbmp, uint uStartScan, uint cScanLines, byte [] lpvBits, ref BITMAPINFOHEADER lpbi, uint uUsage);
+
+		// null when the icon has no real alpha channel (the caller then falls back to the mask based conversion)
+		static Bitmap BitmapWithAlphaFromHandle (IntPtr hicon)
+		{
+			IconInfo ii;
+			if (!GDIPlus.GetIconInfo (hicon, out ii))
+				return null;
+			try {
+				if (ii.hbmColor == IntPtr.Zero)
+					return null;
+				{
+					var bm = new BITMAP ();
+					if (GetObject (ii.hbmColor, Marshal.SizeOf (typeof (BITMAP)), ref bm) == 0)
+						return null;
+					int width = bm.bmWidth, height = bm.bmHeight;
+					var bih = new BITMAPINFOHEADER { biSize = Marshal.SizeOf (typeof (BITMAPINFOHEADER)), biWidth = width, biHeight = -height, biPlanes = 1, biBitCount = 32 };
+					var bits = new byte [width * height * 4];
+					IntPtr hdc = GDIPlus.GetDC (IntPtr.Zero);
+					try {
+						if (GetDIBits (hdc, ii.hbmColor, 0, (uint) height, bits, ref bih, 0 /* DIB_RGB_COLORS */) != height)
+							return null;
+					} finally {
+						GDIPlus.ReleaseDC (IntPtr.Zero, hdc);
+					}
+					bool hasAlpha = false;
+					for (int i = 3; i < bits.Length && !hasAlpha; i += 4)
+						hasAlpha = bits [i] != 0;
+					if (!hasAlpha)
+						return null;
+					var result = new Bitmap (width, height, PixelFormat.Format32bppArgb);
+					BitmapData data = result.LockBits (new Rectangle (0, 0, width, height), ImageLockMode.WriteOnly, PixelFormat.Format32bppArgb);
+					try {
+						for (int y = 0; y < height; y++)
+							Marshal.Copy (bits, y * width * 4, (IntPtr) ((long) data.Scan0 + (long) y * data.Stride), width * 4);
+					} finally {
+						result.UnlockBits (data);
+					}
+					return result;
+				}
+			} finally {
+				GDIPlus.DeleteObject (ii.hbmColor);
+				GDIPlus.DeleteObject (ii.hbmMask);
+			}
+		}
+
+		[DllImport ("user32.dll")]
+		static extern IntPtr CopyImage (IntPtr hImage, uint uType, int cxDesired, int cyDesired, uint fuFlags);
 
 		public Icon (Stream stream) : this (stream, 32, 32) 
 		{
@@ -700,11 +795,8 @@ namespace System.Drawing
 						handle = GetInternalBitmap ().NativeObject;
 					} else {
 						// remember that this block executes only with MS GDI+
-						IconInfo ii = new IconInfo ();
-						ii.IsIcon = true;
-						ii.hbmColor = ToBitmap ().GetHbitmap ();
-						ii.hbmMask = ii.hbmColor;
-						handle = GDIPlus.CreateIconIndirect (ref ii);
+						// (a mask that is the color bitmap, as CreateIconIndirect was fed before, gave solid colored icons)
+						handle = GetInternalBitmap ().GetHicon ();
 					}
 				}
 				return handle;
@@ -803,6 +895,16 @@ Console.WriteLine ("\tide.imageOffset: {0}", ide.imageOffset);
 						this.iconSize.Height = ide.height;
 						this.iconSize.Width = ide.width;
 					}
+				}
+			}
+
+			// the OS picks the image with the highest color depth among those of the requested size
+			if (sizeObtained) {
+				IconDirEntry first = iconDir.idEntries [this.id];
+				for (int i = 0; i < dirEntryCount; i++) {
+					IconDirEntry ide = iconDir.idEntries [i];
+					if (!ide.ignore && ide.width == first.width && ide.height == first.height && ide.bitCount > iconDir.idEntries [this.id].bitCount)
+						this.id = (ushort) i;
 				}
 			}
 

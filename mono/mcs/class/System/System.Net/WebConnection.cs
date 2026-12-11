@@ -134,8 +134,9 @@ namespace System.Net
 					hostEntry = ServicePoint.HostEntry;
 					if (hostEntry == null) {
 #endif
-				throw GetException (ServicePoint.UsesProxy ? WebExceptionStatus.ProxyNameResolutionFailure :
-						    WebExceptionStatus.NameResolutionFailure, null);
+				if (!ServicePoint.UsesProxy)
+					throw new WebException ("The remote name could not be resolved: '" + ServicePoint.Address.Host + "'", WebExceptionStatus.NameResolutionFailure);
+				throw GetException (WebExceptionStatus.ProxyNameResolutionFailure, null);
 #if MONOTOUCH && !MONOTOUCH_TV && !MONOTOUCH_WATCH
 					}
 #endif
@@ -292,13 +293,27 @@ namespace System.Net
 			return new WebRequestStream (this, operation, networkStream, tunnel);
 		}
 
+		static string StatusMessage (WebExceptionStatus status)
+		{
+			switch (status) {
+			case WebExceptionStatus.ConnectFailure:
+				return "Unable to connect to the remote server";
+			case WebExceptionStatus.NameResolutionFailure:
+				return "The remote name could not be resolved";
+			case WebExceptionStatus.Timeout:
+				return "The operation has timed out.";
+			default:
+				return $"Error: {status}";
+			}
+		}
+
 		internal static WebException GetException (WebExceptionStatus status, Exception error)
 		{
 			if (error == null)
-				return new WebException ($"Error: {status}", status);
+				return new WebException (StatusMessage (status), status);
 			if (error is WebException wex)
 				return wex;
-			return new WebException ($"Error: {status} ({error.Message})", status,
+			return new WebException (status == WebExceptionStatus.ConnectFailure ? StatusMessage (status) : $"Error: {status} ({error.Message})", status,
 						 WebExceptionInternalStatus.RequestFatal, error);
 		}
 

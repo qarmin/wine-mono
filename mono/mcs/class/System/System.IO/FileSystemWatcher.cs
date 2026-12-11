@@ -504,10 +504,23 @@ namespace System.IO {
 			OnError (args);
 		}
 
+		string GetRelativeName (string filename)
+		{
+			if (string.IsNullOrEmpty (filename) || !System.IO.Path.IsPathRooted (filename))
+				return filename;
+			string root = FullPath;
+			if (!root.EndsWith (System.IO.Path.DirectorySeparatorChar.ToString ()) && !root.EndsWith (System.IO.Path.AltDirectorySeparatorChar.ToString ()))
+				root += System.IO.Path.DirectorySeparatorChar;
+			if (filename.StartsWith (root, Environment.IsRunningOnWindows ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal))
+				return filename.Substring (root.Length);
+			return filename;
+		}
+
 		internal void DispatchEvents (FileAction act, string filename, ref RenamedEventArgs renamed)
 		{
 			if (disposed)
 				return;
+			filename = GetRelativeName (filename);
 			if (waiting) {
 				lastData = new WaitForChangedResult ();
 			}

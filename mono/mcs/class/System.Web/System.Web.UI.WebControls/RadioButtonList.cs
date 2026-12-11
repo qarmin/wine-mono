@@ -44,7 +44,9 @@ namespace System.Web.UI.WebControls {
 	[SupportsEventValidation]
 	public class RadioButtonList : ListControl, IRepeatInfoUser, INamingContainer, IPostBackDataHandler
 	{
-		short tabIndex = 0;
+		RadioButton controlToRepeat;
+		bool cachedIsEnabled;
+		bool cachedRegisterEnabled;
 
 		public RadioButtonList ()
 		{
@@ -93,7 +95,7 @@ namespace System.Web.UI.WebControls {
 
 			set {
 				if (value < 0)
-					throw new ArgumentOutOfRangeException ("The number of columns is set to a negative value.");
+					throw new ArgumentOutOfRangeException ("value");
 
 				ViewState ["RepeatColumns"] = value;
 			}
@@ -109,7 +111,7 @@ namespace System.Web.UI.WebControls {
 
 			set {
 				if (value != RepeatDirection.Horizontal && value != RepeatDirection.Vertical)
-					throw new ArgumentOutOfRangeException ("he display direction of the list is not one of the RepeatDirection values.");
+					throw new ArgumentOutOfRangeException ("value");
 
 				ViewState ["RepeatDirection"] = value;
 			}
@@ -127,7 +129,7 @@ namespace System.Web.UI.WebControls {
 				bool outOfRange;
 				outOfRange = value < RepeatLayout.Table || value > RepeatLayout.OrderedList;
 				if (outOfRange)
-					throw new ArgumentOutOfRangeException ("The radio buttons layout is not one of the RepeatLayout values.");
+					throw new ArgumentOutOfRangeException ("value");
 
 				ViewState ["RepeatLayout"] = value;
 			}
@@ -143,7 +145,7 @@ namespace System.Web.UI.WebControls {
 
 			set {
 				if (value != TextAlign.Left && value != TextAlign.Right)
-					throw new ArgumentOutOfRangeException ("The label text alignment associated with the radio buttons is not one of the TextAlign values.");
+					throw new ArgumentOutOfRangeException ("value");
 
 				ViewState ["TextAlign"] = value;
 			}
@@ -203,27 +205,45 @@ namespace System.Web.UI.WebControls {
 
 		protected virtual void RenderItem (ListItemType itemType, int repeatIndex, RepeatInfo repeatInfo, HtmlTextWriter writer)
 		{
+			if (repeatIndex == 0) {
+				cachedIsEnabled = IsEnabled;
+				cachedRegisterEnabled = Page != null;
+			}
+
+			RadioButton controlToRepeat = ControlToRepeat;
 			ListItem item = Items [repeatIndex];
 
-			RadioButton radio = new RadioButton ();
-			radio.Text = item.Text;
-			radio.ID = ClientID + "_"  + repeatIndex;
-			radio.TextAlign = TextAlign;
-			radio.GroupName = UniqueID;
-			radio.Page = Page;
-			radio.Checked = item.Selected;
-			radio.ValueAttribute = item.Value;
-			radio.AutoPostBack = AutoPostBack;
-			radio.Enabled = IsEnabled;
-			radio.TabIndex = tabIndex;
-			radio.ValidationGroup = ValidationGroup;
-			radio.CausesValidation = CausesValidation;
-			if (radio.HasAttributes)
-				radio.Attributes.Clear ();
-			if (item.HasAttributes)
-				radio.Attributes.CopyFrom (item.Attributes);
+			controlToRepeat.Attributes.Clear ();
+			if (item.HasAttributes) {
+				foreach (string key in item.Attributes.Keys)
+					controlToRepeat.Attributes [key] = item.Attributes [key];
+			}
 
-			radio.RenderControl (writer);
+			if (!String.IsNullOrEmpty (controlToRepeat.CssClass))
+				controlToRepeat.CssClass = "";
+
+			ListControl.SetControlToRepeatID (this, controlToRepeat, repeatIndex);
+			controlToRepeat.Text = item.Text;
+			controlToRepeat.Attributes ["value"] = item.Value;
+			controlToRepeat.Checked = item.Selected;
+			controlToRepeat.Enabled = cachedIsEnabled && item.Enabled;
+			controlToRepeat.TextAlign = TextAlign;
+			controlToRepeat.RenderControl (writer);
+		}
+
+		RadioButton ControlToRepeat {
+			get {
+				if (controlToRepeat != null)
+					return controlToRepeat;
+
+				controlToRepeat = new RadioButton ();
+				controlToRepeat.EnableViewState = false;
+				Controls.Add (controlToRepeat);
+				controlToRepeat.AutoPostBack = AutoPostBack;
+				controlToRepeat.CausesValidation = CausesValidation;
+				controlToRepeat.ValidationGroup = ValidationGroup;
+				return controlToRepeat;
+			}
 		}
 
 		protected virtual bool LoadPostData (string postDataKey, NameValueCollection postCollection)
@@ -287,16 +307,24 @@ namespace System.Web.UI.WebControls {
 				return;
 
 			RepeatInfo repeat = new RepeatInfo ();
+			short tabIndex = TabIndex;
+			bool undirtyTabIndex = false;
+			ControlToRepeat.TabIndex = tabIndex;
+			if (tabIndex != 0) {
+				undirtyTabIndex = !ViewState.IsItemDirty ("TabIndex");
+				TabIndex = 0;
+			}
+
 			repeat.RepeatColumns = RepeatColumns;
 			repeat.RepeatDirection = RepeatDirection;
 			repeat.RepeatLayout = RepeatLayout;
 
-			tabIndex = TabIndex;
-			TabIndex = 0;
+			repeat.RenderRepeater (writer, this, ControlStyleCreated ? ControlStyle : null, this);
 
-			repeat.RenderRepeater (writer, this, ControlStyle, this);
-
-			TabIndex = tabIndex;
+			if (tabIndex != 0)
+				TabIndex = tabIndex;
+			if (undirtyTabIndex)
+				ViewState.SetItemDirty ("TabIndex", false);
 		}
 	}
 

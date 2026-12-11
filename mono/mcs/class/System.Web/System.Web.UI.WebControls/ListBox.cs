@@ -121,6 +121,10 @@ namespace System.Web.UI.WebControls {
 			if (Page != null)
 				Page.VerifyRenderingInServerForm (this);
 
+			writer.AddAttribute (HtmlTextWriterAttribute.Size, Rows.ToString (Helpers.InvariantCulture));
+			if (SelectionMode == ListSelectionMode.Multiple)
+				writer.AddAttribute (HtmlTextWriterAttribute.Multiple, "multiple", false);
+
 			if (ID != null)
 				writer.AddAttribute (HtmlTextWriterAttribute.Name, UniqueID);
 
@@ -129,12 +133,6 @@ namespace System.Web.UI.WebControls {
 				onchange = String.Concat ("setTimeout('", onchange.Replace ("\\", "\\\\").Replace ("'", "\\'"), "', 0)");
 				writer.AddAttribute (HtmlTextWriterAttribute.Onchange, BuildScriptAttribute ("onchange", onchange));
 			}
-			
-			if (SelectionMode == ListSelectionMode.Multiple)
-				writer.AddAttribute (HtmlTextWriterAttribute.Multiple,
-						"multiple", false);
-			writer.AddAttribute (HtmlTextWriterAttribute.Size,
-                                        Rows.ToString (Helpers.InvariantCulture));
 			
 			base.AddAttributesToRender (writer);
 		}

@@ -69,7 +69,7 @@ namespace System.Web.UI {
 		[EditorBrowsable (EditorBrowsableState.Never)]
 		public override void Focus ()
 		{
-			throw new NotSupportedException ();
+			throw new NotSupportedException (SR.GetString (SR.NoFocusSupport, GetType ().Name));
 		}
 
 		protected abstract DataSourceView GetView (string viewName);
@@ -128,15 +128,15 @@ namespace System.Web.UI {
 		[EditorBrowsable (EditorBrowsableState.Never)]
 		public override bool EnableTheming {
 			get { return false; }
-			set { throw new NotSupportedException (); }
+			set { throw new NotSupportedException (SR.GetString (SR.NoThemingSupport, GetType ().Name)); }
 		}
 
 		[DefaultValue ("")]
 		[Browsable (false)]
 		[EditorBrowsable (EditorBrowsableState.Never)]
 		public override string SkinID {
-			get { return base.SkinID; }
-			set { base.SkinID = value; }
+			get { return String.Empty; }
+			set { throw new NotSupportedException (SR.GetString (SR.NoThemingSupport, GetType ().Name)); }
 		}
 
 		bool System.ComponentModel.IListSource.ContainsListCollection {
@@ -148,6 +148,13 @@ namespace System.Web.UI {
 		[DefaultValue (false)]
 		public override bool Visible { 
 			get { return false; }
+			set { throw new NotSupportedException (SR.GetString (SR.ControlNonVisual, GetType ().Name)); }
+		}
+
+		[Browsable (false)]
+		[EditorBrowsable (EditorBrowsableState.Never)]
+		public override ClientIDMode ClientIDMode {
+			get { return base.ClientIDMode; }
 			set { throw new NotSupportedException (); }
 		}
 

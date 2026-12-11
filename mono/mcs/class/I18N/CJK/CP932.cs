@@ -644,7 +644,7 @@ namespace I18N.CJK
 					("charCount",
 					 Strings.GetString("ArgRange_NonNegative"));
 			}
-			return charCount * 2;
+			return (charCount + 1) * 2;
 		}
 
 		// Get the maximum number of characters needed to decode a

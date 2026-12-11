@@ -966,7 +966,7 @@ net_auth_reauth=This operation is not allowed on a security context that has alr
 net_auth_noauth=This operation is only allowed using a successfully authenticated context.
 net_auth_client_server=Once authentication is attempted as the client or server, additional authentication attempts must use the same client or server role.
 net_auth_noencryption=This authenticated context does not support data encryption.
-net_auth_SSPI=Authentication failed, see inner exception.
+net_auth_SSPI=A call to SSPI failed, see inner exception.
 net_auth_failure=Authentication failed, see inner exception.
 net_auth_eof=Authentication failed because the remote party has closed the transport stream.
 net_auth_alert=Authentication failed on the remote side (the stream might still be available for additional authentication attempts).
@@ -2144,3 +2144,7 @@ Argument_InvalidThreshold=maximumThreshold cannot be less than initialThreshold.
 #if !SILVERLIGHT
 net_ssl_io_already_shutdown=Write operations are not allowed after the channel was shutdown.
 #endif // !SILVERLIGHT
+net_io_readwritefailure=Unable to transfer data on the transport connection: {0}.
+Cryptography_X509_InvalidFlagCombination=The flags '{0}' may not be specified together.
+Encoding=The encoding to use when reading and writing strings.
+FileIntegrityCheckFailed=Integrity check for file '{0}' failed.

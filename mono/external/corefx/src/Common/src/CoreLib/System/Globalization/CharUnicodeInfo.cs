@@ -121,6 +121,8 @@ namespace System.Globalization
         internal static double InternalGetNumericValue(int ch)
         {
             Debug.Assert(ch >= 0 && ch <= 0x10ffff, "ch is not in valid Unicode range.");
+            if (CharUnicodeInfoOverrides.IsNotAssigned(ch))
+                return -1;
             // Get the level 2 item from the highest 12 bit (8 - 19) of ch.
             int index = ch >> 8;
             if ((uint)index < (uint)NumericLevel1Index.Length)
@@ -253,6 +255,12 @@ namespace System.Globalization
         internal static byte InternalGetCategoryValue(int ch, int offset)
         {
             Debug.Assert(ch >= 0 && ch <= 0x10ffff, "ch is not in valid Unicode range.");
+            if (offset == UNICODE_CATEGORY_OFFSET)
+            {
+                int overridden = CharUnicodeInfoOverrides.GetCategory(ch);
+                if (overridden >= 0)
+                    return (byte)overridden;
+            }
             // Get the level 2 item from the highest 11 bits of ch.
             int index = CategoryLevel1Index[ch >> 9];
             // Get the level 2 WORD offset from the next 5 bits of ch.  This provides the base offset of the level 3 table.

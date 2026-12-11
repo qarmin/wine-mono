@@ -334,7 +334,7 @@ public abstract class ISCIIEncoding : MonoEncoding
 						("charCount",
 						 Strings.GetString("ArgRange_NonNegative"));
 				}
-				return charCount;
+				return charCount + 1;
 			}
 
 	// Get the maximum number of characters needed to decode a

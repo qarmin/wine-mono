@@ -1041,6 +1041,8 @@ namespace System.Xml.Utils
 
 		public static string GetString (string name, params object[] args)
 		{
+			if (args == null)
+				return name;
 			return SR.GetString (name, args);
 		}		
 
@@ -1219,11 +1221,11 @@ namespace System.Xml.Utils
 		public const string Xslt_InvalidPattern = "'{0}' is an invalid XSLT pattern.";
 		public const string Xslt_EmptyTagRequired = "The tag '{0}' must be empty.";
 		public const string Xslt_WrongNamespace = "The wrong namespace was used for XSL. Use 'http://www.w3.org/1999/XSL/Transform'.";
-		public const string Xslt_InvalidFormat6 = "Format '{0}' has both  '*' and '_' which is invalid.";
+		public const string Xslt_InvalidFormat6 = "Format '{0}' has both  '*' and '_' which is invalid. ";
 		public const string Xslt_InvalidFormat7 = "Format '{0}' has '{1}' which is invalid.";
 		public const string Xslt_ScriptMixLang = "Multiple scripting languages for the same namespace is not supported.";
 		public const string Xslt_ScriptInvalidLang = "The scripting language '{0}' is not supported.";
-		public const string Xslt_InvalidExtensionPermitions = "Extension object should not have wider permissions than the caller of the AddExtensionObject(). If wider permissions are needed, wrap the extension object.";
+		public const string Xslt_InvalidExtensionPermitions = "Extension object should not have wider permissions than the caller of the AddExtensionObject(). If wider permissions are needed, wrap the extension object. ";
 		public const string Xslt_InvalidParamNamespace = "Parameter cannot belong to XSLT namespace.";
 		public const string Xslt_DuplicateParametr = "Duplicate parameter: '{0}'.";
 		public const string Xslt_VariableCntSel = "The '{0}' variable has both a select attribute of '{1}' and non-empty contents.";

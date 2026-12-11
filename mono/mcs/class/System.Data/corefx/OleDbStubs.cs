@@ -41,7 +41,7 @@ namespace System.Data.OleDb
 		public OleDbCommand Clone () => throw ADP.OleDb();
 		protected override System.Data.Common.DbParameter CreateDbParameter() => throw ADP.OleDb();
 		public new OleDbParameter CreateParameter () => throw ADP.OleDb();
-		protected override void Dispose (Boolean disposing) => throw ADP.OleDb();
+		protected override void Dispose (Boolean disposing) { base.Dispose (disposing); }
 		protected override DbDataReader ExecuteDbDataReader (CommandBehavior behavior) => throw ADP.OleDb();
 		public override Int32 ExecuteNonQuery () => throw ADP.OleDb();
 		public new OleDbDataReader ExecuteReader () => throw ADP.OleDb();
@@ -97,7 +97,7 @@ namespace System.Data.OleDb
 		public override void Close () => throw ADP.OleDb();
 		public new OleDbCommand CreateCommand () => throw ADP.OleDb();
 		protected override  DbCommand CreateDbCommand () => throw ADP.OleDb();
-		protected override  void Dispose (Boolean disposing) => throw ADP.OleDb();
+		protected override void Dispose (Boolean disposing) { base.Dispose (disposing); }
 		public void EnlistDistributedTransaction (ITransaction transaction) => throw ADP.OleDb();
 		public override void EnlistTransaction (Transaction transaction) => throw ADP.OleDb();
 		public DataTable GetOleDbSchemaTable (Guid schema, Object[] restrictions) => throw ADP.OleDb();
@@ -472,7 +472,7 @@ namespace System.Data.OleDb
 		public OleDbTransaction Begin () => throw ADP.OleDb();
 		public OleDbTransaction Begin (IsolationLevel isolevel) => throw ADP.OleDb();
 		public override void Commit () => throw ADP.OleDb();
-		protected override void Dispose (Boolean disposing) => throw ADP.OleDb();
+		protected override void Dispose (Boolean disposing) { base.Dispose (disposing); }
 		public override void Rollback () => throw ADP.OleDb();
 	}
 	

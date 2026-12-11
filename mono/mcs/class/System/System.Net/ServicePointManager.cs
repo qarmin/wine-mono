@@ -124,7 +124,7 @@ namespace System.Net
 		private static SecurityProtocolType _securityProtocol = SecurityProtocolType.SystemDefault;
 
 		static bool expectContinue = true;
-		static bool useNagle;
+		static bool useNagle = true;
 		static ServerCertValidationCallback server_cert_cb;
 		static bool tcp_keepalive;
 		static int tcp_keepalive_time;
@@ -376,6 +376,8 @@ namespace System.Net
 #else
 				string addr = address.ToString ();
 				limit = (int) manager.GetMaxConnections (addr);
+				if (limit == defaultConnectionLimit && address.IsLoopback)
+					limit = int.MaxValue;
 #endif
 				sp = new ServicePoint (key, address, limit, maxServicePointIdleTime);
 				sp.Expect100Continue = expectContinue;

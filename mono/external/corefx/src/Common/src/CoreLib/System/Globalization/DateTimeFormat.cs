@@ -794,7 +794,9 @@ namespace System
                 }
                 else if (dateTime.Kind == DateTimeKind.Utc)
                 {
-                    offset = TimeSpan.Zero;
+                    // The .NET Framework emits the local offset for a UTC DateTime here (kept for compatibility)
+                    dateTime = DateTime.SpecifyKind(dateTime, DateTimeKind.Local);
+                    offset = TimeZoneInfo.GetLocalUtcOffset(dateTime, TimeZoneInfoOptions.NoThrowOnInvalidTime);
                 }
                 else
                 {

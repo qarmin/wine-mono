@@ -37,6 +37,22 @@ using System.Web.Util;
 
 namespace System.Web.UI.WebControls {
 
+	sealed class HideWhenEmptyRow : TableRow
+	{
+		readonly ITextControl text;
+
+		public HideWhenEmptyRow (ITextControl text)
+		{
+			this.text = text;
+		}
+
+		protected internal override void Render (HtmlTextWriter writer)
+		{
+			if (!String.IsNullOrEmpty (text.Text))
+				base.Render (writer);
+		}
+	}
+
 	// CAS
 	[AspNetHostingPermission (SecurityAction.LinkDemand, Level = AspNetHostingPermissionLevel.Minimal)]
 	[AspNetHostingPermission (SecurityAction.InheritanceDemand, Level = AspNetHostingPermissionLevel.Minimal)]
@@ -166,7 +182,6 @@ namespace System.Web.UI.WebControls {
 				_login.RegisterApplyStyle (UserName, _login.TextBoxStyle);
 
 				Label UserNameLabel = new Label ();
-				UserNameLabel.ID = "UserNameLabel";
 				UserNameLabel.AssociatedControlID = "UserName";
 				UserNameLabel.Text = _login.UserNameLabelText;
 
@@ -186,8 +201,7 @@ namespace System.Web.UI.WebControls {
 				_login.RegisterApplyStyle (Password, _login.TextBoxStyle);
 
 				Label PasswordLabel = new Label ();
-				PasswordLabel.ID = "PasswordLabel";
-				PasswordLabel.AssociatedControlID = "PasswordLabel";
+				PasswordLabel.AssociatedControlID = "Password";
 				PasswordLabel.Text = _login.PasswordLabelText;
 
 				RequiredFieldValidator PasswordRequired = new RequiredFieldValidator ();
@@ -298,9 +312,9 @@ namespace System.Web.UI.WebControls {
 				if (_login.FailureTextStyle.ForeColor.IsEmpty)
 					_login.FailureTextStyle.ForeColor = System.Drawing.Color.Red;
 
-				table.Rows.Add (
-					CreateRow (
-					CreateCell (FailureText, null, _login.FailureTextStyle)));
+				TableRow failureRow = new HideWhenEmptyRow (FailureText);
+				failureRow.Cells.Add (CreateCell (FailureText, null, _login.FailureTextStyle));
+				table.Rows.Add (failureRow);
 
 				// Links row
 				TableCell linksCell = new TableCell ();
@@ -319,7 +333,8 @@ namespace System.Web.UI.WebControls {
 						linksCell.Controls.Add (new LiteralControl (" "));
 
 				AddLink (_login.HelpPageUrl, _login.HelpPageText, _login.HelpPageIconUrl, linksCell, _login.HyperLinkStyle);
-				table.Rows.Add (CreateRow (linksCell));
+				if (linksCell.Controls.Count > 0)
+					table.Rows.Add (CreateRow (linksCell));
 
 				FixTableColumnSpans (table);
 				container.Controls.Add (table);

@@ -50,7 +50,7 @@ namespace System
         public Guid(ReadOnlySpan<byte> b)
         {
             if (b.Length != 16)
-                throw new ArgumentException(SR.Format(SR.Arg_GuidArrayCtor, "16"), nameof(b));
+                throw new ArgumentException(SR.Format(SR.Arg_GuidArrayCtor, "16"));
 
             _a = b[3] << 24 | b[2] << 16 | b[1] << 8 | b[0];
             _b = (short)(b[5] << 8 | b[4]);
@@ -89,7 +89,7 @@ namespace System
                 throw new ArgumentNullException(nameof(d));
             // Check that array is not too big
             if (d.Length != 8)
-                throw new ArgumentException(SR.Format(SR.Arg_GuidArrayCtor, "8"), nameof(d));
+                throw new ArgumentException(SR.Format(SR.Arg_GuidArrayCtor, "8"));
 
             _a = a;
             _b = b;
@@ -1082,7 +1082,7 @@ namespace System
             }
             if (!(value is Guid))
             {
-                throw new ArgumentException(SR.Arg_MustBeGuid, nameof(value));
+                throw new ArgumentException(SR.Arg_MustBeGuid);
             }
             Guid g = (Guid)value;
 

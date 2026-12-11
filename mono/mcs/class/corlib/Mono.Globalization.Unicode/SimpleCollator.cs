@@ -259,6 +259,9 @@ Console.WriteLine (" -> '{0}'", c.Replacement);
 
 		unsafe byte Category (int cp)
 		{
+			byte wc, wl;
+			if (CollationOrderOverrides.TryGetWeight (cp, out wc, out wl) || CollationSymbolOverrides.TryGetWeight (cp, out wc, out wl))
+				return wc;
 			if (cp < 0x3000 || cjkCatTable == null)
 				return Uni.Category (cp);
 			int idx = cjkIndexer.ToIndex (cp);
@@ -267,6 +270,9 @@ Console.WriteLine (" -> '{0}'", c.Replacement);
 
 		unsafe byte Level1 (int cp)
 		{
+			byte wc, wl;
+			if (CollationOrderOverrides.TryGetWeight (cp, out wc, out wl) || CollationSymbolOverrides.TryGetWeight (cp, out wc, out wl))
+				return wl;
 			if (cp < 0x3000 || cjkLv1Table == null)
 				return Uni.Level1 (cp);
 			int idx = cjkIndexer.ToIndex (cp);
@@ -1297,6 +1303,11 @@ Console.WriteLine (" -> '{0}'", c.Replacement);
 		public unsafe bool IsSuffix (string s, string target, int start, int length, CompareOptions opt)
 		{
 			if (target.Length == 0)
+				return true;
+			int ti = 0;
+			while (ti < target.Length && IsIgnorable (target [ti], opt))
+				ti++;
+			if (ti == target.Length)
 				return true;
 			int last = LastIndexOf (s, target, start, length, opt);
 			return last >= 0 && Compare (s, last, s.Length - last, target, 0, target.Length, opt) == 0;

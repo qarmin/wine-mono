@@ -23,8 +23,13 @@ namespace System.ComponentModel
 				int result = FormatMessage (0x1200 /* FORMAT_MESSAGE_IGNORE_INSERTS | FORMAT_MESSAGE_FROM_SYSTEM */,
 					IntPtr.Zero, (uint)error, 0, sb, sb.Capacity, null);
 
-				if (result != 0)
-					return sb.ToString ();
+				if (result != 0) {
+					int i = sb.Length;
+					while (i > 0 && sb [i - 1] <= 32 || i > 0 && sb [i - 1] == '.')
+						i--;
+					return sb.ToString (0, i);
+				}
+				return "Unknown error (0x" + Convert.ToString (error, 16) + ")";
 			}
 #endif
 
