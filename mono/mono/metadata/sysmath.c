@@ -152,7 +152,13 @@ ves_icall_System_Math_Asinh (gdouble x)
 gdouble 
 ves_icall_System_Math_Atan (gdouble x)
 {
+#ifdef MONO_X87_SINCOS
+	double r;
+	__asm__ ("fld1\n\tfpatan" : "=t" (r) : "0" (x) : "st(1)");
+	return r;
+#else
 	return atan (x);
+#endif
 }
 
 gdouble 
@@ -161,7 +167,15 @@ ves_icall_System_Math_Atan2 (gdouble y, gdouble x)
 	/* The .NET Framework (MSVC CRT) returns NaN when both arguments are infinite. */
 	if (isinf (x) && isinf (y))
 		return NAN;
+#ifdef MONO_X87_SINCOS
+	{
+		double r;
+		__asm__ ("fpatan" : "=t" (r) : "0" (x), "u" (y) : "st(1)");
+		return r;
+	}
+#else
 	return atan2 (y, x);
+#endif
 }
 
 gdouble 
