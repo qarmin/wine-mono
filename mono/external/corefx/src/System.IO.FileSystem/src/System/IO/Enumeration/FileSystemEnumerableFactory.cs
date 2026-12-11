@@ -16,6 +16,13 @@ namespace System.IO.Enumeration
 
         internal static void NormalizeInputs(ref string directory, ref string expression, EnumerationOptions options)
         {
+            // like the Framework: ".." only inside a name, never as a path component
+            for (int dd = expression.IndexOf("..", StringComparison.Ordinal); dd != -1; dd = expression.IndexOf("..", dd + 2, StringComparison.Ordinal))
+            {
+                if (dd + 2 == expression.Length || expression[dd + 2] == Path.DirectorySeparatorChar || expression[dd + 2] == Path.AltDirectorySeparatorChar)
+                    throw new ArgumentException(SR.Arg_InvalidSearchPattern);
+            }
+
             if (Path.IsPathRooted(expression))
                 throw new ArgumentException(SR.Arg_Path2IsRooted, nameof(expression));
 

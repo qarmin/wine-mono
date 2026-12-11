@@ -39,6 +39,10 @@ namespace System.IO.Enumeration
                 default:
                     int error = (int)Interop.NtDll.RtlNtStatusToDosError(status);
 
+                    // enumerating a file, not a directory: the Framework reports ERROR_DIRECTORY
+                    if (error == 87)
+                        error = 267;
+
                     // Note that there are many NT status codes that convert to ERROR_ACCESS_DENIED.
                     if ((error == Interop.Errors.ERROR_ACCESS_DENIED && _options.IgnoreInaccessible) || ContinueOnError(error))
                     {

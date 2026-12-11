@@ -62,6 +62,9 @@ namespace System.IO
 			 * everywhere else supplies a path to format
 			 * with the error text.
 			 */
+			if (IsWin32)
+				return GetWin32Exception (String.Empty, error);
+
 			switch(error) {
 			case MonoIOError.ERROR_ACCESS_DENIED:
 				return new UnauthorizedAccessException ("Access to the path is denied.");
@@ -79,9 +82,68 @@ namespace System.IO
 			}
 		}
 
+		static readonly bool IsWin32 = Path.DirectorySeparatorChar == '\\';
+
+		[DllImport ("kernel32.dll", CharSet = CharSet.Unicode, EntryPoint = "FormatMessageW")]
+		static extern int FormatMessage (int flags, IntPtr source, int messageId, int languageId, char[] buffer, int size, IntPtr args);
+
+		// Same text (with its trailing CR LF) as the Framework's __Error.GetMessage
+		internal static string FormatWin32Message (int errorCode)
+		{
+			char[] buffer = new char [512];
+			int len = FormatMessage (0x1000 | 0x200 | 0x2000, IntPtr.Zero, errorCode, 0, buffer, buffer.Length, IntPtr.Zero);
+			if (len > 0)
+				return new string (buffer, 0, len);
+			return "Unknown error '0x" + errorCode.ToString ("x") + "'.";
+		}
+
+		// Mirrors the Framework's __Error.WinIOError
+		static Exception GetWin32Exception (string path, MonoIOError error)
+		{
+			int code = (int)error;
+			int hr = unchecked((int)0x80070000) | code;
+			bool noPath = path == null || path.Length == 0;
+			switch (error) {
+			case MonoIOError.ERROR_FILE_NOT_FOUND:
+				if (noPath)
+					return new FileNotFoundException ("Unable to find the specified file.");
+				return new FileNotFoundException (String.Format ("Could not find file '{0}'.", path), path);
+			case MonoIOError.ERROR_PATH_NOT_FOUND:
+				if (noPath)
+					return new DirectoryNotFoundException ("Could not find a part of the path.");
+				return new DirectoryNotFoundException (String.Format ("Could not find a part of the path '{0}'.", path));
+			case MonoIOError.ERROR_ACCESS_DENIED:
+				if (noPath)
+					return new UnauthorizedAccessException ("Access to the path is denied.");
+				return new UnauthorizedAccessException (String.Format ("Access to the path '{0}' is denied.", path));
+			case MonoIOError.ERROR_ALREADY_EXISTS:
+				if (noPath)
+					break;
+				return new IOException (String.Format ("Cannot create \"{0}\" because a file or directory with the same name already exists.", path), hr);
+			case MonoIOError.ERROR_FILENAME_EXCED_RANGE:
+				return new PathTooLongException ("The specified path, file name, or both are too long. The fully qualified file name must be less than 260 characters, and the directory name must be less than 248 characters.");
+			case MonoIOError.ERROR_INVALID_DRIVE:
+				return new DriveNotFoundException (String.Format ("Could not find the drive '{0}'. The drive might not be ready or might not be mapped.", path));
+			case MonoIOError.ERROR_SHARING_VIOLATION:
+				if (noPath)
+					return new IOException ("The process cannot access the file because it is being used by another process.", hr);
+				return new IOException (String.Format ("The process cannot access the file '{0}' because it is being used by another process.", path), hr);
+			case MonoIOError.ERROR_FILE_EXISTS:
+				if (noPath)
+					break;
+				return new IOException (String.Format ("The file '{0}' already exists.", path), hr);
+			}
+			if (error == MonoIOError.ERROR_TOO_MANY_OPEN_FILES && dump_handles)
+				DumpHandles ();
+			return new IOException (FormatWin32Message (code), hr);
+		}
+
 		public static Exception GetException (string path,
 						      MonoIOError error)
 		{
+			if (IsWin32)
+				return GetWin32Exception (path, error);
+
 			string message;
 
 			switch (error) {

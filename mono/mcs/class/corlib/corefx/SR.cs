@@ -117,7 +117,7 @@ partial class SR
 	public const string Argument_InvalidSeekOrigin = "Invalid seek origin.";
 	public const string Argument_InvalidSubPath = "The directory specified, '{0}', is not a subdirectory of '{1}'.";
 	public const string Argument_PathEmpty = "Path cannot be the empty string or all whitespace.";
-	public const string IO_AlreadyExists_Name = "Cannot create '{0}' because a file or directory with the same name already exists.";
+	public const string IO_AlreadyExists_Name = "Cannot create \"{0}\" because a file or directory with the same name already exists.";
 	public const string IO_BindHandleFailed = "BindHandle for ThreadPool failed on this handle.";
 	public const string IO_CannotCreateDirectory = "The specified directory '{0}' cannot be created.";
 	public const string IO_EOF_ReadBeyondEOF = "Unable to read beyond the end of the stream.";

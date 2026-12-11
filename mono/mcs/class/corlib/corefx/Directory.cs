@@ -46,11 +46,13 @@ namespace System.IO
 			if (path == null)
 				throw new ArgumentNullException ("path");
 			if (path.Trim ().Length == 0)
-				throw new ArgumentException ("path string must not be an empty string or whitespace string");
+				throw new ArgumentException (SR.Argument_PathEmpty);
 			MonoIOError error;
-			if (!Exists (path))
-				throw new DirectoryNotFoundException ("Directory \"" +
-									path + "\" not found.");
+			if (!Exists (path)) {
+				if (File.Exists (path))
+					throw MonoIO.GetException (path, MonoIOError.ERROR_DIRECTORY);
+				throw MonoIO.GetException (Path.GetFullPath (path), MonoIOError.ERROR_PATH_NOT_FOUND);
+			}
 			MonoIO.SetCurrentDirectory (path, out error);
 			if (error != MonoIOError.ERROR_SUCCESS)
 				throw MonoIO.GetException (path, error);

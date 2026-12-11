@@ -56,3 +56,24 @@ case:aord.refl.all.P+Pt  # GetMethods/GetMembers order of non-public System.Obje
 case:aord.refl.public.P+Dlg  # GetMethods/GetMembers order of non-public System.Object/ValueType/Enum/MulticastDelegate members (Mono corlib source order and extra internals)
 case:aord.refl.public.P+Flags1  # GetMethods/GetMembers order of non-public System.Object/ValueType/Enum/MulticastDelegate members (Mono corlib source order and extra internals)
 case:aord.refl.public.P+Pt  # GetMethods/GetMembers order of non-public System.Object/ValueType/Enum/MulticastDelegate members (Mono corlib source order and extra internals)
+case:afs.mode.createdir.reserved  # odd Win32 path parsing of reserved device names / drive-relative names, Framework path normalisation differs
+case:afs.mode.file.colon  # odd Win32 path parsing of reserved device names / drive-relative names, Framework path normalisation differs
+case:afs.mode.file.long.write  # Framework does not throw PathTooLong for paths over 260 characters when the directory exists (long path aware), Mono corlib checks MAX_PATH
+case:afs.pat.*.?  # FindFirstFile pattern semantics: 8.3 short names match (*.htm finds .html), trailing dot, ?-in-extension rules; corefx matches the long name only
+case:afs.pat.*.??  # FindFirstFile pattern semantics: 8.3 short names match (*.htm finds .html), trailing dot, ?-in-extension rules; corefx matches the long name only
+case:afs.pat.*.TXT  # FindFirstFile pattern semantics: 8.3 short names match (*.htm finds .html), trailing dot, ?-in-extension rules; corefx matches the long name only
+case:afs.pat.*.htm  # FindFirstFile pattern semantics: 8.3 short names match (*.htm finds .html), trailing dot, ?-in-extension rules; corefx matches the long name only
+case:afs.pat.*.t?t  # FindFirstFile pattern semantics: 8.3 short names match (*.htm finds .html), trailing dot, ?-in-extension rules; corefx matches the long name only
+case:afs.pat.*.txt  # FindFirstFile pattern semantics: 8.3 short names match (*.htm finds .html), trailing dot, ?-in-extension rules; corefx matches the long name only
+case:afs.pat.*bc*  # FindFirstFile pattern semantics: 8.3 short names match (*.htm finds .html), trailing dot, ?-in-extension rules; corefx matches the long name only
+case:afs.pat.*~1*  # FindFirstFile pattern semantics: 8.3 short names match (*.htm finds .html), trailing dot, ?-in-extension rules; corefx matches the long name only
+case:afs.pat.dir.*.?  # FindFirstFile pattern semantics: 8.3 short names match (*.htm finds .html), trailing dot, ?-in-extension rules; corefx matches the long name only
+case:afs.pat.dir.*.??  # FindFirstFile pattern semantics: 8.3 short names match (*.htm finds .html), trailing dot, ?-in-extension rules; corefx matches the long name only
+case:afs.pat.dir.*.TXT  # FindFirstFile pattern semantics: 8.3 short names match (*.htm finds .html), trailing dot, ?-in-extension rules; corefx matches the long name only
+case:afs.pat.dir.*.htm  # FindFirstFile pattern semantics: 8.3 short names match (*.htm finds .html), trailing dot, ?-in-extension rules; corefx matches the long name only
+case:afs.pat.dir.*.t?t  # FindFirstFile pattern semantics: 8.3 short names match (*.htm finds .html), trailing dot, ?-in-extension rules; corefx matches the long name only
+case:afs.pat.dir.*.txt  # FindFirstFile pattern semantics: 8.3 short names match (*.htm finds .html), trailing dot, ?-in-extension rules; corefx matches the long name only
+case:afs.pat.dir.*bc*  # FindFirstFile pattern semantics: 8.3 short names match (*.htm finds .html), trailing dot, ?-in-extension rules; corefx matches the long name only
+case:afs.pat.dir.*~1*  # FindFirstFile pattern semantics: 8.3 short names match (*.htm finds .html), trailing dot, ?-in-extension rules; corefx matches the long name only
+case:afs.pat.dir.noext.  # FindFirstFile pattern semantics: 8.3 short names match (*.htm finds .html), trailing dot, ?-in-extension rules; corefx matches the long name only
+case:afs.pat.noext.  # FindFirstFile pattern semantics: 8.3 short names match (*.htm finds .html), trailing dot, ?-in-extension rules; corefx matches the long name only

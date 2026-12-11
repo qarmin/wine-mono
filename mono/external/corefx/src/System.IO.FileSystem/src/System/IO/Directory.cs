@@ -18,7 +18,7 @@ namespace System.IO
                 throw new ArgumentNullException(nameof(path));
 
             if (path.Length == 0)
-                throw new ArgumentException(SR.Argument_PathEmpty, nameof(path));
+                throw new ArgumentException(SR.Argument_PathEmpty);
 
             string fullPath = Path.GetFullPath(path);
 
@@ -33,7 +33,7 @@ namespace System.IO
             if (path == null)
                 throw new ArgumentNullException(nameof(path));
             if (path.Length == 0)
-                throw new ArgumentException(SR.Argument_PathEmpty, nameof(path));
+                throw new ArgumentException(SR.Argument_PathEmpty);
 
             string fullPath = Path.GetFullPath(path);
 
@@ -245,7 +245,7 @@ namespace System.IO
             if (path == null)
                 throw new ArgumentNullException(nameof(path));
             if (path.Length == 0)
-                throw new ArgumentException(SR.Argument_PathEmpty, nameof(path));
+                throw new ArgumentException(SR.Argument_PathEmpty);
 
             Environment.CurrentDirectory = Path.GetFullPath(path);
         }
@@ -284,7 +284,7 @@ namespace System.IO
                 throw new DirectoryNotFoundException(SR.Format(SR.IO_PathNotFound_Path, fullsourceDirName));
             
             if (FileSystem.DirectoryExists(fulldestDirName))
-                throw new IOException(SR.Format(SR.IO_AlreadyExists_Name, fulldestDirName));
+                throw new IOException(SR.IO_FileCreateAlreadyExists + (Path.DirectorySeparatorChar == '\\' ? "\r\n" : ""), unchecked((int)0x800700B7));
 
             FileSystem.MoveDirectory(fullsourceDirName, fulldestDirName);
         }
