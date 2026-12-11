@@ -9,7 +9,7 @@ import argparse, collections, pathlib, re, sys
 from PIL import Image, ImageChops
 
 
-JOBDIR = re.compile(r"C:[/\\\\]+vmlab[/\\\\]+out[/\\\\]+[0-9a-f-]+[/\\\\]+work", re.I)
+JOBDIR = re.compile(r"C:[/\\\\]+vmlab[/\\\\]+out[/\\\\]+[0-9a-f-]+[/\\\\]+work(?:[/\\\\]+work-(?:ref|mono)-[A-Za-z0-9_]+)?", re.I)
 
 
 def read_cases(path):

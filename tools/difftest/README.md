@@ -62,3 +62,9 @@ Notes:
 - The vmlab agent returns only top-level files of the job directory, hence the flat naming; and the daemon accepts payloads only from inside `~/Projekty/vmlab`, so `run.sh` stages the bundle in `vmlab/tmp/`.
 - Tests are compiled for x86 against the 4.8 reference assemblies so that both runtimes run as 32-bit and bind to the same API.
 - Not done yet: WPF (its native `PresentationNative` step needs Wine tools, so `WindowsBase`/`Presentation*` still come from the released wine-mono) and WPF tests.
+
+## Speed: ref cache, parallel guest, timing
+
+- The native CLR (`ref`) side does not depend on the Mono build, so `build.sh` keys each test exe (+ fuzz env + VM name) and `run.sh` stores its `ref__*` results in `tmp/difftest/refcache/`; later runs skip those tests on the native side (`skipref.txt` in the bundle) and copy the cached files back. `sys issues bcl wfevents render` are never cached (OS-state dependent). `DIFFTEST_NOCACHE=1` forces a fresh reference run (use it after a VM or Windows update).
+- `guest-run.cmd` appends the start/end clock time of every test to `times.txt` and skips `ref` for tests listed in `skipref.txt`. A PowerShell runner with concurrent tests was tried and dropped: on the VM it made each test several times slower, so the total got worse than the sequential batch loop.
+- Every VM has its own work dir (`tmp/difftest` for win10ltsc, `tmp/difftest-b` for win10ltsc-b) and `locked-run.sh` takes the first free VM, so two agents can run on two VMs at once (`DIFFTEST_VMS` selects the candidates).

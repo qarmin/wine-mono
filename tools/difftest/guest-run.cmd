@@ -16,7 +16,11 @@ rem the agent returns only top-level files of the job directory, so results are 
 set LIST=tests\*.exe
 if exist tests-slow set LIST=tests\*.exe tests-slow\*.exe
 for %%t in (%LIST%) do (
-  for %%s in (ref mono) do call :runone %%s "%%t" %%~nt
+  for %%s in (ref mono) do (
+    set SKIP=
+    if "%%s"=="ref" if exist skipref.txt findstr /x /c:"%%~nt" skipref.txt >nul && set SKIP=1
+    if not defined SKIP call :runone %%s "%%t" %%~nt
+  )
 )
 echo done
 exit /b 0
@@ -29,6 +33,7 @@ rmdir /s /q work 2>nul
 mkdir work
 pushd work
 set TRIES=0
+set T0=%TIME%
 :again
 if %SIDE%==ref (
   "%JOB%\%EXE%" >> stdout.txt 2>> stderr.txt
@@ -43,6 +48,7 @@ if "%RC%"=="0" goto finish
 set /a TRIES+=1
 if %TRIES% LSS 600 goto again
 :finish
+echo %SIDE% %N% %T0% %TIME% rc=%RC% >> "%JOB%\times.txt"
 echo %RC% > rc.txt
 echo %TRIES% > tries.txt
 if "%N:~0,4%"=="fuzz" for %%f in (*) do (echo %%f| findstr /b "fuzz_ rc stdout stderr tries" >nul || echo %%f| findstr /e ".png" >nul || del /q "%%f")

@@ -7,7 +7,7 @@
 #   --overlay dir   copy dir over C:\mono-rt (e.g. freshly built lib\mono\4.5\*.dll) - the fast loop
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"; ROOT="$HERE/../.."
-OUT="$ROOT/tmp/difftest"; STAGE="$OUT/stage"
+OUT="${DIFFTEST_OUT:-$ROOT/tmp/difftest}"; STAGE="$OUT/stage"; CACHE="${DIFFTEST_CACHE:-$ROOT/tmp/difftest/refcache}"
 rm -f "$OUT/pending.manifest"
 rt=0; overlay=""; slow=0
 while [ $# -gt 0 ]; do case $1 in --with-runtime) rt=1;; --slow) slow=1;; --overlay) overlay=$2; shift;; *) echo "bad arg $1"; exit 2;; esac; shift; done
@@ -29,7 +29,18 @@ fi
 i686-w64-mingw32-gcc -O2 -o "$STAGE/monohost.exe" "$HERE/monohost.c"
 cp "$HERE/guest-run.cmd" "$STAGE/run.cmd"
 : >"$STAGE/fuzz-env.cmd"
-for v in FUZZ_ASSEMBLIES FUZZ_COMBOS FUZZ_BUDGET_S FUZZ_PROPS_FILTER FUZZ_PROPS_PNG FUZZ_PROPS_MAX FUZZ_MESSAGES; do [ -n "${!v:-}" ] && echo "set $v=${!v}" >>"$STAGE/fuzz-env.cmd"; done
+for v in FUZZ_ASSEMBLIES FUZZ_COMBOS FUZZ_BUDGET_S FUZZ_PROPS_FILTER FUZZ_PROPS_PNG FUZZ_PROPS_MAX FUZZ_MESSAGES DIFFTEST_PAR DIFFTEST_TIMEOUT_S; do [ -n "${!v:-}" ] && echo "set $v=${!v}" >>"$STAGE/fuzz-env.cmd"; done
+# The native CLR side does not depend on the Mono build: its results are cached per test exe (+ fuzz env + VM), and only tests without a cache entry run on ref.
+: >"$STAGE/skipref.txt"; : >"$OUT/refkeys.txt"; mkdir -p "$CACHE"
+envhash=$(sha256sum "$STAGE/fuzz-env.cmd" | cut -c1-16)
+for f in "$STAGE"/tests/*.exe "$STAGE"/tests-slow/*.exe; do
+    [ -f "$f" ] || continue
+    n=$(basename "$f" .exe); [[ $n =~ ^(sys|issues|bcl|wfevents|render)$ ]] && continue
+    key=$(printf '%s %s %s' "$(sha256sum "$f" | cut -c1-24)" "$envhash" "${DIFFTEST_VM:-win10ltsc}" | sed s/-b$// | sha256sum | cut -c1-24)
+    printf '%s\t%s\n' "$n" "$key" >>"$OUT/refkeys.txt"
+    [ -z "${DIFFTEST_NOCACHE:-}" ] && [ -f "$CACHE/$key/.complete" ] && printf "%s\r\n" "$n" >>"$STAGE/skipref.txt"
+done
+echo "ref cache: $(wc -l <"$STAGE/skipref.txt") of $(wc -l <"$OUT/refkeys.txt") cacheable tests skipped on the native CLR" >&2
 if [ $rt = 1 ]; then
     RT="$ROOT/tmp/wm/wine-mono-11.3.0"; [ -d "$RT" ] || { echo "missing $RT (see tools/difftest/README.md)"; exit 1; }
     mkdir -p "$STAGE/rt/bin" "$STAGE/rt/lib/mono"
