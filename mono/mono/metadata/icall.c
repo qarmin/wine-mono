@@ -1624,7 +1624,10 @@ ves_icall_System_RuntimeTypeHandle_internal_from_name (MonoStringHandle name,
 				aname = mono_stringify_assembly_name (mono_assembly_get_name_internal (caller_assembly));
 			else
 				aname = g_strdup ("");
-			mono_error_set_type_load_name (error, tname, aname, "");
+			if (info.assembly.name && !mono_assembly_loaded_internal (mono_domain_default_alc (mono_domain_get ()), &info.assembly, FALSE))
+				mono_error_set_simple_file_not_found (error, aname, FALSE);
+			else
+				mono_error_set_type_load_name (error, tname, aname, "");
 		}
 		goto leave;
 	}

@@ -2646,7 +2646,7 @@ ves_icall_System_AppDomain_InternalUnload (gint32 domain_id, MonoError *error)
 	}
 	
 	if (domain == mono_get_root_domain ()) {
-		mono_error_set_generic_error (error, "System", "CannotUnloadAppDomainException", "The default appdomain can not be unloaded.");
+		mono_error_set_generic_error (error, "System", "CannotUnloadAppDomainException", "Error while unloading appdomain. (Exception from HRESULT: 0x80131015)");
 		return;
 	}
 

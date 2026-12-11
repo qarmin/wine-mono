@@ -5581,7 +5581,9 @@ ves_icall_System_Runtime_InteropServices_Marshal_SizeOf (MonoReflectionTypeHandl
 	} else if (type->type == MONO_TYPE_VOID) {
 		return 1;
 	} else if (layout == TYPE_ATTRIBUTE_AUTO_LAYOUT) {
-		mono_error_set_argument_format (error, "t", "Type %s cannot be marshaled as an unmanaged structure.", m_class_get_name (klass));
+		char *full_name = mono_type_get_full_name (klass);
+		mono_error_set_argument_format (error, NULL, "Type '%s' cannot be marshaled as an unmanaged structure; no meaningful size or offset can be computed.", full_name);
+		g_free (full_name);
 		return 0;
 	}
 

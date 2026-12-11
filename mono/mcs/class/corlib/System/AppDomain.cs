@@ -810,7 +810,7 @@ namespace System {
 				throw new ArgumentNullException ("assemblyString");
 				
 			if (assemblyString.Length == 0)
-				throw new ArgumentException ("assemblyString cannot have zero length");
+				throw new ArgumentException ("String cannot have zero length.");
 
 			Assembly assembly = LoadAssembly (assemblyString, assemblySecurity, refonly, ref stackMark);
 			if (assembly == null)

@@ -170,12 +170,17 @@ namespace System
 				if (IsValueType)
 					return CreateInstanceInternal (this);
 
+				if (IsInterface)
+					throw new MissingMethodException ("Cannot create an instance of an interface.");
+				if (IsAbstract)
+					throw new MissingMethodException ("Cannot create an abstract class.");
+
 				throw new MissingMethodException ("No parameterless constructor defined for this object.");
 			}
 
 			// TODO: .net does more checks in unmanaged land in RuntimeTypeHandle::CreateInstance
 			if (IsAbstract) {
-				throw new MissingMethodException ("Cannot create an abstract class '{0}'.", FullName);
+				throw new MissingMethodException ("Cannot create an abstract class.");
 			}
 
 			return ctor.InternalInvoke (null, null, wrapExceptions);
