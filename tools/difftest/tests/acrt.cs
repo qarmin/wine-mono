@@ -23,7 +23,7 @@ class P {
         foreach (var x in new[] { Math.Sqrt(2), Math.PI * 4, 1.0 / 9, 0.1, 1.5, 123456.789 })
             Console.WriteLine("ecvt\t" + BitConverter.DoubleToInt64Bits(x).ToString("x") + "\t" + Ecvt(f1, x, 17) + "\t" + Ecvt(f2, x, 17) + "\t" + x.ToString("G17", System.Globalization.CultureInfo.InvariantCulture));
         if (Environment.GetEnvironmentVariable("DODUMP") != null) {
-            var bytes = File.ReadAllBytes(crt);
+            var bytes = File.ReadAllBytes(clrdll);
             Console.WriteLine("dump\t" + bytes.Length);
             for (int i = 0; i < bytes.Length; i += 64) Console.WriteLine("d" + (i / 64) + "\t" + BitConverter.ToString(bytes, i, Math.Min(64, bytes.Length - i)).Replace("-", ""));
         }

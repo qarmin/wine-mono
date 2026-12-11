@@ -8148,6 +8148,37 @@ void
 ves_icall_System_Runtime_RuntimeImports_ecvt_s(char *buffer, size_t sizeInBytes, double value, int count, int* dec, int* sign)
 {
 #if defined(TARGET_WIN32) || defined(HOST_WIN32)
+	gint64 digits18;
+	gint32 scale;
+	if (value != 0 && count > 0 && (size_t)count < sizeInBytes && mono_double_to_digits18 (fabs (value), &digits18, &scale)) {
+		char tmp [18];
+		int i, first = 0, available = 18;
+		for (i = 17; i >= 0; i--) {
+			tmp [i] = '0' + (char)(digits18 % 10);
+			digits18 /= 10;
+		}
+		if (tmp [0] == '0') {
+			first = 1;
+			available = 17;
+			scale--;
+		}
+		for (i = 0; i < count; i++)
+			buffer [i] = i < available ? tmp [first + i] : '0';
+		buffer [count] = 0;
+		if (count < available && tmp [first + count] >= '5') {
+			for (i = count - 1; i >= 0 && buffer [i] == '9'; i--)
+				buffer [i] = '0';
+			if (i < 0) {
+				buffer [0] = '1';
+				scale++;
+			} else {
+				buffer [i]++;
+			}
+		}
+		*dec = scale;
+		*sign = signbit (value) ? 1 : 0;
+		return;
+	}
 	_ecvt_s(buffer, sizeInBytes, value, count, dec, sign);
 #endif
 }
