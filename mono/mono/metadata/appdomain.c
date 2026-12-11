@@ -2400,10 +2400,24 @@ ves_icall_System_Reflection_Assembly_LoadFrom (MonoStringHandle fname, MonoBoole
 	ass = mono_assembly_request_open (filename, &req, &status);
 	
 	if (!ass) {
+#ifdef HOST_WIN32
+		/* Framework texts: the full path as a file:/// URI, an existing file that is not an assembly is a BadImageFormatException */
+		char *full = g_path_is_absolute (filename) ? g_strdup (filename) : g_build_filename (g_get_current_dir (), filename, (const char*)NULL);
+		char *uri = g_strdup_printf ("file:///%s", full);
+		if (!refOnly && (status == MONO_IMAGE_IMAGE_INVALID || g_file_test (filename, G_FILE_TEST_IS_REGULAR)))
+			mono_error_set_bad_image_by_name (error, uri, "Could not load file or assembly '%s' or one of its dependencies. The module was expected to contain an assembly manifest.", uri);
+		else if (!refOnly)
+			mono_error_set_simple_file_not_found (error, uri, refOnly);
+		else
+			mono_error_set_simple_file_not_found (error, name, refOnly);
+		g_free (uri);
+		g_free (full);
+#else
 		if (status == MONO_IMAGE_IMAGE_INVALID)
 			mono_error_set_bad_image_by_name (error, name, "Invalid Image: %s", name);
 		else
 			mono_error_set_simple_file_not_found (error, name, refOnly);
+#endif
 		goto leave;
 	}
 
