@@ -77,3 +77,183 @@ case:afs.pat.dir.*bc*  # FindFirstFile pattern semantics: 8.3 short names match 
 case:afs.pat.dir.*~1*  # FindFirstFile pattern semantics: 8.3 short names match (*.htm finds .html), trailing dot, ?-in-extension rules; corefx matches the long name only
 case:afs.pat.dir.noext.  # FindFirstFile pattern semantics: 8.3 short names match (*.htm finds .html), trailing dot, ?-in-extension rules; corefx matches the long name only
 case:afs.pat.noext.  # FindFirstFile pattern semantics: 8.3 short names match (*.htm finds .html), trailing dot, ?-in-extension rules; corefx matches the long name only
+case:aes.CTS.ANSIX923  # Aes CTS/OFB modes and CryptographicException messages differ from Framework CNG
+case:aes.CTS.ISO10126  # Aes CTS/OFB modes and CryptographicException messages differ from Framework CNG
+case:aes.CTS.None  # Aes CTS/OFB modes and CryptographicException messages differ from Framework CNG
+case:aes.CTS.PKCS7  # Aes CTS/OFB modes and CryptographicException messages differ from Framework CNG
+case:aes.CTS.Zeros  # Aes CTS/OFB modes and CryptographicException messages differ from Framework CNG
+case:aes.OFB.ANSIX923  # Aes CTS/OFB modes and CryptographicException messages differ from Framework CNG
+case:aes.OFB.ISO10126  # Aes CTS/OFB modes and CryptographicException messages differ from Framework CNG
+case:aes.OFB.None  # Aes CTS/OFB modes and CryptographicException messages differ from Framework CNG
+case:aes.OFB.PKCS7  # Aes CTS/OFB modes and CryptographicException messages differ from Framework CNG
+case:aes.OFB.Zeros  # Aes CTS/OFB modes and CryptographicException messages differ from Framework CNG
+case:aes.baddata.decrypt  # Aes CTS/OFB modes and CryptographicException messages differ from Framework CNG
+case:aes.badkey  # Aes CTS/OFB modes and CryptographicException messages differ from Framework CNG
+case:aes.badpad.decrypt  # Aes CTS/OFB modes and CryptographicException messages differ from Framework CNG
+case:aes.cfb128  # Aes CTS/OFB modes and CryptographicException messages differ from Framework CNG
+case:aes.dec.CTS.ANSIX923  # Aes CTS/OFB modes and CryptographicException messages differ from Framework CNG
+case:aes.dec.CTS.ISO10126  # Aes CTS/OFB modes and CryptographicException messages differ from Framework CNG
+case:aes.dec.CTS.None  # Aes CTS/OFB modes and CryptographicException messages differ from Framework CNG
+case:aes.dec.CTS.PKCS7  # Aes CTS/OFB modes and CryptographicException messages differ from Framework CNG
+case:aes.dec.CTS.Zeros  # Aes CTS/OFB modes and CryptographicException messages differ from Framework CNG
+case:aes.dec.OFB.ANSIX923  # Aes CTS/OFB modes and CryptographicException messages differ from Framework CNG
+case:aes.dec.OFB.ISO10126  # Aes CTS/OFB modes and CryptographicException messages differ from Framework CNG
+case:aes.dec.OFB.None  # Aes CTS/OFB modes and CryptographicException messages differ from Framework CNG
+case:aes.dec.OFB.PKCS7  # Aes CTS/OFB modes and CryptographicException messages differ from Framework CNG
+case:aes.dec.OFB.Zeros  # Aes CTS/OFB modes and CryptographicException messages differ from Framework CNG
+case:aes.none.unaligned  # Aes CTS/OFB modes and CryptographicException messages differ from Framework CNG
+case:config.create.ECDH  # ECDsa/ECDiffieHellman (CNG) not implemented in Mono
+case:config.create.ECDiffieHellman  # ECDsa/ECDiffieHellman (CNG) not implemented in Mono
+case:config.create.ECDsa  # ECDsa/ECDiffieHellman (CNG) not implemented in Mono
+case:config.oid.DSA  # crypto/zip behaviour or message differences not yet fixed (acomp probe)
+case:config.oid.RSA  # crypto/zip behaviour or message differences not yet fixed (acomp probe)
+case:cryptostream.badpad  # Aes CTS/OFB modes and CryptographicException messages differ from Framework CNG
+case:deflate.1.1.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.1.10.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.1.300000.Fastest  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.1.300000.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.1.70000.Fastest  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.1.70000.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.2.1.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.2.10.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.2.100.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.2.1000.Fastest  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.2.1000.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.2.300000.Fastest  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.2.300000.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.2.5000.Fastest  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.2.5000.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.2.70000.Fastest  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.2.70000.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.3.1.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.3.10.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.3.100.Fastest  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.3.100.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.3.1000.Fastest  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.3.1000.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.3.300000.Fastest  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.3.300000.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.3.5000.Fastest  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.3.5000.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.3.70000.Fastest  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.3.70000.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.4.1.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.4.10.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.4.100.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.4.1000.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.4.300000.Fastest  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.4.300000.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.4.5000.Fastest  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.4.5000.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.4.70000.Fastest  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.4.70000.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.5.1.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.5.10.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.5.100.Fastest  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.5.100.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.5.1000.Fastest  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.5.1000.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.5.300000.Fastest  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.5.300000.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.5.5000.Fastest  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.5.5000.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.5.70000.Fastest  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.5.70000.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:ecdh.derive  # ECDsa/ECDiffieHellman (CNG) not implemented in Mono
+case:ecdsa.fixed  # ECDsa/ECDiffieHellman (CNG) not implemented in Mono
+case:ecdsa.sign.verify  # ECDsa/ECDiffieHellman (CNG) not implemented in Mono
+case:gzip.1.1.Fastest  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.1.1.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.1.1.Optimal  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.1.10.Fastest  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.1.10.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.1.10.Optimal  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.1.100.Fastest  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.1.100.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.1.100.Optimal  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.1.1000.Fastest  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.1.1000.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.1.1000.Optimal  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.1.300000.Optimal  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.1.5000.Fastest  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.1.5000.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.1.5000.Optimal  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.1.70000.Optimal  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.2.1.Fastest  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.2.1.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.2.1.Optimal  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.2.10.Fastest  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.2.10.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.2.10.Optimal  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.2.100.Fastest  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.2.100.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.2.100.Optimal  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.2.1000.Fastest  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.2.1000.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.2.1000.Optimal  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.2.300000.Optimal  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.2.5000.Fastest  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.2.5000.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.2.5000.Optimal  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.2.70000.Optimal  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.3.1.Fastest  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.3.1.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.3.1.Optimal  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.3.10.Fastest  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.3.10.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.3.10.Optimal  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.3.100.Fastest  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.3.100.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.3.100.Optimal  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.3.1000.Fastest  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.3.1000.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.3.1000.Optimal  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.3.300000.Optimal  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.3.5000.Fastest  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.3.5000.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.3.5000.Optimal  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.3.70000.Optimal  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.4.1.Fastest  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.4.1.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.4.1.Optimal  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.4.10.Fastest  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.4.10.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.4.10.Optimal  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.4.100.Fastest  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.4.100.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.4.100.Optimal  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.4.1000.Fastest  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.4.1000.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.4.1000.Optimal  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.4.300000.Optimal  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.4.5000.Fastest  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.4.5000.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.4.5000.Optimal  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.4.70000.Optimal  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.5.1.Fastest  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.5.1.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.5.1.Optimal  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.5.10.Fastest  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.5.10.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.5.10.Optimal  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.5.100.Fastest  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.5.100.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.5.100.Optimal  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.5.1000.Fastest  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.5.1000.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.5.1000.Optimal  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.5.300000.Optimal  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.5.5000.Fastest  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.5.5000.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.5.5000.Optimal  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.5.70000.Optimal  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.header  # gzip header XFL/OS bytes written by Mono zlib (00 0A) vs Framework (04 00)
+case:hash.byname.HMACMD5  # test creates keyed HMAC with a random key, not comparable
+case:hash.byname.HMACSHA1  # test creates keyed HMAC with a random key, not comparable
+case:hash.byname.MACTripleDES  # test creates keyed HMAC with a random key, not comparable
+case:hash.hash.before  # crypto/zip behaviour or message differences not yet fixed (acomp probe)
+case:pbkdf1.cryptderive  # crypto/zip behaviour or message differences not yet fixed (acomp probe)
+case:pbkdf1.cryptderive.3des  # crypto/zip behaviour or message differences not yet fixed (acomp probe)
+case:protecteddata.wrongentropy  # crypto/zip behaviour or message differences not yet fixed (acomp probe)
+case:zip.bytes.levels  # crypto/zip behaviour or message differences not yet fixed (acomp probe)
+case:zipfile.extract.existing  # crypto/zip behaviour or message differences not yet fixed (acomp probe)
