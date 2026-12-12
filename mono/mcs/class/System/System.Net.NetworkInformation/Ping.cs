@@ -79,7 +79,7 @@ namespace System.Net.NetworkInformation {
 		// Request 32-bit capabilities by using version 1
 		const UInt32 _LINUX_CAPABILITY_VERSION_1 = 0x19980330;
 		
-		static readonly byte [] default_buffer = new byte [0];
+		static readonly byte [] default_buffer = System.Text.Encoding.ASCII.GetBytes ("abcdefghijklmnopqrstuvwabcdefghi");
 		
 
 		BackgroundWorker worker;

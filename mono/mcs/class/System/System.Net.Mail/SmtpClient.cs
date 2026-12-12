@@ -375,7 +375,7 @@ namespace System.Net.Mail {
 			case SmtpStatusCode.UserNotLocalTryAlternatePath: text = "User not local; please try <forward-path>."; break;
 			default: return new SmtpFailedRecipientException (status.StatusCode, "<" + address + ">");
 			}
-			return new SmtpFailedRecipientException (status.StatusCode, "<" + address + ">", text + " The server response was: " + status.Description);
+			return new SmtpFailedRecipientException (status.StatusCode, "<" + address + ">", text + " The server response was: " + System.Text.RegularExpressions.Regex.Replace (status.Description, @"^\d{3}[ -]", "").Trim ());
 		}
 
 		private bool IsError (SmtpResponse status)
