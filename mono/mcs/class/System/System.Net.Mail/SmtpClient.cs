@@ -363,6 +363,21 @@ namespace System.Net.Mail {
 			return String.Format ("--boundary_{0}_{1}", index, Guid.NewGuid ().ToString ("D"));
 		}
 
+		static SmtpFailedRecipientException CreateFailedRecipient (SmtpResponse status, string address)
+		{
+			string text;
+			switch (status.StatusCode) {
+			case SmtpStatusCode.MailboxUnavailable: text = "Mailbox unavailable."; break;
+			case SmtpStatusCode.MailboxBusy: text = "Mailbox busy."; break;
+			case SmtpStatusCode.ExceededStorageAllocation: text = "Exceeded storage allocation."; break;
+			case SmtpStatusCode.MailboxNameNotAllowed: text = "Mailbox name not allowed."; break;
+			case SmtpStatusCode.TransactionFailed: text = "Transaction failed."; break;
+			case SmtpStatusCode.UserNotLocalTryAlternatePath: text = "User not local; please try <forward-path>."; break;
+			default: return new SmtpFailedRecipientException (status.StatusCode, "<" + address + ">");
+			}
+			return new SmtpFailedRecipientException (status.StatusCode, "<" + address + ">", text + " The server response was: " + status.Description);
+		}
+
 		private bool IsError (SmtpResponse status)
 		{
 			return ((int) status.StatusCode) >= 400;
@@ -660,19 +675,21 @@ namespace System.Net.Mail {
 			for (int i = 0; i < message.To.Count; i ++) {
 				status = SendCommand ("RCPT TO:<" + message.To [i].Address + '>');
 				if (IsError (status)) 
-					sfre.Add (new SmtpFailedRecipientException (status.StatusCode, message.To [i].Address));
+					sfre.Add (CreateFailedRecipient (status, message.To [i].Address));
 			}
 			for (int i = 0; i < message.CC.Count; i ++) {
 				status = SendCommand ("RCPT TO:<" + message.CC [i].Address + '>');
 				if (IsError (status)) 
-					sfre.Add (new SmtpFailedRecipientException (status.StatusCode, message.CC [i].Address));
+					sfre.Add (CreateFailedRecipient (status, message.CC [i].Address));
 			}
 			for (int i = 0; i < message.Bcc.Count; i ++) {
 				status = SendCommand ("RCPT TO:<" + message.Bcc [i].Address + '>');
 				if (IsError (status)) 
-					sfre.Add (new SmtpFailedRecipientException (status.StatusCode, message.Bcc [i].Address));
+					sfre.Add (CreateFailedRecipient (status, message.Bcc [i].Address));
 			}
 
+			if (sfre.Count == 1)
+				throw sfre [0];
 			if (sfre.Count >0)
 				throw new SmtpFailedRecipientsException ("failed recipients", sfre.ToArray ());
 
