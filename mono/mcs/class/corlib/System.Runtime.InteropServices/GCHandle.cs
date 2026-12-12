@@ -82,7 +82,7 @@ namespace System.Runtime.InteropServices
 			get
 			{
 				if (!IsAllocated)
-					throw new InvalidOperationException ("Handle is not allocated");
+					throw new InvalidOperationException ("Handle is not initialized.");
 				return GetTarget (handle);
 			} 
 			set
@@ -135,7 +135,7 @@ namespace System.Runtime.InteropServices
 		public static explicit operator GCHandle(IntPtr value)
 		{
 			if (value == IntPtr.Zero)
-				throw new InvalidOperationException ("GCHandle value cannot be zero");
+				throw new InvalidOperationException ("Handle is not initialized.");
 			if (!CheckCurrentDomain (value))
 				throw new ArgumentException ("GCHandle value belongs to a different domain");
 			return new GCHandle (value);

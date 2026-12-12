@@ -71,6 +71,8 @@ namespace System.IO.MemoryMappedFiles
 			case 2:
 				return new ArgumentOutOfRangeException ("capacity", "The capacity may not be smaller than the file size.");
 			case 3:
+				if (path == null || path == "<none>")
+					return new FileNotFoundException ("Unable to find the specified file.");
 				return new FileNotFoundException (path);
 			case 4:
 				return new IOException ("The file already exists");
@@ -112,6 +114,8 @@ namespace System.IO.MemoryMappedFiles
 			fixed (char* fpath = path, fmapName = mapName) {
 				int error = 0;
 				IntPtr res = OpenFileInternal (fpath, StringLength (path), mode, fmapName, StringLength (mapName), out capacity, access, options, out error);
+				if (error == 2 && path != null && File.Exists (path) && new FileInfo (path).Length == 0)
+					error = 1;
 				if (error != 0)
 					throw CreateException (error, path);
 				return res;

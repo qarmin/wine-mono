@@ -56,7 +56,7 @@ namespace System.Diagnostics {
         }
 
 		public const int METHODS_TO_SKIP = 0;
-		const string prefix = "  at ";
+		const string prefix = "   at ";
 
 		private StackFrame[] frames;
 		readonly StackTrace[] captured_traces;
@@ -230,28 +230,9 @@ namespace System.Diagnostics {
 					if (skipped)
 						continue;
 
-					if (frame.GetILOffset () == -1) {
-						sb.AppendFormat (" <0x{0:x5} + 0x{1:x5}>", frame.GetMethodAddress (), frame.GetNativeOffset ());
-						if (frame.GetMethodIndex () != 0xffffff)
-							sb.AppendFormat (" {0}", frame.GetMethodIndex ());
-					} else {
-						sb.AppendFormat (" [0x{0:x5}]", frame.GetILOffset ());
-					}
-
-					var filename = frame.GetSecureFileName ();
-#if !WASM
-					if (filename[0] == '<') {
-						var mvid = frame.GetMethod ().Module.ModuleVersionId.ToString ("N");
-						var aotid = GetAotId ();
-						if (frame.GetILOffset () != -1 || aotid == null) {
-							filename = string.Format ("<{0}>", mvid);
-						} else {
-							filename = string.Format ("<{0}#{1}>", mvid, aotid);
-						}
-					}
-#endif
-
-					sb.AppendFormat (" in {0}:{1} ", filename, frame.GetFileLineNumber ());
+					var filename = frame.GetFileName ();
+					if (!string.IsNullOrEmpty (filename) && filename [0] != '<' && frame.GetILOffset () != -1)
+						sb.AppendFormat (" in {0}:line {1}", filename, frame.GetFileLineNumber ());
 				}
 
 				any_frame = true;
@@ -278,20 +259,16 @@ namespace System.Diagnostics {
 				}
 			}
 
-			isAsync = typeof (IAsyncStateMachine).IsAssignableFrom (declaringType);
+			isAsync = false;
 			skipped = mi.IsDefined (typeof (StackTraceHiddenAttribute)) || declaringType.IsDefined (typeof (StackTraceHiddenAttribute));
 			if (skipped)
 				return;
-
-			if (isAsync) {
-				ConvertAsyncStateMachineMethod (ref mi, ref declaringType);
-			}
 
 			if (needsNewLine)
 				sb.Append (Environment.NewLine);
 			sb.Append (prefix);
 
-			sb.Append (declaringType.ToString ());
+			sb.Append (declaringType.FullName.Replace ('+', '.'));
 
 			sb.Append (".");
 			sb.Append (mi.Name);
@@ -310,16 +287,12 @@ namespace System.Diagnostics {
 
 			ParameterInfo[] p = mi.GetParameters ();
 
-			sb.Append (" (");
+			sb.Append ("(");
 			for (int i = 0; i < p.Length; ++i) {
 				if (i > 0)
 					sb.Append (", ");
 
-				Type pt = p[i].ParameterType;
-				if (pt.IsGenericType && ! pt.IsGenericTypeDefinition)
-					pt = pt.GetGenericTypeDefinition ();
-
-				sb.Append (pt.ToString());
+				sb.Append (p [i].ParameterType.Name);
 
 				if (p [i].Name != null) {
 					sb.Append (" ");

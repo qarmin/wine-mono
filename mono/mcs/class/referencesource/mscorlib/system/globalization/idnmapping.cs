@@ -117,7 +117,7 @@ namespace System.Globalization
             // We're only using part of the string
             unicode = unicode.Substring(index, count);
 
-            if (Environment.IsWindows8OrAbove)
+            if ((Environment.OSVersion.Platform == PlatformID.Win32NT))
             {
                 return GetAsciiUsingOS(unicode);
             }
@@ -140,8 +140,7 @@ namespace System.Globalization
 
             // Have to correctly IDNA normalize the string and Unassigned flags
             bool bHasLastDot = (unicode.Length > 0) && IsDot(unicode[unicode.Length - 1]);
-            unicode = unicode.Normalize((NormalizationForm)(m_bAllowUnassigned ?
-                ExtendedNormalizationForms.FormIdna : ExtendedNormalizationForms.FormIdnaDisallowUnassigned));
+            unicode = unicode.Normalize (NormalizationForm.FormKC);
 
             // Make sure we didn't normalize away something after a last dot
             if ((!bHasLastDot) && unicode.Length > 0 && IsDot(unicode[unicode.Length - 1]))
@@ -164,9 +163,6 @@ namespace System.Globalization
         [System.Security.SecuritySafeCritical]
         private String GetAsciiUsingOS(String unicode)
         {
-#if MONO
-            throw new NotSupportedException ();
-#else
             if (unicode.Length == 0)
             {
                 throw new ArgumentException(Environment.GetResourceString(
@@ -211,7 +207,6 @@ namespace System.Globalization
             }
             
             return new String(output, 0, length);
-#endif
         }
 
         // Gets Unicode version of the string.  Normalized and limited to IDNA characters.
@@ -251,7 +246,7 @@ namespace System.Globalization
             // We're only using part of the string
             ascii = ascii.Substring(index, count);
 
-            if (Environment.IsWindows8OrAbove)
+            if ((Environment.OSVersion.Platform == PlatformID.Win32NT))
             {
                 return GetUnicodeUsingOS(ascii);
             }
@@ -271,9 +266,6 @@ namespace System.Globalization
         [System.Security.SecuritySafeCritical]
         private string GetUnicodeUsingOS(string ascii)
         {
-#if MONO
-            throw new NotSupportedException ();
-#else
             uint flags =  (uint)((AllowUnassigned ? IDN_ALLOW_UNASSIGNED : 0) | (UseStd3AsciiRules ? IDN_USE_STD3_ASCII_RULES : 0));
             int  length = IdnToUnicode(flags, ascii, ascii.Length, null, 0);
             int lastError; 
@@ -304,7 +296,6 @@ namespace System.Globalization
             }
             
             return new String(output, 0, length);
-#endif
         }
 
         public override bool Equals(Object obj)
@@ -1126,7 +1117,6 @@ namespace System.Globalization
            HEREIN WILL NOT INFRINGE ANY RIGHTS OR ANY IMPLIED WARRANTIES OF
            MERCHANTABILITY OR FITNESS FOR A PARTICULAR PURPOSE.
         */
-#if !MONO
         private const int IDN_ALLOW_UNASSIGNED      = 0x1;
         private const int IDN_USE_STD3_ASCII_RULES  = 0x2;
         
@@ -1162,7 +1152,6 @@ namespace System.Globalization
 
                                         char    []  lpUnicodeCharStr,
                                         int     cchUnicodeChar);
-#endif
     }
 }
 
