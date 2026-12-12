@@ -305,7 +305,7 @@ namespace System.Net {
 
 		static void Error_11001 (string hostName)
 		{
-			throw new SocketException(11001, string.Format ("Could not resolve host '{0}'", hostName));
+			throw new SocketException (11001);
 
 		}
 
