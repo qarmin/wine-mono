@@ -301,7 +301,7 @@ namespace System.Net
 			case WebExceptionStatus.NameResolutionFailure:
 				return "The remote name could not be resolved";
 			case WebExceptionStatus.Timeout:
-				return "The operation has timed out.";
+				return "The request was aborted: The operation has timed out.";
 			default:
 				return $"Error: {status}";
 			}

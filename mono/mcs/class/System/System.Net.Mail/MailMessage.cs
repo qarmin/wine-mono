@@ -85,10 +85,14 @@ namespace System.Net.Mail {
 
 		public MailMessage (string from, string to) : this ()
 		{
-			if (from == null || from == String.Empty)
+			if (from == null)
 				throw new ArgumentNullException ("from");
-			if (to == null || to == String.Empty)
+			if (to == null)
 				throw new ArgumentNullException ("to");
+			if (from.Length == 0)
+				throw new ArgumentException ("The parameter 'from' cannot be an empty string.", "from");
+			if (to.Length == 0)
+				throw new ArgumentException ("The parameter 'to' cannot be an empty string.", "to");
 			
 			this.from = new MailAddress (from);
 			foreach (string recipient in to.Split (new char [] {','}))
@@ -97,10 +101,14 @@ namespace System.Net.Mail {
 
 		public MailMessage (string from, string to, string subject, string body) : this ()
 		{
-			if (from == null || from == String.Empty)
+			if (from == null)
 				throw new ArgumentNullException ("from");
-			if (to == null || to == String.Empty)
+			if (to == null)
 				throw new ArgumentNullException ("to");
+			if (from.Length == 0)
+				throw new ArgumentException ("The parameter 'from' cannot be an empty string.", "from");
+			if (to.Length == 0)
+				throw new ArgumentException ("The parameter 'to' cannot be an empty string.", "to");
 			
 			this.from = new MailAddress (from);
 			foreach (string recipient in to.Split (new char [] {','}))

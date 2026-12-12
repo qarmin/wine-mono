@@ -162,6 +162,7 @@ namespace System.Net
 			this.proxy = InternalDefaultWebProxy;
 			this.webHeaders = new WebHeaderCollection (WebHeaderCollectionType.HttpWebRequest);
 			ThrowOnError = true;
+			CachePolicy = defaultCachePolicy;
 			ResetAuthorization ();
 		}
 
@@ -1627,16 +1628,16 @@ namespace System.Net
 			}
 
 			if ((int)code >= 400) {
-				string err = String.Format ("The remote server returned an error: ({0}) {1}.",
-				                            (int)code, response.StatusDescription);
+				string err = String.Format ("The remote server returned an error: {0}.",
+				                            NetRes.GetWebStatusCodeString (code, response.StatusDescription));
 				throwMe = new WebException (err, null, WebExceptionStatus.ProtocolError, response);
 				mustReadAll = true;
 			} else if ((int)code == 304 && allowAutoRedirect) {
-				string err = String.Format ("The remote server returned an error: ({0}) {1}.",
-				                            (int)code, response.StatusDescription);
+				string err = String.Format ("The remote server returned an error: {0}.",
+				                            NetRes.GetWebStatusCodeString (code, response.StatusDescription));
 				throwMe = new WebException (err, null, WebExceptionStatus.ProtocolError, response);
 			} else if ((int)code >= 300 && allowAutoRedirect && redirects >= maxAutoRedirect) {
-				throwMe = new WebException ("Max. redirections exceeded.", null,
+				throwMe = new WebException ("Too many automatic redirections were attempted.", null,
 				                            WebExceptionStatus.ProtocolError, response);
 				mustReadAll = true;
 			}

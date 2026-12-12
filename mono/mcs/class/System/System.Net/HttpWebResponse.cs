@@ -206,7 +206,7 @@ namespace System.Net
 		public override bool IsMutuallyAuthenticated
 		{
 			get {
-				throw GetMustImplement ();
+				return false;
 			}
 		}
 		

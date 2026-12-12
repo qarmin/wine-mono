@@ -57,7 +57,7 @@ namespace System.Net {
 			}
 			exception = exc;
 			if (InGet && (exc is ObjectDisposedException))
-				exception = new HttpListenerException (500, "Listener closed");
+				exception = new HttpListenerException (995, "The I/O operation has been aborted because of either a thread exit or an application request");
 			lock (locker) {
 				completed = true;
 				if (handle != null)

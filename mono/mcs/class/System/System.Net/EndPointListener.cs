@@ -322,7 +322,7 @@ namespace System.Net {
 				if (prefs.ContainsKey (prefix)) {
 					HttpListener other = (HttpListener) prefs [prefix];
 					if (other != listener) // TODO: code.
-						throw new HttpListenerException (183, "There's another listener for " + prefix);
+						throw new HttpListenerException (183, "Failed to listen on prefix '" + prefix + "' because it conflicts with an existing registration on the machine.");
 					return;
 				}
 				p2 = (Hashtable) prefs.Clone ();

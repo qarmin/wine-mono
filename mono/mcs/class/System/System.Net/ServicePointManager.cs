@@ -226,15 +226,12 @@ namespace System.Net
 			}
 		}
 		
-		[MonoTODO]
+		static bool enableDnsRoundRobin;
+
 		public static bool EnableDnsRoundRobin
 		{
-			get {
-				throw GetMustImplement ();
-			}
-			set {
-				throw GetMustImplement ();
-			}
+			get { return enableDnsRoundRobin; }
+			set { enableDnsRoundRobin = value; }
 		}
 		
 		public static int MaxServicePointIdleTime {
@@ -260,10 +257,11 @@ namespace System.Net
 			}
 		}
 
-		[MonoTODO]
+		static bool reusePort;
+
 		public static bool ReusePort {
-			get { return false; }
-			set { throw new NotImplementedException (); }
+			get { return reusePort; }
+			set { reusePort = value; }
 		}
 
 		public static SecurityProtocolType SecurityProtocol {

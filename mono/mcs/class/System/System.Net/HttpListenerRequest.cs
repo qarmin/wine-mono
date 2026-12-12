@@ -285,6 +285,9 @@ namespace System.Net {
 			string name = header.Substring (0, colon).Trim ();
 			string val = header.Substring (colon + 1).Trim ();
 			string lower = name.ToLower (CultureInfo.InvariantCulture);
+			string existing = headers [name];
+			if (existing != null && lower != "content-length" && lower != "cookie" && lower != "host")
+				val = existing + ", " + val;
 			headers.SetInternal (name, val);
 			switch (lower) {
 				case "accept-language":

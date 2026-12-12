@@ -65,8 +65,6 @@ namespace System.Net {
 
 		public Encoding ContentEncoding {
 			get {
-				if (content_encoding == null)
-					content_encoding = Encoding.Default;
 				return content_encoding;
 			}
 			set {
@@ -420,8 +418,11 @@ namespace System.Net {
 				headers.SetInternal ("Location", location);
 
 			if (cookies != null) {
-				foreach (Cookie cookie in cookies)
-					headers.SetInternal ("Set-Cookie", CookieToClientString (cookie));
+				foreach (Cookie cookie in cookies) {
+					var cs = CookieToClientString (cookie);
+					if (cs != null)
+						headers.AddInternal ("Set-Cookie", cs);
+				}
 			}
 
 			StreamWriter writer = new StreamWriter (ms, encoding, 256);
@@ -458,26 +459,26 @@ namespace System.Net {
 
 		static string CookieToClientString (Cookie cookie)
 		{
-			if (cookie.Name.Length == 0)
-				return String.Empty;
-
-			StringBuilder result = new StringBuilder (64);
-
+			string result = cookie.Name + "=" + cookie.Value;
+			if (!string.IsNullOrEmpty (cookie.Comment))
+				result += "; Comment=" + cookie.Comment;
+			if (cookie.CommentUri != null)
+				result += "; CommentURL=\"" + cookie.CommentUri + "\"";
+			if (cookie.Discard)
+				result += "; Discard";
+			if (!string.IsNullOrEmpty (cookie.Domain))
+				result += "; Domain=" + cookie.Domain;
+			if (cookie.Expires != DateTime.MinValue) {
+				int seconds = (int) (cookie.Expires.ToLocalTime () - DateTime.Now).TotalSeconds;
+				result += "; Max-Age=" + Math.Max (seconds, 0).ToString (CultureInfo.InvariantCulture);
+			}
+			if (!string.IsNullOrEmpty (cookie.Path))
+				result += "; Path=" + cookie.Path;
+			if (!string.IsNullOrEmpty (cookie.Port))
+				result += "; Port=" + cookie.Port;
 			if (cookie.Version > 0)
-				result.Append ("Version=").Append (cookie.Version).Append (";");
-
-			result.Append (cookie.Name).Append ("=").Append (cookie.Value);
-
-			if (cookie.Path != null && cookie.Path.Length != 0)
-				result.Append (";Path=").Append (QuotedString (cookie, cookie.Path));
-
-			if (cookie.Domain != null && cookie.Domain.Length != 0)
-				result.Append (";Domain=").Append (QuotedString (cookie, cookie.Domain));			
-
-			if (cookie.Port != null && cookie.Port.Length != 0)
-				result.Append (";Port=").Append (cookie.Port);	
-
-			return result.ToString ();
+				result += "; Version=" + cookie.Version.ToString (CultureInfo.InvariantCulture);
+			return result == "=" ? null : result;
 		}
 
 		static string QuotedString (Cookie cookie, string value)

@@ -131,10 +131,12 @@ namespace System.Net {
 			}
 		}
 
-		[MonoTODO]
+		HttpListenerTimeoutManager timeoutManager = new HttpListenerTimeoutManager ();
+
 		public HttpListenerTimeoutManager TimeoutManager {
 			get {
-				throw new NotImplementedException ();
+				CheckDisposed ();
+				return timeoutManager;
 			}
 		}
 
@@ -318,6 +320,8 @@ namespace System.Net {
 		public HttpListenerContext GetContext ()
 		{
 			// The prefixes are not checked when using the async interface!?
+			if (!listening)
+				throw new InvalidOperationException ("Please call the Start() method before calling this method.");
 			if (prefixes.Count == 0)
 				throw new InvalidOperationException ("Please, call AddPrefix before using this method.");
 
