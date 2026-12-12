@@ -131,8 +131,17 @@ namespace System
 			SetupStreams (inputEncoding, outputEncoding);
 		}
 
+		// like the Framework, a UTF-8 console code page must not make redirected stdout/stderr start with a BOM
+		static Encoding WithoutPreamble (Encoding encoding)
+		{
+			if (encoding != null && encoding.CodePage == 65001 && encoding.GetPreamble ().Length > 0)
+				return EncodingHelper.UTF8Unmarked;
+			return encoding;
+		}
+
 		static void SetupStreams (Encoding inputEncoding, Encoding outputEncoding)
 		{
+			outputEncoding = WithoutPreamble (outputEncoding);
 #if MONO_FEATURE_CONSOLE
 			if (!Environment.IsRunningOnWindows && ConsoleDriver.IsConsole) {
 				stdin = new CStreamReader (OpenStandardInput (0), inputEncoding);

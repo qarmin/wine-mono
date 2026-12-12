@@ -24,7 +24,7 @@ namespace System
 
 			int length = _ByteLength (array);
 			if (length < 0)
-				throw new ArgumentException ("Object must be an array of primitives.");
+				throw new ArgumentException ("Object must be an array of primitives.", "array");
 
 			return length;
 		}
@@ -65,6 +65,10 @@ namespace System
 			// We do the checks in unmanaged code for performance reasons
 			bool res = InternalBlockCopy (src, srcOffset, dst, dstOffset, count);
 			if (!res) {
+				if (_ByteLength (src) < 0)
+					throw new ArgumentException ("Object must be an array of primitives.", "src");
+				if (_ByteLength (dst) < 0)
+					throw new ArgumentException ("Object must be an array of primitives.", "dst");
 				// watch for integer overflow
 				if ((srcOffset > ByteLength (src) - count) || (dstOffset > ByteLength (dst) - count))
 					throw new ArgumentException (

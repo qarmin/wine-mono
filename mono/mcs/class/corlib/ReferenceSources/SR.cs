@@ -259,8 +259,8 @@ partial class SR
 	public const string Argument_InvalidPermissionState = "Invalid permission state.";
 	public const string Argument_InvalidOidValue = "The OID value was invalid.";
 	public const string Argument_WrongType = "Operation on type '{0}' attempted with target of incorrect type.";
-	public const string Arg_EmptyOrNullString = "String cannot be empty or null.";
-	public const string Arg_EmptyOrNullArray = "Array cannot be empty or null.";
+	public const string Arg_EmptyOrNullString = "String may not be empty or null.";
+	public const string Arg_EmptyOrNullArray = "Array may not be empty or null.";
 	public const string Argument_InvalidClassAttribute = "The value of \"class\" attribute is invalid.";
 	public const string Argument_InvalidNameType = "The value of \"nameType\" is invalid.";
 	public const string InvalidOperation_DuplicateItemNotAllowed = "Duplicate items are not allowed in the collection.";
@@ -1139,12 +1139,12 @@ partial class SR
 	public const string CantMixSyncAsyncOperation = "Cannot mix synchronous and asynchronous operation on process stream.";
 	public const string NoFileMappingSize = "Cannot retrieve file mapping size while initializing configuration settings.";
 	public const string EnvironmentBlockTooLong = "The environment block used to start a process cannot be longer than 65535 bytes.  Your environment block is {0} bytes long.  Remove some environment variables and try again.";
-	public const string Arg_SecurityException = "The port name cannot start with '\\'.";
+	public const string Arg_SecurityException = "Security error.";
 	public const string ArgumentNull_Array = "Array cannot be null.";
 	public const string ArgumentNull_Buffer = "Buffer cannot be null.";
 	public const string IO_UnknownError = "Unknown Error '{0}'.";
 	public const string NotSupported_UnwritableStream = "Stream does not support writing.";
-	public const string ObjectDisposed_WriterClosed = "Can not write to a closed TextWriter.";
+	public const string ObjectDisposed_WriterClosed = "Cannot write to a closed TextWriter.";
 	public const string NotSupportedOS = "GetPortNames is not supported on Win9x platforms.";
 	public const string BaudRate = "The baud rate to use on this serial port.";
 	public const string DataBits = "The number of data bits per transmitted/received byte.";
@@ -1282,7 +1282,7 @@ partial class SR
 	public const string PermissionBadParameterEnum = "Parameter must be of type enum.";
 	public const string PermissionInvalidLength = "Length must be greater than {0}.";
 	public const string PermissionTypeMismatch = "Type mismatch.";
-	public const string Argument_NotAPermissionElement = "'securityElement' was not a permission element.";
+	public const string Argument_NotAPermissionElement = "'elem' was not a permission element.";
 	public const string Argument_InvalidXMLBadVersion = "Invalid Xml - can only parse elements of version one.";
 	public const string InvalidPermissionLevel = "Invalid permission level.";
 	public const string TargetNotWebBrowserPermissionLevel = "Target not WebBrowserPermissionLevel.";

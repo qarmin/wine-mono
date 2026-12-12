@@ -868,6 +868,7 @@ ReferenceSources/__ConsoleStream.cs
 ReferenceSources/Array.cs
 ReferenceSources/BCLDebug.cs
 ReferenceSources/CalendarData.cs
+ReferenceSources/CalendarDataWin32.cs
 ReferenceSources/CultureEras.cs
 ReferenceSources/CultureCalendars.cs
 ReferenceSources/CompatibilitySwitches.cs

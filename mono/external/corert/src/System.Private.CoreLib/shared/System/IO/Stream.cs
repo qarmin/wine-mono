@@ -142,19 +142,12 @@ namespace System.IO
 
         private async Task CopyToAsyncInternal(Stream destination, int bufferSize, CancellationToken cancellationToken)
         {
-            byte[] buffer = ArrayPool<byte>.Shared.Rent(bufferSize);
-            try
+            byte[] buffer = new byte[bufferSize];
+            while (true)
             {
-                while (true)
-                {
-                    int bytesRead = await ReadAsync(new Memory<byte>(buffer), cancellationToken).ConfigureAwait(false);
-                    if (bytesRead == 0) break;
-                    await destination.WriteAsync(new ReadOnlyMemory<byte>(buffer, 0, bytesRead), cancellationToken).ConfigureAwait(false);
-                }
-            }
-            finally
-            {
-                ArrayPool<byte>.Shared.Return(buffer);
+                int bytesRead = await ReadAsync(new Memory<byte>(buffer), cancellationToken).ConfigureAwait(false);
+                if (bytesRead == 0) break;
+                await destination.WriteAsync(new ReadOnlyMemory<byte>(buffer, 0, bytesRead), cancellationToken).ConfigureAwait(false);
             }
         }
 
@@ -172,49 +165,18 @@ namespace System.IO
         {
             StreamHelpers.ValidateCopyToArgs(this, destination, bufferSize);
 
-            byte[] buffer = ArrayPool<byte>.Shared.Rent(bufferSize);
-            try
+            byte[] buffer = new byte[bufferSize];
+            int read;
+            while ((read = Read(buffer, 0, buffer.Length)) != 0)
             {
-                int read;
-                while ((read = Read(buffer, 0, buffer.Length)) != 0)
-                {
-                    destination.Write(buffer, 0, read);
-                }
-            }
-            finally
-            {
-                ArrayPool<byte>.Shared.Return(buffer);
+                destination.Write(buffer, 0, read);
             }
         }
 
+        // Framework behaviour: always 81920, no adjustment for the remaining length of a seekable stream
         private int GetCopyBufferSize()
         {
-            int bufferSize = DefaultCopyBufferSize;
-
-            if (CanSeek)
-            {
-                long length = Length;
-                long position = Position;
-                if (length <= position) // Handles negative overflows
-                {
-                    // There are no bytes left in the stream to copy.
-                    // However, because CopyTo{Async} is virtual, we need to
-                    // ensure that any override is still invoked to provide its
-                    // own validation, so we use the smallest legal buffer size here.
-                    bufferSize = 1;
-                }
-                else
-                {
-                    long remaining = length - position;
-                    if (remaining > 0)
-                    {
-                        // In the case of a positive overflow, stick to the default size
-                        bufferSize = (int)Math.Min(bufferSize, remaining);
-                    }
-                }
-            }
-
-            return bufferSize;
+            return DefaultCopyBufferSize;
         }
 
         // Stream used to require that all cleanup logic went into Close(),
