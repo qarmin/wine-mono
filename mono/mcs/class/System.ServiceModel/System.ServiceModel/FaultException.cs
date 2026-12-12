@@ -40,7 +40,7 @@ namespace System.ServiceModel
 		string action;
 
 		public FaultException ()
-			: this ("Communication has faulted.")
+			: this (new FaultReason (new FaultReasonText ("The creator of this fault did not specify a Reason.")))
 		{
 		}
 
@@ -80,7 +80,7 @@ namespace System.ServiceModel
 
 		[MonoTODO]
 		public FaultException (FaultReason reason)
-			: this (reason, new FaultCode (String.Empty))
+			: this (reason, new FaultCode ("Sender"))
 		{
 		}
 

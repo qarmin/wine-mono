@@ -285,7 +285,7 @@ namespace System.ServiceModel
 				// Find a Base address with matching scheme,
 				// and build new absolute address
 				if (!base_addresses.Contains (binding.Scheme))
-					throw new InvalidOperationException (String.Format ("Could not find base address that matches Scheme {0} for endpoint {1}", binding.Scheme, binding.Name));
+					throw new InvalidOperationException (String.Format ("Could not find a base address that matches scheme {0} for the endpoint with binding {1}. Registered base address schemes are [{2}].", binding.Scheme, binding.Name, string.Join (",", base_addresses.Select (a => a.Scheme).ToArray ())));
 
 				Uri baseaddr = base_addresses [binding.Scheme];
 

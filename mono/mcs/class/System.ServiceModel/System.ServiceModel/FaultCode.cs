@@ -49,6 +49,10 @@ namespace System.ServiceModel
 
 		public FaultCode (string name, string ns, FaultCode subCode)
 		{
+			if (name == null)
+				throw new ArgumentNullException ("name");
+			if (name.Length == 0)
+				throw new ArgumentOutOfRangeException ("name");
 			this.name = name;
 			this.ns = ns;
 			this.subcode = subCode;

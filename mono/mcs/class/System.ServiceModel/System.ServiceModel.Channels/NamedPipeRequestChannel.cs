@@ -68,7 +68,11 @@ namespace System.ServiceModel.Channels
 		{
 			int explicitPort = Via.Port;
 			var stream = new NamedPipeClientStream (".", Via.LocalPath.Substring (1).Replace ('/', '\\'), PipeDirection.InOut);
-			stream.Connect ();
+			try {
+				stream.Connect (2000);
+			} catch (TimeoutException ex) {
+				throw new EndpointNotFoundException (String.Format ("There was no endpoint listening at {0} that could accept the message.", Via), ex);
+			}
 			frame = new TcpBinaryFrameManager (TcpBinaryFrameManager.SingletonUnsizedMode, stream, false) {
 				Encoder = this.Encoder,
 				Via = this.Via };

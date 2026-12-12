@@ -45,10 +45,10 @@ namespace System.ServiceModel
 
 			for (int i = 0; i < addresses.Length; i ++) {
 				if (!addresses [i].IsAbsoluteUri)
-					throw new ArgumentException ("Only an absolute URI can be used as a base address");
+					throw new ArgumentException ("Only an absolute Uri can be used as a base address.", "item");
 
 				if (Contains (addresses [i].Scheme))
-					throw new ArgumentException ("Collection already contains an address with scheme "+ addresses [i].Scheme);
+					throw new ArgumentException ("This collection already contains an address with scheme " + addresses [i].Scheme + ".  There can be at most one address per scheme in this collection. If your service is being hosted in IIS you can fix the problem by setting 'system.serviceModel/serviceHostingEnvironment/multipleSiteBindingsEnabled' to true or specifying 'system.serviceModel/serviceHostingEnvironment/baseAddressPrefixFilters'.", "item");
 				if (addresses [i].Query != String.Empty)
 					throw new ArgumentException ("A base address cannot contain a query string.");
 

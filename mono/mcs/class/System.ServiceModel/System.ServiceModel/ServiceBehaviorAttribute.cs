@@ -132,7 +132,7 @@ namespace System.ServiceModel
 			ServiceHostBase serviceHostBase)
 		{
 			if (singleton != null && InstanceContextMode != InstanceContextMode.Single)
-				throw new InvalidOperationException ("When creating a Service host with a service instance, use InstanceContextMode.Single in the ServiceBehaviorAttribute.");
+				throw new InvalidOperationException ("In order to use one of the ServiceHost constructors that takes a service instance, the InstanceContextMode of the service must be set to InstanceContextMode.Single.  This can be configured via the ServiceBehaviorAttribute.  Otherwise, please consider using the ServiceHost constructors that take a Type argument.");
 
 			foreach (ChannelDispatcherBase cdb in serviceHostBase.ChannelDispatchers) {
 				ChannelDispatcher cd = cdb as ChannelDispatcher;

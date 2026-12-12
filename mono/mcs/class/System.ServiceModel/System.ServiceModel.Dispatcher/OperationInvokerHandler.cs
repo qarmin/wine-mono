@@ -191,7 +191,7 @@ namespace System.ServiceModel.Dispatcher
 			}
 
 			string faultString =
-				@"The server was unable to process the request due to an internal error.  The server may be able to return exception details (it depends on the server settings).";
+				@"The server was unable to process the request due to an internal error.  For more information about the error, either turn on IncludeExceptionDetailInFaults (either from ServiceBehaviorAttribute or from the <serviceDebug> configuration behavior) on the server in order to send the exception information back to the client, or turn on tracing as per the Microsoft .NET Framework SDK documentation and inspect the server trace logs.";
 			return Message.CreateMessage (req.Version, fc, faultString, req.Headers.Action);
 		}
 
