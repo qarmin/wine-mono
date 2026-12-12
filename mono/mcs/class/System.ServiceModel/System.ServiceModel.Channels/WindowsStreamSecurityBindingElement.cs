@@ -43,6 +43,7 @@ namespace System.ServiceModel.Channels
 	{
 		public WindowsStreamSecurityBindingElement ()
 		{
+			ProtectionLevel = ProtectionLevel.EncryptAndSign;
 		}
 
 		public WindowsStreamSecurityBindingElement (

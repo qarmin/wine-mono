@@ -50,8 +50,8 @@ namespace System.ServiceModel.Channels
 		}
 
 		public Uri ClientBaseAddress {
-			get { return endpoint.Uri; }
-			set { endpoint = new EndpointAddress (value); }
+			get { return endpoint != null ? endpoint.Uri : null; }
+			set { endpoint = value != null ? new EndpointAddress (value) : null; }
 		}
 
 		public override IChannelFactory<TChannel> BuildChannelFactory<TChannel> (
