@@ -34,5 +34,15 @@ public static class ASym
             Run("dec|" + tag, () => { using (var a = cfg()) using (var e = a.CreateDecryptor()) return Hex(e.TransformFinalBlock(data, 0, data.Length)); });
             Run("round|" + tag, () => { using (var a = cfg()) { var ct = a.CreateEncryptor().TransformFinalBlock(data, 0, data.Length); return Hex(a.CreateDecryptor().TransformFinalBlock(ct, 0, ct.Length)); } });
         }
+        foreach (var alg in new[] { "DES", "3DES", "TripleDES", "RC2", "AES", "AES128", "AES256", "RC4", "Foo", null })
+        foreach (var hn in new[] { "MD5", "SHA1", "SHA256", "SHA512", "Foo", null })
+        foreach (int bits in new[] { 0, 40, 64, 128, 192, 256, 384, 1024, -8 })
+        {
+            string a = alg, h = hn; int b = bits;
+            Run("cdk|" + a + "|" + h + "|" + b, () => { var p = new PasswordDeriveBytes("pw", new byte[] { 1, 2, 3, 4, 5, 6, 7, 8 }); return Hex(p.CryptDeriveKey(a, h, b, new byte[8])); });
+            Run("cdk2|" + a + "|" + h + "|" + b, () => { var p = new Rfc2898DeriveBytes("pw", new byte[] { 1, 2, 3, 4, 5, 6, 7, 8 }, 10); return Hex(p.CryptDeriveKey(a, h, b, new byte[8])); });
+        }
+        foreach (var hn in new[] { "MD5", "SHA1", "SHA256" })
+            Run("hashnull|" + hn, () => { using (var h = HashAlgorithm.Create(hn)) return Hex(h.Hash); });
     }
 }

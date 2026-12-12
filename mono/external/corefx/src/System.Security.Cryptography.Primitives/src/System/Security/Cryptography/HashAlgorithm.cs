@@ -33,7 +33,7 @@ namespace System.Security.Cryptography
                 if (State != 0)
                     throw new CryptographicUnexpectedOperationException(SR.Cryptography_HashNotYetFinalized);
 
-                return (byte[])HashValue?.Clone();
+                return (byte[])HashValue.Clone();
             }
         }
 

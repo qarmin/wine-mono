@@ -70,7 +70,7 @@ partial class SR
 	public const string Argument_FrameworkNameInvalidVersion = "FrameworkName version component is invalid.";
 	public const string Argument_FrameworkNameMissingVersion = "FrameworkName version component is missing.";
 	public const string ArgumentNull_Key = "Key cannot be null.";
-	public const string Argument_InvalidValue = "Argument {0} should be larger than {1}.";
+	public const string Argument_InvalidValue = "Value was invalid.";
 	public const string Arg_MultiRank = "Multi dimension array is not supported on this operation.";
 	public const string Barrier_ctor_ArgumentOutOfRange = "The participantCount argument must be non-negative and less than or equal to 32767.";
 	public const string Barrier_AddParticipants_NonPositive_ArgumentOutOfRange = "The participantCount argument must be a positive value.";
