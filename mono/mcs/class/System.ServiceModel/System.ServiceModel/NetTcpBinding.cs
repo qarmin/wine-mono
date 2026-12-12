@@ -41,7 +41,7 @@ namespace System.ServiceModel
 	public class NetTcpBinding : Binding, IBindingRuntimePreferences
 	{
 		int max_conn;
-		OptionalReliableSession reliable_session;
+		OptionalReliableSession reliable_session = new OptionalReliableSession ();
 		NetTcpSecurity security;
 		XmlDictionaryReaderQuotas reader_quotas
 			= new XmlDictionaryReaderQuotas ();

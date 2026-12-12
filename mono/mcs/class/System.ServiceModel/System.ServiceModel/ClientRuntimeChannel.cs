@@ -495,8 +495,14 @@ namespace System.ServiceModel.MonoInternal
 				DisplayInitializationUI ();
 			OperationDescription od = SelectOperation (method, operationName, parameters);
 
-			if (State != CommunicationState.Opened)
-				Open ();
+			if (State != CommunicationState.Opened) {
+				lock (correlation_lock) {
+					if (State == CommunicationState.Created)
+						Open ();
+				}
+				if (State != CommunicationState.Opened)
+					Open ();
+			}
 
 			if (!od.IsOneWay)
 				return Request (od, isAsync, ref parameters, context);

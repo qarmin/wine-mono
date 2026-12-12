@@ -537,9 +537,13 @@ namespace System.ServiceModel.Description
 					mb.Parts.Add (pd);
 				}
 			}
+			var sorted = mb.Parts.OrderBy (p => p.Index).ThenBy (p => p.Name, StringComparer.Ordinal).ToList ();
+			mb.Parts.Clear ();
 			int index = 0;
-			foreach (var part in mb.Parts)
-				part.Index = index++;			
+			foreach (var part in sorted) {
+				part.Index = index++;
+				mb.Parts.Add (part);
+			}
 
 			return md;
 		}
