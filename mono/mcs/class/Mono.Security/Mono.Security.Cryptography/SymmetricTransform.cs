@@ -60,6 +60,10 @@ namespace Mono.Security.Cryptography {
 		{
 			algo = symmAlgo;
 			encrypt = encryption;
+			if (algo.Mode == CipherMode.CTS)
+				throw new CryptographicException ("Specified cipher mode is not valid for this algorithm.");
+			if (algo.Mode == CipherMode.OFB)
+				throw new CryptographicException (UsesCng ? "An internal error occurred.\r\n" : "Output feedback mode (OFB) is not supported by this implementation.");
 			BlockSizeByte = (algo.BlockSize >> 3);
 
 			if (rgbIV == null) {
@@ -324,14 +328,21 @@ namespace Mono.Security.Cryptography {
 			Buffer.BlockCopy (random, 0, buffer, start, length);
 		}
 
+		bool UsesCng { get { return algo is Aes; } }
+
+		void ThrowBadLength ()
+		{
+			if (UsesCng)
+				throw new CryptographicException ("The input data is not a complete block.");
+			throw new CryptographicException (encrypt ? "Length of the data to encrypt is invalid." : "Length of the data to decrypt is invalid.");
+		}
+
 		private void ThrowBadPaddingException (PaddingMode padding, int length, int position)
 		{
-			string msg = String.Format (Locale.GetText ("Bad {0} padding."), padding);
-			if (length >= 0)
-				msg += String.Format (Locale.GetText (" Invalid length {0}."), length);
-			if (position >= 0)
-				msg += String.Format (Locale.GetText (" Error found at position {0}."), position);
-			throw new CryptographicException (msg);
+			// Framework: CNG (AES) and CAPI (DES, 3DES, RC2) report different texts
+			if (UsesCng)
+				throw new CryptographicException ("Padding is invalid and cannot be removed.");
+			throw new CryptographicException ("Bad Data.\r\n");
 		}
 
 		protected virtual byte[] FinalEncrypt (byte[] inputBuffer, int inputOffset, int inputCount) 
@@ -353,7 +364,7 @@ namespace Mono.Security.Cryptography {
 					return new byte [0];
 				if (rem != 0) {
 					if (padmode == PaddingMode.None)
-						throw new CryptographicException ("invalid block length");
+						ThrowBadLength ();
 					// zero padding the input (by adding a block for the partial data)
 					byte[] paddedInput = new byte [full + BlockSizeByte];
 					Buffer.BlockCopy (inputBuffer, inputOffset, paddedInput, 0, inputCount);
@@ -411,6 +422,11 @@ namespace Mono.Security.Cryptography {
 
 		protected virtual byte[] FinalDecrypt (byte[] inputBuffer, int inputOffset, int inputCount) 
 		{
+			if ((inputCount % BlockSizeByte) != 0)
+				ThrowBadLength ();
+			if (UsesCng && inputCount == 0 && !lastBlock && padmode != PaddingMode.None && padmode != PaddingMode.Zeros)
+				return new byte [0];
+
 			int full = inputCount;
 			int total = inputCount;
 			if (lastBlock)

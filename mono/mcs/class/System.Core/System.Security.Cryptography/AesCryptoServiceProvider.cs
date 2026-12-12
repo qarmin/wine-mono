@@ -90,13 +90,7 @@ namespace System.Security.Cryptography {
 		public override CipherMode Mode {
 			get { return base.Mode; }
 			set {
-				switch (value) {
-				case CipherMode.CTS:
-					throw new CryptographicException ("CTS is not supported");
-				default:
-					base.Mode = value;
-					break;
-				}
+				base.Mode = value;
 			}
 		}
 
