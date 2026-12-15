@@ -34,6 +34,7 @@
 Imports System
 Imports System.Runtime.InteropServices
 Imports System.ComponentModel
+Imports System.Collections.Generic
 Imports System.Globalization
 Imports Microsoft.VisualBasic.CompilerServices
 
@@ -165,7 +166,7 @@ Namespace Microsoft.VisualBasic
                 Case DateInterval.Second
                     Return Threading.Thread.CurrentThread.CurrentCulture.Calendar.AddSeconds(DateValue, value)
                 Case Else
-                    Throw New ArgumentException
+                    Throw New ArgumentException(Utils.GetResourceString("Argument_InvalidValue1", "Interval"))
             End Select
         End Function
 
@@ -188,7 +189,7 @@ Namespace Microsoft.VisualBasic
                 Case FirstDayOfWeek.Saturday
                     Return DayOfWeek.Saturday
                 Case Else
-                    Throw New ArgumentException
+                    Throw New ArgumentException(Utils.GetResourceString("Argument_InvalidValue1", "DayOfWeek"))
             End Select
         End Function
 
@@ -204,7 +205,7 @@ Namespace Microsoft.VisualBasic
                 Case FirstWeekOfYear.Jan1
                     Return CalendarWeekRule.FirstDay
                 Case Else
-                    Throw New ArgumentException
+                    Throw New ArgumentException(Utils.GetResourceString("Argument_InvalidValue1", "WeekOfYear"))
             End Select
         End Function
 
@@ -224,7 +225,7 @@ Namespace Microsoft.VisualBasic
                     Return Date2.Year - Date1.Year
                 Case DateInterval.Quarter
                     YearQuarters = (Date2.Year - Date1.Year) * 4
-                    Return Convert.ToInt64(Date2.Month / 4 - Date1.Month / 4 + YearQuarters)
+                    Return (Date2.Month - 1) \ 3 - (Date1.Month - 1) \ 3 + YearQuarters
                 Case DateInterval.Month
                     YearMonths = (Date2.Year - Date1.Year) * 12
                     Return Date2.Month - Date1.Month + YearMonths
@@ -254,7 +255,7 @@ Namespace Microsoft.VisualBasic
                 Case DateInterval.Second
                     Return Convert.ToInt64(Date2.Subtract(Date1).TotalSeconds)
                 Case Else
-                    Throw New ArgumentException
+                    Throw New ArgumentException(Utils.GetResourceString("Argument_InvalidValue1", "Interval"))
             End Select
         End Function
 
@@ -317,7 +318,7 @@ Namespace Microsoft.VisualBasic
                 Case DateInterval.Year
                     Return DateValue.Year
                 Case DateInterval.Quarter
-                    Return Convert.ToInt32(DateValue.Month / 4 + 1)
+                    Return (DateValue.Month - 1) \ 3 + 1
                 Case DateInterval.Month
                     Return DateValue.Month
                 Case DateInterval.WeekOfYear
@@ -337,35 +338,20 @@ Namespace Microsoft.VisualBasic
                 Case DateInterval.Second
                     Return DateValue.Second
                 Case Else
-                    Throw New ArgumentException
+                    Throw New ArgumentException(Utils.GetResourceString("Argument_InvalidValue1", "Interval"))
             End Select
         End Function
 
+        Private Shared ReadOnly IntervalNames As New Dictionary(Of String, DateInterval)(StringComparer.OrdinalIgnoreCase) From { _
+            {"yyyy", DateInterval.Year}, {"q", DateInterval.Quarter}, {"m", DateInterval.Month}, {"ww", DateInterval.WeekOfYear}, _
+            {"w", DateInterval.Weekday}, {"d", DateInterval.Day}, {"y", DateInterval.DayOfYear}, {"h", DateInterval.Hour}, _
+            {"n", DateInterval.Minute}, {"s", DateInterval.Second}}
+
         Friend Shared Function DateIntervalFromString( _
                         ByVal Interval As String) As DateInterval
-            If String.Equals(Interval, "yyyy") Then
-                Return DateInterval.Year
-            ElseIf String.Equals(Interval, "q") Then
-                Return DateInterval.Quarter
-            ElseIf String.Equals(Interval, "m") Then
-                Return DateInterval.Month
-            ElseIf String.Equals(Interval, "ww") Then
-                Return DateInterval.WeekOfYear
-            ElseIf String.Equals(Interval, "w") Then
-                Return DateInterval.Weekday
-            ElseIf String.Equals(Interval, "d") Then
-                Return DateInterval.Day
-            ElseIf String.Equals(Interval, "y") Then
-                Return DateInterval.DayOfYear
-            ElseIf String.Equals(Interval, "h") Then
-                Return DateInterval.Hour
-            ElseIf String.Equals(Interval, "n") Then
-                Return DateInterval.Minute
-            ElseIf String.Equals(Interval, "s") Then
-                Return DateInterval.Second
-            Else
-                Throw New ArgumentException("Argument 'Interval' is not a valid value")
-            End If
+            Dim result As DateInterval
+            If Interval IsNot Nothing AndAlso IntervalNames.TryGetValue(Interval, result) Then Return result
+            Throw New ArgumentException(Utils.GetResourceString("Argument_InvalidValue1", "Interval"))
         End Function
 
         Public Shared Function DateAdd(ByVal Interval As String, _
@@ -409,88 +395,60 @@ Namespace Microsoft.VisualBasic
 
         End Function
 
+        Private Const MaxTwoDigitYear As Integer = 99
+
         Public Shared Function DateSerial(ByVal Year As Integer, _
                                         ByVal Month As Integer, _
                                         ByVal Day As Integer) As System.DateTime
-            Dim _date As DateTime
-
             If (Year < 0) Then
                 Year = Year + DateTime.Now.Year
-            ElseIf (Year >= 0 And Year <= 29) Then
-                Year += 2000
-            ElseIf (Year >= 30 And Year <= 99) Then
-                Year += 1900
+            ElseIf (Year <= MaxTwoDigitYear) Then
+                Year = CultureInfo.CurrentCulture.Calendar.ToFourDigitYear(Year)
             End If
 
-            _date = New DateTime(Year, 1, 1)
-
-            _date = _date.AddMonths(Month - 1)
-
-            _date = _date.AddDays(Day - 1)
+            Dim _date As New DateTime(Year, 1, 1)
+            Try
+                _date = _date.AddMonths(Month - 1)
+            Catch ex As ArgumentOutOfRangeException
+                Throw New ArgumentException(Utils.GetResourceString("Argument_InvalidValue1", "Month"))
+            End Try
+            Try
+                _date = _date.AddDays(Day - 1)
+            Catch ex As ArgumentOutOfRangeException
+                Throw New ArgumentException(Utils.GetResourceString("Argument_InvalidValue1", "Day"))
+            End Try
 
             Return _date
         End Function
 
+        Private Const SecondsPerDay As Long = 86400
+
         Public Shared Function TimeSerial(ByVal Hour As Integer, _
                                         ByVal Minute As Integer, _
                                         ByVal Second As Integer) As System.DateTime
-            Dim day As Integer = 1
-
-            If (Second < 0) Then
-                If (Minute = 0 And Hour = 0) Then
-                    Second += 60
-                ElseIf (Minute = 0) Then
-                    Second += 60
-                    Minute = 59
-                    Hour = Hour - 1
-                Else
-                    Second += 60
-                    Minute = Minute - 1
-                End If
-
-            ElseIf (Second > 59) Then
-                Minute += Convert.ToInt32(Second \ 60)
-                Second = Convert.ToInt32(Decimal.Remainder(Second, 60))
-            End If
-
-            If (Minute < 0) Then
-                If (Hour = 0) Then
-                    Minute += 60
-                Else
-                    Minute += 60
-                    Hour = Hour - 1
-                End If
-            ElseIf (Minute > 59) Then
-                Hour += Convert.ToInt32(Minute \ 60)
-                Minute = Convert.ToInt32(Decimal.Remainder(Minute, 60))
-            End If
-
-            If (Hour < 0) Then
-                Hour += 24
-            ElseIf (Hour > 23) Then
-                day += Convert.ToInt32(Hour \ 24)
-                Hour = Convert.ToInt32(Decimal.Remainder(Hour, 24))
-            End If
-
-            Return New DateTime(1, 1, day, Hour, Minute, Second)
+            Dim seconds As Long = CLng(Hour) * 3600L + CLng(Minute) * 60L + Second
+            If seconds < 0 Then seconds += SecondsPerDay
+            Return New DateTime(seconds * TimeSpan.TicksPerSecond)
         End Function
 
         Public Shared Function DateValue(ByVal StringDate As String) As System.DateTime
+            If StringDate Is Nothing Then StringDate = ""
             Try
                 Dim d As DateTime = DateTime.Parse(StringDate, _
                 System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat, DateTimeStyles.NoCurrentDateDefault)
 
                 Return d.Date
             Catch exception As FormatException
-                Throw New InvalidCastException(String.Format("Cast from string {0} to type '{1}' is not valid.", StringDate, "Date"))
+                Throw NumericConv.StringCastError(StringDate, "Date", Nothing)
             End Try
         End Function
 
         Public Shared Function TimeValue(ByVal StringTime As String) As System.DateTime
+            If StringTime Is Nothing Then StringTime = ""
             Try
                 Return DateTime.MinValue.Add(DateTime.Parse(StringTime).TimeOfDay)
             Catch exception As FormatException
-                Throw New InvalidCastException(String.Format("Cast from string {0} to type '{1}' is not valid.", StringTime, "Date"))
+                Throw NumericConv.StringCastError(StringTime, "Date", Nothing)
             End Try
         End Function
 
@@ -520,6 +478,7 @@ Namespace Microsoft.VisualBasic
 
         Public Shared Function Weekday(ByVal DateValue As System.DateTime, _
         Optional ByVal DayOfWeek As FirstDayOfWeek = FirstDayOfWeek.Sunday) As Integer
+            GetDayRule(DayOfWeek, System.DayOfWeek.Sunday)
             Return DatePart(DateInterval.Weekday, DateValue, DayOfWeek, FirstWeekOfYear.System)
         End Function
 
@@ -527,7 +486,7 @@ Namespace Microsoft.VisualBasic
         Optional ByVal Abbreviate As Boolean = False) As System.String
             'LAMESPEC: MSDN states that in 12-month calendar the 
             '13 month should return empty string, but exception is thrown instead
-            If (Month < 1 Or Month > 13) Then
+            If (Month < 1 Or Month > 13) OrElse (Month = 13 AndAlso CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(Month).Length = 0) Then
                 Throw New ArgumentException("Argument 'Month' is not a valid value.")
             End If
             If (Abbreviate) Then
