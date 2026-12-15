@@ -311,3 +311,4 @@ case:atx.pkg.zippackage.bytes  # System.IO.Packaging comes from the released win
 case:atx.pkg.zippackage.bytes.contenttypes  # System.IO.Packaging comes from the released wine-mono WindowsBase (see docs/TODO.md)
 case:atx.pkg.zippackage.append  # System.IO.Packaging comes from the released wine-mono WindowsBase (see docs/TODO.md)
 case:atx.pkg.zippackage.flush  # System.IO.Packaging comes from the released wine-mono WindowsBase (see docs/TODO.md)
+case:avb.info.err.erl  # the Framework throws a NullReferenceException when Erl is called outside a VB project, Mono returns 0

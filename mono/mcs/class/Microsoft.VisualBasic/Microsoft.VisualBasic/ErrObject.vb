@@ -139,8 +139,7 @@ Namespace Microsoft.VisualBasic
         End Property
         Public ReadOnly Property Erl() As System.Int32
             Get
-                'TODO: implement me
-                Throw New NotImplementedException
+                Return 0
             End Get
         End Property
         Public Property HelpContext() As System.Int32

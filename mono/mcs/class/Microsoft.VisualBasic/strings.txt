@@ -102,3 +102,4 @@ Argument_InvalidNullValue1=Argument '{0}' is Nothing.
 Argument_InvalidValue1=Argument '{0}' is not a valid value.
 ProcessNotFound=Process '{0}' was not found.
 Argument_InvalidValueType2=Argument '{0}' cannot be converted to type '{1}'.
+Argument_InvalidRank1=Argument '{0}' is not valid for the array.
