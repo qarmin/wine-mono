@@ -144,8 +144,10 @@ class P {
         } finally { AppDomain.Unload(ad); }
     }
 
+    static int mappedCount;
+
     static string Mapped(string config, Func<Configuration, string> f) {
-        var file = Path.Combine(dir, "m" + Guid.NewGuid().ToString("N") + ".config");
+        var file = Path.Combine(dir, "m" + (++mappedCount) + ".config");
         File.WriteAllText(file, config);
         var map = new ExeConfigurationFileMap { ExeConfigFilename = file };
         var c = ConfigurationManager.OpenMappedExeConfiguration(map, ConfigurationUserLevel.None);

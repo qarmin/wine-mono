@@ -251,7 +251,7 @@ namespace System.Configuration {
 			SettingsProperty prop = Properties [ propertyName ];
 
 			if (prop == null)
-				throw new SettingsPropertyNotFoundException (propertyName);
+				throw new SettingsPropertyNotFoundException (string.Format ("The settings property '{0}' was not found.", propertyName));
 
 			if (propertyValues == null)
 				InitializeSettings (Properties);
@@ -277,15 +277,15 @@ namespace System.Configuration {
 				SettingsProperty prop = Properties [ propertyName ];
 
 				if (prop == null)
-					throw new SettingsPropertyNotFoundException (propertyName);
+					throw new SettingsPropertyNotFoundException (string.Format ("The settings property '{0}' was not found.", propertyName));
 
 				if (prop.IsReadOnly)
-					throw new SettingsPropertyIsReadOnlyException (propertyName);
+					throw new SettingsPropertyIsReadOnlyException (string.Format ("The settings property '{0}' is read-only.", propertyName));
 
 				/* XXX check the type of the property vs the type of @value */
 				if (value != null &&
 				    !prop.PropertyType.IsAssignableFrom (value.GetType()))
-					throw new SettingsPropertyWrongTypeException (propertyName);
+					throw new SettingsPropertyWrongTypeException (string.Format ("The settings property '{0}' is of a non-compatible type.", propertyName));
 
 				if (PropertyValues [ propertyName ] == null)
 					CacheValuesByProvider (prop.Provider);

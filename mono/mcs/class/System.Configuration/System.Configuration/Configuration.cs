@@ -54,6 +54,7 @@ namespace System.Configuration {
 	{		
 		Configuration parent;
 		Hashtable elementData = new Hashtable ();
+		Hashtable sectionLineOffsets = new Hashtable ();
 		string streamName;
 		ConfigurationSectionGroup rootSectionGroup;
 		ConfigurationLocationCollection locations;
@@ -306,7 +307,8 @@ namespace System.Configuration {
 			sec.Reset (parentSection);
 
 			if (xml != null) {
-				XmlTextReader r = new ConfigXmlTextReader (new StringReader (xml), FilePath);
+				object lineOffset = sectionLineOffsets [config];
+				XmlTextReader r = new ConfigXmlTextReader (new StringReader (xml), FilePath, lineOffset != null ? (int) lineOffset : 0);
 				sec.DeserializeSection (r);
 				r.Close ();
 
@@ -333,9 +335,11 @@ namespace System.Configuration {
 			elementData [config] = sec;
 		}
 		
-		internal void SetSectionXml (SectionInfo config, string data)
+		internal void SetSectionXml (SectionInfo config, string data, int line)
 		{
 			elementData [config] = data;
+			if (line > 1)
+				sectionLineOffsets [config] = line - 1;
 		}
 		
 		internal string GetSectionXml (SectionInfo config)

@@ -146,7 +146,7 @@ namespace System.Configuration
 			SettingsProperty prop = null;
 			if (Properties == null || (prop = Properties [propertyName]) == null)
 				throw new SettingsPropertyNotFoundException (
-					string.Format ("The settings property '{0}' was not found", propertyName));
+					string.Format ("The settings property '{0}' was not found.", propertyName));
 
 			if (values [propertyName] == null)
 				foreach (SettingsPropertyValue v in prop.Provider.GetPropertyValues (Context, Properties))
@@ -160,15 +160,15 @@ namespace System.Configuration
 			SettingsProperty prop = null;
 			if (Properties == null || (prop = Properties [propertyName]) == null)
 				throw new SettingsPropertyNotFoundException (
-					string.Format ("The settings property '{0}' was not found", propertyName));
+					string.Format ("The settings property '{0}' was not found.", propertyName));
 
 			if (prop.IsReadOnly)
 				throw new SettingsPropertyIsReadOnlyException (
-					string.Format ("The settings property '{0}' is read only", propertyName));
+					string.Format ("The settings property '{0}' is read-only.", propertyName));
 
 			if (prop.PropertyType != value.GetType ())
 				throw new SettingsPropertyWrongTypeException (
-					string.Format ("The value supplied is of a type incompatible with the settings property '{0}'", propertyName));
+					string.Format ("The settings property '{0}' is of a non-compatible type.", propertyName));
 
 			PropertyValues [propertyName].PropertyValue = value;
 		}

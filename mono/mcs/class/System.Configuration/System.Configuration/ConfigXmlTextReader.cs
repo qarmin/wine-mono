@@ -31,9 +31,10 @@ using System.Configuration.Internal;
 using System.IO;
 using System.Xml;
 
-internal class ConfigXmlTextReader : XmlTextReader, IConfigErrorInfo
+internal class ConfigXmlTextReader : XmlTextReader, IConfigErrorInfo, IXmlLineInfo
 {
 	private readonly string fileName;
+	private readonly int lineOffset;
 
 	public ConfigXmlTextReader (Stream s, string fileName) : base (s)
 	{
@@ -44,8 +45,15 @@ internal class ConfigXmlTextReader : XmlTextReader, IConfigErrorInfo
 	}
 
 	public ConfigXmlTextReader (TextReader input, string fileName)
+		: this (input, fileName, 0)
+	{
+	}
+
+	// lineOffset is the number of lines before the first line of input in the original file
+	public ConfigXmlTextReader (TextReader input, string fileName, int lineOffset)
 		: base (input)
 	{
+		this.lineOffset = lineOffset;
 		if (fileName == null)
 			throw new ArgumentNullException ("fileName");
 
@@ -55,5 +63,12 @@ internal class ConfigXmlTextReader : XmlTextReader, IConfigErrorInfo
 	public string Filename {
 		get { return fileName; }
 	}
-}
 
+	public new int LineNumber {
+		get { return base.LineNumber + lineOffset; }
+	}
+
+	int IXmlLineInfo.LineNumber {
+		get { return LineNumber; }
+	}
+}

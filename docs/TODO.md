@@ -68,7 +68,7 @@ Fixed: machine.config delay-loaded client channels (tcp/http/ipc) are registered
 
 ## System.Configuration (aconf)
 
-- aconf: about 90 cases still differ (mapped.machine.* section lists and types, Configuration.HasFile, RSA/DPAPI protected configuration provider defaults, ConfigurationErrorsException.Errors/BareMessage, validator and converter message texts, saved XML formatting, line numbers).
+- aconf: about 65 cases still differ (mapped.machine.* section lists and types, Configuration.HasFile, RSA/DPAPI protected configuration provider defaults, validator and converter message texts, saved XML formatting, configSource errors, app domain config section errors and user settings override).
 - machine.config still lacks system.web/browserCaps, deviceFilters, mobileControls and system.xaml.hosting declarations and some allowDefinition attributes.
 
 ## WCF (awcf)

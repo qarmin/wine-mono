@@ -846,9 +846,15 @@ namespace System.Configuration
 
 		internal virtual bool HasLocalModifications ()
 		{
-			foreach (PropertyInformation pi in ElementInformation.Properties)
-				if (pi.ValueOrigin == PropertyValueOrigin.SetHere && pi.IsModified)
-					return true;
+			foreach (PropertyInformation pi in ElementInformation.Properties) {
+				if (pi.ValueOrigin != PropertyValueOrigin.SetHere || !pi.IsModified)
+					continue;
+				// DeserializeElement flags the default collection as modified even when the element has no children
+				ConfigurationElementCollection collection = pi.Value as ConfigurationElementCollection;
+				if (pi.Name == DefaultCollectionPropertyName && collection != null && collection.Count == 0)
+					continue;
+				return true;
+			}
 			
 			return false;
 		}

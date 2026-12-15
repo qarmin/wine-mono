@@ -183,7 +183,8 @@ namespace System.Configuration
 			}
 			if (config.GetSectionXml (this) != null)
 				ThrowException ("The section <" + Name + "> is defined more than once in the same configuration file.", reader);
-			config.SetSectionXml (this, reader.ReadOuterXml ());
+			int line = ConfigurationErrorsException.GetLineNumber (reader);
+			config.SetSectionXml (this, reader.ReadOuterXml (), line);
 		}
 		
 		public override void WriteData (Configuration config, XmlWriter writer, ConfigurationSaveMode mode)

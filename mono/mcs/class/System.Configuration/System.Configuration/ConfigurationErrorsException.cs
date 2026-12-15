@@ -108,7 +108,7 @@ namespace System.Configuration
 		}
 
 		public ICollection Errors {
-			get { throw new NotImplementedException (); }
+			get { return ArrayList.ReadOnly (new ArrayList { this }); }
 		}
 
 		public override string Filename {

@@ -130,6 +130,9 @@ namespace System.Configuration {
 
 		public static object GetSection (string sectionName)
 		{
+			if (sectionName == null)
+				return null;
+
 			object o = ConfigurationSystem.GetSection (sectionName);
 			if (o is ConfigurationSection)
 				return ((ConfigurationSection) o).GetRuntimeObject ();
