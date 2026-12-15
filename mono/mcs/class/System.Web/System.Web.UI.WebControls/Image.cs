@@ -155,12 +155,12 @@ namespace System.Web.UI.WebControls
 			base.AddAttributesToRender (writer);
 			// src is always present, even if empty, in 2.0
 			writer.AddAttribute (HtmlTextWriterAttribute.Src, ResolveClientUrl (ImageUrl));
-			string s = AlternateText;
-			if ((s.Length > 0) || GenerateEmptyAlternateText)
-				writer.AddAttribute (HtmlTextWriterAttribute.Alt, s);
-			s = DescriptionUrl;
+			string s = DescriptionUrl;
 			if (s.Length > 0)
 				writer.AddAttribute (HtmlTextWriterAttribute.Longdesc, ResolveClientUrl (s));
+			s = AlternateText;
+			if ((s.Length > 0) || GenerateEmptyAlternateText)
+				writer.AddAttribute (HtmlTextWriterAttribute.Alt, s);
 
 			switch (ImageAlign) {
 				case ImageAlign.Left:
