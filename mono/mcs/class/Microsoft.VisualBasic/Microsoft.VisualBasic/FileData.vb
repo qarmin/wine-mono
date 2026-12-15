@@ -112,6 +112,12 @@ Namespace Microsoft.VisualBasic
         Public Writer As StreamWriter
         Public BinaryWriter As BinaryWriter
         Public BinaryReader As BinaryReader
+        Private Column As Integer
+        Private recordStart As Long = -1
+        Private Const LocBlockSize As Integer = 128
+        Private Const PrintZoneWidth As Integer = 14
+        Private Const TabNextZone As Integer = -1
+        Private Const MaxRecordWidth As Integer = 255
 
         Public Sub New(ByVal FileNumber As Integer, ByVal FileName As String, ByVal Mode As Microsoft.VisualBasic.OpenMode, ByVal Access As Microsoft.VisualBasic.OpenAccess, ByVal Share As Microsoft.VisualBasic.OpenShare, ByVal RecordLength As Integer)
             Me.FileNumber = FileNumber
@@ -129,13 +135,13 @@ Namespace Microsoft.VisualBasic
             End If
 
             CreateStream()
-            Dim enc As System.Text.Encoding = System.Text.Encoding.Default
+            Dim enc As System.Text.Encoding = AnsiEncoding()
 
             If Me.Access = OpenAccess.Read OrElse Me.Access = OpenAccess.ReadWrite Then
                 BinaryReader = New BinaryReader(Stream, enc)
             End If
             If Me.Access = OpenAccess.Write OrElse Me.Access = OpenAccess.ReadWrite Then
-                Writer = New StreamWriter(Stream)
+                Writer = New StreamWriter(Stream, enc)
                 Writer.AutoFlush = True
                 BinaryWriter = New BinaryWriter(Stream, enc)
             End If
@@ -250,61 +256,62 @@ Namespace Microsoft.VisualBasic
         End Sub
 
         Public Function EOF() As Boolean
-            VerifyFileModes(OpenMode.Input, OpenMode.Random, OpenMode.Random)
-            Return Stream.Length = Stream.Position
+            VerifyFileModes(OpenMode.Input, OpenMode.Random, OpenMode.Binary, OpenMode.Output, OpenMode.Append)
+            If Mode = OpenMode.Output OrElse Mode = OpenMode.Append Then Return True
+            Return Stream.Position >= Stream.Length
         End Function
 
         Public Sub FileGet(ByRef Value As Boolean, Optional ByVal RecordNumber As Long = -1)
             VerifyFileModes(OpenMode.Random, OpenMode.Binary)
-            If RecordNumber >= 0 Then Seek(RecordNumber)
+            BeginRecord(RecordNumber)
             Value = BinaryReader.ReadInt16 <> 0
         End Sub
 
         Public Sub FileGet(ByRef Value As Byte, Optional ByVal RecordNumber As Long = -1)
             VerifyFileModes(OpenMode.Random, OpenMode.Binary)
-            If RecordNumber >= 0 Then Seek(RecordNumber)
+            BeginRecord(RecordNumber)
             Value = BinaryReader.ReadByte
         End Sub
 
         Public Sub FileGet(ByRef Value As Char, Optional ByVal RecordNumber As Long = -1)
             VerifyFileModes(OpenMode.Random, OpenMode.Binary)
-            If RecordNumber >= 0 Then Seek(RecordNumber)
+            BeginRecord(RecordNumber)
             Value = BinaryReader.ReadChar
         End Sub
 
         Public Sub FileGet(ByRef Value As Date, Optional ByVal RecordNumber As Long = -1)
             VerifyFileModes(OpenMode.Random, OpenMode.Binary)
-            If RecordNumber >= 0 Then Seek(RecordNumber)
+            BeginRecord(RecordNumber)
             Value = Date.FromOADate(BinaryReader.ReadDouble)
         End Sub
 
         Public Sub FileGet(ByRef Value As Decimal, Optional ByVal RecordNumber As Long = -1)
             VerifyFileModes(OpenMode.Random, OpenMode.Binary)
-            If RecordNumber >= 0 Then Seek(RecordNumber)
+            BeginRecord(RecordNumber)
             Value = Decimal.FromOACurrency(BinaryReader.ReadInt64)
         End Sub
 
         Public Sub FileGet(ByRef Value As Double, Optional ByVal RecordNumber As Long = -1)
             VerifyFileModes(OpenMode.Random, OpenMode.Binary)
-            If RecordNumber >= 0 Then Seek(RecordNumber)
+            BeginRecord(RecordNumber)
             Value = BinaryReader.ReadDouble
         End Sub
 
         Public Sub FileGet(ByRef Value As Integer, Optional ByVal RecordNumber As Long = -1)
             VerifyFileModes(OpenMode.Random, OpenMode.Binary)
-            If RecordNumber >= 0 Then Seek(RecordNumber)
+            BeginRecord(RecordNumber)
             Value = BinaryReader.ReadInt32
         End Sub
 
         Public Sub FileGet(ByRef Value As Long, Optional ByVal RecordNumber As Long = -1)
             VerifyFileModes(OpenMode.Random, OpenMode.Binary)
-            If RecordNumber >= 0 Then Seek(RecordNumber)
+            BeginRecord(RecordNumber)
             Value = BinaryReader.ReadInt64
         End Sub
 
         Public Sub FileGet(ByRef Value As Short, Optional ByVal RecordNumber As Long = -1)
             VerifyFileModes(OpenMode.Random, OpenMode.Binary)
-            If RecordNumber >= 0 Then Seek(RecordNumber)
+            BeginRecord(RecordNumber)
             Value = BinaryReader.ReadInt16
         End Sub
 
@@ -312,12 +319,12 @@ Namespace Microsoft.VisualBasic
             VerifyFileModes(OpenMode.Random, OpenMode.Binary)
             VerifyReadAccess()
 
-            If RecordNumber >= 0 Then Seek(RecordNumber)
+            BeginRecord(RecordNumber)
             Value = BinaryReader.ReadSingle
         End Sub
 
         Private Sub FileGetBinary(ByRef Value As String, Optional ByVal RecordNumber As Long = -1, Optional ByVal StringIsFixedLength As Boolean = False, Optional ByVal ReadDescriptor As Boolean = False)
-            If RecordNumber >= 0 Then Seek(RecordNumber)
+            BeginRecord(RecordNumber)
             If IsEOF Then
                 Value = Nothing
                 Return
@@ -340,7 +347,7 @@ Namespace Microsoft.VisualBasic
         End Sub
 
         Private Sub FileGetRandom(ByRef Value As String, Optional ByVal RecordNumber As Long = -1, Optional ByVal StringIsFixedLength As Boolean = False)
-            If RecordNumber >= 0 Then Seek(RecordNumber)
+            BeginRecord(RecordNumber)
 
             If IsEOF Then
                 Value = String.Empty
@@ -410,7 +417,7 @@ Namespace Microsoft.VisualBasic
         End Sub
 
         Private Sub FileGetObjectBinary(ByRef Value As Object, ByVal RecordNumber As Long)
-            If RecordNumber <> -1 Then Seek(RecordNumber)
+            BeginRecord(RecordNumber)
             Dim descriptor As FileVariableType = CType(BinaryReader.ReadInt16, FileVariableType)
             If (descriptor And FileVariableType.Array) = FileVariableType.Array Then
                 FileGetObjectArray(descriptor, Value)
@@ -420,7 +427,7 @@ Namespace Microsoft.VisualBasic
         End Sub
 
         Private Sub FileGetObjectRandom(ByRef Value As Object, ByVal RecordNumber As Long)
-            If RecordNumber <> -1 Then Seek(RecordNumber)
+            BeginRecord(RecordNumber)
             Dim descriptor As FileVariableType = CType(BinaryReader.ReadInt16, FileVariableType)
             If (descriptor And FileVariableType.Array) = FileVariableType.Array Then
                 FileGetObjectArray(descriptor, Value)
@@ -589,70 +596,70 @@ Namespace Microsoft.VisualBasic
         Public Sub FilePut(ByVal Value As Boolean, Optional ByVal RecordNumber As Long = -1)
             VerifyFileModes(OpenMode.Random, OpenMode.Binary)
             VerifyWriteAccess()
-            If RecordNumber >= 0 Then Seek(RecordNumber)
+            BeginRecord(RecordNumber)
             FilePutObjectVariable(Value, FileVariableType.Boolean, False)
         End Sub
 
         Public Sub FilePut(ByVal Value As Byte, Optional ByVal RecordNumber As Long = -1)
             VerifyFileModes(OpenMode.Random, OpenMode.Binary)
             VerifyWriteAccess()
-            If RecordNumber >= 0 Then Seek(RecordNumber)
+            BeginRecord(RecordNumber)
             FilePutObjectVariable(Value, FileVariableType.Byte, False)
         End Sub
 
         Public Sub FilePut(ByVal Value As Char, Optional ByVal RecordNumber As Long = -1)
             VerifyFileModes(OpenMode.Random, OpenMode.Binary)
             VerifyWriteAccess()
-            If RecordNumber >= 0 Then Seek(RecordNumber)
+            BeginRecord(RecordNumber)
             FilePutObjectVariable(Value, FileVariableType.Char, False)
         End Sub
 
         Public Sub FilePut(ByVal Value As Date, Optional ByVal RecordNumber As Long = -1)
             VerifyFileModes(OpenMode.Random, OpenMode.Binary)
             VerifyWriteAccess()
-            If RecordNumber >= 0 Then Seek(RecordNumber)
+            BeginRecord(RecordNumber)
             FilePutObjectVariable(Value, FileVariableType.Date, False)
         End Sub
 
         Public Sub FilePut(ByVal Value As Decimal, Optional ByVal RecordNumber As Long = -1)
             VerifyFileModes(OpenMode.Random, OpenMode.Binary)
             VerifyWriteAccess()
-            If RecordNumber >= 0 Then Seek(RecordNumber)
+            BeginRecord(RecordNumber)
             FilePutObjectVariable(Value, FileVariableType.Currency, False)
         End Sub
 
         Public Sub FilePut(ByVal Value As Double, Optional ByVal RecordNumber As Long = -1)
             VerifyFileModes(OpenMode.Random, OpenMode.Binary)
             VerifyWriteAccess()
-            If RecordNumber >= 0 Then Seek(RecordNumber)
+            BeginRecord(RecordNumber)
             FilePutObjectVariable(Value, FileVariableType.Double, False)
         End Sub
 
         Public Sub FilePut(ByVal Value As Integer, Optional ByVal RecordNumber As Long = -1)
             VerifyFileModes(OpenMode.Random, OpenMode.Binary)
             VerifyWriteAccess()
-            If RecordNumber >= 0 Then Seek(RecordNumber)
+            BeginRecord(RecordNumber)
             FilePutObjectVariable(Value, FileVariableType.Integer, False)
         End Sub
 
         Public Sub FilePut(ByVal Value As Long, Optional ByVal RecordNumber As Long = -1)
             VerifyFileModes(OpenMode.Random, OpenMode.Binary)
             VerifyWriteAccess()
-            If RecordNumber >= 0 Then Seek(RecordNumber)
+            BeginRecord(RecordNumber)
             FilePutObjectVariable(Value, FileVariableType.Long, False)
         End Sub
 
         Public Sub FilePut(ByVal Value As Short, Optional ByVal RecordNumber As Long = -1)
             VerifyFileModes(OpenMode.Random, OpenMode.Binary)
             VerifyWriteAccess()
-            If RecordNumber >= 0 Then Seek(RecordNumber)
+            BeginRecord(RecordNumber)
             FilePutObjectVariable(Value, FileVariableType.Short, False)
         End Sub
 
         Public Sub FilePut(ByVal Value As Single, Optional ByVal RecordNumber As Long = -1)
             VerifyFileModes(OpenMode.Random, OpenMode.Binary)
             VerifyWriteAccess()
-            If RecordNumber >= 0 Then Seek(RecordNumber)
+            BeginRecord(RecordNumber)
             FilePutObjectVariable(Value, FileVariableType.Single, False)
         End Sub
 
@@ -660,7 +667,7 @@ Namespace Microsoft.VisualBasic
             VerifyFileModes(OpenMode.Random, OpenMode.Binary)
             VerifyWriteAccess()
 
-            If RecordNumber >= 0 Then Seek(RecordNumber)
+            BeginRecord(RecordNumber)
 
             FilePutObjectVariable(Value, FileVariableType.String, False, StringIsFixedLength)
         End Sub
@@ -669,7 +676,7 @@ Namespace Microsoft.VisualBasic
             VerifyFileModes(OpenMode.Random, OpenMode.Binary)
             VerifyWriteAccess()
 
-            If RecordNumber >= 0 Then Seek(RecordNumber)
+            BeginRecord(RecordNumber)
 
             If ArrayIsDynamic Then
                 FilePutDynamicArray(Value, StringIsFixedLength)
@@ -812,42 +819,76 @@ Namespace Microsoft.VisualBasic
             ElseIf TypeOf Value Is Array Then
                 FilePut(CType(Value, Array), RecordNumber)
             Else
-                If RecordNumber >= 0 Then Seek(RecordNumber)
+                BeginRecord(RecordNumber)
                 'FilePut(Value, False)
                 FilePutObjectVariable(Value, GetCOMTypeForValue(Value), True)
             End If
         End Sub
 
         Public Sub FileWidth(ByVal RecordWidth As Integer)
+            If RecordWidth < 0 OrElse RecordWidth > MaxRecordWidth Then Throw Microsoft.VisualBasic.CompilerServices.ExceptionUtils.GetVBException(VBErrors.ERR5_Invalid_procedure_call)
             Me.RecordWidth = RecordWidth
         End Sub
 
         Private ReadOnly Property IsEOF() As Boolean
             Get
-                Return Stream.Position = Stream.Length
+                Return Stream.Position >= Stream.Length
             End Get
         End Property
 
-        Private Function ReadStringRecord() As String
-            Dim ch As Char
-            Dim builder As New StringBuilder
+        Private Function NextChar() As Integer
+            If Stream.Position >= Stream.Length Then Return -1
+            Return Strings.AscW(BinaryReader.ReadChar())
+        End Function
 
+        Private Sub SkipLineBreak(ByVal ch As Integer)
+            If ch = Strings.AscW(ControlChars.Cr) AndAlso BinaryReader.PeekChar() = Strings.AscW(ControlChars.Lf) Then BinaryReader.ReadChar()
+        End Sub
+
+        Private Function ReadItem(ByRef Quoted As Boolean) As String
+            Quoted = False
             If IsEOF() Then Throw Microsoft.VisualBasic.CompilerServices.ExceptionUtils.GetVBException(VBErrors.ERR62_Input_past_end_of_file)
 
-            Try
-                ch = BinaryReader.ReadChar()
-                While ch <> ","c AndAlso ch <> CChar(Constants.vbCr) AndAlso ch <> CChar(Constants.vbLf)
-                    If ch <> Nothing Then builder.Append(ch)
-                    ch = BinaryReader.ReadChar()
+            Dim builder As New StringBuilder
+            Dim ch As Integer = NextChar()
+            While ch = Strings.AscW(" "c) OrElse ch = Strings.AscW(ControlChars.Tab)
+                ch = NextChar()
+            End While
+
+            If ch = Strings.AscW(""""c) Then
+                Quoted = True
+                ch = NextChar()
+                While ch <> -1 AndAlso ch <> Strings.AscW(""""c)
+                    If ch <> 0 Then builder.Append(Strings.ChrW(ch))
+                    ch = NextChar()
                 End While
+                ch = NextChar()
+                While ch = Strings.AscW(" "c) OrElse ch = Strings.AscW(ControlChars.Tab)
+                    ch = NextChar()
+                End While
+                While ch <> -1 AndAlso ch <> Strings.AscW(","c) AndAlso ch <> Strings.AscW(ControlChars.Cr) AndAlso ch <> Strings.AscW(ControlChars.Lf)
+                    ch = NextChar()
+                End While
+                SkipLineBreak(ch)
+                Return builder.ToString()
+            End If
 
-                If ch = Conversions.ToChar(Constants.vbCr) AndAlso Strings.Chr(BinaryReader.PeekChar) = Conversions.ToChar(Constants.vbLf) Then
-                    BinaryReader.ReadChar()
-                End If
-            Catch ex As EndOfStreamException
-            End Try
+            While ch <> -1 AndAlso ch <> Strings.AscW(","c) AndAlso ch <> Strings.AscW(ControlChars.Cr) AndAlso ch <> Strings.AscW(ControlChars.Lf)
+                If ch <> 0 Then builder.Append(Strings.ChrW(ch))
+                ch = NextChar()
+            End While
+            SkipLineBreak(ch)
+            Return builder.ToString().TrimEnd(" "c, ControlChars.Tab)
+        End Function
 
-            Return builder.ToString
+        Private Function ReadStringRecord() As String
+            Dim quoted As Boolean
+            Return ReadItem(quoted)
+        End Function
+
+        Private Function ReadRecord() As String
+            Dim quoted As Boolean
+            Return ReadItem(quoted)
         End Function
 
         Private Function ParseRecord(ByVal record As String) As Object
@@ -862,37 +903,6 @@ Namespace Microsoft.VisualBasic
             Else
                 Return record
             End If
-        End Function
-
-        Private Function ReadRecord() As String
-            Dim ch As Char
-            Dim builder As New StringBuilder
-
-            If IsEOF() Then Throw Microsoft.VisualBasic.CompilerServices.ExceptionUtils.GetVBException(VBErrors.ERR62_Input_past_end_of_file)
-
-            Try
-                ch = BinaryReader.ReadChar()
-                If ch = "#"c Then
-                    While ch <> ","c AndAlso ch <> CChar(Constants.vbCr) AndAlso ch <> CChar(Constants.vbLf) AndAlso ch <> " "c
-                        If ch <> Nothing Then builder.Append(ch)
-                        ch = BinaryReader.ReadChar()
-                    End While
-                Else
-                    While ch <> ","c AndAlso ch <> CChar(Constants.vbCr) AndAlso ch <> CChar(Constants.vbLf)
-                        If ch <> Nothing Then builder.Append(ch)
-                        ch = BinaryReader.ReadChar
-                    End While
-                End If
-
-                If ch = Conversions.ToChar(Constants.vbCr) AndAlso Strings.Chr(BinaryReader.PeekChar) = Conversions.ToChar(Constants.vbLf) Then
-                    BinaryReader.ReadChar()
-                End If
-
-            Catch ex As EndOfStreamException
-                'Do nothing
-            End Try
-
-            Return builder.ToString
         End Function
 
         Public Sub Input(ByRef Value As Boolean)
@@ -954,10 +964,11 @@ Namespace Microsoft.VisualBasic
         Public Sub Input(ByRef Value As Object)
             VerifyFileModes(OpenMode.Input, OpenMode.Binary)
             VerifyReadAccess()
-            Dim record As String = ReadStringRecord()
-            If record Is Nothing Then
-                Value = Nothing
-            ElseIf record Is Nothing OrElse record.Length = 0 Then
+            Dim quoted As Boolean
+            Dim record As String = ReadItem(quoted)
+            If quoted Then
+                Value = record
+            ElseIf record.Length = 0 Then
                 If Mode = OpenMode.Input Then
                     Value = Nothing
                 Else
@@ -973,17 +984,11 @@ Namespace Microsoft.VisualBasic
                 If Mode = OpenMode.Binary Then
                     Value = record
                 Else
-                    record = record.Substring(7, record.Length - 8)
-                    Value = Integer.Parse(record)
+                    Value = Integer.Parse(record.Substring(7, record.Length - 8))
                 End If
-            ElseIf record.StartsWith("#") AndAlso record.EndsWith("#") Then
-                record = record.Substring(1, record.Length - 1)
-                Value = Date.Parse(record)
-            ElseIf record.StartsWith("""") AndAlso record.EndsWith("""") Then
-                Value = record.Substring(1, record.Length - 1)
+            ElseIf record.Length > 1 AndAlso record.StartsWith("#") AndAlso record.EndsWith("#") Then
+                Value = Date.Parse(record.Substring(1, record.Length - 2), Globalization.CultureInfo.InvariantCulture)
             Else
-                'FIXME: Do some real parsing here
-                ' Should probably return int/long values for non-floating point numbers
                 Value = record
             End If
         End Sub
@@ -1051,7 +1056,14 @@ Namespace Microsoft.VisualBasic
         End Function
 
         Public Function Loc() As Long
-            Return Stream.Position
+            Select Case Mode
+                Case OpenMode.Random
+                    Return Stream.Position \ RecordLength
+                Case OpenMode.Binary
+                    Return Stream.Position
+                Case Else
+                    Return (Stream.Position + LocBlockSize - 1) \ LocBlockSize
+            End Select
         End Function
 
         Public Sub Lock()
@@ -1059,90 +1071,100 @@ Namespace Microsoft.VisualBasic
         End Sub
 
         Public Sub Lock(ByVal Record As Long)
-            Lock(Record, Record + 1)
+            Lock(Record, Record)
         End Sub
 
         Public Sub Lock(ByVal FromRecord As Long, ByVal ToRecord As Long)
-            If RecordLength = -1 Then
-                Stream.Lock(FromRecord - 1, ToRecord - FromRecord)
-            Else
-                Stream.Lock((FromRecord - 1) * RecordLength, (ToRecord - FromRecord) * RecordLength)
-            End If
+            VerifyLockRange(FromRecord, ToRecord)
+            Stream.Lock(LockOffset(FromRecord), LockLength(FromRecord, ToRecord))
         End Sub
+
+        Private Sub VerifyLockRange(ByVal FromRecord As Long, ByVal ToRecord As Long)
+            If FromRecord < 1 OrElse ToRecord < FromRecord Then Throw New ArgumentException("Argument 'Start' is not a valid value.")
+        End Sub
+
+        Private Function LockOffset(ByVal FromRecord As Long) As Long
+            If Mode = OpenMode.Random Then Return (FromRecord - 1) * RecordLength
+            Return FromRecord - 1
+        End Function
+
+        Private Function LockLength(ByVal FromRecord As Long, ByVal ToRecord As Long) As Long
+            If Mode = OpenMode.Random Then Return (ToRecord - FromRecord + 1) * RecordLength
+            Return ToRecord - FromRecord + 1
+        End Function
 
         Public Function LOF() As Long
             Return Stream.Length
         End Function
 
+        Private Sub EmitText(ByVal Text As String)
+            If Text.Length = 0 Then Return
+            Writer.Write(Text)
+            Dim lastBreak As Integer = Text.LastIndexOf(ControlChars.Lf)
+            If lastBreak >= 0 Then
+                Column = Text.Length - lastBreak - 1
+            Else
+                Column += Text.Length
+            End If
+        End Sub
+
+        Private Sub EmitSpaces(ByVal Count As Integer)
+            If Count > 0 Then EmitText(New String(" "c, Count))
+        End Sub
+
+        Private Sub EmitNewLine()
+            EmitText(Constants.vbCrLf)
+        End Sub
+
+        Private Function FormatPrintItem(ByVal item As Object) As String
+            If item Is Nothing Then Return String.Empty
+            Dim culture As Globalization.CultureInfo = Globalization.CultureInfo.CurrentCulture
+            Select Case Convert.GetTypeCode(item)
+                Case TypeCode.Boolean
+                    Return If(DirectCast(item, Boolean), "True", "False")
+                Case TypeCode.Char, TypeCode.String
+                    Return item.ToString()
+                Case TypeCode.DateTime
+                    Return Conversions.ToString(DirectCast(item, Date))
+                Case TypeCode.DBNull
+                    Return "Null"
+                Case TypeCode.Byte, TypeCode.SByte, TypeCode.Int16, TypeCode.UInt16, TypeCode.Int32, TypeCode.UInt32, TypeCode.Int64, TypeCode.UInt64, TypeCode.Single, TypeCode.Double, TypeCode.Decimal
+                    Dim text As String = DirectCast(item, IConvertible).ToString(culture)
+                    If Not text.StartsWith(culture.NumberFormat.NegativeSign) Then text = " " & text
+                    Return text & " "
+                Case Else
+                    If TypeOf item Is ErrObject Then Return "Error " & DirectCast(item, ErrObject).Number.ToString(culture)
+                    Throw New NotImplementedException("Can't write object of type: " & item.GetType().FullName)
+            End Select
+        End Function
+
+        Private Sub AdvanceToTab(ByVal TabColumn As Integer)
+            If TabColumn = TabNextZone Then
+                EmitSpaces(PrintZoneWidth - Column Mod PrintZoneWidth)
+                Return
+            End If
+            If TabColumn < 1 Then TabColumn = 1
+            Dim target As Integer = TabColumn - 1
+            If Column > target Then EmitNewLine()
+            EmitSpaces(target - Column)
+        End Sub
+
         Public Sub Print(ByVal ParamArray Output() As Object)
             VerifyFileModes(OpenMode.Append, OpenMode.Output)
             VerifyWriteAccess()
+            Dim previousWasValue As Boolean = False
             For i As Integer = 0 To Output.Length - 1
                 Dim item As Object = Output(i)
-
-                If Not item Is Nothing Then
-                    Dim iConv As IConvertible = Nothing
-                    If TypeOf item Is IConvertible Then
-                        iConv = DirectCast(item, IConvertible)
-                    End If
-
-                    Dim tc As TypeCode
-                    If Not iConv Is Nothing Then
-                        tc = iConv.GetTypeCode
-                    Else
-                        tc = Type.GetTypeCode(item.GetType)
-                    End If
-                    Select Case tc
-                        Case TypeCode.Boolean
-                            If DirectCast(item, Boolean) Then
-                                Writer.Write("True")
-                            Else
-                                Writer.Write("False")
-                            End If
-                        Case TypeCode.Byte
-                            Writer.Write(DirectCast(item, Byte))
-                        Case TypeCode.Char
-                            Writer.Write("""")
-                            Writer.Write(DirectCast(item, Char))
-                            Writer.Write("""")
-                        Case TypeCode.DateTime
-                            Writer.Write(DirectCast(item, Date).ToString()) 'FIXME: Check date format
-                        Case TypeCode.DBNull
-                            Writer.Write("Null")
-                        Case TypeCode.Decimal
-                            Writer.Write(DirectCast(item, Decimal))
-                        Case TypeCode.Double
-                            Writer.Write(DirectCast(item, Double))
-                        Case TypeCode.Int16
-                            Writer.Write(DirectCast(item, Short))
-                        Case TypeCode.Int32
-                            Writer.Write(DirectCast(item, Integer))
-                        Case TypeCode.Int64
-                            Writer.Write(DirectCast(item, Long))
-                        Case TypeCode.Single
-                            Writer.Write(DirectCast(item, Single))
-                        Case TypeCode.String
-                            Writer.Write(DirectCast(item, String))
-                        Case TypeCode.SByte
-                            Writer.Write(DirectCast(item, SByte))
-                        Case TypeCode.UInt16
-                            Writer.Write(DirectCast(item, UShort))
-                        Case TypeCode.UInt32
-                            Writer.Write(DirectCast(item, UInteger))
-                        Case TypeCode.UInt64
-                            Writer.Write(DirectCast(item, ULong))
-                        Case TypeCode.Object
-                            If TypeOf item Is ErrObject Then
-                                Writer.Write("Error ")
-                                Writer.Write(DirectCast(item, ErrObject).Number)
-                            Else
-                                Throw New NotImplementedException("Can't write object of type: " & item.GetType().FullName)
-                            End If
-                    End Select
-                End If
-
-                If i < Output.Length - 1 Then
-                    Writer.Write(","c)
+                If TypeOf item Is TabInfo Then
+                    AdvanceToTab(DirectCast(item, TabInfo).Column)
+                    previousWasValue = False
+                ElseIf TypeOf item Is SpcInfo Then
+                    EmitSpaces(DirectCast(item, SpcInfo).Count)
+                    previousWasValue = False
+                Else
+                    If previousWasValue Then EmitSpaces(PrintZoneWidth - Column Mod PrintZoneWidth)
+                    EmitText(FormatPrintItem(item))
+                    previousWasValue = True
                 End If
             Next
         End Sub
@@ -1151,41 +1173,90 @@ Namespace Microsoft.VisualBasic
             VerifyFileModes(OpenMode.Append, OpenMode.Output, OpenMode.Random)
             VerifyWriteAccess()
             Print(Output)
-            Writer.Write(Constants.vbCrLf)
+            EmitNewLine()
         End Sub
 
         Public Function Seek() As Long
-            If Stream.Position = Long.MaxValue Then
-                Return Long.MaxValue
-            Else
-                Return Stream.Position + 1
-            End If
+            If Stream.Position = Long.MaxValue Then Return Long.MaxValue
+            If Mode = OpenMode.Random Then Return Stream.Position \ RecordLength + 1
+            Return Stream.Position + 1
         End Function
 
         Public Sub Seek(ByVal Position As Long)
-            If Position < 1 Then Position = 1
-            Stream.Position = Position - 1
+            If Position < 1 Then Throw Microsoft.VisualBasic.CompilerServices.ExceptionUtils.GetVBException(VBErrors.ERR63_Bad_record_number)
+            If Mode = OpenMode.Random Then
+                Stream.Position = (Position - 1) * RecordLength
+            Else
+                Stream.Position = Position - 1
+            End If
         End Sub
+
+        Public Sub BeginRecord(ByVal RecordNumber As Long)
+            If RecordNumber <> -1 Then
+                If RecordNumber < 1 Then Throw New ArgumentException("Argument 'RecordNumber' is not a valid value.")
+                Seek(RecordNumber)
+            End If
+            recordStart = Stream.Position
+        End Sub
+
+        Public Sub EndRecord()
+            If Mode <> OpenMode.Random OrElse recordStart < 0 Then Return
+            Dim start As Long = recordStart
+            recordStart = -1
+            If Stream.Position - start > RecordLength Then Throw Microsoft.VisualBasic.CompilerServices.ExceptionUtils.GetVBException(VBErrors.ERR59_Bad_record_length)
+            Stream.Position = start + RecordLength
+        End Sub
+
+        Private Shared Function AnsiEncoding() As System.Text.Encoding
+            Try
+                If Environment.OSVersion.Platform = PlatformID.Win32NT Then Return System.Text.Encoding.GetEncoding(GetACP())
+            Catch ex As Exception
+            End Try
+            Return System.Text.Encoding.Default
+        End Function
+
+        <System.Runtime.InteropServices.DllImport("kernel32.dll")> _
+        Private Shared Function GetACP() As Integer
+        End Function
 
         Public Sub Unlock()
             Stream.Unlock(0, Long.MaxValue)
         End Sub
 
         Public Sub Unlock(ByVal Record As Long)
-            Stream.Unlock(Record, Record + 1)
+            Unlock(Record, Record)
         End Sub
 
         Public Sub Unlock(ByVal FromRecord As Long, ByVal ToRecord As Long)
-            If Me.RecordLength = -1 Then
-                Stream.Unlock(FromRecord - 1, ToRecord - FromRecord)
-            Else
-                Stream.Unlock((FromRecord - 1) * RecordLength, (ToRecord - FromRecord) * RecordLength)
-            End If
+            VerifyLockRange(FromRecord, ToRecord)
+            Stream.Unlock(LockOffset(FromRecord), LockLength(FromRecord, ToRecord))
         End Sub
 
         Public Sub Write(ByVal ParamArray Output() As Object)
             WriteInternal(",", Output)
         End Sub
+
+        Private Function FormatWriteItem(ByVal item As Object) As String
+            Dim invariant As Globalization.CultureInfo = Globalization.CultureInfo.InvariantCulture
+            Select Case Convert.GetTypeCode(item)
+                Case TypeCode.Boolean
+                    Return If(DirectCast(item, Boolean), "#TRUE#", "#FALSE#")
+                Case TypeCode.Char
+                    Return item.ToString()
+                Case TypeCode.String
+                    Return """" & DirectCast(item, String).Replace("""", """""") & """"
+                Case TypeCode.DateTime
+                    Dim value As Date = DirectCast(item, Date)
+                    Return "#" & value.ToString(If(value.TimeOfDay = TimeSpan.Zero, "yyyy-MM-dd", "yyyy-MM-dd HH:mm:ss"), invariant) & "#"
+                Case TypeCode.DBNull
+                    Return "#NULL#"
+                Case TypeCode.Byte, TypeCode.SByte, TypeCode.Int16, TypeCode.UInt16, TypeCode.Int32, TypeCode.UInt32, TypeCode.Int64, TypeCode.UInt64, TypeCode.Single, TypeCode.Double, TypeCode.Decimal
+                    Return DirectCast(item, IConvertible).ToString(invariant)
+                Case Else
+                    If TypeOf item Is ErrObject Then Return "#ERROR " & DirectCast(item, ErrObject).Number.ToString(invariant) & "#"
+                    Throw New NotImplementedException("Can't write object of type: " & item.GetType().FullName)
+            End Select
+        End Function
 
         Private Sub WriteInternal(ByVal EndValue As String, ByVal ParamArray Output() As Object)
             VerifyFileModes(OpenMode.Append, OpenMode.Output)
@@ -1193,75 +1264,14 @@ Namespace Microsoft.VisualBasic
 
             For i As Integer = 0 To Output.Length - 1
                 Dim item As Object = Output(i)
-
                 If item Is Nothing Then
-                    Writer.Write("#ERROR 448#")
+                    EmitText("#ERROR 448#")
                 Else
-                    Dim iConv As IConvertible = Nothing
-                    If TypeOf iConv Is IConvertible Then
-                        iConv = DirectCast(item, IConvertible)
-                    End If
-                    Dim tc As TypeCode
-                    If Not iConv Is Nothing Then
-                        tc = iConv.GetTypeCode
-                    Else
-                        tc = Type.GetTypeCode(item.GetType)
-                    End If
-                    Select Case tc
-                        Case TypeCode.Boolean
-                            If DirectCast(item, Boolean) Then
-                                Writer.Write("#TRUE#")
-                            Else
-                                Writer.Write("#FALSE")
-                            End If
-                        Case TypeCode.Byte
-                            Writer.Write(DirectCast(item, Byte))
-                        Case TypeCode.Char
-                            Writer.Write("""")
-                            Writer.Write(DirectCast(item, Char))
-                            Writer.Write("""")
-                        Case TypeCode.DateTime
-                            Writer.Write(DirectCast(item, Date).ToString()) 'FIXME: Check date format
-                        Case TypeCode.DBNull
-                            Writer.Write("#NULL#")
-                        Case TypeCode.Decimal
-                            Writer.Write(DirectCast(item, Decimal))
-                        Case TypeCode.Double
-                            Writer.Write(DirectCast(item, Double))
-                        Case TypeCode.Int16
-                            Writer.Write(DirectCast(item, Short))
-                        Case TypeCode.Int32
-                            Writer.Write(DirectCast(item, Integer))
-                        Case TypeCode.Int64
-                            Writer.Write(DirectCast(item, Long))
-                        Case TypeCode.Single
-                            Writer.Write(DirectCast(item, Single))
-                        Case TypeCode.String
-                            Writer.Write("""")
-                            Writer.Write(DirectCast(item, String))
-                            Writer.Write("""")
-                        Case TypeCode.SByte
-                            Writer.Write(DirectCast(item, SByte))
-                        Case TypeCode.UInt16
-                            Writer.Write(DirectCast(item, UShort))
-                        Case TypeCode.UInt32
-                            Writer.Write(DirectCast(item, UInteger))
-                        Case TypeCode.UInt64
-                            Writer.Write(DirectCast(item, ULong))
-                        Case TypeCode.Object
-                            If TypeOf item Is ErrObject Then
-                                Writer.Write("#ERROR " & DirectCast(item, ErrObject).Number.ToString() & "#")
-                            Else
-                                Throw New NotImplementedException("Can't write object of type: " & item.GetType().FullName)
-                            End If
-                    End Select
-                    End If
-
-                    If i < Output.Length - 1 Then
-                        Writer.Write(","c)
-                    End If
+                    If i > 0 Then EmitText(",")
+                    EmitText(FormatWriteItem(item))
+                End If
             Next
-            Writer.Write(EndValue)
+            EmitText(EndValue)
         End Sub
 
         Public Sub WriteLine(ByVal ParamArray Output() As Object)

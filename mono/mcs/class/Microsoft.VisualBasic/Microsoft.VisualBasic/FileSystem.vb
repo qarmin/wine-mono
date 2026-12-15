@@ -230,46 +230,74 @@ Namespace Microsoft.VisualBasic
         End Function
 
         Public Shared Sub FileGet(ByVal FileNumber As Integer, ByRef Value As Boolean, Optional ByVal RecordNumber As Long = -1)
-            FindFileData(FileNumber).FileGet(Value, RecordNumber)
+            Dim data As FileData = FindFileData(FileNumber)
+            data.FileGet(Value, RecordNumber)
+            data.EndRecord()
         End Sub
         Public Shared Sub FileGet(ByVal FileNumber As Integer, ByRef Value As Byte, Optional ByVal RecordNumber As Long = -1)
-            FindFileData(FileNumber).FileGet(Value, RecordNumber)
+            Dim data As FileData = FindFileData(FileNumber)
+            data.FileGet(Value, RecordNumber)
+            data.EndRecord()
         End Sub
         Public Shared Sub FileGet(ByVal FileNumber As Integer, ByRef Value As Char, Optional ByVal RecordNumber As Long = -1)
-            FindFileData(FileNumber).FileGet(Value, RecordNumber)
+            Dim data As FileData = FindFileData(FileNumber)
+            data.FileGet(Value, RecordNumber)
+            data.EndRecord()
         End Sub
         Public Shared Sub FileGet(ByVal FileNumber As Integer, ByRef Value As Date, Optional ByVal RecordNumber As Long = -1)
-            FindFileData(FileNumber).FileGet(Value, RecordNumber)
+            Dim data As FileData = FindFileData(FileNumber)
+            data.FileGet(Value, RecordNumber)
+            data.EndRecord()
         End Sub
         Public Shared Sub FileGet(ByVal FileNumber As Integer, ByRef Value As Decimal, Optional ByVal RecordNumber As Long = -1)
-            FindFileData(FileNumber).FileGet(Value, RecordNumber)
+            Dim data As FileData = FindFileData(FileNumber)
+            data.FileGet(Value, RecordNumber)
+            data.EndRecord()
         End Sub
         Public Shared Sub FileGet(ByVal FileNumber As Integer, ByRef Value As Double, Optional ByVal RecordNumber As Long = -1)
-            FindFileData(FileNumber).FileGet(Value, RecordNumber)
+            Dim data As FileData = FindFileData(FileNumber)
+            data.FileGet(Value, RecordNumber)
+            data.EndRecord()
         End Sub
         Public Shared Sub FileGet(ByVal FileNumber As Integer, ByRef Value As Integer, Optional ByVal RecordNumber As Long = -1)
-            FindFileData(FileNumber).FileGet(Value, RecordNumber)
+            Dim data As FileData = FindFileData(FileNumber)
+            data.FileGet(Value, RecordNumber)
+            data.EndRecord()
         End Sub
         Public Shared Sub FileGet(ByVal FileNumber As Integer, ByRef Value As Long, Optional ByVal RecordNumber As Long = -1)
-            FindFileData(FileNumber).FileGet(Value, RecordNumber)
+            Dim data As FileData = FindFileData(FileNumber)
+            data.FileGet(Value, RecordNumber)
+            data.EndRecord()
         End Sub
         Public Shared Sub FileGet(ByVal FileNumber As Integer, ByRef Value As Short, Optional ByVal RecordNumber As Long = -1)
-            FindFileData(FileNumber).FileGet(Value, RecordNumber)
+            Dim data As FileData = FindFileData(FileNumber)
+            data.FileGet(Value, RecordNumber)
+            data.EndRecord()
         End Sub
         Public Shared Sub FileGet(ByVal FileNumber As Integer, ByRef Value As Single, Optional ByVal RecordNumber As Long = -1)
-            FindFileData(FileNumber).FileGet(Value, RecordNumber)
+            Dim data As FileData = FindFileData(FileNumber)
+            data.FileGet(Value, RecordNumber)
+            data.EndRecord()
         End Sub
         Public Shared Sub FileGet(ByVal FileNumber As Integer, ByRef Value As String, Optional ByVal RecordNumber As Long = -1, Optional ByVal StringIsFixedLength As Boolean = False)
-            FindFileData(FileNumber).FileGet(Value, RecordNumber)
+            Dim data As FileData = FindFileData(FileNumber)
+            data.FileGet(Value, RecordNumber)
+            data.EndRecord()
         End Sub
         Public Shared Sub FileGet(ByVal FileNumber As Integer, ByRef Value As System.Array, Optional ByVal RecordNumber As Long = -1, Optional ByVal ArrayIsDynamic As Boolean = False, Optional ByVal StringIsFixedLength As Boolean = False)
-            FindFileData(FileNumber).FileGet(Value, RecordNumber)
+            Dim data As FileData = FindFileData(FileNumber)
+            data.FileGet(Value, RecordNumber)
+            data.EndRecord()
         End Sub
         Public Shared Sub FileGet(ByVal FileNumber As Integer, ByRef Value As System.ValueType, Optional ByVal RecordNumber As Long = -1)
-            FindFileData(FileNumber).FileGet(Value, RecordNumber)
+            Dim data As FileData = FindFileData(FileNumber)
+            data.FileGet(Value, RecordNumber)
+            data.EndRecord()
         End Sub
         Public Shared Sub FileGetObject(ByVal FileNumber As Integer, ByRef Value As Object, Optional ByVal RecordNumber As Long = -1)
-            FindFileData(FileNumber).FileGetObject(Value, RecordNumber)
+            Dim data As FileData = FindFileData(FileNumber)
+            data.FileGetObject(Value, RecordNumber)
+            data.EndRecord()
         End Sub
         Public Shared Function FileLen(ByVal PathName As String) As Long
             If PathName Is Nothing OrElse PathName.Length = 0 Then Throw New System.IO.FileNotFoundException("File " + "'" + PathName + "'" + " not found.")
@@ -331,50 +359,78 @@ Namespace Microsoft.VisualBasic
         End Sub
 
         Public Shared Sub FilePut(ByVal FileNumber As Integer, ByVal Value As Boolean, Optional ByVal RecordNumber As Long = -1)
-            FindFileData(FileNumber).FilePut(Value, RecordNumber)
+            Dim data As FileData = FindFileData(FileNumber)
+            data.FilePut(Value, RecordNumber)
+            data.EndRecord()
         End Sub
         Public Shared Sub FilePut(ByVal FileNumber As Integer, ByVal Value As Byte, Optional ByVal RecordNumber As Long = -1)
-            FindFileData(FileNumber).FilePut(Value, RecordNumber)
+            Dim data As FileData = FindFileData(FileNumber)
+            data.FilePut(Value, RecordNumber)
+            data.EndRecord()
         End Sub
         Public Shared Sub FilePut(ByVal FileNumber As Integer, ByVal Value As Char, Optional ByVal RecordNumber As Long = -1)
-            FindFileData(FileNumber).FilePut(Value, RecordNumber)
+            Dim data As FileData = FindFileData(FileNumber)
+            data.FilePut(Value, RecordNumber)
+            data.EndRecord()
         End Sub
         Public Shared Sub FilePut(ByVal FileNumber As Integer, ByVal Value As Date, Optional ByVal RecordNumber As Long = -1)
-            FindFileData(FileNumber).FilePut(Value, RecordNumber)
+            Dim data As FileData = FindFileData(FileNumber)
+            data.FilePut(Value, RecordNumber)
+            data.EndRecord()
         End Sub
         Public Shared Sub FilePut(ByVal FileNumber As Integer, ByVal Value As Decimal, Optional ByVal RecordNumber As Long = -1)
-            FindFileData(FileNumber).FilePut(Value, RecordNumber)
+            Dim data As FileData = FindFileData(FileNumber)
+            data.FilePut(Value, RecordNumber)
+            data.EndRecord()
         End Sub
         Public Shared Sub FilePut(ByVal FileNumber As Integer, ByVal Value As Double, Optional ByVal RecordNumber As Long = -1)
-            FindFileData(FileNumber).FilePut(Value, RecordNumber)
+            Dim data As FileData = FindFileData(FileNumber)
+            data.FilePut(Value, RecordNumber)
+            data.EndRecord()
         End Sub
         Public Shared Sub FilePut(ByVal FileNumber As Integer, ByVal Value As Integer, Optional ByVal RecordNumber As Long = -1)
-            FindFileData(FileNumber).FilePut(Value, RecordNumber)
+            Dim data As FileData = FindFileData(FileNumber)
+            data.FilePut(Value, RecordNumber)
+            data.EndRecord()
         End Sub
         Public Shared Sub FilePut(ByVal FileNumber As Integer, ByVal Value As Long, Optional ByVal RecordNumber As Long = -1)
-            FindFileData(FileNumber).FilePut(Value, RecordNumber)
+            Dim data As FileData = FindFileData(FileNumber)
+            data.FilePut(Value, RecordNumber)
+            data.EndRecord()
         End Sub
         Public Shared Sub FilePut(ByVal FileNumber As Integer, ByVal Value As Short, Optional ByVal RecordNumber As Long = -1)
-            FindFileData(FileNumber).FilePut(Value, RecordNumber)
+            Dim data As FileData = FindFileData(FileNumber)
+            data.FilePut(Value, RecordNumber)
+            data.EndRecord()
         End Sub
         Public Shared Sub FilePut(ByVal FileNumber As Integer, ByVal Value As Single, Optional ByVal RecordNumber As Long = -1)
-            FindFileData(FileNumber).FilePut(Value, RecordNumber)
+            Dim data As FileData = FindFileData(FileNumber)
+            data.FilePut(Value, RecordNumber)
+            data.EndRecord()
         End Sub
         Public Shared Sub FilePut(ByVal FileNumber As Integer, ByVal Value As String, Optional ByVal RecordNumber As Long = -1, Optional ByVal StringIsFixedLength As Boolean = False)
-            FindFileData(FileNumber).FilePut(Value, RecordNumber, StringIsFixedLength)
+            Dim data As FileData = FindFileData(FileNumber)
+            data.FilePut(Value, RecordNumber, StringIsFixedLength)
+            data.EndRecord()
         End Sub
         Public Shared Sub FilePut(ByVal FileNumber As Integer, ByVal Value As System.Array, Optional ByVal RecordNumber As Long = -1, Optional ByVal ArrayIsDynamic As Boolean = False, Optional ByVal StringIsFixedLength As Boolean = False)
-            FindFileData(FileNumber).FilePut(Value, RecordNumber, ArrayIsDynamic, StringIsFixedLength)
+            Dim data As FileData = FindFileData(FileNumber)
+            data.FilePut(Value, RecordNumber, ArrayIsDynamic, StringIsFixedLength)
+            data.EndRecord()
         End Sub
         Public Shared Sub FilePut(ByVal FileNumber As Integer, ByVal Value As System.ValueType, Optional ByVal RecordNumber As Long = -1)
-            FindFileData(FileNumber).FilePut(Value, RecordNumber)
+            Dim data As FileData = FindFileData(FileNumber)
+            data.FilePut(Value, RecordNumber)
+            data.EndRecord()
         End Sub
         <Obsolete("This member has been deprectated. Try FilePutObject.")> _
         Public Shared Sub FilePut(ByVal FileNumber As Object, ByVal Value As Object, Optional ByVal RecordNumber As Object = -1)
             Throw New ArgumentException("Use 'FilePutObject' instead of 'FilePut' when using argument of type 'Object'.")
         End Sub
         Public Shared Sub FilePutObject(ByVal FileNumber As Integer, ByVal Value As Object, Optional ByVal RecordNumber As Long = -1)
-            FindFileData(FileNumber).FilePutObject(Value, RecordNumber)
+            Dim data As FileData = FindFileData(FileNumber)
+            data.FilePutObject(Value, RecordNumber)
+            data.EndRecord()
         End Sub
         Public Shared Sub FileWidth(ByVal FileNumber As Integer, ByVal RecordWidth As Integer)
             FindFileData(FileNumber).FileWidth(RecordWidth)
