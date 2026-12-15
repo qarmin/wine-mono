@@ -38,7 +38,7 @@
 
 Imports System
 Imports System.Text
-Imports System.Text.RegularExpressions
+Imports System.Collections.Generic
 
 Namespace Microsoft.VisualBasic.CompilerServices
     <System.ComponentModel.EditorBrowsable(ComponentModel.EditorBrowsableState.Never)> _
@@ -196,78 +196,131 @@ Namespace Microsoft.VisualBasic.CompilerServices
 
         End Sub
         Public Shared Function StrLike(ByVal Source As String, ByVal Pattern As String, ByVal CompareOption As Microsoft.VisualBasic.CompareMethod) As Boolean
-
-            If (Source Is Nothing OrElse Source.Length = 0) AndAlso (Pattern Is Nothing OrElse Pattern.Length = 0) Then
-                Return True
-                ' LAMESPEC : MSDN states "if either string or pattern is an empty string, the result is False."
-                ' but "" Like "[]" returns True
-            ElseIf ((Source Is Nothing OrElse Source.Length = 0) OrElse (Pattern Is Nothing OrElse Pattern.Length = 0)) AndAlso String.Compare(Pattern, "[]") <> 0 Then
-                Return False
-            End If
-
-            Dim options As RegexOptions = RegexOptions.Singleline
-            If CompareOption = CompareMethod.Text Then
-                options = options Or RegexOptions.CultureInvariant Or RegexOptions.IgnoreCase
-            End If
-
-            Dim regexString As String = ConvertLikeExpression(Pattern)
-            Dim regexpr As Regex = New Regex(regexString, options)
-
-            'Console.WriteLine("{0} --> {1}", Pattern, regexString)
-
-            Return regexpr.IsMatch(Source)
-
+            Dim text As String = If(Source, "")
+            Dim tokens As List(Of LikeToken) = ParseLikePattern(If(Pattern, ""))
+            Dim textMode As Boolean = (CompareOption = CompareMethod.Text)
+            Return MatchLike(text, 0, tokens, 0, textMode)
         End Function
 
-        Private Shared Function ConvertLikeExpression(ByVal expression As String) As String
-            Dim sb As StringBuilder = New StringBuilder
+        Private Enum LikeKind
+            Literal
+            AnyChar
+            AnyDigit
+            AnyString
+            CharList
+        End Enum
 
-            sb.Append("^")
+        Private Class LikeRange
+            Public Low As Char
+            Public High As Char
+        End Class
 
-            For pos As Integer = 0 To expression.Length - 1
-                Select Case expression(pos)
+        Private Class LikeToken
+            Public Kind As LikeKind
+            Public Ch As Char
+            Public Negate As Boolean
+            Public Ranges As New List(Of LikeRange)
+        End Class
+
+        Private Shared Function InvalidPattern() As ArgumentException
+            Return New ArgumentException("Argument 'Pattern' is not a valid value.")
+        End Function
+
+        Private Shared Function ParseLikePattern(ByVal pattern As String) As List(Of LikeToken)
+            Dim tokens As New List(Of LikeToken)
+            Dim pos As Integer = 0
+            While pos < pattern.Length
+                Dim c As Char = pattern(pos)
+                Dim token As New LikeToken
+                Select Case c
                     Case "?"c
-                        sb.Append("."c)
-                    Case "*"c
-                        sb.Append("."c).Append("*"c)
+                        token.Kind = LikeKind.AnyChar
                     Case "#"c
-                        sb.Append("\d{1}")
-                    Case "["c
-                        Dim gsb As StringBuilder = ConvertGroupSubexpression(expression, pos)
-                        ' skip groups of form [], i.e. empty strings
-                        If gsb.Length > 2 Then
-                            sb.Append(gsb)
+                        token.Kind = LikeKind.AnyDigit
+                    Case "*"c
+                        token.Kind = LikeKind.AnyString
+                        If tokens.Count > 0 AndAlso tokens(tokens.Count - 1).Kind = LikeKind.AnyString Then
+                            pos += 1
+                            Continue While
                         End If
+                    Case "["c
+                        Dim close As Integer = pattern.IndexOf("]"c, pos + 1)
+                        If close < 0 Then Throw InvalidPattern()
+                        Dim list As String = pattern.Substring(pos + 1, close - pos - 1)
+                        pos = close
+                        If list.Length = 0 Then
+                            pos += 1
+                            Continue While
+                        End If
+                        token.Kind = LikeKind.CharList
+                        If list(0) = "!"c AndAlso list.Length > 1 Then
+                            token.Negate = True
+                            list = list.Substring(1)
+                        End If
+                        Dim i As Integer = 0
+                        While i < list.Length
+                            Dim range As New LikeRange
+                            range.Low = list(i)
+                            range.High = list(i)
+                            If i + 2 < list.Length AndAlso list(i + 1) = "-"c Then
+                                range.High = list(i + 2)
+                                If range.High < range.Low Then Throw InvalidPattern()
+                                i += 2
+                            End If
+                            token.Ranges.Add(range)
+                            i += 1
+                        End While
                     Case Else
-                        sb.Append(Regex.Escape(expression(pos).ToString()))
+                        token.Kind = LikeKind.Literal
+                        token.Ch = c
                 End Select
-            Next
-
-            sb.Append("$")
-
-            Return sb.ToString()
+                tokens.Add(token)
+                pos += 1
+            End While
+            Return tokens
         End Function
 
-        Private Shared Function ConvertGroupSubexpression(ByVal carr As String, ByRef pos As Integer) As StringBuilder
-            Dim sb As StringBuilder = New StringBuilder
-            Dim negate As Boolean = False
+        Private Shared Function LikeCompare(ByVal a As Char, ByVal b As Char, ByVal textMode As Boolean) As Integer
+            If Not textMode Then Return a.CompareTo(b)
+            Return System.Globalization.CultureInfo.CurrentCulture.CompareInfo.Compare(a.ToString(), b.ToString(), Strings.TextCompareOptions)
+        End Function
 
-            While Not carr(pos) = "]"c
-                If negate Then
-                    sb.Append("^"c)
-                    negate = False
+        Private Shared Function MatchesToken(ByVal token As LikeToken, ByVal c As Char, ByVal textMode As Boolean) As Boolean
+            Select Case token.Kind
+                Case LikeKind.AnyChar
+                    Return True
+                Case LikeKind.AnyDigit
+                    Return Char.IsDigit(c)
+                Case LikeKind.Literal
+                    Return LikeCompare(c, token.Ch, textMode) = 0
+                Case Else
+                    Dim found As Boolean = False
+                    For Each range As LikeRange In token.Ranges
+                        If range.Low = range.High Then
+                            found = (LikeCompare(c, range.Low, textMode) = 0)
+                        Else
+                            found = (LikeCompare(c, range.Low, textMode) >= 0 AndAlso LikeCompare(c, range.High, textMode) <= 0)
+                        End If
+                        If found Then Exit For
+                    Next
+                    Return found <> token.Negate
+            End Select
+        End Function
+
+        Private Shared Function MatchLike(ByVal text As String, ByVal textPos As Integer, ByVal tokens As List(Of LikeToken), ByVal tokenPos As Integer, ByVal textMode As Boolean) As Boolean
+            While tokenPos < tokens.Count
+                Dim token As LikeToken = tokens(tokenPos)
+                If token.Kind = LikeKind.AnyString Then
+                    For start As Integer = textPos To text.Length
+                        If MatchLike(text, start, tokens, tokenPos + 1, textMode) Then Return True
+                    Next
+                    Return False
                 End If
-                If carr(pos) = "!"c Then
-                    sb.Remove(1, sb.Length - 1)
-                    negate = True
-                Else
-                    sb.Append(carr(pos))
-                End If
-                pos = pos + 1
+                If textPos >= text.Length OrElse Not MatchesToken(token, text(textPos), textMode) Then Return False
+                textPos += 1
+                tokenPos += 1
             End While
-            sb.Append("]"c)
-
-            Return sb
+            Return textPos = text.Length
         End Function
 
         Public Shared Function StrLikeBinary(ByVal Source As String, ByVal Pattern As String) As Boolean

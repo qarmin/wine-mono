@@ -1123,19 +1123,13 @@ Namespace Microsoft.VisualBasic.CompilerServices
         End Function
 
         Public Shared Function LikeObject(ByVal Source As Object, ByVal Pattern As Object, ByVal CompareOption As CompareMethod) As Object
-            Try
-                Select Case GetTypeCode(Source)
-                    Case TypeCode.String
-                        Return LikeString(Source.ToString(), Pattern.ToString(), CompareOption)
-                    Case Else
-                        Dim ret As Object = Nothing
-                        If (InvokeBinaryOperator(Source, Pattern, "op_Like", ret)) Then
-                            Return ret
-                        End If
-                End Select
-            Catch ex As Exception
-            End Try
-            Throw New InvalidCastException("Operator 'Like' is not defined for type '" + Source.GetType().ToString() + "' and type '" + Pattern.GetType().ToString() + "'.")
+            If GetTypeCode(Source) = TypeCode.Object OrElse GetTypeCode(Pattern) = TypeCode.Object Then
+                Dim ret As Object = Nothing
+                If Source IsNot Nothing AndAlso Pattern IsNot Nothing AndAlso InvokeBinaryOperator(Source, Pattern, "op_Like", ret) Then
+                    Return ret
+                End If
+            End If
+            Return LikeString(Conversions.ToString(Source), Conversions.ToString(Pattern), CompareOption)
         End Function
 
         Public Shared Function LikeString(ByVal Source As String, ByVal Pattern As String, ByVal CompareOption As CompareMethod) As Boolean

@@ -192,23 +192,19 @@ Namespace Microsoft.VisualBasic
         Public Shared Function Filter(ByVal Source() As Object, ByVal Match As String, Optional ByVal Include As Boolean = True, _
                         <OptionCompare()> Optional ByVal Compare As CompareMethod = CompareMethod.Binary) As String()
             Dim Temp(Source.Length - 1) As String
-
-            If Compare = CompareMethod.Text Then
-                Match = Match.ToLower
+            If Match Is Nothing OrElse Match.Length = 0 Then
+                Return Nothing
             End If
+            Dim options As CompareOptions = If(Compare = CompareMethod.Text, TextCompareOptions, CompareOptions.Ordinal)
 
             Dim j As Integer = 0
             For i As Integer = 0 To Source.Length - 1
-                Dim s As String = Conversions.ToString(Source(i))
+                Dim s As String = If(Source(i) Is Nothing, "", Conversions.ToString(Source(i)))
 
-                If Compare = CompareMethod.Text Then
-                    s = s.ToLower
-                End If
-
-                Dim comparisonResult As Boolean = (s.IndexOf(Match) >= 0)
+                Dim comparisonResult As Boolean = (CultureInfo.CurrentCulture.CompareInfo.IndexOf(s, Match, options) >= 0)
 
                 If comparisonResult = Include Then
-                    Temp(j) = Conversions.ToString(Source(i))
+                    Temp(j) = s
                     j = j + 1
                 End If
             Next
@@ -456,7 +452,7 @@ Namespace Microsoft.VisualBasic
                                 <OptionCompare()> Optional ByVal Compare As Microsoft.VisualBasic.CompareMethod = 0) As Integer
 
             If Start < 1 Then
-                Throw New ArgumentException("Argument 'Start' must be greater or equal to zero.")
+                Throw New ArgumentException("Argument 'Start' must be greater than zero.")
             End If
 
             If String1 Is Nothing Then
@@ -466,25 +462,16 @@ Namespace Microsoft.VisualBasic
                 Return 0
             End If
 
-            If String2 Is Nothing Then
-                Return Start
-            End If
-            If String2.Length = 0 Then
-                Return Start
-            End If
-
             If Start > String1.Length Then
                 Return 0
             End If
 
-            If Compare = CompareMethod.Text Then
-                String1 = String1.ToLower()
-                String2 = String2.ToLower()
+            If String2 Is Nothing OrElse String2.Length = 0 Then
+                Return Start
             End If
 
-            Dim i As Integer = String1.IndexOf(String2, Start - 1)
-
-            Return i + 1
+            Dim options As CompareOptions = If(Compare = CompareMethod.Text, TextCompareOptions, CompareOptions.Ordinal)
+            Return CultureInfo.CurrentCulture.CompareInfo.IndexOf(String1, String2, Start - 1, options) + 1
 
         End Function
 
@@ -507,13 +494,6 @@ Namespace Microsoft.VisualBasic
                 Return 0
             End If
 
-            If StringMatch Is Nothing Then
-                Return Start
-            End If
-            If StringMatch.Length = 0 Then
-                Return Start
-            End If
-
             If Start > StringCheck.Length Then
                 Return 0
             End If
@@ -522,14 +502,12 @@ Namespace Microsoft.VisualBasic
                 Start = StringCheck.Length
             End If
 
-            If Compare = CompareMethod.Text Then
-                StringMatch = StringMatch.ToLower()
-                StringCheck = StringCheck.ToLower()
+            If StringMatch Is Nothing OrElse StringMatch.Length = 0 Then
+                Return Start
             End If
 
-            Dim i As Integer = StringCheck.LastIndexOf(StringMatch, Start - 1, Start)
-
-            Return i + 1
+            Dim options As CompareOptions = If(Compare = CompareMethod.Text, TextCompareOptions, CompareOptions.Ordinal)
+            Return CultureInfo.CurrentCulture.CompareInfo.LastIndexOf(StringCheck, StringMatch, Start - 1, Start, options) + 1
 
         End Function
 
@@ -726,11 +704,11 @@ Namespace Microsoft.VisualBasic
         Public Shared Function Mid(ByVal str As String, ByVal Start As Integer, ByVal Length As Integer) As String
 
             If Start <= 0 Then
-                Throw New ArgumentException("Argument 'Start' is not a valid value.")
+                Throw New ArgumentException("Argument 'Start' must be greater than zero.")
             End If
 
             If Length < 0 Then
-                Throw New ArgumentException("Argument 'Length' is not a valid value.")
+                Throw New ArgumentException("Argument 'Length' must be greater or equal to zero.")
             End If
 
             If str Is Nothing OrElse str.Length = 0 OrElse Length = 0 Then
@@ -821,7 +799,7 @@ Namespace Microsoft.VisualBasic
         Public Shared Function Right(ByVal str As String, ByVal Length As Integer) As String
 
             If Length < 0 Then
-                Throw New ArgumentException("Argument 'Length' must be greater or equal to zero")
+                Throw New ArgumentException("Argument 'Length' must be greater or equal to zero.")
             End If
 
             If str Is Nothing OrElse str.Length = 0 Then
@@ -954,10 +932,12 @@ Namespace Microsoft.VisualBasic
 
         End Function
 
+        Friend Const TextCompareOptions As CompareOptions = CompareOptions.IgnoreCase Or CompareOptions.IgnoreKanaType Or CompareOptions.IgnoreWidth
+
         Friend Shared Function String_Compare(ByVal strA As String, ByVal strB As String, ByVal ignoreCase As Boolean) As Integer
             Dim options As CompareOptions = 0
             If ignoreCase Then
-                options = options Or CompareOptions.IgnoreCase
+                options = TextCompareOptions
             End If
             Return String.Compare(strA, strB, CultureInfo.CurrentCulture, options)
         End Function
@@ -965,7 +945,7 @@ Namespace Microsoft.VisualBasic
         Friend Shared Function String_Compare(ByVal strA As String, ByVal indexA As Integer, ByVal strB As String, ByVal indexB As Integer, ByVal length As Integer, ByVal ignoreCase As Boolean) As Integer
             Dim options As CompareOptions = 0
             If ignoreCase Then
-                options = options Or CompareOptions.IgnoreCase
+                options = TextCompareOptions
             End If
             Return String.Compare(strA, indexA, strB, indexB, length, CultureInfo.CurrentCulture, options)
         End Function
@@ -1091,6 +1071,14 @@ Namespace Microsoft.VisualBasic
 
             Dim carr() As Char = Expression.ToCharArray()
             Array.Reverse(carr)
+            For i As Integer = 0 To carr.Length - 2
+                If Char.IsLowSurrogate(carr(i)) AndAlso Char.IsHighSurrogate(carr(i + 1)) Then
+                    Dim low As Char = carr(i)
+                    carr(i) = carr(i + 1)
+                    carr(i + 1) = low
+                    i += 1
+                End If
+            Next
             Return New String(carr)
         End Function
 
