@@ -252,6 +252,10 @@ Namespace Microsoft.VisualBasic
 
         Public Shared Function TypeName(ByVal VarName As Object) As String
             If VarName Is Nothing Then Return "Nothing"
+            If System.Runtime.InteropServices.Marshal.IsComObject(VarName) Then
+                Dim interfaceName As String = Microsoft.VisualBasic.CompilerServices.Versioned.ComInterfaceName(VarName)
+                If interfaceName IsNot Nothing Then Return interfaceName
+            End If
             Return RuntimeTypeName(VarName.GetType())
         End Function
         Public Shared Function UBound(ByVal Array As System.Array, Optional ByVal Rank As Integer = 1) As Integer
