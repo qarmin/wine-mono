@@ -39,16 +39,14 @@ Namespace Microsoft.VisualBasic.CompilerServices
         Private Sub New()
             'Nobody should see constructor
         End Sub
-        <MonoLimitation("CallType.Let options is not supported.")> _
         Public Shared Function CallByName(ByVal Instance As Object, ByVal MethodName As String, ByVal UseCallType As CallType, ByVal ParamArray Arguments As Object()) As Object
+            If Instance Is Nothing Then
+                Throw New NullReferenceException("Object variable or With block variable not set.")
+            End If
             Select Case UseCallType
-                Case CallType.Get
+                Case CallType.Get, CallType.Method
                     Return LateBinding.LateGet(Instance, Instance.GetType(), MethodName, Arguments, Nothing, Nothing)
-                Case CallType.Let
-                    Throw New NotImplementedException("Microsoft.VisualBasic.Versioned.CallByName Case CallType.Let")
-                Case CallType.Method
-                    LateBinding.LateCall(Instance, Instance.GetType(), MethodName, Arguments, Nothing, Nothing)
-                Case CallType.Set
+                Case CallType.Let, CallType.Set
                     LateBinding.LateSet(Instance, Instance.GetType(), MethodName, Arguments, Nothing)
             End Select
             Return Nothing

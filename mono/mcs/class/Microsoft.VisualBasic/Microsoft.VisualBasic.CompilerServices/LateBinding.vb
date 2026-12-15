@@ -154,7 +154,6 @@ Namespace Microsoft.VisualBasic.CompilerServices
                                         BindingFlags.IgnoreCase Or _
                                         BindingFlags.Instance Or _
                                         BindingFlags.InvokeMethod Or _
-                                        BindingFlags.NonPublic Or _
                                         BindingFlags.OptionalParamBinding Or _
                                         BindingFlags.Public Or _
                                         BindingFlags.Static
@@ -168,8 +167,7 @@ Namespace Microsoft.VisualBasic.CompilerServices
                 End If
                 Return result
             Catch e As MissingMethodException
-                'FIXME: should the InvokeMember always call a binder instead of throwing an exceptions
-                Throw New MissingMemberException
+                Throw New MissingMemberException("Public member '" + name + "' on type '" + Utils.VBFriendlyName(realType) + "' not found.")
             End Try
         End Function
 
