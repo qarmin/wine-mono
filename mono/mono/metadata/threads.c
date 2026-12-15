@@ -3976,7 +3976,7 @@ gboolean mono_thread_suspend_all_other_threads (void)
 		mono_thread_info_sleep (50, NULL);
 
 	if (is_still_suspending()) {
-		g_warning("Some threads failed to suspend before timeout reached. Continuing with shutdown.");
+		g_debug ("Some threads failed to suspend before timeout reached. Continuing with shutdown.");
 		return FALSE;
 	}
 

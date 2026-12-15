@@ -85,6 +85,17 @@ Fixed: machine.config delay-loaded client channels (tcp/http/ipc) are registered
 
 - str.replace.ligature (collation: the Windows `oe` ligature replace in Strings.Replace with a culture compare), info.err.erl (known).
 
-## System.Management (awmi, 0 of about 510 cases differ)
+## System.Management and PerformanceCounter (awmi, 0 of about 530 cases differ)
 
 - Not covered by awmi: write operations (Put/Delete/CreateInstance of persistent objects, method invocation that changes state), remote servers and explicit credentials (`AuthNotSup` in the managed wminet_utils layer rejects user/password/authority), `ManagementEventWatcher` with real provider events beyond process creation, `ManagementBaseObject` serialization.
+- PerformanceCounter on Windows goes through PDH (`PdhCounter.cs`): `CounterHelp` and `PerformanceCounterCategory.CategoryHelp` are still empty (PDH_COUNTER_INFO explain text pointer is not usable as read), `ReadCategory`, custom (Create) counters on Windows, and `CounterSample` frequencies (PDH only gives a FILETIME timestamp) are not done; `GetCategories` also lists the Mono-only categories.
+
+## Open differences found with sys / issues / adiag (Windows only)
+
+- CNG: `AesCng`, `ECDsaCng`, `ECDiffieHellmanCng`, `CngKey.Create` throw NotImplementedException (the reference-source `CngKey.cs` in `mono/mcs/class/referencesource/System.Core` is a stub); the corefx `System.Security.Cryptography.Cng` sources are the candidate (sys crypto.aes.cng, crypto.cng.key.create, crypto.ecdh.p256, crypto.ecdsa.p256).
+- Partial assembly names: `Assembly.Load("System.Data")` and `Type.GetType("T, System")` succeed in Mono, the Framework throws FileNotFoundException / returns null (issues assembly.load.partial*, sys task.reflection.type.gettype.partial).
+- Console without a console handle: Framework throws IOException for `CursorLeft`, `WindowWidth` and friends (NullConsoleDriver returns 0).
+- `HttpClient` sends `Connection: keep-alive` (SocketsHttpHandler), the Framework sends no Connection header for HTTP/1.1; `HttpWebRequest` Basic credentials are sent pre-emptively, the Framework waits for the 401 challenge (sys http.client.*).
+- Layout differences by design: machine config directory (`4.5` vs `v4.0.30319\Config`), `strongNames` section, `PrintControllerWithStatusDialog` default controller, file ACL read-back with Synchronize (issues acl.dir.addrule), `ResourceManager("mscorlib")`, `typeof(string).MetadataToken`, `xsl:script` (msxsl) blocks.
+- `fs.longpath.windows` (PathTooLongException vs DirectoryNotFoundException) and `Some threads failed to suspend before timeout reached` on stderr at shutdown.
+
