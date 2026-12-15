@@ -50,7 +50,7 @@ namespace System.Configuration
 						cfg = ConfigurationManager.OpenExeConfigurationInternal (
 							ConfigurationUserLevel.None, a, null);
 					} catch (Exception ex) {
-						throw new ConfigurationErrorsException ("Error Initializing the configuration system.", ex);
+						throw new ConfigurationErrorsException (SR.GetString (SR.Config_client_config_init_error), ex);
 					}
 				}
 				return cfg;

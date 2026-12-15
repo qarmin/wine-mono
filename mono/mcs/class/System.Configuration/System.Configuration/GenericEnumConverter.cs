@@ -44,10 +44,14 @@ namespace System.Configuration
 
 		public override object ConvertFrom (ITypeDescriptorContext ctx, CultureInfo ci, object data)
 		{
-			if (data == null)
-				throw new ArgumentException ();
-
-			return Enum.Parse (typeEnum, (string)data);
+			string value = data as string;
+			if (!string.IsNullOrEmpty (value) && !char.IsDigit (value [0]) && value [0] != '-' && value [0] != '+' && value == value.Trim ()) {
+				try {
+					return Enum.Parse (typeEnum, value);
+				} catch (ArgumentException) {
+				}
+			}
+			throw new ArgumentException (SR.GetString (SR.Invalid_enum_value, string.Join (", ", Enum.GetNames (typeEnum))));
 		}
 
 		public override object ConvertTo (ITypeDescriptorContext ctx, CultureInfo ci, object value, Type type)

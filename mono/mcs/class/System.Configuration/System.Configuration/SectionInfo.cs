@@ -39,7 +39,7 @@ namespace System.Configuration
 	{
 		bool allowLocation = true;
 		bool requirePermission = true;
-		bool restartOnExternalChanges;
+		bool restartOnExternalChanges = true;
 		ConfigurationAllowDefinition allowDefinition = ConfigurationAllowDefinition.Everywhere;
 		ConfigurationAllowExeDefinition allowExeDefinition = ConfigurationAllowExeDefinition.MachineToApplication;
 
@@ -69,6 +69,8 @@ namespace System.Configuration
 				sec.SectionInformation.RequirePermission = requirePermission;
 				sec.SectionInformation.RestartOnExternalChanges = restartOnExternalChanges;
 				sec.SectionInformation.SetName (Name);
+				if (!string.IsNullOrEmpty (TypeName) && sec.SectionInformation.Type == null)
+					sec.SectionInformation.Type = TypeName;
 			}
 			return ob;
 		}
@@ -87,6 +89,7 @@ namespace System.Configuration
 		{
 			StreamName = streamName;
 			ConfigHost = cfg.ConfigHost;
+			DeclarationLine = ConfigurationErrorsException.GetLineNumber (reader);
 
 			while (reader.MoveToNextAttribute ()) {
 				switch (reader.Name)

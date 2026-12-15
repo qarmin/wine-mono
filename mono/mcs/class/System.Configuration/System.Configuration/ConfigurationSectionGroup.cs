@@ -96,7 +96,7 @@ namespace System.Configuration
 
 		[MonoInternalNote ("Check if this is correct")]
 		public string SectionGroupName {
-			get { return group.XPath; }
+			get { return group.XPath.TrimStart ('/'); }
 		}
 
 		public ConfigurationSectionGroupCollection SectionGroups {
@@ -114,7 +114,11 @@ namespace System.Configuration
 		}
 
 		public string Type {
-			get { return type_name;}
+			get {
+				if (type_name != null || group == null)
+					return type_name;
+				return group.TypeName == typeof (ConfigurationSectionGroup).FullName ? null : group.TypeName;
+			}
 			set { type_name = value; }
 		}
 	}

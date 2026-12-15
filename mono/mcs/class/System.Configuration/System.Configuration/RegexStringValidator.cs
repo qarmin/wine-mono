@@ -37,6 +37,8 @@ namespace System.Configuration
 
 		public RegexStringValidator (string regex)
 		{
+			if (string.IsNullOrEmpty (regex))
+				throw new ArgumentException (SR.GetString (SR.Parameter_NullOrEmpty, "regex"));
 			this.regex = regex;
 		}
 		
@@ -47,8 +49,10 @@ namespace System.Configuration
 
 		public override void Validate (object value)
 		{
+			if (value == null)
+				return;
 			if (!Regex.IsMatch ((string)value, regex))
-				throw new ArgumentException ("The string must match the regexp `{0}'", regex);
+				throw new ArgumentException (SR.GetString (SR.Regex_validator_error, regex));
 		}
 	}
 }

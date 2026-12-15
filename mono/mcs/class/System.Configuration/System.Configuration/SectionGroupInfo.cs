@@ -207,11 +207,14 @@ namespace System.Configuration
 				} else
 					ThrowException ("Unrecognized element: " + reader.Name, reader);
 					
+				int declLine = ConfigurationErrorsException.GetLineNumber (reader);
 				cinfo.ReadConfig (cfg, streamName, reader);
 				ConfigInfo actInfo = Groups [cinfo.Name];
 				if (actInfo == null) actInfo = Sections [cinfo.Name];
 				
 				if (actInfo != null) {
+					if (actInfo.StreamName == streamName && !string.IsNullOrEmpty (streamName))
+						throw new ConfigurationErrorsException (SR.GetString (SR.Config_tag_name_already_defined_at_this_level, cinfo.Name), streamName, declLine);
 					if (actInfo.GetType () != cinfo.GetType ())
 						ThrowException ("A section or section group named '" + cinfo.Name + "' already exists", reader);
 					// Merge all the new data
@@ -327,7 +330,7 @@ namespace System.Configuration
 				if (data != null)
 					data.ReadData (config, reader, overrideAllowed);
 				else
-					ThrowException ("Unrecognized configuration section <" + reader.LocalName + ">", reader);
+					ThrowException (SR.GetString (SR.Config_unrecognized_configuration_section, reader.LocalName), reader);
 			}
 		}
 

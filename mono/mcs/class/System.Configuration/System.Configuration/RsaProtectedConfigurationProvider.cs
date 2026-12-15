@@ -41,6 +41,7 @@ namespace System.Configuration
 		bool useMachineContainer;
 		bool useOAEP;
 
+		const int DefaultKeySize = 2048;
 		RSACryptoServiceProvider rsa;
 
 		RSACryptoServiceProvider GetProvider ()
@@ -52,7 +53,7 @@ namespace System.Configuration
 				if (useMachineContainer)
 					c.Flags |= CspProviderFlags.UseMachineKeyStore;
 
-				rsa = new RSACryptoServiceProvider (c);
+				rsa = new RSACryptoServiceProvider (DefaultKeySize, c);
 			}
 
 			return rsa;

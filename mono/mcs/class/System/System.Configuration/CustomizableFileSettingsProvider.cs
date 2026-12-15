@@ -337,6 +337,12 @@ namespace System.Configuration
 			return values;
 		}
 
+		static string ApplicationConfigFile (Assembly entry)
+		{
+			string file = AppDomain.CurrentDomain.SetupInformation.ConfigurationFile;
+			return String.IsNullOrEmpty (file) ? entry.Location + ".config" : file;
+		}
+
 		/// creates an ExeConfigurationFileMap
 		private void CreateExeMap ()
 		{
@@ -348,7 +354,7 @@ namespace System.Configuration
 				
 				// exeMapCurrent.ExeConfigFilename = System.Windows.Forms.Application.ExecutablePath + ".config";
 				Assembly entry = Assembly.GetEntryAssembly () ?? Assembly.GetExecutingAssembly ();
-				exeMapCurrent.ExeConfigFilename = entry.Location + ".config";
+				exeMapCurrent.ExeConfigFilename = ApplicationConfigFile (entry);
 				exeMapCurrent.LocalUserConfigFilename = UserLocalFullPath;
 				exeMapCurrent.RoamingUserConfigFilename = UserRoamingFullPath;
 
@@ -370,7 +376,7 @@ namespace System.Configuration
 				{
 					exeMapPrev = new ExeConfigurationFileMap();
  					// exeMapPrev.ExeConfigFilename = System.Windows.Forms.Application.ExecutablePath + ".config";
-					exeMapPrev.ExeConfigFilename = entry.Location + ".config";
+					exeMapPrev.ExeConfigFilename = ApplicationConfigFile (entry);
 					exeMapPrev.LocalUserConfigFilename = PrevUserLocalFullPath;
 					exeMapPrev.RoamingUserConfigFilename = PrevUserRoamingFullPath;
 				}

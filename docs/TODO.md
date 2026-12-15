@@ -68,8 +68,8 @@ Fixed: machine.config delay-loaded client channels (tcp/http/ipc) are registered
 
 ## System.Configuration (aconf)
 
-- aconf: about 65 cases still differ (mapped.machine.* section lists and types, Configuration.HasFile, RSA/DPAPI protected configuration provider defaults, validator and converter message texts, saved XML formatting, configSource errors, app domain config section errors and user settings override).
-- machine.config still lacks system.web/browserCaps, deviceFilters, mobileControls and system.xaml.hosting declarations and some allowDefinition attributes.
+- aconf: 28 cases still differ. Saved XML formatting (the Framework edits the original file text in place keeping its indentation and the `<?xml ... ?>` declaration spacing, Mono rewrites the whole document: mapped.save.*, mapped.appsettings.*, mapped.conn.*, mapped.sectionadd/remove, mapped.setrawxml, mapped.saveas), DPAPI protected configuration provider (not implemented), user settings via `userSettings` sections declared in the exe config (the Framework rejects `<setting>` there: "Unrecognized element 'setting'"), ApplicationSettingsBase event order (SettingsLoaded before first property change, property changed order), NameValueSectionHandler returns ReadOnlyNameValueCollection in the Framework, `system.codedom` is a legacy section handler wrapped in DefaultSection, ConfigurationErrorsException.GetFilename(reader) returns null.
+- machine.config still lacks system.web/browserCaps (DefaultSection), deviceFilters and mobileControls sections types, system.xaml.hosting and system.serviceModel/tracking declarations (types do not exist in this tree), and declares the Mono-only strongNames and system.web/monoSettings sections.
 
 ## WCF (awcf)
 
