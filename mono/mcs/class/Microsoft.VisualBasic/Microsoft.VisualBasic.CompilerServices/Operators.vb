@@ -1513,7 +1513,7 @@ Namespace Microsoft.VisualBasic.CompilerServices
                 Case TypeCode.UInt32
                     Return CType(VBConvert.ToUInt32(obj), Long)
                 Case TypeCode.UInt64
-                    Return CType(VBConvert.ToUInt64(obj), Long)
+                    Return Convert.ToInt64(VBConvert.ToUInt64(obj))
             End Select
         End Function
 
@@ -1592,6 +1592,11 @@ Namespace Microsoft.VisualBasic.CompilerServices
             If (o1 Is Nothing) And (o2 Is Nothing) Then
                 Return 0
             End If
+            Dim original1 As Object = o1
+            Dim original2 As Object = o2
+            If (o1 Is Nothing AndAlso Not IsBitwiseOperand(o2)) OrElse (o2 Is Nothing AndAlso Not IsBitwiseOperand(o1)) Then
+                Throw Utils.OperatorFailure(opHandler.GetOpName(), original1, original2, Utils.OperatorKind.Bitwise)
+            End If
             If (o1 Is Nothing) Then
                 o1 = CreateNullOperand(o2)
             End If
@@ -1601,34 +1606,51 @@ Namespace Microsoft.VisualBasic.CompilerServices
 
             Dim destTc As TypeCode = DestTypeCodeBitwiseOp(o1, o2)
             Try
-                Select Case destTc
-                    Case TypeCode.Boolean
-                        Return opHandler.DoBitWiseOp(VBConvert.ToBoolean(o1), VBConvert.ToBoolean(o2))
-                    Case TypeCode.Byte
-                        Return opHandler.DoBitWiseOp(VBConvert.ToByte(o1), VBConvert.ToByte(o2))
-                    Case TypeCode.Int16
-                        Return opHandler.DoBitWiseOp(VBConvert.ToInt16(o1), VBConvert.ToInt16(o2))
-                    Case TypeCode.Int32
-                        Return opHandler.DoBitWiseOp(VBConvert.ToInt32(o1), VBConvert.ToInt32(o2))
-                    Case TypeCode.Int64
-                        Return opHandler.DoBitWiseOp(GetAsLong(o1), GetAsLong(o2))
-                    Case TypeCode.SByte
-                        Return opHandler.DoBitWiseOp(VBConvert.ToSByte(o1), VBConvert.ToSByte(o2))
-                    Case TypeCode.String
-                        Return opHandler.DoBitWiseOp(VBConvert.ToString(o1), VBConvert.ToString(o2))
-                    Case TypeCode.UInt16
-                        Return opHandler.DoBitWiseOp(VBConvert.ToUInt16(o1), VBConvert.ToUInt16(o2))
-                    Case TypeCode.UInt32
-                        Return opHandler.DoBitWiseOp(VBConvert.ToUInt32(o1), VBConvert.ToUInt32(o2))
-                    Case TypeCode.UInt64
-                        Return opHandler.DoBitWiseOp(VBConvert.ToUInt64(o1), VBConvert.ToUInt64(o2))
-
-                End Select
-                Return opHandler.DoBitWiseOp(o1, o2)
+                Dim result As Object = BitWiseOpTyped(o1, o2, destTc, opHandler)
+                If TypeOf original1 Is System.Enum AndAlso original2 IsNot Nothing AndAlso original1.GetType() Is original2.GetType() Then
+                    Return System.Enum.ToObject(original1.GetType(), result)
+                End If
+                Return result
+            Catch ex As OverflowException
+                Throw
             Catch ex As Exception
             End Try
-            Throw Utils.OperatorFailure("" + opHandler.GetOpName() + "", o1, o2, Utils.OperatorKind.Arithmetic)
+            Throw Utils.OperatorFailure(opHandler.GetOpName(), original1, original2, Utils.OperatorKind.Bitwise)
+        End Function
 
+        Private Shared Function IsBitwiseOperand(ByVal obj As Object) As Boolean
+            Select Case GetTypeCode(obj)
+                Case TypeCode.Char, TypeCode.DBNull, TypeCode.DateTime
+                    Return False
+            End Select
+            Return True
+        End Function
+
+        Private Shared Function BitWiseOpTyped(ByVal o1 As Object, ByVal o2 As Object, ByVal destTc As TypeCode, ByVal opHandler As BitWiseOpHandler) As Object
+            Select Case destTc
+                Case TypeCode.Boolean
+                    Return opHandler.DoBitWiseOp(VBConvert.ToBoolean(o1), VBConvert.ToBoolean(o2))
+                Case TypeCode.Byte
+                    Return opHandler.DoBitWiseOp(VBConvert.ToByte(o1), VBConvert.ToByte(o2))
+                Case TypeCode.Int16
+                    Return opHandler.DoBitWiseOp(VBConvert.ToInt16(o1), VBConvert.ToInt16(o2))
+                Case TypeCode.Int32
+                    Return opHandler.DoBitWiseOp(VBConvert.ToInt32(o1), VBConvert.ToInt32(o2))
+                Case TypeCode.Int64
+                    Return opHandler.DoBitWiseOp(GetAsLong(o1), GetAsLong(o2))
+                Case TypeCode.SByte
+                    Return opHandler.DoBitWiseOp(VBConvert.ToSByte(o1), VBConvert.ToSByte(o2))
+                Case TypeCode.String
+                    Return opHandler.DoBitWiseOp(VBConvert.ToString(o1), VBConvert.ToString(o2))
+                Case TypeCode.UInt16
+                    Return opHandler.DoBitWiseOp(VBConvert.ToUInt16(o1), VBConvert.ToUInt16(o2))
+                Case TypeCode.UInt32
+                    Return opHandler.DoBitWiseOp(VBConvert.ToUInt32(o1), VBConvert.ToUInt32(o2))
+                Case TypeCode.UInt64
+                    Return opHandler.DoBitWiseOp(VBConvert.ToUInt64(o1), VBConvert.ToUInt64(o2))
+
+            End Select
+            Return opHandler.DoBitWiseOp(o1, o2)
         End Function
 
         Public Shared Function PlusObject(ByVal Operand As Object) As Object
