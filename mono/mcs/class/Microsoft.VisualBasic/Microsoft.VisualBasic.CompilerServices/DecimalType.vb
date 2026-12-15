@@ -94,30 +94,29 @@ Namespace Microsoft.VisualBasic.CompilerServices
                 Case TypeCode.UInt64
                     Return Convert.ToDecimal(DirectCast(Value, ULong))
                 Case Else
-                    Throw New InvalidCastException
+                    Throw NumericConv.TypeCastError(Value, "Decimal")
             End Select
 
         End Function
         ' FromString(Value) -> FromString(Value, Nothing)
         ' FromString(Value, Nothing) -> Parse(Value, NumberFormat)
         Public Shared Function FromString(ByVal Value As String) As Decimal
-
-            'implicit casting of Nothing returns 0
-            If Value Is Nothing Then
-                Return 0
-            End If
-
-            Try
-                Return FromString(Value, Nothing)
-            Catch ex As Exception
-                Throw New InvalidCastException(String.Format(Utils.GetResourceString("CastFromStringToType"), Value, "Decimal"))
-            End Try
+            Return FromString(Value, Nothing)
         End Function
+
         Public Shared Function FromString(ByVal Value As String, ByVal NumberFormat As System.Globalization.NumberFormatInfo) As Decimal
             Return Parse(Value, NumberFormat)
         End Function
+
         Public Shared Function Parse(ByVal Value As String, ByVal NumberFormat As System.Globalization.NumberFormatInfo) As Decimal
-            Return Decimal.Parse(Value, NumberFormat)
+            If Value Is Nothing Then Return 0
+            Try
+                Dim bits As ULong
+                If NumericConv.TryHexOctal(Value, bits) Then Return CDec(BitConverter.ToInt64(BitConverter.GetBytes(bits), 0))
+                Return NumericConv.ParseDecimal(Value, NumberFormat)
+            Catch ex As FormatException
+                Throw NumericConv.StringCastError(Value, "Decimal", Nothing)
+            End Try
         End Function
     End Class
 

@@ -80,38 +80,7 @@ Namespace Microsoft.VisualBasic
             Return Number
         End Function
         Public Shared Function Fix(ByVal Number As Object) As Object
-            'FIXME:ArgumentException 5 Number is not a numeric type. 
-            If Number Is Nothing Then
-                Throw New ArgumentNullException("Number", "Value can not be null.")
-            End If
-
-            If TypeOf Number Is Byte Then
-                Return Conversion.Fix(Convert.ToByte(Number))
-            ElseIf TypeOf Number Is Boolean Then
-                If (Convert.ToBoolean(Number)) Then
-                    Return 1
-                End If
-                Return 0
-            ElseIf TypeOf Number Is Long Then
-                Return Conversion.Fix(Convert.ToInt64(Number))
-            ElseIf TypeOf Number Is Decimal Then
-                Return Conversion.Fix(Convert.ToDecimal(Number))
-            ElseIf TypeOf Number Is Short Then
-                Return Conversion.Fix(Convert.ToInt16(Number))
-            ElseIf TypeOf Number Is Integer Then
-                Return Conversion.Fix(Convert.ToInt32(Number))
-            ElseIf TypeOf Number Is Double Then
-                Return Conversion.Fix(Convert.ToDouble(Number))
-            ElseIf TypeOf Number Is Single Then
-                Return Conversion.Fix(Convert.ToSingle(Number))
-            ElseIf TypeOf Number Is String Then
-                Return Conversion.Fix(DoubleType.FromString(Number.ToString()))
-            ElseIf TypeOf Number Is Char Then
-                Return Conversion.Fix(DoubleType.FromString(Number.ToString()))
-            Else 'Date, Object
-                Throw New System.ArgumentException("Type of argument 'Number' is '" + Number.GetType.FullName + "', which is not numeric.")
-            End If
-
+            Return RoundToInteger(Number, True)
         End Function
         Public Shared Function Fix(ByVal Number As Short) As Short
             Return Number
@@ -137,84 +106,41 @@ Namespace Microsoft.VisualBasic
         End Function
 
         Public Shared Function Hex(ByVal Number As Object) As String
-
-            If Number Is Nothing Then
-                Throw New System.ArgumentNullException("Number", "Value cannot be null.")
-            End If
-
-            If (TypeOf Number Is IConvertible) Then
-                Dim tc As TypeCode = CType(Number, IConvertible).GetTypeCode()
-
-                Select Case tc
-                    Case TypeCode.Byte
-                        Return Hex(Convert.ToByte(Number))
-                    Case TypeCode.Decimal
-                        Return Hex(SizeDown(Convert.ToInt64(Number)))
-                    Case TypeCode.Double
-                        Return Hex(SizeDown(Convert.ToInt64(Number)))
-                    Case TypeCode.Int16
-                        Return Hex(Convert.ToInt16(Number))
-                    Case TypeCode.Int32
-                        Return Hex(Convert.ToInt32(Number))
-                    Case TypeCode.Int64
-                        Return Hex(Convert.ToInt64(Number))
-                    Case TypeCode.Single
-                        Return Hex(SizeDown(Convert.ToInt32(Number)))
-                    Case TypeCode.String
-                        Dim strNumber As String
-                        strNumber = Number.ToString
-                        If strNumber.StartsWith("&") Then
-                            If Char.ToUpper(strNumber.Chars(1)) = "O"c Then
-                                Return Hex(SizeDown(Convert.ToInt64(strNumber.Substring(2), 8)))
-                            ElseIf Char.ToUpper(strNumber.Chars(1)) = "H"c Then
-                                Return Hex(SizeDown(Convert.ToInt64(strNumber.Substring(2), 16)))
-                            Else
-                                Return Hex(SizeDown(Convert.ToInt64(Number)))
-                            End If
-                        Else
-                            Return Hex(SizeDown(Convert.ToInt64(Number)))
-                        End If
-                    Case TypeCode.SByte
-                        Return Hex(Convert.ToSByte(Number))
-                    Case TypeCode.UInt16
-                        Return Hex(Convert.ToUInt16(Number))
-                    Case TypeCode.UInt32
-                        Return Hex(Convert.ToUInt32(Number))
-                    Case TypeCode.UInt64
-                        Return Hex(Convert.ToUInt64(Number))
-                    Case Else
-                        Throw New System.ArgumentException("Argument 'Number' cannot be converted to type '" + Number.GetType.FullName + "'.")
-
-                End Select
-            Else
-                Throw New System.ArgumentException("Argument 'Number' is not a number.")
-            End If
+            Return RadixString(Number, 16)
         End Function
 
-        Private Shared Function SizeDown(ByVal num As Long) As Object
-            'If (num <= Byte.MaxValue And num >= 0) Then
-            '    Return CType(num, Byte)
-            'End If
+        Private Shared Function RadixString(ByVal Number As Object, ByVal radix As Integer) As String
+            If Number Is Nothing Then Throw NullNumber()
+            Select Case Type.GetTypeCode(Number.GetType())
+                Case TypeCode.Byte : Return Convert.ToString(DirectCast(Number, Byte), radix).ToUpper
+                Case TypeCode.SByte : Return Convert.ToString(CByte(DirectCast(Number, SByte) And &HFF), radix).ToUpper
+                Case TypeCode.Int16 : Return Convert.ToString(DirectCast(Number, Short), radix).ToUpper
+                Case TypeCode.UInt16 : Return Convert.ToString(DirectCast(Number, UShort), radix).ToUpper
+                Case TypeCode.Int32 : Return Convert.ToString(DirectCast(Number, Integer), radix).ToUpper
+                Case TypeCode.UInt32 : Return Convert.ToString(DirectCast(Number, UInteger), radix).ToUpper
+                Case TypeCode.UInt64 : Return Convert.ToString(LongUnchecked(DirectCast(Number, ULong)), radix).ToUpper
+                Case TypeCode.Int64 : Return SizedRadixString(DirectCast(Number, Long), radix)
+                Case TypeCode.Single, TypeCode.Double, TypeCode.Decimal
+                    Return SizedRadixString(CLng(NumericConv.IntegralFromObject(Number, "Long", Long.MinValue, Long.MaxValue)), radix)
+                Case TypeCode.String
+                    Return SizedRadixString(LongType.FromString(DirectCast(Number, String)), radix)
+            End Select
+            Throw New ArgumentException(Utils.GetResourceString("Argument_InvalidValueType2", "Number", Utils.VBFriendlyName(Number.GetType())))
+        End Function
 
-            'If (num <= SByte.MaxValue And num >= SByte.MinValue) Then
-            '    Return CType(num, SByte)
-            'End If
+        Private Shared Function SizedRadixString(ByVal value As Long, ByVal radix As Integer) As String
+            If value >= Integer.MinValue AndAlso value <= Integer.MaxValue Then Return Convert.ToString(CInt(value), radix).ToUpper
+            If radix = 8 Then Return LongOctal(value)
+            Return Convert.ToString(value, radix).ToUpper
+        End Function
 
-            'If (num <= Int16.MaxValue And num >= Int16.MinValue) Then
-            '    Return CType(num, Int16)
-            'End If
+        Private Const FullLengthLongOctal As Integer = 22
 
-            'If (num <= UInt16.MaxValue And num >= 0) Then
-            '    Return CType(num, UInt16)
-            'End If
-
-            If (num <= Int32.MaxValue And num >= Int32.MinValue) Then
-                Return CType(num, Int32)
-            End If
-            If (num <= UInt32.MaxValue And num >= 0) Then
-                Return CType(num, UInt32)
-            End If
-            Return num
+        Private Shared Function LongOctal(ByVal value As Long) As String
+            Dim text As String = Convert.ToString(value, 8)
+            If text.Length < FullLengthLongOctal Then Return text
+            Dim rest As String = text.Substring(1).TrimStart("0"c)
+            Return "1" + If(rest.Length = 0, "0", rest)
         End Function
 
         Public Shared Function Int(ByVal Number As Decimal) As Decimal
@@ -230,35 +156,33 @@ Namespace Microsoft.VisualBasic
             Return Number
         End Function
         Public Shared Function Int(ByVal Number As Object) As Object
-            'FIXME:ArgumentException 5 Number is not a numeric type. 
-            If Number Is Nothing Then
-                Throw New ArgumentNullException("Number", "Value can not be null.")
-            End If
+            Return RoundToInteger(Number, False)
+        End Function
 
-            If TypeOf Number Is Byte Then
-                Return Conversion.Int(Convert.ToByte(Number))
-            ElseIf TypeOf Number Is Boolean Then
-                Return Conversion.Int(Convert.ToDouble(Number))
-            ElseIf TypeOf Number Is Long Then
-                Return Conversion.Int(Convert.ToInt64(Number))
-            ElseIf TypeOf Number Is Decimal Then
-                Return Conversion.Int(Convert.ToDecimal(Number))
-            ElseIf TypeOf Number Is Short Then
-                Return Conversion.Int(Convert.ToInt16(Number))
-            ElseIf TypeOf Number Is Integer Then
-                Return Conversion.Int(Convert.ToInt32(Number))
-            ElseIf TypeOf Number Is Double Then
-                Return Conversion.Int(Convert.ToDouble(Number))
-            ElseIf TypeOf Number Is Single Then
-                Return Conversion.Int(Convert.ToSingle(Number))
-            ElseIf TypeOf Number Is String Then
-                Return Conversion.Int(Convert.ToDouble(Number))
-            ElseIf TypeOf Number Is Char Then
-                Return Conversion.Int(Convert.ToInt16(Number))
-            Else 'Date, Object
-                Throw New System.ArgumentException("Type of argument 'Number' is '" + Number.GetType.FullName + "', which is not numeric.")
-            End If
+        Private Shared Function NullNumber() As ArgumentNullException
+            Return New ArgumentNullException(Utils.GetResourceString("Argument_InvalidNullValue1", "Number"))
+        End Function
 
+        Private Shared Function RoundToInteger(ByVal Number As Object, ByVal truncate As Boolean) As Object
+            If Number Is Nothing Then Throw NullNumber()
+            Select Case Type.GetTypeCode(Number.GetType())
+                Case TypeCode.Boolean
+                    Return If(DirectCast(Number, Boolean), 1, 0)
+                Case TypeCode.Byte, TypeCode.SByte, TypeCode.Int16, TypeCode.UInt16, TypeCode.Int32, TypeCode.UInt32, TypeCode.Int64, TypeCode.UInt64
+                    Return Number
+                Case TypeCode.Decimal
+                    Return If(truncate, Conversion.Fix(DirectCast(Number, Decimal)), Conversion.Int(DirectCast(Number, Decimal)))
+                Case TypeCode.Single
+                    Return If(truncate, Conversion.Fix(DirectCast(Number, Single)), Conversion.Int(DirectCast(Number, Single)))
+                Case TypeCode.Double
+                    Return If(truncate, Conversion.Fix(DirectCast(Number, Double)), Conversion.Int(DirectCast(Number, Double)))
+                Case TypeCode.String
+                    Dim d As Double = DoubleType.FromString(DirectCast(Number, String))
+                    Return If(truncate, Conversion.Fix(d), Conversion.Int(d))
+                Case TypeCode.Char
+                    Return Convert.ToInt16(Number)
+            End Select
+            Throw New System.ArgumentException("Type of argument 'Number' is '" + Number.GetType.FullName + "', which is not numeric.")
         End Function
         Public Shared Function Int(ByVal Number As Short) As Short
             Return Number
@@ -273,60 +197,10 @@ Namespace Microsoft.VisualBasic
             Return Convert.ToString(Number, 8).ToUpper
         End Function
         Public Shared Function Oct(ByVal Number As Long) As String
-            Return Convert.ToString(Number, 8).ToUpper
+            Return LongOctal(Number)
         End Function
         Public Shared Function Oct(ByVal Number As Object) As String
-            If Number Is Nothing Then
-                Throw New System.ArgumentNullException("Number", "Value cannot be null.")
-            End If
-
-            If (TypeOf Number Is IConvertible) Then
-                Dim tc As TypeCode = CType(Number, IConvertible).GetTypeCode()
-
-                Select Case tc
-                    Case TypeCode.Byte
-                        Return Oct(Convert.ToByte(Number))
-                    Case TypeCode.Decimal
-                        Return Oct(SizeDown(Convert.ToInt64(Number)))
-                    Case TypeCode.Double
-                        Return Oct(SizeDown(Convert.ToInt64(Number)))
-                    Case TypeCode.Int16
-                        Return Oct(Convert.ToInt16(Number))
-                    Case TypeCode.Int32
-                        Return Oct(Convert.ToInt32(Number))
-                    Case TypeCode.Int64
-                        Return Oct(Convert.ToInt64(Number))
-                    Case TypeCode.Single
-                        Return Oct(SizeDown(Convert.ToInt32(Number)))
-                    Case TypeCode.String
-                        Dim strNumber As String
-                        strNumber = Number.ToString
-                        If strNumber.StartsWith("&") Then
-                            If Char.ToUpper(strNumber.Chars(1)) = "O"c Then
-                                Return Oct(SizeDown(Convert.ToInt64(strNumber.Substring(2), 8)))
-                            ElseIf Char.ToUpper(strNumber.Chars(1)) = "H"c Then
-                                Return Oct(SizeDown(Convert.ToInt64(strNumber.Substring(2), 16)))
-                            Else
-                                Return Oct(SizeDown(Convert.ToInt64(Number)))
-                            End If
-                        Else
-                            Return Oct(SizeDown(Convert.ToInt64(Number)))
-                        End If
-                    Case TypeCode.SByte
-                        Return Oct(Convert.ToSByte(Number))
-                    Case TypeCode.UInt16
-                        Return Oct(Convert.ToUInt16(Number))
-                    Case TypeCode.UInt32
-                        Return Oct(Convert.ToUInt32(Number))
-                    Case TypeCode.UInt64
-                        Return Oct(Convert.ToUInt64(Number))
-                    Case Else
-                        Throw New System.ArgumentException("Argument 'Number' cannot be converted to type '" + Number.GetType.FullName + "'.")
-
-                End Select
-            Else
-                Throw New System.ArgumentException("Argument 'Number' is not a number.")
-            End If
+            Return RadixString(Number, 8)
         End Function
 
         Public Shared Function Oct(ByVal Number As Short) As String
@@ -334,73 +208,31 @@ Namespace Microsoft.VisualBasic
         End Function
 
         Public Shared Function Str(ByVal Number As Object) As String
-            If Number Is Nothing Then
-                Throw New System.ArgumentNullException("Number", "Value cannot be null.")
-            End If
+            If Number Is Nothing Then Throw NullNumber()
+            Dim invariant As CultureInfo = CultureInfo.InvariantCulture
+            Select Case Type.GetTypeCode(Number.GetType())
+                Case TypeCode.Boolean
+                    Return If(DirectCast(Number, Boolean), "True", "False")
+                Case TypeCode.DBNull
+                    Return "Null"
+                Case TypeCode.Byte, TypeCode.SByte, TypeCode.Int16, TypeCode.UInt16, TypeCode.Int32, TypeCode.UInt32, TypeCode.Int64, TypeCode.UInt64, TypeCode.Decimal, TypeCode.Single, TypeCode.Double
+                    Return SignedText(Number, invariant)
+                Case TypeCode.String
+                    Dim value As Double
+                    Try
+                        value = NumericConv.ParseDouble(DirectCast(Number, String), Nothing)
+                    Catch exception As System.FormatException
+                        Throw New System.InvalidCastException("Argument 'Number' cannot be converted to a numeric value.")
+                    End Try
+                    Return SignedText(value, invariant)
+            End Select
+            Throw New System.InvalidCastException("Argument 'Number' cannot be converted to a numeric value.")
+        End Function
 
-            If TypeOf Number Is Byte Then
-                If Convert.ToByte(Number) > 0 Then
-                    Return " " + Convert.ToString(Number, CultureInfo.InvariantCulture)
-                Else
-                    Return Convert.ToString(Number, CultureInfo.InvariantCulture)
-                End If
-            ElseIf TypeOf Number Is Short Then
-                If Convert.ToInt16(Number) > 0 Then
-                    Return " " + Convert.ToString(Number, CultureInfo.InvariantCulture)
-                Else
-                    Return Convert.ToString(Number, CultureInfo.InvariantCulture)
-                End If
-            ElseIf TypeOf Number Is Integer Then
-                If Convert.ToInt32(Number) > 0 Then
-                    Return " " + Convert.ToString(Number, CultureInfo.InvariantCulture)
-                Else
-                    Return Convert.ToString(Number, CultureInfo.InvariantCulture)
-                End If
-            ElseIf TypeOf Number Is Long Then
-                If Convert.ToInt64(Number) > 0 Then
-                    Return " " + Convert.ToString(Number, CultureInfo.InvariantCulture)
-                Else
-                    Return Convert.ToString(Number, CultureInfo.InvariantCulture)
-                End If
-            ElseIf TypeOf Number Is Double Then
-                If Convert.ToDouble(Number) > 0 Then
-                    Return " " + Convert.ToString(Number, CultureInfo.InvariantCulture)
-                Else
-                    Return Convert.ToString(Number, CultureInfo.InvariantCulture)
-                End If
-            ElseIf TypeOf Number Is Decimal Then
-                If Convert.ToDecimal(Number) > 0 Then
-                    Return " " + Convert.ToString(Number, CultureInfo.InvariantCulture)
-                Else
-                    Return Convert.ToString(Number, CultureInfo.InvariantCulture)
-                End If
-            ElseIf TypeOf Number Is Single Then
-                If Convert.ToSingle(Number) > 0 Then
-                    Return " " + Convert.ToString(Number, CultureInfo.InvariantCulture)
-                Else
-                    Return Convert.ToString(Number, CultureInfo.InvariantCulture)
-                End If
-            ElseIf TypeOf Number Is String Then
-                Dim value As Double
-                Try
-                    value = Convert.ToDouble(Number)
-                Catch exception As System.FormatException
-                    Throw New System.InvalidCastException("Argument 'Number' cannot be converted to a numeric value.")
-                End Try
-                if value > 0
-                    Return " " + Convert.ToString(value, CultureInfo.InvariantCulture)
-                Else
-                    Return Convert.ToString(value, CultureInfo.InvariantCulture)
-                End if
-            ElseIf TypeOf Number is Boolean Then
-                If Convert.ToBoolean(Number) Then
-                    Return "True"
-                Else
-                    Return "False"
-                End If
-            Else
-                Throw New System.InvalidCastException("Argument 'Number' cannot be converted to a numeric value.")
-            End If
+        Private Shared Function SignedText(ByVal Number As Object, ByVal culture As CultureInfo) As String
+            Dim text As String = Convert.ToString(Convert.ChangeType(Number, Type.GetTypeCode(Number.GetType()), culture), culture)
+            If text.StartsWith("-", StringComparison.Ordinal) Then Return text
+            Return " " + text
         End Function
         Public Shared Function Val(ByVal Expression As Char) As Integer
             'only '0' - '9' are acceptable
@@ -416,26 +248,22 @@ Namespace Microsoft.VisualBasic
                 Return Val("")
             End If
 
-            If TypeOf Expression Is Char Then
-                Return Val(Convert.ToChar(Expression))
-            ElseIf TypeOf Expression Is String Then
-                Return Val(Convert.ToString(Expression))
-            ElseIf TypeOf Expression Is Boolean Then
-                Return Val(Convert.ToString((-1) * Convert.ToInt16(Expression)))
-            ElseIf TypeOf Expression Is Integer Then
-                Return Val(Convert.ToString(Expression))
-            ElseIf TypeOf Expression Is Long Then
-                Return Val(Convert.ToString(Expression))
-            ElseIf TypeOf Expression Is System.Enum Then
-                Return Val(Convert.ToString(Convert.ToInt32(Expression)))
-            ElseIf TypeOf Expression Is System.Single Then
-                Return Convert.ToDouble(Expression)
-            ElseIf TypeOf Expression Is System.Double Then
-                Return Convert.ToDouble(Expression)
-                'FIXME: add more types. Return Val(StringType.FromObject(Expression))
-            Else
-                Throw New System.ArgumentException("Argument 'Expression' cannot be converted to type '" + Expression.GetType.FullName + "'.")
-            End If
+            Select Case Type.GetTypeCode(Expression.GetType())
+                Case TypeCode.Char
+                    Return Val(DirectCast(Expression, Char))
+                Case TypeCode.String
+                    Return Val(DirectCast(Expression, String))
+                Case TypeCode.Boolean
+                    Return If(DirectCast(Expression, Boolean), -1.0R, 0.0R)
+                Case TypeCode.Byte, TypeCode.SByte, TypeCode.Int16, TypeCode.UInt16, TypeCode.Int32, TypeCode.UInt32, TypeCode.Int64, TypeCode.UInt64, TypeCode.Decimal
+                    Return Convert.ToDouble(Convert.ToDecimal(Expression, CultureInfo.InvariantCulture))
+                Case TypeCode.Single, TypeCode.Double
+                    Return Convert.ToDouble(Expression)
+                Case TypeCode.DateTime
+                    Return Val(StringType.FromDate(DirectCast(Expression, Date)))
+            End Select
+            If TypeOf Expression Is Char() Then Return Val(New String(DirectCast(Expression, Char())))
+            Throw New System.ArgumentException(Utils.GetResourceString("Argument_InvalidValueType2", "Expression", Utils.VBFriendlyName(Expression.GetType())))
         End Function
 
         Public Shared Function Val(ByVal InputStr As String) As Double
@@ -593,11 +421,12 @@ Namespace Microsoft.VisualBasic
                             expect_sign = False
                             in_fraction = True
 
-                        Case 101, 69, 103, 61 '"e", "E", "g", "G"
+                        Case 101, 69, 100, 68 '"e", "E", "d", "D"
                             If in_exponent Then
                                 Exit While
                             End If
                             in_exponent = True
+                            exponent_sign = 1
                             expect_sign = True
 
                         Case 43 '+'
@@ -634,9 +463,9 @@ Namespace Microsoft.VisualBasic
             End While
 
             If in_exponent Then
-                mantissa = mantissa * Math.Pow(10.0, exponent)
+                mantissa = mantissa * Math.Pow(10.0, exponent_sign * exponent)
                 If Double.IsInfinity(mantissa) Then
-                    Throw New OverflowException("Value is out of range.")
+                    Throw New OverflowException(Utils.GetResourceString("ERR6"))
                 End If
             End If
 
@@ -652,7 +481,7 @@ Namespace Microsoft.VisualBasic
 
         <CLSCompliant(False)> _
         Public Shared Function Hex(ByVal Number As SByte) As String
-            Return Convert.ToString(Number, 16).ToUpper
+            Return Convert.ToString(CByte(Number And &HFF), 16).ToUpper
         End Function
         <CLSCompliant(False)> _
         Public Shared Function Hex(ByVal Number As UShort) As String
@@ -681,7 +510,7 @@ Namespace Microsoft.VisualBasic
         End Function
         <CLSCompliant(False)> _
         Public Shared Function Oct(ByVal Number As SByte) As String
-            Return Convert.ToString(Number, 8).ToUpper
+            Return Convert.ToString(CByte(Number And &HFF), 8).ToUpper
         End Function
         <CLSCompliant(False)> _
         Public Shared Function Oct(ByVal Number As UShort) As String

@@ -28,41 +28,20 @@
 ' OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 ' WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 '
-Imports System
-Imports System.Globalization
 
+Imports System
 Namespace Microsoft.VisualBasic.CompilerServices
     <System.ComponentModel.EditorBrowsable(ComponentModel.EditorBrowsableState.Never)> _
     Public NotInheritable Class ByteType
         Private Sub New()
-            'Nobody should see constructor
         End Sub
 
-        Public Shared Function FromString(ByVal value As String) As Byte
-            Try
-                If value Is Nothing Then Return 0
-
-                Value = Value.TrimStart()
-
-                If Value.StartsWith("&H", StringComparison.CurrentCultureIgnoreCase) Then
-                    Return Byte.Parse(Value.Substring(2), NumberStyles.AllowHexSpecifier)
-                End If
-
-                Return Byte.Parse(value)
-            Catch ex As FormatException
-                Throw New InvalidCastException(String.Format(Utils.GetResourceString("CastFromStringToType"), value, "Byte"), ex)
-            End Try
+        Public Shared Function FromObject(ByVal Value As Object) As Byte
+            Return CType(NumericConv.IntegralFromObject(Value, "Byte", 0D, 255D), Byte)
         End Function
 
-        Public Shared Function FromObject(ByVal Value As Object) As Byte
-            If Value Is Nothing Then
-                Return 0
-            End If
-            If TypeOf Value Is Boolean Then
-                Return ((Convert.ToByte(-1)) * (Convert.ToByte(Value)))
-            End If
-
-            Return Convert.ToByte(Value)
+        Public Shared Function FromString(ByVal Value As String) As Byte
+            Return CType(NumericConv.IntegralFromString(Value, "Byte", 0D, 255D), Byte)
         End Function
     End Class
 End Namespace

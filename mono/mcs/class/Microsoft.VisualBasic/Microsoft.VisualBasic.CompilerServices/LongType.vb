@@ -28,49 +28,20 @@
 ' OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 ' WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-Imports System
-Imports System.Globalization
 
+Imports System
 Namespace Microsoft.VisualBasic.CompilerServices
     <System.ComponentModel.EditorBrowsable(ComponentModel.EditorBrowsableState.Never)> _
     Public NotInheritable Class LongType
-
         Private Sub New()
-            'Nobody should see constructor
         End Sub
 
         Public Shared Function FromObject(ByVal Value As Object) As Long
-
-            'implicit casting of Nothing returns 0
-            If Value Is Nothing Then
-                Return 0
-            End If
-            If TypeOf Value Is Boolean Then
-                Return ((-1L) * (Convert.ToInt64(Value)))
-            End If
-
-            Return Convert.ToInt64(Value)
+            Return CType(NumericConv.IntegralFromObject(Value, "Long", -9223372036854775808D, 9223372036854775807D), Long)
         End Function
 
-        Public Shared Function FromString(ByVal value As String) As Long
-
-            'implicit casting of Nothing returns 0
-            If value Is Nothing Then
-                Return 0
-            End If
-            Try
-                Value = Value.TrimStart()
-
-                If Value.StartsWith("&H", StringComparison.CurrentCultureIgnoreCase) Then
-                    Return Int64.Parse(Value.Substring(2), NumberStyles.AllowHexSpecifier)
-                End If
-
-                Return Convert.ToInt64(DecimalType.FromString(value))
-            Catch ex As Exception
-                Throw New InvalidCastException(String.Format(Utils.GetResourceString("CastFromStringToType"), value, "Long"), ex)
-            End Try
-
+        Public Shared Function FromString(ByVal Value As String) As Long
+            Return CType(NumericConv.IntegralFromString(Value, "Long", -9223372036854775808D, 9223372036854775807D), Long)
         End Function
     End Class
-
 End Namespace

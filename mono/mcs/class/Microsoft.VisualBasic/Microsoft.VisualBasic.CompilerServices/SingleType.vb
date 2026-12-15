@@ -38,43 +38,20 @@ Namespace Microsoft.VisualBasic.CompilerServices
         End Sub
 
         Public Shared Function FromObject(ByVal Value As Object) As Single
-            'implicit casting of Nothing returns 0
-            If Value Is Nothing Then
-                Return 0
-            End If
-
             Return FromObject(Value, Nothing)
-
         End Function
 
         Public Shared Function FromObject(ByVal Value As Object, ByVal NumberFormat As System.Globalization.NumberFormatInfo) As Single
-
-            'implicit casting of Nothing returns 0
-            If Value Is Nothing Then
-                Return 0
-            End If
-            If TypeOf Value Is Boolean Then
-                Return ((-1.0F) * (Convert.ToSingle(Value)))
-            End If
-            If TypeOf Value Is String Then
-                Return Parse(DirectCast(Value, String), NumberFormat)
-            End If
-
-            Return Convert.ToSingle(Value)
-
+            If TypeOf Value Is String Then Return FromString(DirectCast(Value, String), NumberFormat)
+            Return CSng(NumericConv.FloatingFromObject(Value, "Single", NumberFormat))
         End Function
+
         Public Shared Function FromString(ByVal value As String) As Single
-            Try
-                Return SingleType.FromString(value, Nothing)
-            Catch ex As Exception
-                Throw New InvalidCastException(String.Format(Utils.GetResourceString("CastFromStringToType"), value, "Single"), ex)
-            End Try
+            Return SingleType.FromString(value, Nothing)
         End Function
+
         Public Shared Function FromString(ByVal Value As String, ByVal NumberFormat As System.Globalization.NumberFormatInfo) As Single
-            Return SingleType.Parse(Value, NumberFormat)
-        End Function
-        Private Shared Function Parse(ByVal Value As String, ByVal NumberFormat As System.Globalization.NumberFormatInfo) As Single
-            Return Convert.ToSingle(Value, NumberFormat)
+            Return NumericConv.ToSingle(NumericConv.DoubleFromString(Value, "Single", NumberFormat))
         End Function
     End Class
 End Namespace

@@ -58,7 +58,11 @@ Namespace Microsoft.VisualBasic.CompilerServices
                 Return CharType.FromString(DirectCast(Value, String))
             End If
 
-            Return Convert.ToChar(Value)
+            If TypeOf Value Is Char Then
+                Return DirectCast(Value, Char)
+            End If
+
+            Throw NumericConv.TypeCastError(Value, "Char")
 
         End Function
     End Class
