@@ -111,14 +111,88 @@ Namespace Microsoft.VisualBasic
 
         End Function
 
+        Private Const IrrIterationLimit As Integer = 39
+        Private Const RateIterationLimit As Integer = 19
+        Private Const NewtonStep As Double = 0.00001
+        Private Const RateTolerance As Double = 0.0000001
+
         Public Shared Function Rate(ByVal NPer As Double, ByVal Pmt As Double, ByVal PV As Double, _
                                     Optional ByVal FV As Double = 0, Optional ByVal Due As DueDate = DueDate.EndOfPeriod, _
                                     Optional ByVal Guess As Double = 0.1) As Double
-            Throw New NotImplementedException
+            If NPer <= 0.0 Then
+                Throw New ArgumentException("Argument 'NPer' must be greater than zero.")
+            End If
+            Dim dueFlag As Integer = If(Due = DueDate.EndOfPeriod, 0, 1)
+            Dim rate0 As Double = Guess
+            Dim y0 As Double = EvalRate(rate0, NPer, Pmt, PV, FV, dueFlag)
+            Dim rate1 As Double = If(y0 > 0.0, rate0 / 2.0, rate0 * 2.0)
+            Dim y1 As Double = EvalRate(rate1, NPer, Pmt, PV, FV, dueFlag)
+            For index As Integer = 0 To RateIterationLimit
+                If y1 = y0 Then
+                    If rate1 > rate0 Then rate0 -= NewtonStep Else rate0 += NewtonStep
+                    y0 = EvalRate(rate0, NPer, Pmt, PV, FV, dueFlag)
+                    If y1 = y0 Then Throw New ArgumentException("Cannot calculate rate using the arguments provided.")
+                End If
+                Dim next0 As Double = rate1 - (rate1 - rate0) * y1 / (y1 - y0)
+                rate0 = rate1
+                y0 = y1
+                rate1 = next0
+                If rate1 <= -1.0 Then Throw New ArgumentException("Cannot calculate rate using the arguments provided.")
+                If Math.Abs(rate1 - rate0) < RateTolerance Then Return rate1
+                y1 = EvalRate(rate1, NPer, Pmt, PV, FV, dueFlag)
+            Next
+            Throw New ArgumentException("Cannot calculate rate using the arguments provided.")
+        End Function
+
+        Private Shared Function EvalRate(ByVal Rate As Double, ByVal NPer As Double, ByVal Pmt As Double, ByVal PV As Double, ByVal FV As Double, ByVal Due As Integer) As Double
+            If Rate = 0.0 Then Return PV + Pmt * NPer + FV
+            Dim growth As Double = Math.Pow(Rate + 1.0, NPer)
+            Dim payment As Double = If(Due <> 0, Pmt * (1.0 + Rate), Pmt)
+            Return PV * growth + payment * (growth - 1.0) / Rate + FV
+        End Function
+
+        Private Shared Function PresentValueSum(ByVal Rate As Double, ByVal ValueArray() As Double, ByVal lower As Integer, ByVal upper As Integer) As Double
+            Dim total As Double = ValueArray(lower)
+            Dim factor As Double = 1.0
+            For index As Integer = lower + 1 To upper
+                factor = factor / (1.0 + Rate)
+                total += ValueArray(index) * factor
+            Next
+            Return total
         End Function
 
         Public Shared Function IRR(ByRef ValueArray() As Double, Optional ByVal Guess As Double = 0.1) As Double
-            Throw New NotImplementedException
+            If Guess <= -1.0 Then
+                Throw New ArgumentException(Utils.GetResourceString("Argument_InvalidValue1", "Guess"))
+            End If
+            If ValueArray Is Nothing OrElse ValueArray.Rank <> 1 OrElse ValueArray.Length < 2 Then
+                Throw New ArgumentException(Utils.GetResourceString("Argument_InvalidValue1", "ValueArray"))
+            End If
+            Dim lower As Integer = ValueArray.GetLowerBound(0)
+            Dim upper As Integer = ValueArray.GetUpperBound(0)
+            Dim rate0 As Double = Guess
+            Dim npv0 As Double = PresentValueSum(rate0, ValueArray, lower, upper)
+            Dim rate1 As Double = If(npv0 > 0.0, rate0 + NewtonStep, rate0 - NewtonStep)
+            If rate1 <= -1.0 Then
+                Throw New ArgumentException(Utils.GetResourceString("Argument_InvalidValue1", "Guess"))
+            End If
+            Dim npv1 As Double = PresentValueSum(rate1, ValueArray, lower, upper)
+            For index As Integer = 0 To IrrIterationLimit
+                If npv1 = npv0 Then
+                    If rate1 > rate0 Then rate0 -= NewtonStep Else rate0 += NewtonStep
+                    npv0 = PresentValueSum(rate0, ValueArray, lower, upper)
+                    If npv1 = npv0 Then Throw New ArgumentException("Arguments are not valid.")
+                End If
+                Dim next0 As Double = rate1 - (rate1 - rate0) * npv1 / (npv1 - npv0)
+                If next0 <= -1.0 Then next0 = (rate1 - 1.0) * 0.5
+                Dim nextNpv As Double = PresentValueSum(next0, ValueArray, lower, upper)
+                If Math.Abs(next0 - rate1) < RateTolerance Then Return next0
+                rate0 = rate1
+                npv0 = npv1
+                rate1 = next0
+                npv1 = nextNpv
+            Next
+            Throw New ArgumentException("Arguments are not valid.")
         End Function
 
         Public Shared Function MIRR(ByRef ValueArray() As Double, ByVal FinanceRate As Double, _
@@ -135,6 +209,7 @@ Namespace Microsoft.VisualBasic
             Dim nnpv1 As Double = NNPV(ValueArray, FinanceRate)
 
             Dim n As Integer = ValueArray.Length
+            If nnpv1 * (1 + FinanceRate) = 0 Then Throw New DivideByZeroException(Utils.GetResourceString("ERR11"))
             Dim intermediate As Double = (-pnpv1 * (1 + ReinvestRate) ^ n) / (nnpv1 * (1 + FinanceRate))
             Dim result As Double = Math.Abs(intermediate) ^ (1 / (n - 1)) - 1
 
@@ -182,6 +257,7 @@ Namespace Microsoft.VisualBasic
                     Throw New ArgumentException("Cannot calculate number of periods using the arguments provided.")
                 End If
             End If
+            If Rate = 0 Then Return -(PV + FV) / Pmt
             Dim iDue As Integer = Due
             Dim tmp As Double = (Pmt * (1D + Rate * iDue)) / Rate
             Dim ret As Double = Math.Log((tmp - FV) / (tmp + PV)) / Math.Log(1D + Rate)
@@ -308,6 +384,9 @@ Namespace Microsoft.VisualBasic
                                     ByVal PV As Double, Optional ByVal FV As Double = 0, _
                                     Optional ByVal Due As DueDate = DueDate.EndOfPeriod) As Double
 
+            If Per <= 0.0 OrElse Per >= NPer + 1.0 Then
+                Throw New ArgumentException("Argument 'Per' is not valid.")
+            End If
             Return Pmt(Rate, NPer, PV, FV, Due) - IPmt(Rate, Per, NPer, PV, FV, Due)
         End Function
 
@@ -318,6 +397,10 @@ Namespace Microsoft.VisualBasic
             End If
             If Rate = -1 Then
                 Throw New ArgumentException("Argument 'Rate' is not a valid value.")
+            End If
+
+            If ValueArray.Length = 0 Then
+                Throw New ArgumentException(Utils.GetResourceString("Argument_InvalidValue1", "ValueArray"))
             End If
 
             Dim result As Double = 0
@@ -331,6 +414,7 @@ Namespace Microsoft.VisualBasic
         Public Shared Function PV(ByVal Rate As Double, ByVal NPer As Double, ByVal Pmt As Double, _
                                     Optional ByVal FV As Double = 0, _
                                     Optional ByVal Due As DueDate = DueDate.EndOfPeriod) As Double
+            If Rate = 0 Then Return -FV - Pmt * NPer
             Dim result As Double = 0
             Dim d As Double = (1 + Rate) ^ NPer
             Dim n As Double
