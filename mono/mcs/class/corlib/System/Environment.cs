@@ -807,7 +807,7 @@ namespace System {
 					return (regvalue == null) ? null : regvalue.ToString ();
 				}
 			default:
-				throw new ArgumentException ("target");
+				throw new ArgumentException ("Illegal enum value: " + (int) target + ".");
 			}
 		}
 
@@ -839,7 +839,7 @@ namespace System {
 				}
 				break;
 			default:
-				throw new ArgumentException ("target");
+				throw new ArgumentException ("Illegal enum value: " + (int) target + ".");
 			}
 			return variables;
 		}
@@ -850,17 +850,39 @@ namespace System {
 			SetEnvironmentVariable (variable, value, EnvironmentVariableTarget.Process);
 		}
 
-		[EnvironmentPermission (SecurityAction.Demand, Unrestricted = true)]
-		public static void SetEnvironmentVariable (string variable, string value, EnvironmentVariableTarget target)
+		const int MaxEnvironmentVariableLength = 32767;
+		const int MaxRegistryEnvironmentNameLength = 255;
+		const int MaxSystemEnvironmentNameLength = 1024;
+
+		static void ValidateEnvironmentVariable (string variable, ref string value, EnvironmentVariableTarget target)
 		{
 			if (variable == null)
 				throw new ArgumentNullException ("variable");
-			if (variable == String.Empty)
+			if (variable.Length == 0)
 				throw new ArgumentException ("String cannot be of zero length.", "variable");
-			if (variable.IndexOf ('=') != -1)
-				throw new ArgumentException ("Environment variable name cannot contain an equal character.", "variable");
 			if (variable[0] == '\0')
 				throw new ArgumentException ("The first char in the string is the null character.", "variable");
+			if (variable.Length >= MaxEnvironmentVariableLength)
+				throw new ArgumentException ("Environment variable name or value is too long.");
+			if (variable.IndexOf ('=') != -1)
+				throw new ArgumentException ("Environment variable name cannot contain equal character.");
+			if (String.IsNullOrEmpty (value) || value[0] == '\0')
+				value = null;
+			else if (target == EnvironmentVariableTarget.Process && value.Length >= MaxEnvironmentVariableLength)
+				throw new ArgumentException ("Environment variable name or value is too long.");
+
+			if (target == EnvironmentVariableTarget.User || target == EnvironmentVariableTarget.Machine) {
+				if (variable.Length >= MaxSystemEnvironmentNameLength)
+					throw new ArgumentException ("Environment variable name cannot contain " + MaxSystemEnvironmentNameLength + " or more characters.");
+				if (variable.Length >= MaxRegistryEnvironmentNameLength)
+					throw new ArgumentException ("Environment variable name or value is too long.");
+			}
+		}
+
+		[EnvironmentPermission (SecurityAction.Demand, Unrestricted = true)]
+		public static void SetEnvironmentVariable (string variable, string value, EnvironmentVariableTarget target)
+		{
+			ValidateEnvironmentVariable (variable, ref value, target);
 
 			switch (target) {
 			case EnvironmentVariableTarget.Process:

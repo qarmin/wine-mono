@@ -364,7 +364,7 @@ namespace Microsoft.Win32
                 else
                 {
                     Win32Error(ret, null);
-                    throw new IOException(Interop.Kernel32.GetMessage(ret), ret);
+                    throw new IOException(Win32Native.GetMessage(ret), Win32Native.MakeHRFromErrorCode(ret));
                 }
             }
         }
@@ -962,7 +962,7 @@ namespace Microsoft.Win32
                     throw new IOException(SR.Arg_RegKeyNotFound, errorCode);
 
                 default:
-                    throw new IOException(Interop.Kernel32.GetMessage(errorCode), errorCode);
+                    throw new IOException(Win32Native.GetMessage(errorCode), Win32Native.MakeHRFromErrorCode(errorCode));
             }
         }
 
@@ -976,7 +976,7 @@ namespace Microsoft.Win32
                         new UnauthorizedAccessException();
 
                 default:
-                    throw new IOException(Interop.Kernel32.GetMessage(errorCode), errorCode);
+                    throw new IOException(Win32Native.GetMessage(errorCode), Win32Native.MakeHRFromErrorCode(errorCode));
             }
         }
 

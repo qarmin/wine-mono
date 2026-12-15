@@ -193,8 +193,8 @@ def main():
             err = run / f"{s}__{t}__stderr.txt"
             if err.exists() and err.stat().st_size:
                 rep.append(f"  - {s} stderr: `{err.read_text(errors='replace').strip().splitlines()[0][:200]}`")
-        if t in ("bcl", "enums", "issues", "sys", "gen", "genb", "genc", "gend", "gene", "genf", "render", "draw", "amissref", "aresx", "aswitch", "amarshal", "amath", "adyn", "aser", "afmtdouble", "adec", "aord", "afs", "awatch", "acomp", "acert", "acoll", "athr", "arefl", "acal", "amisc", "asym", "adiag", "awcf", "anet", "adata", "aconf", "atx", "avb"):
-            if t in ("bcl", "enums", "issues", "sys", "gen", "genb", "genc", "gend", "gene", "genf", "amissref", "aresx", "aswitch", "amarshal", "amath", "adyn", "aser", "afmtdouble", "adec", "aord", "afs", "awatch", "acomp", "acert", "acoll", "athr", "arefl", "acal", "amisc", "asym", "adiag", "awcf", "anet", "adata", "aconf", "atx", "avb"):
+        if t in ("bcl", "enums", "issues", "sys", "gen", "genb", "genc", "gend", "gene", "genf", "render", "draw", "amissref", "aresx", "aswitch", "amarshal", "amath", "adyn", "aser", "afmtdouble", "adec", "aord", "afs", "awatch", "acomp", "acert", "acoll", "athr", "arefl", "acal", "amisc", "asym", "adiag", "awcf", "anet", "adata", "aconf", "atx", "avb", "areg"):
+            if t in ("bcl", "enums", "issues", "sys", "gen", "genb", "genc", "gend", "gene", "genf", "amissref", "aresx", "aswitch", "amarshal", "amath", "adyn", "aser", "afmtdouble", "adec", "aord", "afs", "awatch", "acomp", "acert", "acoll", "athr", "arefl", "acal", "amisc", "asym", "adiag", "awcf", "anet", "adata", "aconf", "atx", "avb", "areg"):
                 fails += compare_cases(run, t, known, rep)
             if t == "draw":
                 fails += compare_cases(run, t, known, rep, "draw.txt")

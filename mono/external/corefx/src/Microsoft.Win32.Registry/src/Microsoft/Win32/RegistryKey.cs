@@ -621,7 +621,7 @@ namespace Microsoft.Win32
 
             if (name != null && name.Length > MaxValueLength)
             {
-                throw new ArgumentException(SR.Arg_RegValStrLenBug, nameof(name));
+                throw new ArgumentException(SR.Arg_RegValStrLenBug);
             }
 
             if (!Enum.IsDefined(typeof(RegistryValueKind), valueKind))
@@ -788,7 +788,7 @@ namespace Microsoft.Win32
             {
                 if ((nextSlash - current) > MaxKeyLength)
                 {
-                    ThrowHelper.ThrowArgumentException(SR.Arg_RegKeyStrLenBug, nameof(name));
+                    ThrowHelper.ThrowArgumentException(SR.Arg_RegKeyStrLenBug);
                 }
                 current = nextSlash + 1;
                 nextSlash = name.IndexOf("\\", current, StringComparison.OrdinalIgnoreCase);
@@ -796,7 +796,7 @@ namespace Microsoft.Win32
 
             if ((name.Length - current) > MaxKeyLength)
             {
-                ThrowHelper.ThrowArgumentException(SR.Arg_RegKeyStrLenBug, nameof(name));
+                ThrowHelper.ThrowArgumentException(SR.Arg_RegKeyStrLenBug);
             }
         }
 
