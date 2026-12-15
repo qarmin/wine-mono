@@ -514,7 +514,109 @@ namespace System.Management
         static WmiNetUtilsHelper()
         {
             LoadPlatformNotSupportedDelegates(string.Format(SR.PlatformNotSupported_FrameworkUpdatedRequired, "?"));
+            LoadImplementedDelegates();
             Initialize_f(CompatSwitches.AllowIManagementObjectQI);
+        }
+
+        static IntPtr ToUnknown(object com)
+        {
+            return com == null ? IntPtr.Zero : Marshal.GetIUnknownForObject(com);
+        }
+
+        static int ObjectToUnknown(int status, object com, out IntPtr result)
+        {
+            result = status >= 0 ? ToUnknown(com) : IntPtr.Zero;
+            return status;
+        }
+
+        static int QualifierSetResult(int status, IWbemQualifierSet_DoNotMarshal set, out IntPtr result)
+        {
+            return ObjectToUnknown(status, set, out result);
+        }
+
+        static void LoadImplementedDelegates()
+        {
+            GetQualifierSet_f = (int _, IntPtr obj, out IntPtr set) => { IWbemQualifierSet_DoNotMarshal q; int s = wbemobj(obj).GetQualifierSet_(out q); return QualifierSetResult(s, q, out set); };
+            EndEnumeration_f = (_, obj) => wbemobj(obj).EndEnumeration_();
+            Clone_f = (int _, IntPtr obj, out IntPtr copy) => { IWbemClassObject_DoNotMarshal c; int s = wbemobj(obj).Clone_(out c); return ObjectToUnknown(s, c, out copy); };
+            SpawnDerivedClass_f = (int _, IntPtr obj, int flags, out IntPtr result) => { IWbemClassObject_DoNotMarshal c; int s = wbemobj(obj).SpawnDerivedClass_(flags, out c); return ObjectToUnknown(s, c, out result); };
+            SpawnInstance_f = (int _, IntPtr obj, int flags, out IntPtr result) => { IWbemClassObject_DoNotMarshal c; int s = wbemobj(obj).SpawnInstance_(flags, out c); return ObjectToUnknown(s, c, out result); };
+            CompareTo_f = (_, obj, flags, other) => wbemobj(obj).CompareTo_(flags, wbemobj(other));
+            GetPropertyOrigin_f = (int _, IntPtr obj, string name, out string origin) => wbemobj(obj).GetPropertyOrigin_(name, out origin);
+            InheritsFrom_f = (int _, IntPtr obj, string ancestor) => wbemobj(obj).InheritsFrom_(ancestor);
+            PutMethod_f = (_, obj, name, flags, inSig, outSig) => wbemobj(obj).PutMethod_(name, flags, inSig == IntPtr.Zero ? null : wbemobj(inSig), outSig == IntPtr.Zero ? null : wbemobj(outSig));
+            DeleteMethod_f = (_, obj, name) => wbemobj(obj).DeleteMethod_(name);
+            BeginMethodEnumeration_f = (_, obj, flags) => wbemobj(obj).BeginMethodEnumeration_(flags);
+            NextMethod_f = (int _, IntPtr obj, int flags, out string name, out IntPtr inSig, out IntPtr outSig) =>
+            {
+                string n = null;
+                IWbemClassObject_DoNotMarshal i = null, o = null;
+                int s = wbemobj(obj).NextMethod_(flags, ref n, ref i, ref o);
+                name = n;
+                inSig = ToUnknown(i);
+                outSig = ToUnknown(o);
+                return s;
+            };
+            EndMethodEnumeration_f = (_, obj) => wbemobj(obj).EndMethodEnumeration_();
+            GetMethodQualifierSet_f = (int _, IntPtr obj, string method, out IntPtr set) => { IWbemQualifierSet_DoNotMarshal q; int s = wbemobj(obj).GetMethodQualifierSet_(method, out q); return QualifierSetResult(s, q, out set); };
+            GetMethodOrigin_f = (int _, IntPtr obj, string method, out string origin) => wbemobj(obj).GetMethodOrigin_(method, out origin);
+            QualifierPut_f = (int _, IntPtr set, string name, ref object value, int flavor) => wbemqual(set).Put_(name, ref value, flavor);
+            QualifierDelete_f = (_, set, name) => wbemqual(set).Delete_(name);
+            QualifierGetNames_f = (int _, IntPtr set, int flags, out string[] names) => QualifierNames(wbemqual(set), flags, out names);
+            QualifierBeginEnumeration_f = (_, set, flags) => wbemqual(set).BeginEnumeration_(flags);
+            QualifierNext_f = (int _, IntPtr set, int flags, out string name, out object value, out int flavor) =>
+            {
+                string n = null;
+                object v = null;
+                int f = 0;
+                int s = wbemqual(set).Next_(flags, ref n, ref v, ref f);
+                name = n;
+                value = v;
+                flavor = f;
+                return s;
+            };
+            QualifierEndEnumeration_f = (_, set) => wbemqual(set).EndEnumeration_();
+            CreateClassEnumWmi_f = (string superclass, int flags, IWbemContext ctx, out IEnumWbemClassObject result, int authnLevel, int impLevel, IWbemServices ns, string user, IntPtr password, string authority) =>
+            {
+                AuthNotSup(user, password, authority);
+                int s = ns.CreateClassEnum_(superclass, flags, ctx, out result);
+                if (s >= 0)
+                    BlessProxy(result, typeof(IEnumWbemClassObject), impLevel, authnLevel);
+                return s;
+            };
+            ExecNotificationQueryWmi_f = (string language, string query, int flags, IWbemContext ctx, out IEnumWbemClassObject result, int authnLevel, int impLevel, IWbemServices ns, string user, IntPtr password, string authority) =>
+            {
+                AuthNotSup(user, password, authority);
+                int s = ns.ExecNotificationQuery_(language, query, flags, ctx, out result);
+                if (s >= 0)
+                    BlessProxy(result, typeof(IEnumWbemClassObject), impLevel, authnLevel);
+                return s;
+            };
+            PutInstanceWmi_f = (inst, flags, ctx, callResult, authnLevel, impLevel, ns, user, password, authority) => { AuthNotSup(user, password, authority); return ns.PutInstance_(inst, flags, ctx, callResult); };
+            PutClassWmi_f = (obj, flags, ctx, callResult, authnLevel, impLevel, ns, user, password, authority) => { AuthNotSup(user, password, authority); return ns.PutClass_(obj, flags, ctx, callResult); };
+        }
+
+        // Marshalling the array of names does not work in mono, so the names are collected by enumeration.
+        static int QualifierNames(IWbemQualifierSet_DoNotMarshal set, int flags, out string[] names)
+        {
+            StringCollection collected = new StringCollection();
+            int status = set.BeginEnumeration_(flags);
+            while (status >= 0)
+            {
+                string name = null;
+                object value = null;
+                int flavor = 0;
+                status = set.Next_(0, ref name, ref value, ref flavor);
+                if (status < 0 || status == (int)tag_WBEMSTATUS.WBEM_S_NO_MORE_DATA)
+                    break;
+                collected.Add(name);
+            }
+            set.EndEnumeration_();
+            if (status == (int)tag_WBEMSTATUS.WBEM_S_NO_MORE_DATA)
+                status = (int)tag_WBEMSTATUS.WBEM_NO_ERROR;
+            names = new string[collected.Count];
+            collected.CopyTo(names, 0);
+            return status;
         }
 
         static void LoadPlatformNotSupportedDelegates(string exceptionMessage)
