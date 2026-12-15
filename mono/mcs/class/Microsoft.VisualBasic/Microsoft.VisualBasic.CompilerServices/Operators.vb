@@ -34,11 +34,15 @@ Namespace Microsoft.VisualBasic.CompilerServices
     <System.ComponentModel.EditorBrowsable(ComponentModel.EditorBrowsableState.Never)> _
     Public NotInheritable Class Operators
 
+        Private Const AddSymbol As String = "+"
+        Private Const SubtractSymbol As String = "-"
+
         Enum CompareResult
             Less
             Equal
             Greater
             NotResolved
+            Unordered
         End Enum
 
         Private Shared Function CompareBoolean(ByVal Left As Boolean, ByVal Right As Boolean) As CompareResult
@@ -88,6 +92,7 @@ Namespace Microsoft.VisualBasic.CompilerServices
         End Function
 
         Private Shared Function CompareDouble(ByVal Left As Double, ByVal Right As Double) As CompareResult
+            If Double.IsNaN(Left) OrElse Double.IsNaN(Right) Then Return CompareResult.Unordered
             If Left = Right Then
                 Return CompareResult.Equal
             ElseIf Left > Right Then
@@ -138,6 +143,7 @@ Namespace Microsoft.VisualBasic.CompilerServices
         End Function
 
         Private Shared Function CompareSingle(ByVal Left As Single, ByVal Right As Single) As CompareResult
+            If Single.IsNaN(Left) OrElse Single.IsNaN(Right) Then Return CompareResult.Unordered
             If Left = Right Then
                 Return CompareResult.Equal
             ElseIf Left > Right Then
@@ -425,7 +431,11 @@ Namespace Microsoft.VisualBasic.CompilerServices
         End Function
 
         Private Shared Function AddDecimals(ByVal o1 As Decimal, ByVal o2 As Decimal) As Object
-            Return o1 + o2
+            Try
+                Return o1 + o2
+            Catch ex As OverflowException
+                Return CDbl(o1) + CDbl(o2)
+            End Try
         End Function
 
         Private Shared Function AddDoubles(ByVal o1 As Double, ByVal o2 As Double) As Object
@@ -449,7 +459,11 @@ Namespace Microsoft.VisualBasic.CompilerServices
         End Function
 
         Private Shared Function AddInt64s(ByVal o1 As Long, ByVal o2 As Long) As Object
-            Return o1 + o2
+            Try
+                Return o1 + o2
+            Catch ex As OverflowException
+                Return CDec(o1) + CDec(o2)
+            End Try
         End Function
 
         Private Shared Function AddObjects(ByVal o1 As Object, ByVal o2 As Object) As Object
@@ -469,7 +483,9 @@ Namespace Microsoft.VisualBasic.CompilerServices
         End Function
 
         Private Shared Function AddSingles(ByVal o1 As Single, ByVal o2 As Single) As Object
-            Return o1 + o2
+            Dim r As Single = o1 + o2
+            If Single.IsInfinity(r) AndAlso Not Single.IsInfinity(o1) AndAlso Not Single.IsInfinity(o2) Then Return CDbl(o1) + CDbl(o2)
+            Return r
         End Function
 
         Private Shared Function AddStrings(ByVal o1 As String, ByVal o2 As String) As Object
@@ -493,19 +509,27 @@ Namespace Microsoft.VisualBasic.CompilerServices
         End Function
 
         Private Shared Function AddUInt64s(ByVal o1 As ULong, ByVal o2 As ULong) As Object
-            Return o1 + o2
+            Try
+                Return o1 + o2
+            Catch ex As OverflowException
+                Return CDec(o1) + CDec(o2)
+            End Try
         End Function
 
         Public Shared Function AddObject(ByVal Left As Object, ByVal Right As Object) As Object
             If (Left Is Nothing) And (Right Is Nothing) Then
                 Return 0
             End If
+            CheckNullOperands(AddSymbol, Left, Right, Utils.OperatorKind.Arithmetic)
             If (Left Is Nothing) Then
                 Left = CreateNullObjectType(Right)
             End If
             If (Right Is Nothing) Then
                 Right = CreateNullObjectType(Left)
             End If
+
+            If TypeOf Left Is DBNull AndAlso TypeOf Right Is String Then Return Right
+            If TypeOf Right Is DBNull AndAlso TypeOf Left Is String Then Return Left
 
             Dim destTc As TypeCode = DestTypeCodeOpAdd(Left, Right)
             Try
@@ -551,6 +575,26 @@ Namespace Microsoft.VisualBasic.CompilerServices
 
 
 
+        Private Shared Sub CheckNullOperands(ByVal op As String, ByVal Left As Object, ByVal Right As Object, ByVal kind As Utils.OperatorKind)
+            Dim other As Object
+            If Left Is Nothing Then
+                other = Right
+            ElseIf Right Is Nothing Then
+                other = Left
+            Else
+                Return
+            End If
+            Dim isAdditive As Boolean = (op = AddSymbol OrElse op = SubtractSymbol)
+            Select Case GetTypeCode(other)
+                Case TypeCode.DBNull
+                    Throw Utils.OperatorFailure(op, Left, Right, kind)
+                Case TypeCode.Char
+                    If op <> AddSymbol Then Throw Utils.OperatorFailure(op, Left, Right, kind)
+                Case TypeCode.DateTime
+                    If Not isAdditive Then Throw Utils.OperatorFailure(op, Left, Right, kind)
+            End Select
+        End Sub
+
         'creates a real type of a Nothing object 
         Private Shared Function CreateNullObjectType(ByVal otype As Object) As Object
 
@@ -575,7 +619,7 @@ Namespace Microsoft.VisualBasic.CompilerServices
             ElseIf TypeOf otype Is Char Then
                 Return VBConvert.ToChar(0)
             ElseIf TypeOf otype Is Date Then
-                Return Nothing
+                Return DateTime.MinValue
             Else
                 Throw New NotImplementedException("Implement me: " + otype.GetType.Name)
             End If
@@ -658,15 +702,41 @@ Namespace Microsoft.VisualBasic.CompilerServices
             Throw New InvalidOperationException
         End Function
 
+        Private Shared Function CompareNullOperand(ByVal other As Object) As Object
+            If TypeOf other Is String Then Return ""
+            If TypeOf other Is DateTime Then Return DateTime.MinValue
+            Return CreateNullOperand(other)
+        End Function
+
+        Private Shared Function IsSignedIntegralCode(ByVal code As TypeCode) As Boolean
+            Return code = TypeCode.SByte OrElse code = TypeCode.Int16 OrElse code = TypeCode.Int32 OrElse code = TypeCode.Int64
+        End Function
+
+        Private Shared Function IsIntegralCode(ByVal code As TypeCode) As Boolean
+            Return code >= TypeCode.SByte AndAlso code <= TypeCode.UInt64
+        End Function
+
         Private Shared Function CompareObjectInternal(ByVal o1 As Object, ByVal o2 As Object, ByVal TextCompare As Boolean) As CompareResult
             If (o1 Is Nothing) And (o2 Is Nothing) Then
                 Return CompareResult.Equal
             End If
             If (o1 Is Nothing) Then
-                o1 = CreateNullOperand(o2)
+                o1 = CompareNullOperand(o2)
             End If
             If (o2 Is Nothing) Then
-                o2 = CreateNullOperand(o1)
+                o2 = CompareNullOperand(o1)
+            End If
+
+            If TypeOf o1 Is Char() AndAlso TypeOf o2 Is String Then o1 = New String(DirectCast(o1, Char()))
+            If TypeOf o2 Is Char() AndAlso TypeOf o1 Is String Then o2 = New String(DirectCast(o2, Char()))
+
+            Dim code1 As TypeCode = GetTypeCode(o1)
+            Dim code2 As TypeCode = GetTypeCode(o2)
+            If (code1 = TypeCode.UInt64 AndAlso IsSignedIntegralCode(code2)) OrElse (code2 = TypeCode.UInt64 AndAlso IsSignedIntegralCode(code1)) Then
+                Return CompareDecimal(VBConvert.ToDecimal(o1), VBConvert.ToDecimal(o2))
+            End If
+            If (code1 = TypeCode.Char AndAlso IsIntegralCode(code2)) OrElse (code2 = TypeCode.Char AndAlso IsIntegralCode(code1)) Then
+                Throw New InvalidOperationException
             End If
 
             Dim destTc As TypeCode = DestTypeCodeOpCompare(o1, o2)
@@ -829,9 +899,9 @@ Namespace Microsoft.VisualBasic.CompilerServices
                 Right = ""
             End If
             If TextCompare Then
-                Return String.Compare(Left, Right, True)
+                Return Math.Sign(Strings.String_Compare(Left, Right, True))
             Else
-                Return String.CompareOrdinal(Left, Right)
+                Return Math.Sign(String.CompareOrdinal(Left, Right))
             End If
         End Function
 
@@ -863,10 +933,14 @@ Namespace Microsoft.VisualBasic.CompilerServices
                     Return ret
                 End If
             Catch ex As Exception
-                Throw Utils.OperatorFailure("+", Left, Right, Utils.OperatorKind.Arithmetic)
+                Throw Utils.OperatorFailure("&", Left, Right, Utils.OperatorKind.Arithmetic)
             End Try
 
-            Return String.Concat(VBConvert.ToString(Left), VBConvert.ToString(Right))
+            Try
+                Return String.Concat(VBConvert.ToString(Left), VBConvert.ToString(Right))
+            Catch ex As InvalidCastException
+                Throw Utils.OperatorFailure("&", Left, Right, Utils.OperatorKind.Arithmetic)
+            End Try
 
         End Function
 
@@ -967,6 +1041,8 @@ Namespace Microsoft.VisualBasic.CompilerServices
             If (Left Is Nothing) And (Right Is Nothing) Then
                 Return Double.NaN
             End If
+            If Right Is Nothing AndAlso TypeOf Left Is Single Then Right = 0.0R
+            CheckNullOperands("/", Left, Right, Utils.OperatorKind.Arithmetic)
             If (Left Is Nothing) Then
                 Left = CreateNullOperand(Right)
             End If
@@ -985,6 +1061,8 @@ Namespace Microsoft.VisualBasic.CompilerServices
                         Return VBConvert.ToSingle(Left) / VBConvert.ToSingle(Right)
                 End Select
                 Return DivideObjects(Left, Right)
+            Catch ex As DivideByZeroException
+                Throw
             Catch ex As Exception
             End Try
             Throw Utils.OperatorFailure("/", Left, Right, Utils.OperatorKind.Arithmetic)
@@ -1029,8 +1107,9 @@ Namespace Microsoft.VisualBasic.CompilerServices
 
         Public Shared Function IntDivideObject(ByVal Left As Object, ByVal Right As Object) As Object
             If (Left Is Nothing) And (Right Is Nothing) Then
-                Return Double.NaN
+                Throw New DivideByZeroException()
             End If
+            CheckNullOperands("\", Left, Right, Utils.OperatorKind.IntegerDivide)
             If (Left Is Nothing) Then
                 Left = CreateNullOperand(Right)
             End If
@@ -1039,16 +1118,7 @@ Namespace Microsoft.VisualBasic.CompilerServices
             End If
 
             Dim resUnsign As Boolean = IsUnsignNum(Left) Or IsUnsignNum(Right)
-            Dim tc As TypeCode = GetTypeCode(Left)
-            If (tc = TypeCode.Boolean) Then
-                If (VBConvert.ToBoolean(Left)) Then
-                    Left = -1
-                Else
-                    Left = 0
-                End If
-            End If
-
-            Dim destTc As TypeCode = DestTypeCodeOpIntDivide(Left, Right)
+Dim destTc As TypeCode = DestTypeCodeOpIntDivide(Left, Right)
 
             Try
                 Select Case destTc
@@ -1057,6 +1127,7 @@ Namespace Microsoft.VisualBasic.CompilerServices
                     Case TypeCode.Int16
                         Return VBConvert.ToInt16(Left) \ VBConvert.ToInt16(Right)
                     Case TypeCode.Int32
+                        If VBConvert.ToInt32(Left) = Integer.MinValue AndAlso VBConvert.ToInt32(Right) = -1 Then Return -CLng(Integer.MinValue)
                         Return VBConvert.ToInt32(Left) \ VBConvert.ToInt32(Right)
                     Case TypeCode.Int64
                         Return VBConvert.ToInt64(Left) \ VBConvert.ToInt64(Right)
@@ -1070,12 +1141,13 @@ Namespace Microsoft.VisualBasic.CompilerServices
                         Return VBConvert.ToUInt64(Left) \ VBConvert.ToUInt64(Right)
                 End Select
                 Return IntDivideObjects(Left, Right)
+            Catch ex As DivideByZeroException
+                Throw
+            Catch ex As OverflowException
+                Throw
             Catch ex As Exception
-                If (TypeOf ex Is DivideByZeroException) Then
-                    Throw ex
-                End If
             End Try
-            Throw Utils.OperatorFailure("\", Left, Right, Utils.OperatorKind.Bitwise)
+            Throw Utils.OperatorFailure("\", Left, Right, Utils.OperatorKind.IntegerDivide)
 
         End Function
 
@@ -1101,11 +1173,12 @@ Namespace Microsoft.VisualBasic.CompilerServices
             If (Left Is Nothing) And (Right Is Nothing) Then
                 Throw New DivideByZeroException()
             End If
+            CheckNullOperands("Mod", Left, Right, Utils.OperatorKind.Arithmetic)
             If (Left Is Nothing) Then
                 Left = CreateNullOperand(Right)
             End If
             If (Right Is Nothing) Then
-                Throw New DivideByZeroException()
+                Right = CreateNullOperand(Left)
             End If
 
             Dim destTc As TypeCode = DestTypeCodeOpMod(Left, Right)
@@ -1116,8 +1189,10 @@ Namespace Microsoft.VisualBasic.CompilerServices
                     Case TypeCode.Int16
                         Return VBConvert.ToInt16(Left) Mod VBConvert.ToInt16(Right)
                     Case TypeCode.Int32
+                        If VBConvert.ToInt32(Right) = -1 Then Return 0
                         Return VBConvert.ToInt32(Left) Mod VBConvert.ToInt32(Right)
                     Case TypeCode.Int64
+                        If VBConvert.ToInt64(Right) = -1 Then Return 0L
                         Return VBConvert.ToInt64(Left) Mod VBConvert.ToInt64(Right)
                     Case TypeCode.SByte
                         Return VBConvert.ToSByte(Left) Mod VBConvert.ToSByte(Right)
@@ -1200,6 +1275,36 @@ Namespace Microsoft.VisualBasic.CompilerServices
             Return num 'will never get here
         End Function
 
+        Private Shared Function MultiplyInt64s(ByVal o1 As Long, ByVal o2 As Long) As Object
+            Try
+                Return o1 * o2
+            Catch ex As OverflowException
+                Return CDec(o1) * CDec(o2)
+            End Try
+        End Function
+
+        Private Shared Function MultiplyUInt64s(ByVal o1 As ULong, ByVal o2 As ULong) As Object
+            Try
+                Return o1 * o2
+            Catch ex As OverflowException
+                Return CDec(o1) * CDec(o2)
+            End Try
+        End Function
+
+        Private Shared Function MultiplyDecimals(ByVal o1 As Decimal, ByVal o2 As Decimal) As Object
+            Try
+                Return o1 * o2
+            Catch ex As OverflowException
+                Return CDbl(o1) * CDbl(o2)
+            End Try
+        End Function
+
+        Private Shared Function MultiplySingles(ByVal o1 As Single, ByVal o2 As Single) As Object
+            Dim r As Single = o1 * o2
+            If Single.IsInfinity(r) AndAlso Not Single.IsInfinity(o1) AndAlso Not Single.IsInfinity(o2) Then Return CDbl(o1) * CDbl(o2)
+            Return r
+        End Function
+
         Friend Shared Function MultiplyAndSize(ByVal o1 As Long, ByVal o2 As Long, ByVal tc As TypeCode) As Object
             Return SizeDown(o1 * o2, tc)
         End Function
@@ -1207,6 +1312,8 @@ Namespace Microsoft.VisualBasic.CompilerServices
             If (Left Is Nothing) And (Right Is Nothing) Then
                 Return 0
             End If
+            If (Left Is Nothing AndAlso TypeOf Right Is Decimal) OrElse (Right Is Nothing AndAlso TypeOf Left Is Decimal) Then Return 0D
+            CheckNullOperands("*", Left, Right, Utils.OperatorKind.Arithmetic)
             If (Left Is Nothing) Then
                 Left = CreateNullOperand(Right)
             End If
@@ -1224,7 +1331,7 @@ Namespace Microsoft.VisualBasic.CompilerServices
                     Case TypeCode.Int32
                         Return MultiplyAndSize(VBConvert.ToInt32(Left), VBConvert.ToInt32(Right), destTc)
                     Case TypeCode.Int64
-                        Return VBConvert.ToInt64(Left) * VBConvert.ToInt64(Right)
+                        Return MultiplyInt64s(VBConvert.ToInt64(Left), VBConvert.ToInt64(Right))
                     Case TypeCode.SByte
                         Return MultiplyAndSize(VBConvert.ToSByte(Left), VBConvert.ToSByte(Right), destTc)
                     Case TypeCode.UInt16
@@ -1232,13 +1339,13 @@ Namespace Microsoft.VisualBasic.CompilerServices
                     Case TypeCode.UInt32
                         Return MultiplyAndSize(VBConvert.ToUInt32(Left), VBConvert.ToUInt32(Right), destTc)
                     Case TypeCode.UInt64
-                        Return VBConvert.ToUInt64(Left) * VBConvert.ToUInt64(Right)
+                        Return MultiplyUInt64s(VBConvert.ToUInt64(Left), VBConvert.ToUInt64(Right))
                     Case TypeCode.Decimal
-                        Return VBConvert.ToDecimal(Left) * VBConvert.ToDecimal(Right)
+                        Return MultiplyDecimals(VBConvert.ToDecimal(Left), VBConvert.ToDecimal(Right))
                     Case TypeCode.Double
                         Return VBConvert.ToDouble(Left) * VBConvert.ToDouble(Right)
                     Case TypeCode.Single
-                        Return VBConvert.ToSingle(Left) * VBConvert.ToSingle(Right)
+                        Return MultiplySingles(VBConvert.ToSingle(Left), VBConvert.ToSingle(Right))
                 End Select
                 Return MultiplyObjects(Left, Right)
             Catch ex As Exception
@@ -1416,6 +1523,9 @@ Namespace Microsoft.VisualBasic.CompilerServices
 
 
         Public Shared Function NotObject(ByVal Operand As Object) As Object
+            If TypeOf Operand Is System.Enum Then
+                Return System.Enum.ToObject(Operand.GetType(), NotObject(Convert.ChangeType(Operand, Type.GetTypeCode(Operand.GetType()))))
+            End If
             If (Operand Is Nothing) Then
                 Return -1
             End If
@@ -1769,7 +1879,11 @@ Namespace Microsoft.VisualBasic.CompilerServices
         End Function
 
         Private Shared Function SubtractDecimals(ByVal o1 As Decimal, ByVal o2 As Decimal) As Object
-            Return o1 - o2
+            Try
+                Return o1 - o2
+            Catch ex As OverflowException
+                Return CDbl(o1) - CDbl(o2)
+            End Try
         End Function
 
         Private Shared Function SubtractDoubles(ByVal o1 As Double, ByVal o2 As Double) As Object
@@ -1793,7 +1907,11 @@ Namespace Microsoft.VisualBasic.CompilerServices
         End Function
 
         Private Shared Function SubtractInt64s(ByVal o1 As Long, ByVal o2 As Long) As Object
-            Return o1 - o2
+            Try
+                Return o1 - o2
+            Catch ex As OverflowException
+                Return CDec(o1) - CDec(o2)
+            End Try
         End Function
 
         Private Shared Function SubtractObjects(ByVal o1 As Object, ByVal o2 As Object) As Object
@@ -1813,7 +1931,9 @@ Namespace Microsoft.VisualBasic.CompilerServices
         End Function
 
         Private Shared Function SubtractSingles(ByVal o1 As Single, ByVal o2 As Single) As Object
-            Return o1 - o2
+            Dim r As Single = o1 - o2
+            If Single.IsInfinity(r) AndAlso Not Single.IsInfinity(o1) AndAlso Not Single.IsInfinity(o2) Then Return CDbl(o1) - CDbl(o2)
+            Return r
         End Function
 
         Private Shared Function SubtractUInt16s(ByVal o1 As UShort, ByVal o2 As UShort) As Object
@@ -1833,7 +1953,11 @@ Namespace Microsoft.VisualBasic.CompilerServices
         End Function
 
         Private Shared Function SubtractUInt64s(ByVal o1 As ULong, ByVal o2 As ULong) As Object
-            Return o1 - o2
+            Try
+                Return o1 - o2
+            Catch ex As OverflowException
+                Return CDec(o1) - CDec(o2)
+            End Try
         End Function
 
         Private Shared Function SubtractDateTime(ByVal o1 As DateTime, ByVal o2 As DateTime) As Object
@@ -1844,6 +1968,7 @@ Namespace Microsoft.VisualBasic.CompilerServices
             If (Left Is Nothing) And (Right Is Nothing) Then
                 Return 0
             End If
+            CheckNullOperands(SubtractSymbol, Left, Right, Utils.OperatorKind.Arithmetic)
             If (Left Is Nothing) Then
                 Left = CreateNullOperand(Right)
             End If

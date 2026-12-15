@@ -81,7 +81,6 @@ Fixed: machine.config delay-loaded client channels (tcp/http/ipc) are registered
 - System.IO.Packaging (WindowsBase from the released wine-mono, not built here): `ZipPackage` writes ZIP entries differently (Framework: version 10, no data descriptor, stored uncompressed for small parts and extra field 0x1C; Mono: deflate with data descriptor), stream class names/messages (`ZipIOModeEnforcingStream`), `Package.Open` argument checks for Append/Truncate/write-only access, `FileFormatException` for non-zip files, order of the `[Content_Types].xml` entry, `Flush` behaviour. About 40 atx cases; fix when WindowsBase is built from this tree.
 
 
-## Microsoft.VisualBasic runtime (avb, about 530 of 4800 cases still differ)
+## Microsoft.VisualBasic runtime (avb, about 175 of 5000 cases still differ)
 
-- op.*: about 380 operator edge cases (mixed Date/Char/Decimal operands, overflow results, error texts).
 - fs.* (about 70), inter.* (30), dt.* (25), fin.* (20: IRR/Rate not implemented exactly, 0-rate PV/NPer), info.* (19: IsNumeric hex/parentheses, RGB byte order, UBound/LBound RankException, TypeName), str strconv leftovers, str.len on structures/Guid.

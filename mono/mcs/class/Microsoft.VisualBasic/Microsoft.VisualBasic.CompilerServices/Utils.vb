@@ -98,6 +98,7 @@ Namespace Microsoft.VisualBasic.CompilerServices
             Arithmetic
             Bitwise
             Comparison
+            IntegerDivide
         End Enum
 
         Friend Shared Function OperandDescription(ByVal obj As Object) As String
@@ -118,11 +119,11 @@ Namespace Microsoft.VisualBasic.CompilerServices
         End Function
 
         Private Shared Function StringTarget(ByVal other As Object, ByVal kind As OperatorKind) As TypeCode
-            If other IsNot Nothing AndAlso kind <> OperatorKind.Arithmetic Then
+            If other IsNot Nothing AndAlso (kind = OperatorKind.Bitwise OrElse kind = OperatorKind.Comparison) Then
                 Dim code As TypeCode = Type.GetTypeCode(other.GetType())
                 If code = TypeCode.Boolean OrElse (code = TypeCode.DateTime AndAlso kind = OperatorKind.Comparison) Then Return code
             End If
-            If kind = OperatorKind.Bitwise Then Return TypeCode.Int64
+            If kind <> OperatorKind.Arithmetic AndAlso kind <> OperatorKind.Comparison Then Return TypeCode.Int64
             Return TypeCode.Double
         End Function
 
