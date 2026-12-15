@@ -436,6 +436,15 @@ namespace System.Runtime.InteropServices
 
 		public static string GenerateProgIdForType (Type type)
 		{
+			if (type == null)
+				throw new ArgumentNullException ("type");
+			if (type.IsImport)
+				throw new ArgumentException ("The specified type must not be a COM Import type.", "type");
+			if (type.IsGenericType)
+				throw new ArgumentException ("The specified type must not be a generic type definition.", "type");
+			if (!IsTypeVisibleFromCom (type))
+				throw new ArgumentException ("The specified type must be visible from COM.", "type");
+
 			IList<CustomAttributeData> attrs = CustomAttributeData.GetCustomAttributes (type);
 
 			foreach (var a in attrs)

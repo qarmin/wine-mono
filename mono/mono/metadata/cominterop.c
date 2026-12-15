@@ -2268,18 +2268,20 @@ void
 mono_System_ComObject_ReleaseInterfaces (MonoComObjectHandle obj)
 {
 	g_assert (!MONO_HANDLE_IS_NULL (obj));
-	if (!MONO_HANDLE_GETVAL (obj, itf_hash))
+	if (!MONO_HANDLE_GETVAL (obj, iunknown))
 		return;
 
 	mono_cominterop_lock ();
-	MonoGCHandle gchandle = (MonoGCHandle)g_hash_table_lookup (rcw_hash, MONO_HANDLE_GETVAL (obj, iunknown));
+	MonoGCHandle gchandle = rcw_hash ? (MonoGCHandle)g_hash_table_lookup (rcw_hash, MONO_HANDLE_GETVAL (obj, iunknown)) : NULL;
 	if (gchandle) {
 		mono_gchandle_free_internal (gchandle);
 		g_hash_table_remove (rcw_hash, MONO_HANDLE_GETVAL (obj, iunknown));
 	}
 
-	g_hash_table_foreach_remove (MONO_HANDLE_GETVAL (obj, itf_hash), cominterop_rcw_interface_finalizer, NULL);
-	g_hash_table_destroy (MONO_HANDLE_GETVAL (obj, itf_hash));
+	if (MONO_HANDLE_GETVAL (obj, itf_hash)) {
+		g_hash_table_foreach_remove (MONO_HANDLE_GETVAL (obj, itf_hash), cominterop_rcw_interface_finalizer, NULL);
+		g_hash_table_destroy (MONO_HANDLE_GETVAL (obj, itf_hash));
+	}
 	mono_IUnknown_Release (MONO_HANDLE_GETVAL (obj, iunknown));
 	MONO_HANDLE_SETVAL (obj, iunknown, MonoIUnknown*, NULL);
 	MONO_HANDLE_SETVAL (obj, itf_hash, GHashTable*, NULL);
