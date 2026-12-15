@@ -301,12 +301,12 @@ Namespace Microsoft.VisualBasic
         End Sub
         Public Shared Sub FileGet(ByVal FileNumber As Integer, ByRef Value As String, Optional ByVal RecordNumber As Long = -1, Optional ByVal StringIsFixedLength As Boolean = False)
             Dim data As FileData = FindFileData(FileNumber)
-            data.FileGet(Value, RecordNumber)
+            data.FileGet(Value, RecordNumber, StringIsFixedLength)
             data.EndRecord()
         End Sub
         Public Shared Sub FileGet(ByVal FileNumber As Integer, ByRef Value As System.Array, Optional ByVal RecordNumber As Long = -1, Optional ByVal ArrayIsDynamic As Boolean = False, Optional ByVal StringIsFixedLength As Boolean = False)
             Dim data As FileData = FindFileData(FileNumber)
-            data.FileGet(Value, RecordNumber)
+            data.FileGet(Value, RecordNumber, ArrayIsDynamic, StringIsFixedLength)
             data.EndRecord()
         End Sub
         Public Shared Sub FileGet(ByVal FileNumber As Integer, ByRef Value As System.ValueType, Optional ByVal RecordNumber As Long = -1)

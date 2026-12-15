@@ -395,15 +395,113 @@ Namespace Microsoft.VisualBasic
             VerifyFileModes(OpenMode.Random, OpenMode.Binary)
             VerifyReadAccess()
             If Value Is Nothing Then Throw New ArgumentException("Cannot determine array type because it is Nothing.")
-            Throw New NotImplementedException
+            BeginRecord(RecordNumber)
+            If ArrayIsDynamic Then
+                Dim rank As Integer = BinaryReader.ReadInt16()
+                Dim lengths() As Integer = New Integer(rank - 1) {}
+                Dim lowers() As Integer = New Integer(rank - 1) {}
+                For dimension As Integer = 0 To rank - 1
+                    lengths(dimension) = BinaryReader.ReadInt32()
+                    lowers(dimension) = BinaryReader.ReadInt32()
+                Next
+                Value = Array.CreateInstance(Value.GetType().GetElementType(), lengths, lowers)
+            End If
+            ReadElement(Value.GetType(), Value, -1)
         End Sub
 
         Public Sub FileGet(ByRef Value As System.ValueType, Optional ByVal RecordNumber As Long = -1)
             VerifyFileModes(OpenMode.Random, OpenMode.Binary)
             VerifyReadAccess()
             If Value Is Nothing Then Throw New NullReferenceException
-            Throw New NotImplementedException
+            BeginRecord(RecordNumber)
+            Value = DirectCast(ReadStructure(Value), ValueType)
         End Sub
+
+        Private Function FixedStringLength(ByVal field As System.Reflection.FieldInfo) As Integer
+            If field Is Nothing Then Return -1
+            Dim attrs() As Object = field.GetCustomAttributes(GetType(VBFixedStringAttribute), False)
+            If attrs.Length = 0 Then Return -1
+            Return DirectCast(attrs(0), VBFixedStringAttribute).Length
+        End Function
+
+        Private Sub WriteElement(ByVal Value As Object, ByVal ElementType As Type, ByVal FixedLength As Integer)
+            If ElementType.IsArray Then
+                For Each item As Object In DirectCast(Value, Array)
+                    WriteElement(item, ElementType.GetElementType(), FixedLength)
+                Next
+            ElseIf ElementType Is GetType(String) Then
+                Dim text As String = DirectCast(Value, String)
+                If FixedLength >= 0 Then
+                    text = If(text, String.Empty).PadRight(FixedLength).Substring(0, FixedLength)
+                    Writer.Write(text)
+                Else
+                    FilePutObjectVariable(text, FileVariableType.String, False, False)
+                End If
+            ElseIf ElementType.IsPrimitive OrElse ElementType Is GetType(Decimal) OrElse ElementType Is GetType(Date) Then
+                FilePutObjectVariable(Value, GetCOMTypeForValue(Value), False)
+            Else
+                WriteStructure(Value)
+            End If
+        End Sub
+
+        Private Sub WriteStructure(ByVal Value As Object)
+            For Each field As System.Reflection.FieldInfo In Value.GetType().GetFields(System.Reflection.BindingFlags.Instance Or System.Reflection.BindingFlags.Public Or System.Reflection.BindingFlags.NonPublic)
+                WriteElement(field.GetValue(Value), field.FieldType, FixedStringLength(field))
+            Next
+        End Sub
+
+        Private Function ReadElement(ByVal ElementType As Type, ByVal Current As Object, ByVal FixedLength As Integer) As Object
+            If ElementType.IsArray Then
+                Dim items As Array = DirectCast(Current, Array)
+                Dim flat As Integer = 0
+                For Each item As Object In items
+                    Dim index() As Integer = New Integer(items.Rank - 1) {}
+                    Dim rest As Integer = flat
+                    For dimension As Integer = items.Rank - 1 To 0 Step -1
+                        index(dimension) = items.GetLowerBound(dimension) + rest Mod items.GetLength(dimension)
+                        rest \= items.GetLength(dimension)
+                    Next
+                    items.SetValue(ReadElement(ElementType.GetElementType(), item, FixedLength), index)
+                    flat += 1
+                Next
+                Return items
+            ElseIf ElementType Is GetType(String) Then
+                If FixedLength >= 0 Then Return New String(BinaryReader.ReadChars(FixedLength))
+                Dim length As Integer = BinaryReader.ReadInt16()
+                Return New String(BinaryReader.ReadChars(length))
+            ElseIf ElementType Is GetType(Boolean) Then
+                Return BinaryReader.ReadInt16() <> 0
+            ElseIf ElementType Is GetType(Byte) Then
+                Return BinaryReader.ReadByte()
+            ElseIf ElementType Is GetType(Char) Then
+                Return BinaryReader.ReadChar()
+            ElseIf ElementType Is GetType(Short) Then
+                Return BinaryReader.ReadInt16()
+            ElseIf ElementType Is GetType(Integer) Then
+                Return BinaryReader.ReadInt32()
+            ElseIf ElementType Is GetType(Long) Then
+                Return BinaryReader.ReadInt64()
+            ElseIf ElementType Is GetType(Single) Then
+                Return BinaryReader.ReadSingle()
+            ElseIf ElementType Is GetType(Double) Then
+                Return BinaryReader.ReadDouble()
+            ElseIf ElementType Is GetType(Date) Then
+                Return Date.FromOADate(BinaryReader.ReadDouble())
+            ElseIf ElementType Is GetType(Decimal) Then
+                Dim result As Object = Nothing
+                FileGetObjectArray(FileVariableType.Decimal, result)
+                Return result
+            Else
+                Return ReadStructure(Current)
+            End If
+        End Function
+
+        Private Function ReadStructure(ByVal Current As Object) As Object
+            For Each field As System.Reflection.FieldInfo In Current.GetType().GetFields(System.Reflection.BindingFlags.Instance Or System.Reflection.BindingFlags.Public Or System.Reflection.BindingFlags.NonPublic)
+                field.SetValue(Current, ReadElement(field.FieldType, field.GetValue(Current), FixedStringLength(field)))
+            Next
+            Return Current
+        End Function
 
         Public Sub FileGetObject(ByRef Value As Object, Optional ByVal RecordNumber As Long = -1)
             VerifyFileModes(OpenMode.Random, OpenMode.Binary)
@@ -749,21 +847,15 @@ Namespace Microsoft.VisualBasic
         End Function
 
         Private Sub FilePutStaticArray(ByVal Value As Array, ByVal StringIsFixedLength As Boolean)
-            If Value.Rank = 1 Then
-                For i As Integer = 0 To Value.Length - 1
-                    Dim item As Object = Value.GetValue(i)
-                    FilePutObjectVariable(item, GetCOMTypeForValue(item), False, StringIsFixedLength)
-                Next
-            Else
-                Throw New NotImplementedException
-            End If
+            WriteElement(Value, Value.GetType(), -1)
         End Sub
 
         Public Sub FilePut(ByVal Value As System.ValueType, Optional ByVal RecordNumber As Long = -1)
             VerifyFileModes(OpenMode.Random, OpenMode.Binary)
             VerifyWriteAccess()
             If Value Is Nothing Then Throw New NullReferenceException
-            Throw New NotImplementedException
+            BeginRecord(RecordNumber)
+            WriteStructure(Value)
         End Sub
 
         Private Sub FilePut(ByVal Value As Object, ByVal StringIsFixedLength As Boolean)
