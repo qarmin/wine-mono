@@ -103,7 +103,6 @@ Namespace Microsoft.VisualBasic.CompilerServices
                 Case TypeCode.String
                     ' do nothing.
                     Return Value.ToString()
-#If TARGET_JVM Then 'These cases are always relevant, however because of a bug in the vbc it is only compiled for jvm
                 Case TypeCode.SByte
                     Return Convert.ToString(DirectCast(Value, SByte))
                 Case TypeCode.UInt32
@@ -112,11 +111,9 @@ Namespace Microsoft.VisualBasic.CompilerServices
                     Return Convert.ToString(DirectCast(Value, UShort))
                 Case TypeCode.UInt64
                     Return Convert.ToString(DirectCast(Value, ULong))
-                Case TypeCode.DBNull
-                    Return Convert.ToString(DirectCast(Value, DBNull))
-#End If
                 Case Else 'TypeCode.Object and other
-                    Throw New InvalidCastException
+                    If TypeOf Value Is Char() Then Return New String(DirectCast(Value, Char()))
+                    Throw New InvalidCastException("Conversion from type '" + Utils.VBFriendlyName(type1) + "' to type 'String' is not valid.")
             End Select
         End Function
 
@@ -168,31 +165,19 @@ Namespace Microsoft.VisualBasic.CompilerServices
             End If
         End Function
 
+        Private Const OleAutomationEpochYear As Integer = 1899
+        Private Const OleAutomationEpochMonth As Integer = 12
+        Private Const OleAutomationEpochDay As Integer = 30
+
         Public Shared Function FromDate(ByVal value As DateTime) As String
-#If TRACE Then
-            System.Console.WriteLine("TRACE:StringType.FromDate:input:" + value.ToString())
-            System.Console.WriteLine("TRACE:StringType.FromDate:output:" + Convert.ToString(value))
-#End If
-            ' Convert.ToString(value) return a Date and Time
-            ' If the input DateTime value contains just date or just time,
-            ' the returned string should contain just date or just time.
-            ' 
-#If TRACE Then
-            System.Console.WriteLine("TRACE:StringType.FromDate:value.Hour:" + value.Hour.ToString())
-#End If
-            'value is just a date
-            If ((value.Hour = 0) And (value.Minute = 0) And (value.Millisecond = 0)) Then
-                Return value.ToShortDateString
+            Dim timeTicks As Long = value.TimeOfDay.Ticks
+            If timeTicks = value.Ticks OrElse (value.Year = OleAutomationEpochYear AndAlso value.Month = OleAutomationEpochMonth AndAlso value.Day = OleAutomationEpochDay) Then
+                Return value.ToString("T")
             End If
-
-            'value is just a time
-            If ((value.Year = 0) And (value.Month = 0) And (value.Day = 0)) Then
-                Return value.ToShortTimeString
+            If timeTicks = 0 Then
+                Return value.ToString("d")
             End If
-
-            'this is a date and a time
-            Return value.ToString()
-
+            Return value.ToString("G")
         End Function
         Public Shared Sub MidStmtStr(ByRef sDest As String, ByVal StartPosition As Integer, ByVal MaxInsertLength As Integer, ByVal sInsert As String)
             Dim destLen As Integer = sDest.Length

@@ -334,74 +334,33 @@ Namespace Microsoft.VisualBasic
 #End If
         Public Shared Function Partition(ByVal Number As Long, ByVal Start As Long, ByVal [Stop] As Long, ByVal Interval As Long) As String
 
-            Dim strEnd As String = ""
-            Dim strStart As String = ""
-            Dim strStop As String = ""
-
-
-            Dim lEnd, lStart As Long
-            Dim nSpaces As Integer
-
             If Start < 0 Then Throw New System.ArgumentException("Argument 'Start' is not a valid value.")
             If [Stop] <= Start Then Throw New System.ArgumentException("Argument 'Stop' is not a valid value.")
-            If Interval < 1 Then Throw New System.ArgumentException("Argument 'Start' is not a valid value.")
+            If Interval < 1 Then Throw New System.ArgumentException("Argument 'Interval' is not a valid value.")
 
-            If Number > [Stop] Then
-                strEnd = "Out Of Range"
-                lStart = [Stop] - 1
-            ElseIf Number < Start Then
-                strStart = "Out Of Range"
-                lEnd = Start - 1
-            ElseIf (Number = Start) Then
-                lStart = Number
-                If (lEnd < (Number + Interval)) Then
-                    lEnd = Number + Interval - 1
+            Dim lowerText, upperText As String
+            Dim lower, upper As Long
+            Dim width As Integer = Conversions.ToString([Stop] + 1).Length
+
+            If Number < Start Then
+                lowerText = ""
+                upperText = Conversions.ToString(Start - 1)
+            ElseIf Number > [Stop] Then
+                lowerText = Conversions.ToString([Stop] + 1)
+                upperText = ""
+            Else
+                If Interval = 1 Then
+                    lower = Number
                 Else
-                    lEnd = [Stop]
+                    lower = ((Number - Start) \ Interval) * Interval + Start
                 End If
-            ElseIf (Number = [Stop]) Then
-                lEnd = [Stop]
-                If (lStart > (Number - Interval)) Then
-                    lStart = Number
-                Else
-                    lStart = Number - Interval + 1
-                End If
-            ElseIf Interval = 1 Then
-                lStart = Number
-                lEnd = Number
-            Else
-                lStart = Start
-                While (lStart < Number)
-                    lStart += Interval
-                End While
-                lStart = lStart - Interval
-                lEnd = lStart + Interval - 1
+                upper = lower + Interval - 1
+                If upper > [Stop] Then upper = [Stop]
+                lowerText = Conversions.ToString(lower)
+                upperText = Conversions.ToString(upper)
             End If
 
-            If String.Equals(strEnd, "Out Of Range") Then
-                strEnd = ""
-            Else
-                strEnd = Conversions.ToString(lEnd)
-            End If
-
-            If String.Equals(strStart, "Out Of Range") Then
-                strStart = ""
-            Else
-                strStart = Conversions.ToString(lStart)
-            End If
-
-            strStop = Conversions.ToString([Stop])
-
-            If (strEnd.Length > strStop.Length) Then
-                nSpaces = strEnd.Length
-            Else
-                nSpaces = strStop.Length
-            End If
-
-            If (nSpaces = 1) Then nSpaces = nSpaces + 1
-
-            Return strStart.PadLeft(nSpaces) + ":" + strEnd.PadLeft(nSpaces)
-
+            Return lowerText.PadLeft(width) + ":" + upperText.PadLeft(width)
         End Function
 #If Not MOONLIGHT Then
         Public Shared Sub SaveSetting(ByVal AppName As String, ByVal Section As String, ByVal Key As String, ByVal Setting As String)

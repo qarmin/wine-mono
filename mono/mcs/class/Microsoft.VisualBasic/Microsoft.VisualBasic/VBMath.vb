@@ -41,31 +41,54 @@ Namespace Microsoft.VisualBasic
         ' Declarations
         ' Constructors
         ' Properties
-        Private Shared m_rnd As Random = New Random
-        Private Shared m_last As Single = CType(m_rnd.NextDouble(), Single)
-        ' Methods
+        Private Const InitialSeed As Integer = &H50000
+        Private Const Multiplier As Long = &H43FD43FDL
+        Private Const Increment As Long = &HC39EC3L
+        Private Const SeedMask As Long = &HFFFFFFL
+        <ThreadStatic()> _
+        Private Shared t_seed As Integer
+        <ThreadStatic()> _
+        Private Shared t_seeded As Boolean
+
+        Private Shared Property m_seed() As Integer
+            Get
+                If Not t_seeded Then
+                    t_seed = InitialSeed
+                    t_seeded = True
+                End If
+                Return t_seed
+            End Get
+            Set(ByVal value As Integer)
+                t_seed = value
+                t_seeded = True
+            End Set
+        End Property
+
         Public Shared Function Rnd() As Single
-            m_last = CType(m_rnd.NextDouble(), Single)
-            Return m_last
+            Return Rnd(1.0F)
         End Function
+
         Public Shared Function Rnd(ByVal Number As Single) As Single
-            If Number = 0.0 Then
-                Return m_last
-            ElseIf Number < 0.0 Then
-                'fd: What does this mean?
-                'fd: ms-help://MS.VSCC/MS.MSDNVS/script56/html/vsstmRandomize
-                'fd: ms-help://MS.VSCC/MS.MSDNVS/script56/html/vsfctrnd.htm
-                Randomize(Number)
-                Return Rnd()
+            Dim seed As Integer = m_seed
+            If Number <> 0.0F Then
+                If Number < 0.0F Then
+                    Dim bits As Long = BitConverter.ToInt32(BitConverter.GetBytes(Number), 0) And &HFFFFFFFFL
+                    seed = CInt((bits + (bits \ &H1000000L)) And SeedMask)
+                End If
+                seed = CInt(((CLng(seed) * Multiplier) + Increment) And SeedMask)
             End If
-            Return Rnd()
+            m_seed = seed
+            Return CSng(seed) / 16777216.0F
         End Function
+
         Public Shared Sub Randomize()
-            m_rnd = New Random
+            Randomize(CDbl(DateAndTime.Timer))
         End Sub
-        'TODO: Rethink the double => int conversion
+
         Public Shared Sub Randomize(ByVal Number As Double)
-            m_rnd = New Random(CType(Number, Integer))
+            Dim high As Integer = BitConverter.ToInt32(BitConverter.GetBytes(Number), 4)
+            high = ((high And &HFFFF) Xor (high >> 16)) << 8
+            m_seed = (m_seed And &HFF0000FF) Or high
         End Sub
         ' Events
     End Class

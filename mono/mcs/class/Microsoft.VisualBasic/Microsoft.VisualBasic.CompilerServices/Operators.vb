@@ -546,7 +546,7 @@ Namespace Microsoft.VisualBasic.CompilerServices
                 Return AddObjects(Left, Right)
             Catch ex As Exception
             End Try
-            Throw New InvalidCastException("Operator '+' is not defined for type '" + GetTypeCode(Left).ToString() + "' and type '" + GetTypeCode(Right).ToString() + "'.")
+            Throw Utils.OperatorFailure("+", Left, Right, Utils.OperatorKind.Arithmetic)
         End Function
 
 
@@ -580,6 +580,13 @@ Namespace Microsoft.VisualBasic.CompilerServices
                 Throw New NotImplementedException("Implement me: " + otype.GetType.Name)
             End If
 
+        End Function
+
+        Private Shared Function CreateNullOperand(ByVal otype As Object) As Object
+            If TypeOf otype Is String Then
+                Return 0
+            End If
+            Return CreateNullObjectType(otype)
         End Function
 
         Public Shared Function AndObject(ByVal Left As Object, ByVal Right As Object) As Object
@@ -656,10 +663,10 @@ Namespace Microsoft.VisualBasic.CompilerServices
                 Return CompareResult.Equal
             End If
             If (o1 Is Nothing) Then
-                o1 = CreateNullObjectType(o2)
+                o1 = CreateNullOperand(o2)
             End If
             If (o2 Is Nothing) Then
-                o2 = CreateNullObjectType(o1)
+                o2 = CreateNullOperand(o1)
             End If
 
             Dim destTc As TypeCode = DestTypeCodeOpCompare(o1, o2)
@@ -720,7 +727,7 @@ Namespace Microsoft.VisualBasic.CompilerServices
             Catch ex As FormatException
                 Throw New InvalidCastException(ex.Message)
             Catch ex As Exception
-                Throw New InvalidCastException("Operator '=' is not defined for type '" + GetTypeCode(Left).ToString() + "' and type '" + GetTypeCode(Right).ToString() + "'.")
+                Throw Utils.OperatorFailure("=", Left, Right, Utils.OperatorKind.Comparison)
             End Try
         End Function
 
@@ -738,7 +745,7 @@ Namespace Microsoft.VisualBasic.CompilerServices
                 End If
                 Return result = CompareResult.Greater
             Catch ex As Exception
-                Throw New InvalidCastException("Operator '>' is not defined for type '" + GetTypeCode(Left).ToString() + "' and type '" + GetTypeCode(Right).ToString() + "'.")
+                Throw Utils.OperatorFailure(">", Left, Right, Utils.OperatorKind.Comparison)
             End Try
         End Function
 
@@ -756,7 +763,7 @@ Namespace Microsoft.VisualBasic.CompilerServices
                 End If
                 Return result = CompareResult.Greater Or result = CompareResult.Equal
             Catch ex As Exception
-                Throw New InvalidCastException("Operator '>=' is not defined for type '" + GetTypeCode(Left).ToString() + "' and type '" + GetTypeCode(Right).ToString() + "'. (")
+                Throw Utils.OperatorFailure(">=", Left, Right, Utils.OperatorKind.Comparison)
             End Try
         End Function
 
@@ -774,7 +781,7 @@ Namespace Microsoft.VisualBasic.CompilerServices
                 End If
                 Return result = CompareResult.Less
             Catch ex As Exception
-                Throw New InvalidCastException("Operator '<' is not defined for type '" + GetTypeCode(Left).ToString() + "' and type '" + GetTypeCode(Right).ToString() + "'.")
+                Throw Utils.OperatorFailure("<", Left, Right, Utils.OperatorKind.Comparison)
             End Try
         End Function
 
@@ -792,7 +799,7 @@ Namespace Microsoft.VisualBasic.CompilerServices
                 End If
                 Return result = CompareResult.Less Or result = CompareResult.Equal
             Catch ex As Exception
-                Throw New InvalidCastException("Operator '<=' is not defined for type '" + GetTypeCode(Left).ToString() + "' and type '" + GetTypeCode(Right).ToString() + "'.")
+                Throw Utils.OperatorFailure("<=", Left, Right, Utils.OperatorKind.Comparison)
             End Try
         End Function
 
@@ -810,7 +817,7 @@ Namespace Microsoft.VisualBasic.CompilerServices
                 End If
                 Return Not result = CompareResult.Equal
             Catch ex As Exception
-                Throw New InvalidCastException("Operator '<>' is not defined for type '" + GetTypeCode(Left).ToString() + "' and type '" + GetTypeCode(Right).ToString() + "'.")
+                Throw Utils.OperatorFailure("<>", Left, Right, Utils.OperatorKind.Comparison)
             End Try
         End Function
 
@@ -829,6 +836,9 @@ Namespace Microsoft.VisualBasic.CompilerServices
         End Function
 
         Public Shared Function ConcatenateObject(ByVal Left As Object, ByVal Right As Object) As Object
+            If TypeOf Left Is DBNull AndAlso TypeOf Right Is DBNull Then
+                Return DBNull.Value
+            End If
             If (Left Is Nothing) Then
                 Left = ""
             Else
@@ -853,7 +863,7 @@ Namespace Microsoft.VisualBasic.CompilerServices
                     Return ret
                 End If
             Catch ex As Exception
-                Throw New InvalidCastException("Operator '+' is not defined for type '" + GetTypeCode(Left).ToString() + "' and type '" + GetTypeCode(Right).ToString() + "'.")
+                Throw Utils.OperatorFailure("+", Left, Right, Utils.OperatorKind.Arithmetic)
             End Try
 
             Return String.Concat(VBConvert.ToString(Left), VBConvert.ToString(Right))
@@ -958,10 +968,10 @@ Namespace Microsoft.VisualBasic.CompilerServices
                 Return Double.NaN
             End If
             If (Left Is Nothing) Then
-                Left = CreateNullObjectType(Right)
+                Left = CreateNullOperand(Right)
             End If
             If (Right Is Nothing) Then
-                Right = CreateNullObjectType(Left)
+                Right = CreateNullOperand(Left)
             End If
 
             Dim destTc As TypeCode = DestTypeCodeOpDivide(Left, Right)
@@ -977,7 +987,7 @@ Namespace Microsoft.VisualBasic.CompilerServices
                 Return DivideObjects(Left, Right)
             Catch ex As Exception
             End Try
-            Throw New InvalidCastException("Operator '/' is not defined for type '" + GetTypeCode(Left).ToString() + "' and type '" + GetTypeCode(Right).ToString() + "'.")
+            Throw Utils.OperatorFailure("/", Left, Right, Utils.OperatorKind.Arithmetic)
         End Function
 
         Public Shared Function ExponentObject(ByVal Left As Object, ByVal Right As Object) As Object
@@ -1008,10 +1018,10 @@ Namespace Microsoft.VisualBasic.CompilerServices
                 Return Double.NaN
             End If
             If (Left Is Nothing) Then
-                Left = CreateNullObjectType(Right)
+                Left = CreateNullOperand(Right)
             End If
             If (Right Is Nothing) Then
-                Right = CreateNullObjectType(Left)
+                Right = CreateNullOperand(Left)
             End If
 
             Dim resUnsign As Boolean = IsUnsignNum(Left) Or IsUnsignNum(Right)
@@ -1051,7 +1061,7 @@ Namespace Microsoft.VisualBasic.CompilerServices
                     Throw ex
                 End If
             End Try
-            Throw New InvalidCastException("Operator '\' is not defined for type '" + GetTypeCode(Left).ToString() + "' and type '" + GetTypeCode(Right).ToString() + "'.")
+            Throw Utils.OperatorFailure("\", Left, Right, Utils.OperatorKind.Bitwise)
 
         End Function
 
@@ -1109,7 +1119,7 @@ Namespace Microsoft.VisualBasic.CompilerServices
 
             Catch ex As Exception
             End Try
-            Throw New InvalidCastException("Operator '<<' is not defined for type '" + tcOperand.ToString() + "'.")
+            Throw New InvalidCastException("Operator '<<' is not defined for type '" + Utils.VBFriendlyName(tcOperand) + "'.")
         End Function
 
         Public Shared Function LikeObject(ByVal Source As Object, ByVal Pattern As Object, ByVal CompareOption As CompareMethod) As Object
@@ -1137,13 +1147,13 @@ Namespace Microsoft.VisualBasic.CompilerServices
                 Throw New DivideByZeroException()
             End If
             If (Left Is Nothing) Then
-                Left = CreateNullObjectType(Right)
+                Left = CreateNullOperand(Right)
             End If
             If (Right Is Nothing) Then
                 Throw New DivideByZeroException()
             End If
 
-            Dim destTc As TypeCode = DestTypeCodeOpDivide(Left, Right)
+            Dim destTc As TypeCode = DestTypeCodeOpMod(Left, Right)
             Try
                 Select Case destTc
                     Case TypeCode.Byte
@@ -1175,7 +1185,7 @@ Namespace Microsoft.VisualBasic.CompilerServices
                     Throw ex
                 End If
             End Try
-            Throw New InvalidCastException("Operator 'Mod' is not defined for type '" + GetTypeCode(Left).ToString() + "' and type '" + GetTypeCode(Right).ToString() + "'.")
+            Throw Utils.OperatorFailure("Mod", Left, Right, Utils.OperatorKind.Arithmetic)
         End Function
 
         Private Shared Function SizeDown(ByVal num As Long, ByVal minTC As TypeCode) As Object
@@ -1243,10 +1253,10 @@ Namespace Microsoft.VisualBasic.CompilerServices
                 Return 0
             End If
             If (Left Is Nothing) Then
-                Left = CreateNullObjectType(Right)
+                Left = CreateNullOperand(Right)
             End If
             If (Right Is Nothing) Then
-                Right = CreateNullObjectType(Left)
+                Right = CreateNullOperand(Left)
             End If
 
             Dim destTc As TypeCode = DestTypeCodeOpMultiply(Left, Right)
@@ -1278,7 +1288,7 @@ Namespace Microsoft.VisualBasic.CompilerServices
                 Return MultiplyObjects(Left, Right)
             Catch ex As Exception
             End Try
-            Throw New InvalidCastException("Operator '*' is not defined for type '" + GetTypeCode(Left).ToString() + "' and type '" + GetTypeCode(Right).ToString() + "'.")
+            Throw Utils.OperatorFailure("*", Left, Right, Utils.OperatorKind.Arithmetic)
 
         End Function
 
@@ -1434,7 +1444,7 @@ Namespace Microsoft.VisualBasic.CompilerServices
                 End Select
             Catch ex As Exception
             End Try
-            Throw New InvalidCastException("Operator '-' is not defined for type '" + tc.ToString() + "'.")
+            Throw Utils.UnaryOperatorFailure("-", Operand, Utils.OperatorKind.Arithmetic)
         End Function
 
         Friend Shared Function NotObject_(ByVal Operand As Object) As Object
@@ -1490,7 +1500,7 @@ Namespace Microsoft.VisualBasic.CompilerServices
                 End Select
             Catch ex As Exception
             End Try
-            Throw New InvalidCastException("Operator 'Not' is not defined for type '" + tc.ToString() + "'.")
+            Throw Utils.UnaryOperatorFailure("Not", Operand, Utils.OperatorKind.Bitwise)
         End Function
 
         Private Shared Function OrObjects(ByVal o1 As Object, ByVal o2 As Object) As Object
@@ -1628,10 +1638,10 @@ Namespace Microsoft.VisualBasic.CompilerServices
                 Return 0
             End If
             If (o1 Is Nothing) Then
-                o1 = CreateNullObjectType(o2)
+                o1 = CreateNullOperand(o2)
             End If
             If (o2 Is Nothing) Then
-                o2 = CreateNullObjectType(o1)
+                o2 = CreateNullOperand(o1)
             End If
 
             Dim destTc As TypeCode = DestTypeCodeBitwiseOp(o1, o2)
@@ -1662,7 +1672,7 @@ Namespace Microsoft.VisualBasic.CompilerServices
                 Return opHandler.DoBitWiseOp(o1, o2)
             Catch ex As Exception
             End Try
-            Throw New InvalidCastException("Operator '" + opHandler.GetOpName() + "' is not defined for type '" + GetTypeCode(o1).ToString() + "' and type '" + GetTypeCode(o2).ToString() + "'.")
+            Throw Utils.OperatorFailure("" + opHandler.GetOpName() + "", o1, o2, Utils.OperatorKind.Arithmetic)
 
         End Function
 
@@ -1706,7 +1716,7 @@ Namespace Microsoft.VisualBasic.CompilerServices
                 End Select
             Catch ex As Exception
             End Try
-            Throw New InvalidCastException("Operator '+' is not defined for type '" + tc.ToString() + "'.")
+            Throw Utils.UnaryOperatorFailure("+", Operand, Utils.OperatorKind.Arithmetic)
         End Function
 
         Private Shared Function GetAmountAsInteger(ByVal Amount As Object) As Integer
@@ -1794,7 +1804,7 @@ Namespace Microsoft.VisualBasic.CompilerServices
 
             Catch ex As Exception
             End Try
-            Throw New InvalidCastException("Operator '>>' is not defined for type '" + tcOperand.ToString() + "'.")
+            Throw New InvalidCastException("Operator '>>' is not defined for type '" + Utils.VBFriendlyName(tcOperand) + "'.")
         End Function
 
         Private Shared Function SubtractBooleans(ByVal o1 As Boolean, ByVal o2 As Boolean) As Object
@@ -1893,10 +1903,10 @@ Namespace Microsoft.VisualBasic.CompilerServices
                 Return 0
             End If
             If (Left Is Nothing) Then
-                Left = CreateNullObjectType(Right)
+                Left = CreateNullOperand(Right)
             End If
             If (Right Is Nothing) Then
-                Right = CreateNullObjectType(Left)
+                Right = CreateNullOperand(Left)
             End If
 
             Dim destTc As TypeCode = DestTypeCodeOpSubtract(Left, Right)
@@ -1933,7 +1943,7 @@ Namespace Microsoft.VisualBasic.CompilerServices
                 Return SubtractObjects(Left, Right)
             Catch ex As Exception
             End Try
-            Throw New InvalidCastException("Operator '-' is not defined for type '" + GetTypeCode(Left).ToString() + "' and type '" + GetTypeCode(Right).ToString() + "'.")
+            Throw Utils.OperatorFailure("-", Left, Right, Utils.OperatorKind.Arithmetic)
 
         End Function
 
@@ -1995,14 +2005,17 @@ Namespace Microsoft.VisualBasic.CompilerServices
 
         Friend Class VBConvert
             Public Shared Function ToBoolean(ByVal obj As Object) As Boolean
+                If TypeOf obj Is String Then Return Conversions.ToBoolean(DirectCast(obj, String))
                 Return Convert.ToBoolean(obj)
             End Function
 
             Public Shared Function ToByte(ByVal obj As Object) As Byte
+                If TypeOf obj Is String Then Return Conversions.ToByte(DirectCast(obj, String))
                 Return Convert.ToByte(obj)
             End Function
 
             Public Shared Function ToSByte(ByVal obj As Object) As SByte
+                If TypeOf obj Is String Then Return Conversions.ToSByte(DirectCast(obj, String))
                 If (GetTypeCode(obj) = TypeCode.Boolean) Then
                     If (Conversions.ToBoolean(obj)) Then
                         Return -1
@@ -2013,6 +2026,7 @@ Namespace Microsoft.VisualBasic.CompilerServices
             End Function
 
             Public Shared Function ToInt16(ByVal obj As Object) As Short
+                If TypeOf obj Is String Then Return Conversions.ToShort(DirectCast(obj, String))
                 If (GetTypeCode(obj) = TypeCode.Boolean) Then
                     If (Conversions.ToBoolean(obj)) Then
                         Return -1
@@ -2023,10 +2037,12 @@ Namespace Microsoft.VisualBasic.CompilerServices
             End Function
 
             Public Shared Function ToUInt16(ByVal obj As Object) As UShort
+                If TypeOf obj Is String Then Return Conversions.ToUShort(DirectCast(obj, String))
                 Return Convert.ToUInt16(obj)
             End Function
 
             Public Shared Function ToInt32(ByVal obj As Object) As Integer
+                If TypeOf obj Is String Then Return Conversions.ToInteger(DirectCast(obj, String))
                 If (GetTypeCode(obj) = TypeCode.Boolean) Then
                     If (Conversions.ToBoolean(obj)) Then
                         Return -1
@@ -2037,10 +2053,12 @@ Namespace Microsoft.VisualBasic.CompilerServices
             End Function
 
             Public Shared Function ToUInt32(ByVal obj As Object) As UInteger
+                If TypeOf obj Is String Then Return Conversions.ToUInteger(DirectCast(obj, String))
                 Return Convert.ToUInt32(obj)
             End Function
 
             Public Shared Function ToInt64(ByVal obj As Object) As Long
+                If TypeOf obj Is String Then Return Conversions.ToLong(DirectCast(obj, String))
                 If (GetTypeCode(obj) = TypeCode.Boolean) Then
                     If (Conversions.ToBoolean(obj)) Then
                         Return -1
@@ -2051,10 +2069,12 @@ Namespace Microsoft.VisualBasic.CompilerServices
             End Function
 
             Public Shared Function ToUInt64(ByVal obj As Object) As ULong
+                If TypeOf obj Is String Then Return Conversions.ToULong(DirectCast(obj, String))
                 Return Convert.ToUInt64(obj)
             End Function
 
             Public Shared Function ToSingle(ByVal obj As Object) As Single
+                If TypeOf obj Is String Then Return Conversions.ToSingle(DirectCast(obj, String))
                 If (GetTypeCode(obj) = TypeCode.Boolean) Then
                     If (Conversions.ToBoolean(obj)) Then
                         Return -1
@@ -2065,6 +2085,7 @@ Namespace Microsoft.VisualBasic.CompilerServices
             End Function
 
             Public Shared Function ToDouble(ByVal obj As Object) As Double
+                If TypeOf obj Is String Then Return Conversions.ToDouble(DirectCast(obj, String))
                 If (GetTypeCode(obj) = TypeCode.Boolean) Then
                     If (Conversions.ToBoolean(obj)) Then
                         Return -1
@@ -2075,6 +2096,7 @@ Namespace Microsoft.VisualBasic.CompilerServices
             End Function
 
             Public Shared Function ToDecimal(ByVal obj As Object) As Decimal
+                If TypeOf obj Is String Then Return Conversions.ToDecimal(DirectCast(obj, String))
                 If (GetTypeCode(obj) = TypeCode.Boolean) Then
                     If (Conversions.ToBoolean(obj)) Then
                         Return -1
@@ -2085,14 +2107,17 @@ Namespace Microsoft.VisualBasic.CompilerServices
             End Function
 
             Public Shared Function ToChar(ByVal obj As Object) As Char
+                If TypeOf obj Is String Then Return Conversions.ToChar(DirectCast(obj, String))
                 Return Convert.ToChar(obj)
             End Function
 
             Public Shared Shadows Function ToString(ByVal obj As Object) As String
-                Return Convert.ToString(obj)
+                If TypeOf obj Is Char() Then Return New String(DirectCast(obj, Char()))
+                Return Conversions.ToString(obj)
             End Function
 
             Public Shared Function ToDateTime(ByVal obj As Object) As DateTime
+                If TypeOf obj Is String Then Return Conversions.ToDate(DirectCast(obj, String))
                 Return Convert.ToDateTime(obj)
             End Function
         End Class

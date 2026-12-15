@@ -43,6 +43,126 @@ Namespace Microsoft.VisualBasic.CompilerServices
         End Sub
 
 #If Moonlight = False Then
+        Friend Shared Function VBFriendlyName(ByVal type As Type) As String
+            If type Is Nothing Then Return "Nothing"
+            If type.IsArray Then
+                Return VBFriendlyName(type.GetElementType()) + "(" + New String(","c, type.GetArrayRank() - 1) + ")"
+            End If
+            Select Case Type.GetTypeCode(type)
+                Case TypeCode.Boolean : Return "Boolean"
+                Case TypeCode.Byte : Return "Byte"
+                Case TypeCode.SByte : Return "SByte"
+                Case TypeCode.Char : Return "Char"
+                Case TypeCode.DateTime : Return "Date"
+                Case TypeCode.Decimal : Return "Decimal"
+                Case TypeCode.Double : Return "Double"
+                Case TypeCode.Single : Return "Single"
+                Case TypeCode.Int16 : Return "Short"
+                Case TypeCode.UInt16 : Return "UShort"
+                Case TypeCode.Int32 : Return "Integer"
+                Case TypeCode.UInt32 : Return "UInteger"
+                Case TypeCode.Int64 : Return "Long"
+                Case TypeCode.UInt64 : Return "ULong"
+                Case TypeCode.String : Return "String"
+                Case TypeCode.DBNull : Return "DBNull"
+            End Select
+            If type Is GetType(Object) Then Return "Object"
+            Return type.Name
+        End Function
+
+        Friend Shared Function VBFriendlyName(ByVal typeCode As TypeCode) As String
+            Select Case typeCode
+                Case TypeCode.Empty : Return "Nothing"
+                Case TypeCode.Object : Return "Object"
+                Case TypeCode.DBNull : Return "DBNull"
+                Case TypeCode.Boolean : Return "Boolean"
+                Case TypeCode.Char : Return "Char"
+                Case TypeCode.SByte : Return "SByte"
+                Case TypeCode.Byte : Return "Byte"
+                Case TypeCode.Int16 : Return "Short"
+                Case TypeCode.UInt16 : Return "UShort"
+                Case TypeCode.Int32 : Return "Integer"
+                Case TypeCode.UInt32 : Return "UInteger"
+                Case TypeCode.Int64 : Return "Long"
+                Case TypeCode.UInt64 : Return "ULong"
+                Case TypeCode.Single : Return "Single"
+                Case TypeCode.Double : Return "Double"
+                Case TypeCode.Decimal : Return "Decimal"
+                Case TypeCode.DateTime : Return "Date"
+                Case TypeCode.String : Return "String"
+            End Select
+            Return typeCode.ToString()
+        End Function
+
+        Friend Enum OperatorKind
+            Arithmetic
+            Bitwise
+            Comparison
+        End Enum
+
+        Friend Shared Function OperandDescription(ByVal obj As Object) As String
+            If obj Is Nothing Then Return "'Nothing'"
+            If TypeOf obj Is String Then Return "string """ + DirectCast(obj, String) + """"
+            Return "type '" + VBFriendlyName(obj.GetType()) + "'"
+        End Function
+
+        Private Shared Function IsConvertibleOperand(ByVal obj As Object, ByVal allowDate As Boolean) As Boolean
+            If obj Is Nothing Then Return True
+            Select Case Type.GetTypeCode(obj.GetType())
+                Case TypeCode.Boolean, TypeCode.SByte, TypeCode.Byte, TypeCode.Int16, TypeCode.UInt16, TypeCode.Int32, TypeCode.UInt32, TypeCode.Int64, TypeCode.UInt64, TypeCode.Single, TypeCode.Double, TypeCode.Decimal, TypeCode.String
+                    Return True
+                Case TypeCode.DateTime
+                    Return allowDate
+            End Select
+            Return False
+        End Function
+
+        Private Shared Function StringTarget(ByVal other As Object, ByVal kind As OperatorKind) As TypeCode
+            If other IsNot Nothing AndAlso kind <> OperatorKind.Arithmetic Then
+                Dim code As TypeCode = Type.GetTypeCode(other.GetType())
+                If code = TypeCode.Boolean OrElse (code = TypeCode.DateTime AndAlso kind = OperatorKind.Comparison) Then Return code
+            End If
+            If kind = OperatorKind.Bitwise Then Return TypeCode.Int64
+            Return TypeCode.Double
+        End Function
+
+        Friend Shared Function UnaryOperatorFailure(ByVal op As String, ByVal operand As Object, ByVal kind As OperatorKind) As Exception
+            If TypeOf operand Is String Then
+                Try
+                    ConvertOperandString(DirectCast(operand, String), If(kind = OperatorKind.Bitwise, TypeCode.Int64, TypeCode.Double))
+                Catch ex As InvalidCastException
+                    Return ex
+                Catch ex As OverflowException
+                    Return ex
+                End Try
+            End If
+            Return New InvalidCastException("Operator '" + op + "' is not defined for " + OperandDescription(operand) + ".")
+        End Function
+
+        Friend Shared Function OperatorFailure(ByVal op As String, ByVal left As Object, ByVal right As Object, ByVal kind As OperatorKind) As Exception
+            Dim allowDate As Boolean = (kind = OperatorKind.Comparison)
+            If (TypeOf left Is String OrElse TypeOf right Is String) AndAlso IsConvertibleOperand(left, allowDate) AndAlso IsConvertibleOperand(right, allowDate) Then
+                Try
+                    If TypeOf left Is String Then ConvertOperandString(DirectCast(left, String), StringTarget(right, kind))
+                    If TypeOf right Is String Then ConvertOperandString(DirectCast(right, String), StringTarget(left, kind))
+                Catch ex As InvalidCastException
+                    Return ex
+                Catch ex As OverflowException
+                    Return ex
+                End Try
+            End If
+            Return New InvalidCastException("Operator '" + op + "' is not defined for " + OperandDescription(left) + " and " + OperandDescription(right) + ".")
+        End Function
+
+        Private Shared Sub ConvertOperandString(ByVal value As String, ByVal target As TypeCode)
+            Select Case target
+                Case TypeCode.Boolean : Conversions.ToBoolean(value)
+                Case TypeCode.DateTime : Conversions.ToDate(value)
+                Case TypeCode.Int64 : Conversions.ToLong(value)
+                Case Else : Conversions.ToDouble(value)
+            End Select
+        End Sub
+
         Friend Shared Function Array_GetLength(ByVal array As System.Array) As Long
             Return array.LongLength
         End Function
