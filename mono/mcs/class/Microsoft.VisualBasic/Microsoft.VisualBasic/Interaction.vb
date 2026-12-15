@@ -63,43 +63,20 @@ Namespace Microsoft.VisualBasic
 
             'FIXME: why Index is Double, while an Index of an Array is Integer ?
             Dim IntIndex As Integer
-            IntIndex = Convert.ToInt32(Index)
+            IntIndex = CInt(Conversion.Fix(Index))
             Dim ChoiceIndex As Integer = IntIndex - 1
 
-            If ((IntIndex >= 0) And (ChoiceIndex <= Information.UBound(Choice))) Then
+            If ((IntIndex >= 1) And (ChoiceIndex <= Information.UBound(Choice))) Then
                 Return Choice(ChoiceIndex)
             Else
                 Return Nothing
             End If
         End Function
 #If Not MOONLIGHT Then
-        <DllImport ("kernel32.dll", CharSet:=CharSet.Unicode)>
-        Private Shared Function GetCommandLineW() As String
-        End Function
         Public Shared Function Command() As String
-            Dim cmdline as String
-
-            Try
-                cmdline = GetCommandLineW
-            Catch
-                cmdline = Environment.CommandLine
-            End Try
-
-            Dim idx As Integer = 0
-
-            If cmdline.StartsWith ("""") Then
-                idx = cmdline.IndexOf ("""", 1)
-            End If
-
-            If idx <> -1 Then
-                idx = cmdline.IndexOf (" ", idx)
-            End If
-
-            If idx = -1 Then
-                Return String.Empty
-            End If
-
-            Return cmdline.Substring (idx + 1)
+            Dim args() As String = Environment.GetCommandLineArgs()
+            If args.Length < 2 Then Return String.Empty
+            Return String.Join(" ", args, 1, args.Length - 1)
         End Function
         Public Shared Function CreateObject(ByVal ProgId As String, Optional ByVal ServerName As String = "") As Object
             'Creates local or remote COM2 objects.  Should not be used to create COM+ objects.
@@ -144,10 +121,17 @@ Namespace Microsoft.VisualBasic
                 Throw New Exception("Cannot create ActiveX component.")
             End Try
         End Function
+        Private Shared Sub CheckSettingPath(ByVal ParamArray parts() As String)
+            For Each part As String In parts
+                If part Is Nothing OrElse part.Length = 0 Then Throw New ArgumentException("Argument 'Path' is Nothing or empty.")
+            Next
+        End Sub
+
         Public Shared Sub DeleteSetting(ByVal AppName As String, Optional ByVal Section As String = Nothing, Optional ByVal Key As String = Nothing)
 
 #If TARGET_JVM = False Then
 
+            CheckSettingPath(AppName)
             Dim rkey As RegistryKey
             rkey = Registry.CurrentUser
             rkey = rkey.OpenSubKey("Software\VB and VBA Program Settings\", true)
@@ -155,10 +139,12 @@ Namespace Microsoft.VisualBasic
                 rkey.DeleteSubKeyTree(AppName)
             Else
                 rkey = rkey.OpenSubKey(AppName, true)
+                If rkey Is Nothing Then Throw New ArgumentException(Utils.GetResourceString("Argument_InvalidValue1", "Section"))
                 If Key Is Nothing Then
                     rkey.DeleteSubKeyTree(Section)
                 Else
                     rkey = rkey.OpenSubKey(Section, true)
+                    If rkey Is Nothing Then Throw New ArgumentException(Utils.GetResourceString("Argument_InvalidValue1", "Section"))
                     rkey.DeleteValue(Key)
                 End If
             End If
@@ -169,10 +155,39 @@ Namespace Microsoft.VisualBasic
             Throw New NotImplementedException
 #End If
         End Sub
-        Public Shared Function Environ(ByVal Expression As Integer) As String
-            Throw New NotImplementedException
+        Private Const MaxEnvironIndex As Integer = 255
+
+        <DllImport("kernel32", CharSet:=CharSet.Unicode)>
+        Private Shared Function GetEnvironmentStringsW() As IntPtr
         End Function
+
+        <DllImport("kernel32", CharSet:=CharSet.Unicode)>
+        Private Shared Function FreeEnvironmentStringsW(ByVal block As IntPtr) As Boolean
+        End Function
+
+        Public Shared Function Environ(ByVal Expression As Integer) As String
+            If Expression <= 0 OrElse Expression > MaxEnvironIndex Then
+                Throw New ArgumentException("Argument 'Expression' must be within the range 1 to 255.")
+            End If
+            Dim block As IntPtr = GetEnvironmentStringsW()
+            Try
+                Dim position As Integer = 0
+                For index As Integer = 1 To Expression
+                    Dim entry As String = Marshal.PtrToStringUni(New IntPtr(block.ToInt64() + position * 2))
+                    If entry.Length = 0 Then Return ""
+                    If index = Expression Then Return entry
+                    position += entry.Length + 1
+                Next
+            Finally
+                FreeEnvironmentStringsW(block)
+            End Try
+            Return ""
+        End Function
+
         Public Shared Function Environ(ByVal Expression As String) As String
+            If Expression Is Nothing OrElse Expression.Length = 0 Then
+                Throw New ArgumentException(Utils.GetResourceString("Argument_InvalidValue1", "Expression"))
+            End If
             Return Environment.GetEnvironmentVariable(Expression)
         End Function
 
@@ -181,8 +196,7 @@ Namespace Microsoft.VisualBasic
 
 #If TARGET_JVM = False Then
 
-            If AppName Is Nothing OrElse AppName.Length = 0 Then Throw New System.ArgumentException(" Argument 'AppName' is Nothing or empty.")
-            If Section Is Nothing OrElse Section.Length = 0 Then Throw New System.ArgumentException(" Argument 'Section' is Nothing or empty.")
+            CheckSettingPath(AppName, Section)
 
             Dim res_setting(,) As String
             Dim index, elm_count As Integer
@@ -218,13 +232,18 @@ Namespace Microsoft.VisualBasic
 #End If
         End Function
         Public Shared Function GetObject(Optional ByVal PathName As String = Nothing, Optional ByVal [Class] As String = Nothing) As Object
-            'TODO: COM
-            Throw New NotImplementedException
+            Try
+                If PathName IsNot Nothing AndAlso PathName.Length > 0 Then Return Marshal.BindToMoniker(PathName)
+                If [Class] IsNot Nothing AndAlso [Class].Length > 0 Then Return Marshal.GetActiveObject([Class])
+            Catch ex As Exception
+            End Try
+            Throw New Exception("Cannot create ActiveX component.")
         End Function
         Public Shared Function GetSetting(ByVal AppName As String, ByVal Section As String, ByVal Key As String, Optional ByVal [Default] As String = "") As String
 #If TARGET_JVM = False Then
             Dim rkey As RegistryKey
             Dim ret As Object
+            CheckSettingPath(AppName, Section, Key)
             If ([Default] Is Nothing) Then
                 [Default] = ""
             End If
@@ -367,6 +386,7 @@ Namespace Microsoft.VisualBasic
 
 #If TARGET_JVM = False Then
 
+            CheckSettingPath(AppName, Section, Key)
             Dim rkey As RegistryKey
             rkey = Registry.CurrentUser
             rkey = rkey.CreateSubKey("Software\VB and VBA Program Settings\" + AppName)
@@ -388,7 +408,7 @@ Namespace Microsoft.VisualBasic
             If Not (VarExpr.Length Mod 2 = 0) Then
                 Throw New System.ArgumentException("Argument 'VarExpr' is not a valid value.")
             End If
-            For i = 0 To VarExpr.Length Step 2
+            For i = 0 To VarExpr.Length - 2 Step 2
                 If Conversions.ToBoolean(VarExpr(i)) Then Return VarExpr(i + 1)
             Next
             Return Nothing
