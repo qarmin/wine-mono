@@ -686,7 +686,10 @@ cominterop_get_interface_checked (MonoComObjectHandle obj, MonoClass* ic, MonoEr
 	guint8 iid [16];
 	gboolean const found = cominterop_class_guid (ic, iid);
 	g_assert (found);
-	g_assert (MONO_HANDLE_GETVAL (obj, iunknown));
+	if (!MONO_HANDLE_GETVAL (obj, iunknown)) {
+		mono_error_set_generic_error (error, "System.Runtime.InteropServices", "InvalidComObjectException", "COM object that has been separated from its underlying RCW cannot be used.");
+		return NULL;
+	}
 	int const hr = mono_IUnknown_QueryInterface (MONO_HANDLE_GETVAL (obj, iunknown), iid, &itf);
 	if (hr < 0) {
 		g_assert (!itf);

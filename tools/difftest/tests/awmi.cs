@@ -39,7 +39,6 @@ class P {
     static void Main() {
         Console.SetOut(new StreamWriter(Console.OpenStandardOutput(), new UTF8Encoding(false)) { AutoFlush = true });
 
-        Case("dbg.stack", () => { try { return Query("SELECT * FROM Win32_OperatingSystem").Count; } catch (ManagementException e) { return e.ErrorCode + "|" + e.HResult.ToString("x") + "|" + e.ToString(); } });
         Case("os.count", () => Query("SELECT * FROM Win32_OperatingSystem").Count);
         Case("os.caption", () => Show(Query("SELECT Caption FROM Win32_OperatingSystem")[0]["Caption"]));
         Case("os.version", () => Show(Query("SELECT Version FROM Win32_OperatingSystem")[0]["Version"]));
@@ -357,18 +356,18 @@ class P {
             var w = new ManagementEventWatcher(new WqlEventQuery("__InstanceCreationEvent", TimeSpan.FromSeconds(1), "TargetInstance isa 'Win32_Process' AND TargetInstance.Name = 'ping.exe'"));
             var got = new ManualResetEvent(false); string cls = null; w.EventArrived += (s, e) => { cls = e.NewEvent.ClassPath.ClassName; got.Set(); };
             w.Start();
-            try { var p = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("ping.exe", "127.0.0.1 -n 2") { CreateNoWindow = true, UseShellExecute = false }); got.WaitOne(15000); return cls; } finally { w.Stop(); }
+            try { var p = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("ping.exe", "127.0.0.1 -n 2") { CreateNoWindow = true, UseShellExecute = false, RedirectStandardOutput = true }); got.WaitOne(15000); return cls; } finally { w.Stop(); }
         });
         Case("scope.watcher.process.event.props", () => {
             var w = new ManagementEventWatcher(new WqlEventQuery("__InstanceCreationEvent", TimeSpan.FromSeconds(1), "TargetInstance isa 'Win32_Process' AND TargetInstance.Name = 'ping.exe'"));
             var got = new ManualResetEvent(false); string types = null; w.EventArrived += (s, e) => { types = Show(e.NewEvent["TargetInstance"]).Substring(0, 20) + "|" + e.NewEvent.Properties.Count + "|" + e.Context; got.Set(); };
             w.Start();
-            try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("ping.exe", "127.0.0.1 -n 2") { CreateNoWindow = true, UseShellExecute = false }); got.WaitOne(15000); return types; } finally { w.Stop(); }
+            try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("ping.exe", "127.0.0.1 -n 2") { CreateNoWindow = true, UseShellExecute = false, RedirectStandardOutput = true }); got.WaitOne(15000); return types; } finally { w.Stop(); }
         });
         Case("scope.watcher.process.event.sync", () => {
             var o = new EventWatcherOptions(null, TimeSpan.FromSeconds(20), 1);
             var w = new ManagementEventWatcher(new ManagementScope(@"root\cimv2"), new WqlEventQuery("__InstanceCreationEvent", TimeSpan.FromSeconds(1), "TargetInstance isa 'Win32_Process' AND TargetInstance.Name = 'ping.exe'"), o);
-            var t = new Thread(() => { Thread.Sleep(1500); System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("ping.exe", "127.0.0.1 -n 2") { CreateNoWindow = true, UseShellExecute = false }); }); t.Start();
+            var t = new Thread(() => { Thread.Sleep(1500); System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("ping.exe", "127.0.0.1 -n 2") { CreateNoWindow = true, UseShellExecute = false, RedirectStandardOutput = true }); }); t.Start();
             try { var e = w.WaitForNextEvent(); return e.ClassPath.ClassName; } finally { w.Stop(); }
         });
         Case("scope.watcher.dispose.then.start", () => { var w = new ManagementEventWatcher(new WqlEventQuery("__InstanceCreationEvent", TimeSpan.FromSeconds(1), "TargetInstance isa 'Win32_Process'")); w.Dispose(); w.Start(); w.Stop(); return 0; });

@@ -232,6 +232,9 @@ namespace System.Management
             if (status >= 0) {
                 pNames = new String[names.Count];
                 names.CopyTo(pNames, 0);
+                // Enumeration yields the system properties in reverse of the order GetNames reports them
+                if ((int) tag_WBEM_CONDITION_FLAG_TYPE.WBEM_FLAG_SYSTEM_ONLY == lFlags)
+                    Array.Reverse(pNames);
             } else {
                 pNames = null;
             }
@@ -454,21 +457,18 @@ namespace System.Management
             if (status >= 0)
                 BlessProxy(ppNamespace, typeof(IWbemServices), impersonationLevel, authenticationLevel);
 
-            if (status < 0) {
-                if ((status & 0xfffff000) == 0x80041000) {
-                    ManagementException.ThrowWithExtendedInfo((ManagementStatus)status);
-                } else if ((status & 0x80000000) != 0) {
-                    Marshal.ThrowExceptionForHR(status, WmiNetUtilsHelper.GetErrorInfo_f());
-                }
-            }
-
             return status;
         }
 
+        [DllImport("oleaut32.dll")]
+        private static extern int GetErrorInfo(int reserved, out IntPtr errorInfo);
+
         static internal IntPtr GetErrorInfo_f()
         {
-            // TODO Implement
-            return new IntPtr(-1);
+            IntPtr errorInfo;
+            if (GetErrorInfo(0, out errorInfo) != 0 || errorInfo == IntPtr.Zero)
+                return new IntPtr(-1);
+            return errorInfo;
         }
 
         static internal int Initialize_f([In]bool AllowIManagementObjectQI)
@@ -534,8 +534,112 @@ namespace System.Management
             return ObjectToUnknown(status, set, out result);
         }
 
+        private const int SecurityImpersonation = 2;
+        private const int TokenAdjustPrivileges = 0x20;
+        private const int TokenQuery = 0x8;
+        private const int TokenPrivilegesClass = 3;
+        private const int PrivilegeEnabled = 2;
+        private const int LuidAndAttributesSize = 12;
+
+        [DllImport("advapi32.dll", SetLastError = true)]
+        private static extern bool ImpersonateSelf(int level);
+        [DllImport("advapi32.dll")]
+        private static extern bool RevertToSelf();
+        [DllImport("advapi32.dll", SetLastError = true)]
+        private static extern bool OpenThreadToken(IntPtr thread, int access, bool openAsSelf, out IntPtr token);
+        [DllImport("advapi32.dll", SetLastError = true)]
+        private static extern bool GetTokenInformation(IntPtr token, int infoClass, IntPtr info, int length, out int returned);
+        [DllImport("advapi32.dll", SetLastError = true)]
+        private static extern bool AdjustTokenPrivileges(IntPtr token, bool disableAll, IntPtr newState, int length, IntPtr previous, IntPtr returned);
+        [DllImport("kernel32.dll")]
+        private static extern IntPtr GetCurrentThread();
+        [DllImport("kernel32.dll")]
+        private static extern bool CloseHandle(IntPtr handle);
+
+        static int SetSecurityImpl(ref bool needToReset, ref IntPtr handle)
+        {
+            if (!ImpersonateSelf(SecurityImpersonation))
+                return Marshal.GetHRForLastWin32Error();
+            needToReset = true;
+            handle = IntPtr.Zero;
+            IntPtr token;
+            if (!OpenThreadToken(GetCurrentThread(), TokenAdjustPrivileges | TokenQuery, true, out token))
+                return Marshal.GetHRForLastWin32Error();
+            try
+            {
+                int length;
+                GetTokenInformation(token, TokenPrivilegesClass, IntPtr.Zero, 0, out length);
+                IntPtr buffer = Marshal.AllocHGlobal(length);
+                try
+                {
+                    if (!GetTokenInformation(token, TokenPrivilegesClass, buffer, length, out length))
+                        return Marshal.GetHRForLastWin32Error();
+                    int count = Marshal.ReadInt32(buffer);
+                    for (int i = 0; i < count; i++)
+                        Marshal.WriteInt32(buffer, sizeof(int) + i * LuidAndAttributesSize + 8, PrivilegeEnabled);
+                    if (!AdjustTokenPrivileges(token, false, buffer, 0, IntPtr.Zero, IntPtr.Zero))
+                        return Marshal.GetHRForLastWin32Error();
+                }
+                finally
+                {
+                    Marshal.FreeHGlobal(buffer);
+                }
+            }
+            finally
+            {
+                CloseHandle(token);
+            }
+            return (int) tag_WBEMSTATUS.WBEM_NO_ERROR;
+        }
+
+        static int ResetSecurityImpl(IntPtr handle)
+        {
+            RevertToSelf();
+            if (handle != IntPtr.Zero)
+                CloseHandle(handle);
+            return (int) tag_WBEMSTATUS.WBEM_NO_ERROR;
+        }
+
+        private sealed class DemultiplexingSink : IWbemObjectSink
+        {
+            private readonly IWmiEventSource source;
+
+            internal DemultiplexingSink(IWmiEventSource source)
+            {
+                this.source = source;
+            }
+
+            public int Indicate_(int lObjectCount, IntPtr[] apObjArray)
+            {
+                try
+                {
+                    for (int i = 0; i < lObjectCount && i < apObjArray.Length; i++)
+                        source.Indicate(apObjArray[i]);
+                }
+                catch
+                {
+                }
+                return (int) tag_WBEMSTATUS.WBEM_NO_ERROR;
+            }
+
+            public int SetStatus_(int lFlags, int hResult, string strParam, IntPtr pObjParam)
+            {
+                try
+                {
+                    source.SetStatus(lFlags, hResult, strParam, pObjParam);
+                }
+                catch
+                {
+                }
+                return (int) tag_WBEMSTATUS.WBEM_NO_ERROR;
+            }
+        }
+
         static void LoadImplementedDelegates()
         {
+            GetDemultiplexedStub_f = (object source, bool _, out object stub) => { stub = new DemultiplexingSink((IWmiEventSource) source); return (int) tag_WBEMSTATUS.WBEM_NO_ERROR; };
+            SetSecurity_f = SetSecurityImpl;
+            ResetSecurity_f = ResetSecurityImpl;
             GetQualifierSet_f = (int _, IntPtr obj, out IntPtr set) => { IWbemQualifierSet_DoNotMarshal q; int s = wbemobj(obj).GetQualifierSet_(out q); return QualifierSetResult(s, q, out set); };
             EndEnumeration_f = (_, obj) => wbemobj(obj).EndEnumeration_();
             Clone_f = (int _, IntPtr obj, out IntPtr copy) => { IWbemClassObject_DoNotMarshal c; int s = wbemobj(obj).Clone_(out c); return ObjectToUnknown(s, c, out copy); };

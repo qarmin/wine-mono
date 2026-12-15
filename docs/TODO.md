@@ -84,3 +84,7 @@ Fixed: machine.config delay-loaded client channels (tcp/http/ipc) are registered
 ## Microsoft.VisualBasic runtime (avb, 8 of 4808 cases still differ)
 
 - inter.callbyname.* (6), createobject.server.name, str ligature replace (collation), info.err.erl (known).
+
+## System.Management (awmi, 0 of about 510 cases differ)
+
+- Not covered by awmi: write operations (Put/Delete/CreateInstance of persistent objects, method invocation that changes state), remote servers and explicit credentials (`AuthNotSup` in the managed wminet_utils layer rejects user/password/authority), `ManagementEventWatcher` with real provider events beyond process creation, `ManagementBaseObject` serialization.
