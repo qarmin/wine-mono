@@ -135,7 +135,7 @@ namespace System.ServiceModel.Description
 		{
 			var ret = GetContractInternal (givenContractType, givenServiceType, serviceTypeForCallback);
 			if (ret == null)
-				throw new InvalidOperationException (String.Format ("Attempted to get contract type from '{0}' which neither is a service contract nor does it inherit service contract.", serviceTypeForCallback ?? givenContractType));
+				throw new InvalidOperationException (String.Format ("Attempted to get contract type for {0}, but that type is not a ServiceContract, nor does it inherit a ServiceContract.", (serviceTypeForCallback ?? givenContractType).Name));
 			return ret;
 		}
 

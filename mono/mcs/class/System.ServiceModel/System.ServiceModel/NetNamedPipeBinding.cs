@@ -46,6 +46,7 @@ namespace System.ServiceModel
 
 		XmlDictionaryReaderQuotas reader_quotas = new XmlDictionaryReaderQuotas ();
 		NetNamedPipeSecurity security;
+		TransactionProtocol transaction_protocol = TransactionProtocol.OleTransactions;
 		NamedPipeTransportBindingElement transport = new NamedPipeTransportBindingElement ();
 
 		public NetNamedPipeBinding ()
@@ -55,6 +56,7 @@ namespace System.ServiceModel
 
 		public NetNamedPipeBinding (NetNamedPipeSecurityMode securityMode)
 		{
+			MaxConnections = TcpTransportBindingElement.DefaultConnectionLimit;
 			security = new NetNamedPipeSecurity () { Mode = securityMode };
 		}
 
@@ -89,6 +91,7 @@ namespace System.ServiceModel
 		[MonoTODO]
 		public int MaxConnections { get; set; }
 
+
 		[MonoTODO]
 		public long MaxReceivedMessageSize {
 			get { return transport.MaxReceivedMessageSize; }
@@ -116,7 +119,10 @@ namespace System.ServiceModel
 		public bool TransactionFlow { get; set; }
 
 		[MonoTODO]
-		public TransactionProtocol TransactionProtocol { get; set; }
+		public TransactionProtocol TransactionProtocol {
+			get { return transaction_protocol; }
+			set { transaction_protocol = value; }
+		}
 
 		public TransferMode TransferMode {
 			get { return transport.TransferMode; }

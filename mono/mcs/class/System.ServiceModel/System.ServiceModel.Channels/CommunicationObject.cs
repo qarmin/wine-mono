@@ -290,10 +290,14 @@ namespace System.ServiceModel.Channels
 				Opening (this, new EventArgs ());
 		}
 
+		internal virtual string DisposedObjectName {
+			get { return GetCommunicationObjectType ().FullName; }
+		}
+
 		protected void ThrowIfDisposed ()
 		{
 			if (IsDisposed)
-				throw new ObjectDisposedException (String.Format ("This communication object {0} is already disposed.", GetCommunicationObjectType ()));
+				throw new ObjectDisposedException (DisposedObjectName);
 		}
 
 		protected void ThrowIfDisposedOrNotOpen ()

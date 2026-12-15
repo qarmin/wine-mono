@@ -70,6 +70,10 @@ namespace System.ServiceModel
 
 		class OleTransactionProtocol : TransactionProtocol
 		{
+			public override string ToString ()
+			{
+				return "System.ServiceModel.OleTransactionsProtocol";
+			}
 		}
 	}
 }

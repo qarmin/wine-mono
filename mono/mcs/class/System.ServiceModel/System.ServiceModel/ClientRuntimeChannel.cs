@@ -60,6 +60,12 @@ namespace System.ServiceModel.MonoInternal
 	class ClientRuntimeChannel
 		: CommunicationObject, IClientChannel, IInternalContextChannel
 	{
+		const string FrameworkChannelTypeName = "System.ServiceModel.Channels.ServiceChannel";
+
+		internal override string DisposedObjectName {
+			get { return FrameworkChannelTypeName; }
+		}
+
 		ClientRuntime runtime;
 		EndpointAddress remote_address;
 		ContractDescription contract;

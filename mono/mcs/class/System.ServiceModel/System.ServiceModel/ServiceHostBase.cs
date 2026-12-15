@@ -475,21 +475,33 @@ namespace System.ServiceModel
 				endPoint.Validate ();
 
 			// In 4.0, it seems that if there is no configured ServiceEndpoint, infer them from the service type.
-			if (Description.Endpoints.Count == 0) {
-				foreach (Type iface in Description.ServiceType.GetInterfaces ())
-					if (iface.GetCustomAttributes (typeof (ServiceContractAttribute), true).Length > 0)
-						foreach (var baddr in BaseAddresses) {
-							if (!baddr.IsAbsoluteUri)
-								continue;
-							var binding = ConfigUtil.GetBindingByProtocolMapping (baddr);
-							if (binding == null)
-								continue;
-							AddServiceEndpoint (iface.FullName, binding, baddr);
-						}
-			}
+			if (Description.Endpoints.Count == 0)
+				AddDefaultEndpoints ();
 
 			if (Description.Endpoints.FirstOrDefault (e => e.Contract != mex_contract && !e.IsSystemEndpoint) == null)
 				throw new InvalidOperationException ("The ServiceHost must have at least one application endpoint (that does not include metadata exchange endpoint) defined by either configuration, behaviors or call to AddServiceEndpoint methods.");
+		}
+
+		public virtual ReadOnlyCollection<ServiceEndpoint> AddDefaultEndpoints ()
+		{
+			ThrowIfDisposedOrImmutable ();
+			if (Description == null)
+				throw new InvalidOperationException ("AddDefaultEndpoints requires that the Description property be initialized.");
+
+			var added = new List<ServiceEndpoint> ();
+			foreach (Type iface in Description.ServiceType.GetInterfaces ()) {
+				if (iface.GetCustomAttributes (typeof (ServiceContractAttribute), true).Length == 0)
+					continue;
+				foreach (var baddr in BaseAddresses) {
+					if (!baddr.IsAbsoluteUri)
+						continue;
+					var binding = ConfigUtil.GetBindingByProtocolMapping (baddr);
+					if (binding == null)
+						continue;
+					added.Add (AddServiceEndpoint (iface.FullName, binding, baddr));
+				}
+			}
+			return new ReadOnlyCollection<ServiceEndpoint> (added);
 		}
 
 		protected void LoadConfigurationSection (ServiceElement serviceSection)
