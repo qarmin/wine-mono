@@ -252,7 +252,7 @@ namespace System {
         [System.Security.SecuritySafeCritical]  // auto-generated
         public static void Collect() {
 #if MONO
-            InternalCollect (MaxGeneration);
+            InternalCollect (GetMaxGeneration ());
 #else
             //-1 says to GC all generations.
             _Collect(-1, (int)InternalGCCollectionMode.Blocking);
@@ -400,9 +400,12 @@ namespace System {
     
         // Returns the maximum GC generation.  Currently assumes only 1 heap.
         //
+        // sgen has two generations; the Framework reports three and clamps the requested one
+        private const int FrameworkMaxGeneration = 2;
+
         public static int MaxGeneration {
             [System.Security.SecuritySafeCritical]  // auto-generated
-            get { return GetMaxGeneration(); }
+            get { return FrameworkMaxGeneration; }
         }
 
 #if MONO

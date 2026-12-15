@@ -75,7 +75,7 @@ namespace System {
 		}
 
 		public ConsoleColor ForegroundColor {
-			get { return ConsoleColor.Black; }
+			get { return ConsoleColor.Gray; }
 			set {}
 		}
 
@@ -99,9 +99,27 @@ namespace System {
 			get { return false; }
 		}
 
+		const int MaxConsoleTitleLength = 26000;
+
+		[DllImport ("kernel32.dll", EntryPoint = "GetConsoleTitleW", CharSet = CharSet.Unicode)]
+		static extern int GetConsoleTitle (StringBuilder title, int size);
+
+		[DllImport ("kernel32.dll", EntryPoint = "SetConsoleTitleW", CharSet = CharSet.Unicode)]
+		static extern bool SetConsoleTitle (string title);
+
 		public string Title {
-			get { return ""; }
-			set {}
+			get {
+				if (!Environment.IsRunningOnWindows)
+					return "";
+				var title = new StringBuilder (MaxConsoleTitleLength + 1);
+				return GetConsoleTitle (title, MaxConsoleTitleLength) == 0 ? "" : title.ToString ();
+			}
+			set {
+				if (value == null)
+					throw new ArgumentNullException ("value");
+				if (Environment.IsRunningOnWindows)
+					SetConsoleTitle (value);
+			}
 		}
 
 		public bool TreatControlCAsInput {

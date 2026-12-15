@@ -295,10 +295,8 @@ try_invoke_perform_wait_callback (MonoObject** exc, MonoError *error)
 static void
 mono_threadpool_set_thread_name (MonoInternalThread *thread)
 {
-	mono_thread_set_name_constant_ignore_error (
-		thread,
-		"Thread Pool Worker",
-		MonoSetThreadNameFlag_Reset | MonoSetThreadNameFlag_RepeatedlyButOptimized);
+	/* The Framework leaves thread pool threads unnamed */
+	mono_thread_set_name (thread, NULL, 0, NULL, MonoSetThreadNameFlag_Reset | MonoSetThreadNameFlag_RepeatedlyButOptimized, NULL);
 }
 
 static void
