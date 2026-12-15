@@ -359,7 +359,7 @@ namespace System
 
 			if (info == null) {
 				if (throwOnBindFailure)
-					throw new ArgumentException ("Couldn't bind to method '" + method + "'.");
+					throw new ArgumentException ("Cannot bind to the target method because its signature or security transparency is not compatible with that of the delegate type.");
 				else
 					return null;
 			}
