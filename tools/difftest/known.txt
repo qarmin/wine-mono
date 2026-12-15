@@ -273,3 +273,6 @@ case:monitor.enter.null  # Mono adds the parameter name (athr)
 case:rwlock.old.release.notheld  # ReaderWriterLock release message (athr)
 case:thread.suspend.resume  # ThreadState during Suspend (athr)
 case:thread.yield  # Thread.Yield result (athr)
+case:adata.sqlcsb.defaults  # Keys/Values are System.Data.Common.ReadOnlyCollection on the Framework (internal type name)
+case:adata.sqlconn.open.refused  # Framework connect error text (provider: TCP Provider, error: 0 - The wait operation timed out) comes from its native SNI
+case:adata.sqlconn.open.badhost  # Framework falls back to Named Pipes Provider error 40 from its native SNI

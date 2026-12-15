@@ -62,3 +62,6 @@ Fixed: machine.config delay-loaded client channels (tcp/http/ipc) are registered
 
 ## System.Web (genf, gene)
 - genf 1780 of 6728 differ (was 2303): style attributes of web controls now render in the Framework order (CssStyleCollection from referencesource, HybridDictionary order). Open: RadioButtonList/CheckBoxList items (the `name` is the group name, the item value is rendered twice in Mono), ListBox/DropDownList option rendering, `background-image:url()` escaping of U+2028, NullReferenceException stack traces outside an HttpContext (frame lists differ). Swapping whole referencesource control files in System.Web.dll.sources cascades (WebControl, Page.ClientSupportsJavaScript, Util.MergeScript, RepeatInfo.EnableLegacyRendering, ...), so fix the Mono files one by one.
+
+## System.Data
+- adata (SqlClient connection strings, 3 known cases) and gend: SqlConnectionStringBuilder.Keys/Values follow the Framework 4.8 list (38 keys) with Authentication, PoolBlockingPeriod, TransparentNetworkIPResolution, Column Encryption Setting, Enclave Attestation Url stored as pass-through values; SqlConnection validates them, Network Library, Context Connection and |DataDirectory| in AttachDbFilename. gend 2121 -> 1150: remaining are OleDb (not implemented: oledbcsb 700, dbprovider 243) and DataTable sort order of culture-specific strings (dtsortstr 207, collation).

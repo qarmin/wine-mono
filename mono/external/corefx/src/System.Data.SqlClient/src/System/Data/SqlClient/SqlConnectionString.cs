@@ -55,6 +55,11 @@ namespace System.Data.SqlClient
             internal const string ApplicationIntent = "applicationintent";
             internal const string Application_Name = "application name";
             internal const string AsynchronousProcessing = "asynchronous processing";
+            internal const string Authentication = "authentication";
+            internal const string PoolBlockingPeriod = "poolblockingperiod";
+            internal const string TransparentNetworkIPResolution = "transparentnetworkipresolution";
+            internal const string ColumnEncryptionSetting = "column encryption setting";
+            internal const string EnclaveAttestationUrl = "enclave attestation url";
             internal const string AttachDBFilename = "attachdbfilename";
             internal const string Connect_Timeout = "connect timeout";
             internal const string Connection_Reset = "connection reset";
@@ -206,7 +211,15 @@ namespace System.Data.SqlClient
 
         internal SqlConnectionString(string connectionString) : base(connectionString, GetParseSynonyms())
         {
-            // Asynchronous Processing, Connection Reset, Context Connection and Network Library are accepted and ignored like in the Framework's managed parser.
+            // Asynchronous Processing, Connection Reset, Context Connection and Network Library are accepted and ignored like in the Framework's managed parser, but validated.
+            ValidateIgnoredBoolean(KEY.AsynchronousProcessing);
+            ValidateIgnoredBoolean(KEY.Connection_Reset);
+            ValidateIgnoredBoolean(KEY.Context_Connection);
+            ValidateNetworkLibrary();
+            ValidateIgnoredEnum<PoolBlockingPeriod>(KEY.PoolBlockingPeriod);
+            ValidateIgnoredEnum<SqlAuthenticationMethod>(KEY.Authentication);
+            ValidateIgnoredEnum<SqlConnectionColumnEncryptionSetting>(KEY.ColumnEncryptionSetting);
+            ValidateIgnoredBoolean(KEY.TransparentNetworkIPResolution);
             _integratedSecurity = ConvertValueToIntegratedSecurity();
             _encrypt = ConvertValueToBoolean(KEY.Encrypt, DEFAULT.Encrypt);
             _enlist = ConvertValueToBoolean(KEY.Enlist, DEFAULT.Enlist);
@@ -302,6 +315,7 @@ namespace System.Data.SqlClient
                 }
             }
 
+            _attachDBFileName = ExpandDataDirectory(_attachDBFileName);
             if (0 <= _attachDBFileName.IndexOf('|'))
             {
                 throw ADP.InvalidConnectionOptionValue(KEY.AttachDBFilename);
@@ -474,6 +488,69 @@ namespace System.Data.SqlClient
 
         // This dictionary is meant to be read-only translation of parsed string
         // keywords/synonyms to a known keyword string.
+        private static readonly string[] s_networkLibraries = { "dbmsadsn", "dbmsvinn", "dbmsspxn", "dbmsrpcn", "dbnmpntw", "dbmslpcn", "dbmssocn", "dbmsgnet" };
+
+        internal static bool TryGetNetworkLibrary(string value, out string canonical)
+        {
+            string lowered = value.Trim().ToLowerInvariant();
+            canonical = Array.Find(s_networkLibraries, known => known == lowered);
+            return canonical != null;
+        }
+
+        private static string ExpandDataDirectory(string value)
+        {
+            if (!value.StartsWith(DbConnectionOptions.DataDirectory, StringComparison.OrdinalIgnoreCase))
+            {
+                return value;
+            }
+            object rootObject = AppDomain.CurrentDomain.GetData("DataDirectory");
+            string root = rootObject as string;
+            if (rootObject != null && root == null)
+            {
+                throw new InvalidOperationException("The DataDirectory substitution string must be a string.");
+            }
+            if (string.IsNullOrEmpty(root))
+            {
+                root = AppDomain.CurrentDomain.BaseDirectory ?? string.Empty;
+            }
+            string fileName = value.Substring(DbConnectionOptions.DataDirectory.Length);
+            bool rootEndsWithSeparator = root.Length > 0 && root[root.Length - 1] == '\\';
+            bool fileStartsWithSeparator = fileName.Length > 0 && fileName[0] == '\\';
+            if (rootEndsWithSeparator && fileStartsWithSeparator)
+            {
+                return root + fileName.Substring(1);
+            }
+            return rootEndsWithSeparator || fileStartsWithSeparator ? root + fileName : root + '\\' + fileName;
+        }
+
+        private void ValidateIgnoredBoolean(string key)
+        {
+            if (!string.IsNullOrEmpty(ConvertValueToString(key, null)))
+            {
+                ConvertValueToBoolean(key, false);
+            }
+        }
+
+        private void ValidateIgnoredEnum<T>(string key) where T : struct
+        {
+            string value = ConvertValueToString(key, null);
+            T parsed;
+            if (!string.IsNullOrEmpty(value) && !(Enum.TryParse<T>(value.Trim(), true, out parsed) && Enum.IsDefined(typeof(T), parsed) && !char.IsDigit(value.Trim()[0])))
+            {
+                throw ADP.InvalidConnectionOptionValue(key);
+            }
+        }
+
+        private void ValidateNetworkLibrary()
+        {
+            string value = ConvertValueToString(KEY.Network_Library, null);
+            string canonical;
+            if (!string.IsNullOrEmpty(value) && !TryGetNetworkLibrary(value, out canonical))
+            {
+                throw ADP.InvalidConnectionOptionValue(KEY.Network_Library);
+            }
+        }
+
         internal static Dictionary<string, string> GetParseSynonyms()
         {
             Dictionary<string, string> synonyms = s_sqlClientSynonyms;
@@ -485,6 +562,11 @@ namespace System.Data.SqlClient
                     { KEY.ApplicationIntent, KEY.ApplicationIntent },
                     { KEY.Application_Name, KEY.Application_Name },
                     { KEY.AsynchronousProcessing, KEY.AsynchronousProcessing },
+                    { KEY.Authentication, KEY.Authentication },
+                    { KEY.PoolBlockingPeriod, KEY.PoolBlockingPeriod },
+                    { KEY.TransparentNetworkIPResolution, KEY.TransparentNetworkIPResolution },
+                    { KEY.ColumnEncryptionSetting, KEY.ColumnEncryptionSetting },
+                    { KEY.EnclaveAttestationUrl, KEY.EnclaveAttestationUrl },
                     { KEY.AttachDBFilename, KEY.AttachDBFilename },
                     { KEY.Connect_Timeout, KEY.Connect_Timeout },
                     { KEY.Connection_Reset, KEY.Connection_Reset },
@@ -574,7 +656,7 @@ namespace System.Data.SqlClient
         internal System.Data.SqlClient.ApplicationIntent ConvertValueToApplicationIntent()
         {
             string value;
-            if (!TryGetParsetableValue(KEY.ApplicationIntent, out value))
+            if (!TryGetParsetableValue(KEY.ApplicationIntent, out value) || string.IsNullOrEmpty(value))
             {
                 return DEFAULT.ApplicationIntent;
             }
