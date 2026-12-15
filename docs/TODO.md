@@ -2,7 +2,7 @@
 
 Findings from checking third-party applications on the Windows VM (native .NET Framework 4.8 vs the Mono runtime from this repo, no Wine). Tool: `tools/difftest/apps.sh <name> <dir>` (JIT pass through `apps/jitall.cs`, `LAUNCH=App.exe` starts the app on both sides, `SKIP_JIT=1`, `PREREQ_MSI=...vcredist.msi`); results land in `tmp/apps/<name>/`. Testing under Wine is suspended, see CLAUDE.md.
 
-## Mono crashes the whole process (iteration of 2026-12-10, one agent)
+## Mono crashes the whole process
 
 1. eSowa (`ICSklep.exe`, obfuscated, files in `~/Projekty/sowa/app`, repro: `LAUNCH=ICSklep.exe SKIP_JIT=1 tools/difftest/apps.sh esowa ~/Projekty/sowa/app`). Reproduces on Linux with the repo's own build (`MONO_PATH=<lib dir with new mscorlib> build/mono-unix/mono/mini/mono-sgen ICSklep.exe`), so it is not Windows specific. Three separate causes, all fixed in runtime C code:
    - `prepare_run_main` asserted `is_ok (error)` when the static constructor of the Main class failed; now the failure is remembered in the vtable and reported as a normal unhandled `TypeInitializationException` when Main is invoked (`mono/mono/metadata/object.c`).
@@ -14,7 +14,7 @@ Findings from checking third-party applications on the Windows VM (native .NET F
 3. Missing dependency crash (fixed): `ves_icall_RuntimeMethodInfo_get_IsGenericMethod` dereferenced a NULL signature when a signature type came from a missing assembly (`DevExpress.CodeParser.v15.2` for `DevExpress.DataAccess.v15.2.dll`), killing `jitall.exe` with SIGSEGV. `IsGenericMethod`, `GetGenericArguments`, `InternalInvoke`, `CreateDelegate`, retval marshal info and parameter custom modifiers now use `mono_method_signature_checked` and throw `FileNotFoundException` like the Framework; `IsGenericMethod`, `GetGenericArguments` and `DeclaringType` (new icall `get_declaring_type`) do not need the signature at all, as on the Framework. Verified: jitall over the eSowa DevExpress assemblies on the Linux build now finishes (exit 1 = failures reported per method, was SIGSEGV), `tools/difftest/tests/amissref.cs` (Reflection.Emit assemblies, the referenced assembly is deleted) is identical native vs Mono on the VM except `Ret.prepare` (native `PrepareMethod` throws for a missing return type, Mono compiles; left out of the test).
    Known remaining difference: native `Type.GetMethods()` returns the methods and only `GetParameters()` throws; Mono's `GetMethods()` on a type with such a signature throws `TypeLoadException` (found with a Linux test, not yet looked at).
 
-## Open differences found on 2026-12-11 (not fixed)
+## Open differences (not fixed)
 
 - (fixed 2026-12-11) double/float digit generation: the Framework x86 `clr.dll` (`FormatDouble` FCall, `DoubleToNumber` at 0x10113686 of the 4.8 clr.dll) computes 18 digits with x87 extended precision (CW 0x137F, value * 10^n from two 80-bit constant tables, `fbstp`), so its 17th digit is sometimes one unit above the exact one. `mono_double_to_digits18` in `sysmath.c` reproduces it and `RuntimeImports._ecvt_s` (Number.Windows.cs) uses it on Windows x86; afmtdouble 25 of 1160 -> 0 differences. Not done for the x86_64 runtime (the x64 Framework algorithm was not checked).
 - ImageSharp (libs3 app test): `dither.ordered`, `resize.lanczos3`, `rotate33` hashes differ although the float chains in `tests/amath.cs` (floatchain) are identical; making `Vector.IsHardwareAccelerated` False like the x86 Framework did not change the hashes (reverted), so the cause is elsewhere (Vector4 operations, Math.Round/Truncate or float to byte conversion).

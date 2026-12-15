@@ -122,7 +122,7 @@ Native .NET Framework 4.8 (reference) against the Mono runtime of this repo on t
 
 Zero differences: `adec`, `afmtdouble`, `amath`, `amissref`, `aswitch`, `asym`, `awatch`, `genb`.
 
-Largest open groups come from the case ids in `report/report.md` (`gen`: collation `scase`/`scmp`/`cmpsweep`/`sorg`; see `TODO.md` for the causes).
+Largest open groups come from the case ids in `report/report.md` (`gen`: collation `scase`/`scmp`/`cmpsweep`/`sorg`; see `docs/TODO.md` for the causes).
 
 ## API surface per assembly
 

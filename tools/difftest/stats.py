@@ -112,7 +112,7 @@ def main():
     w("## Open differences\n")
     w(md_table(["test", "cases", "differ", "% differ", "known"], [(f"`{n}`", c, d, f"{100*d/max(1,c):.1f}", k) for n, (c, d, k) in sorted(stat.items(), key=lambda x: -x[1][1]) if d]))
     w("\nZero differences: " + ", ".join(f"`{n}`" for n, (c, d, k) in sorted(stat.items()) if not d) + ".\n")
-    w("Largest open groups come from the case ids in `report/report.md` (`gen`: collation `scase`/`scmp`/`cmpsweep`/`sorg`; see `TODO.md` for the causes).\n")
+    w("Largest open groups come from the case ids in `report/report.md` (`gen`: collation `scase`/`scmp`/`cmpsweep`/`sorg`; see `docs/TODO.md` for the causes).\n")
 
     w("## API surface per assembly\n")
     rows = []
