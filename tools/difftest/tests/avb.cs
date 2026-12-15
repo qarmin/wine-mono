@@ -615,6 +615,7 @@ class P {
                 Case("op.or." + n, () => Operators.OrObject(a, b));
                 Case("op.xor." + n, () => Operators.XorObject(a, b));
                 Case("op.shl." + n, () => Operators.LeftShiftObject(a, b));
+                Case("op.shr." + n, () => Operators.RightShiftObject(a, b));
                 Case("op.eq.bin." + n, () => Operators.CompareObjectEqual(a, b, false));
                 Case("op.eq.text." + n, () => Operators.CompareObjectEqual(a, b, true));
                 Case("op.lt." + n, () => Operators.CompareObjectLess(a, b, false));

@@ -290,6 +290,9 @@ ves_icall_System_Math_Log10 (gdouble x)
 gdouble 
 ves_icall_System_Math_Pow (gdouble x, gdouble y)
 {
+	/* The .NET Framework CLR returns NaN where the C library returns 1: NaN operands and (-1)^(+-Infinity) */
+	if (isnan (x) || isnan (y) || (x == -1.0 && isinf (y)))
+		return NAN;
 	return pow (x, y);
 }
 

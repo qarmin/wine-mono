@@ -991,10 +991,24 @@ Namespace Microsoft.VisualBasic.CompilerServices
         End Function
 
         Public Shared Function ExponentObject(ByVal Left As Object, ByVal Right As Object) As Object
-            Dim exp As Double = VBConvert.ToDouble(PlusObject(Right))
-            Dim base As Double = VBConvert.ToDouble(PlusObject(Left))
+            If GetTypeCode(Left) = TypeCode.Object OrElse GetTypeCode(Right) = TypeCode.Object Then
+                Dim ret As Object = Nothing
+                If Left IsNot Nothing AndAlso Right IsNot Nothing AndAlso InvokeBinaryOperator(Left, Right, "op_Exponent", ret) Then Return ret
+                Throw Utils.OperatorFailure("^", Left, Right, Utils.OperatorKind.Arithmetic)
+            End If
+            If TypeOf Left Is String Then VBConvert.ToDouble(Left)
+            If Not IsPowerOperand(Left) OrElse Not IsPowerOperand(Right) Then
+                Throw Utils.OperatorFailure("^", Left, Right, Utils.OperatorKind.Arithmetic)
+            End If
+            Return Math.Pow(VBConvert.ToDouble(Left), VBConvert.ToDouble(Right))
+        End Function
 
-            Return Math.Pow(base, exp)
+        Private Shared Function IsPowerOperand(ByVal obj As Object) As Boolean
+            Select Case GetTypeCode(obj)
+                Case TypeCode.Char, TypeCode.DateTime, TypeCode.DBNull
+                    Return False
+            End Select
+            Return True
         End Function
 
         Private Shared Function IsUnsignNum(ByVal obj As Object) As Boolean
@@ -1066,60 +1080,7 @@ Namespace Microsoft.VisualBasic.CompilerServices
         End Function
 
         Public Shared Function LeftShiftObject(ByVal Operand As Object, ByVal Amount As Object) As Object
-            If (Operand Is Nothing) Then
-                Return 0
-            End If
-
-            Dim tcOperand As TypeCode = GetTypeCode(Operand)
-
-            Try
-                If (tcOperand = TypeCode.Object) Then
-                    Return LeftShiftObject_(Operand, Amount)
-                End If
-
-                Dim intAmount As Integer = 0
-
-                If (Amount IsNot Nothing) Then
-                    intAmount = GetAmountAsInteger(Amount)
-                End If
-
-
-                Select Case tcOperand
-                    Case TypeCode.Boolean
-                        If (VBConvert.ToBoolean(Operand)) Then
-                            Return -1S << intAmount
-                        End If
-                        Return 0
-                    Case TypeCode.Byte
-                        Return VBConvert.ToByte(Operand) << intAmount
-                    Case TypeCode.Decimal
-                        Return VBConvert.ToInt64(VBConvert.ToDecimal(Operand)) << intAmount
-                    Case TypeCode.Double
-                        Return VBConvert.ToInt64(VBConvert.ToDouble(Operand)) << intAmount
-                    Case TypeCode.Int16
-                        Return VBConvert.ToInt16(Operand) << intAmount
-                    Case TypeCode.Int32
-                        Return VBConvert.ToInt32(Operand) << intAmount
-                    Case TypeCode.Int64
-                        Return VBConvert.ToInt64(Operand) << intAmount
-                    Case TypeCode.SByte
-                        Return VBConvert.ToSByte(Operand) << intAmount
-                    Case TypeCode.String
-                        Return VBConvert.ToInt64(VBConvert.ToString(Operand)) << intAmount
-                    Case TypeCode.Single
-                        Return VBConvert.ToInt64(VBConvert.ToSingle(Operand)) << intAmount
-                    Case TypeCode.UInt16
-                        Return VBConvert.ToUInt16(Operand) << intAmount
-                    Case TypeCode.UInt32
-                        Return VBConvert.ToUInt32(Operand) << intAmount
-                    Case TypeCode.UInt64
-                        Return VBConvert.ToUInt64(Operand) << intAmount
-
-                End Select
-
-            Catch ex As Exception
-            End Try
-            Throw New InvalidCastException("Operator '<<' is not defined for type '" + Utils.VBFriendlyName(tcOperand) + "'.")
+            Return ShiftObject(Operand, Amount, True)
         End Function
 
         Public Shared Function LikeObject(ByVal Source As Object, ByVal Pattern As Object, ByVal CompareOption As CompareMethod) As Object
@@ -1713,92 +1674,57 @@ Namespace Microsoft.VisualBasic.CompilerServices
             Throw Utils.UnaryOperatorFailure("+", Operand, Utils.OperatorKind.Arithmetic)
         End Function
 
-        Private Shared Function GetAmountAsInteger(ByVal Amount As Object) As Integer
-            Dim tcAmount As TypeCode = GetTypeCode(Amount)
-            Select Case tcAmount
-                Case TypeCode.Byte
-                    Return VBConvert.ToInt32(VBConvert.ToByte(Amount))
-                Case TypeCode.Decimal
-                    Return VBConvert.ToInt32(VBConvert.ToDecimal(Amount))
-                Case TypeCode.Double
-                    Return VBConvert.ToInt32(VBConvert.ToDouble(Amount))
-                Case TypeCode.Int16
-                    Return VBConvert.ToInt32(VBConvert.ToInt16(Amount))
-                Case TypeCode.Int32
-                    Return VBConvert.ToInt32(VBConvert.ToInt32(Amount))
-                Case TypeCode.Int64
-                    Return VBConvert.ToInt32(VBConvert.ToInt64(Amount))
-                Case TypeCode.SByte
-                    Return VBConvert.ToInt32(VBConvert.ToSByte(Amount))
-                Case TypeCode.String
-                    Return VBConvert.ToInt32(VBConvert.ToString(Amount))
-                Case TypeCode.Single
-                    Return VBConvert.ToInt32(VBConvert.ToSingle(Amount))
-                Case TypeCode.UInt16
-                    Return VBConvert.ToInt32(VBConvert.ToUInt16(Amount))
-                Case TypeCode.UInt32
-                    Return VBConvert.ToInt32(VBConvert.ToUInt32(Amount))
-                Case TypeCode.UInt64
-                    Return VBConvert.ToInt32(VBConvert.ToUInt64(Amount))
-
-            End Select
-            Throw New InvalidCastException("Amount")
+        Public Shared Function RightShiftObject(ByVal Operand As Object, ByVal Amount As Object) As Object
+            Return ShiftObject(Operand, Amount, False)
         End Function
 
-        Public Shared Function RightShiftObject(ByVal Operand As Object, ByVal Amount As Object) As Object
-            If (Operand Is Nothing) Then
-                Return 0
-            End If
-
+        Private Shared Function ShiftObject(ByVal Operand As Object, ByVal Amount As Object, ByVal toLeft As Boolean) As Object
             Dim tcOperand As TypeCode = GetTypeCode(Operand)
-
-            Try
-                If (tcOperand = TypeCode.Object) Then
-                    Return RightShiftObject_(Operand, Amount)
-                End If
-
-                Dim intAmount As Integer = 0
-
-                If (Amount IsNot Nothing) Then
-                    intAmount = GetAmountAsInteger(Amount)
-                End If
-
-                Select Case tcOperand
-                    Case TypeCode.Boolean
-                        If (VBConvert.ToBoolean(Operand)) Then
-                            Return -1S >> intAmount
-                        End If
-                        Return 0
-                    Case TypeCode.Byte
-                        Return VBConvert.ToByte(Operand) >> intAmount
-                    Case TypeCode.Decimal
-                        Return VBConvert.ToInt64(VBConvert.ToDecimal(Operand)) >> intAmount
-                    Case TypeCode.Double
-                        Return VBConvert.ToInt64(VBConvert.ToDouble(Operand)) >> intAmount
-                    Case TypeCode.Int16
-                        Return VBConvert.ToInt16(Operand) >> intAmount
-                    Case TypeCode.Int32
-                        Return VBConvert.ToInt32(Operand) >> intAmount
-                    Case TypeCode.Int64
-                        Return VBConvert.ToInt64(Operand) >> intAmount
-                    Case TypeCode.SByte
-                        Return VBConvert.ToSByte(Operand) >> intAmount
-                    Case TypeCode.String
-                        Return VBConvert.ToInt64(VBConvert.ToString(Operand)) >> intAmount
-                    Case TypeCode.Single
-                        Return VBConvert.ToInt64(VBConvert.ToSingle(Operand)) >> intAmount
-                    Case TypeCode.UInt16
-                        Return VBConvert.ToUInt16(Operand) >> intAmount
-                    Case TypeCode.UInt32
-                        Return VBConvert.ToUInt32(Operand) >> intAmount
-                    Case TypeCode.UInt64
-                        Return VBConvert.ToUInt64(Operand) >> intAmount
-
-                End Select
-
-            Catch ex As Exception
-            End Try
-            Throw New InvalidCastException("Operator '>>' is not defined for type '" + Utils.VBFriendlyName(tcOperand) + "'.")
+            If tcOperand = TypeCode.Object Then
+                Return If(toLeft, LeftShiftObject_(Operand, Amount), RightShiftObject_(Operand, Amount))
+            End If
+            Dim wide As Long
+            Select Case tcOperand
+                Case TypeCode.Empty
+                    IntegerType.FromObject(Amount)
+                    Return 0
+                Case TypeCode.Boolean, TypeCode.Byte, TypeCode.SByte, TypeCode.Int16, TypeCode.UInt16, TypeCode.Int32, TypeCode.UInt32, TypeCode.Int64, TypeCode.UInt64
+                Case TypeCode.Single, TypeCode.Double, TypeCode.Decimal, TypeCode.String
+                    wide = LongType.FromObject(Operand)
+                Case Else
+                    Throw New InvalidCastException("Operator '" + If(toLeft, "<<", ">>") + "' is not defined for type '" + Utils.VBFriendlyName(tcOperand) + "'.")
+            End Select
+            Dim amt As Integer = IntegerType.FromObject(Amount)
+            Select Case tcOperand
+                Case TypeCode.Boolean
+                    Dim s As Short = If(DirectCast(Operand, Boolean), -1S, 0S)
+                    Return If(toLeft, s << amt, s >> amt)
+                Case TypeCode.Byte
+                    Dim v As Byte = DirectCast(Operand, Byte)
+                    Return If(toLeft, v << amt, v >> amt)
+                Case TypeCode.SByte
+                    Dim v As SByte = DirectCast(Operand, SByte)
+                    Return If(toLeft, v << amt, v >> amt)
+                Case TypeCode.Int16
+                    Dim v As Short = DirectCast(Operand, Short)
+                    Return If(toLeft, v << amt, v >> amt)
+                Case TypeCode.UInt16
+                    Dim v As UShort = DirectCast(Operand, UShort)
+                    Return If(toLeft, v << amt, v >> amt)
+                Case TypeCode.Int32
+                    Dim v As Integer = DirectCast(Operand, Integer)
+                    Return If(toLeft, v << amt, v >> amt)
+                Case TypeCode.UInt32
+                    Dim v As UInteger = DirectCast(Operand, UInteger)
+                    Return If(toLeft, v << amt, v >> amt)
+                Case TypeCode.Int64
+                    Dim v As Long = DirectCast(Operand, Long)
+                    Return If(toLeft, v << amt, v >> amt)
+                Case TypeCode.UInt64
+                    Dim v As ULong = DirectCast(Operand, ULong)
+                    Return If(toLeft, v << amt, v >> amt)
+            End Select
+            Return If(toLeft, wide << amt, wide >> amt)
         End Function
 
         Private Shared Function SubtractBooleans(ByVal o1 As Boolean, ByVal o2 As Boolean) As Object
