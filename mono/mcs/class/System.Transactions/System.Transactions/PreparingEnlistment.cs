@@ -1,32 +1,42 @@
-//
-// PreparingEnlistment.cs
-//
-// Author:
-//	Atsushi Enomoto  <atsushi@ximian.com>
-//	Ankit Jain	 <JAnkit@novell.com>
-//
-// (C)2005 Novell Inc,
-// (C)2006 Novell Inc,
-//
-
-
 using System.Threading;
 
 namespace System.Transactions
 {
 	public class PreparingEnlistment : Enlistment
 	{
-		bool prepared = false;
-		Transaction tx;
-		IEnlistmentNotification enlisted;
-		WaitHandle waitHandle;
-		Exception ex;
+		internal enum VoteKind { None, Prepared, ForceRollback, ReadOnly }
 
-		internal PreparingEnlistment (Transaction tx, IEnlistmentNotification enlisted)
+		readonly bool durable;
+		readonly ManualResetEvent voted = new ManualResetEvent (false);
+		VoteKind vote;
+		Exception rollbackReason;
+
+		internal PreparingEnlistment (bool durable)
 		{
-			this.tx = tx;
-			this.enlisted = enlisted;
-			waitHandle = new ManualResetEvent (false);
+			this.durable = durable;
+		}
+
+		internal VoteKind Vote {
+			get { lock (this) return vote; }
+		}
+
+		internal Exception RollbackReason {
+			get { lock (this) return rollbackReason; }
+		}
+
+		internal WaitHandle VotedHandle {
+			get { return voted; }
+		}
+
+		void SetVote (VoteKind kind, Exception reason)
+		{
+			lock (this) {
+				if (vote != VoteKind.None)
+					throw new InvalidOperationException (SR.EnlistmentStateException);
+				vote = kind;
+				rollbackReason = reason;
+			}
+			voted.Set ();
 		}
 
 		public void ForceRollback ()
@@ -34,53 +44,26 @@ namespace System.Transactions
 			ForceRollback (null);
 		}
 
-		internal override void InternalOnDone ()
-		{
-			this.Prepared();			
-		}
-
-		[MonoTODO]
 		public void ForceRollback (Exception e)
 		{
-			tx.Rollback (e, enlisted);
-			/* See test RMFail2 */
-			((ManualResetEvent) waitHandle).Set ();
+			SetVote (VoteKind.ForceRollback, e);
 		}
 
-		[MonoTODO]
 		public void Prepared ()
 		{
-			prepared = true;
-			/* See test RMFail2 */
-			((ManualResetEvent) waitHandle).Set ();
+			SetVote (VoteKind.Prepared, null);
 		}
 
-		[MonoTODO]
+		internal override void InternalOnDone ()
+		{
+			SetVote (VoteKind.ReadOnly, null);
+		}
+
 		public byte [] RecoveryInformation ()
 		{
-			throw new NotImplementedException ();
-		}
-
-		internal bool IsPrepared {
-			get { return prepared; }
-		}
-
-		internal WaitHandle WaitHandle {
-			get { return waitHandle; }
-		}
-
-		internal IEnlistmentNotification EnlistmentNotification
-		{
-			get { return enlisted; }
-		}
-
-		// Uncatched exceptions thrown during prepare will
-		// be saved here so they can be retrieved by TM.
-		internal Exception Exception
-		{
-			get { return ex; }
-			set { ex = value; }
+			if (!durable)
+				throw new NotSupportedException (SR.VolEnlistNoRecoveryInfo);
+			return TransactionInterop.CreateRecoveryInformation ();
 		}
 	}
 }
-

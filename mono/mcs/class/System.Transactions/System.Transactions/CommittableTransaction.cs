@@ -1,91 +1,79 @@
-//
-// CommittableTransaction.cs
-//
-// Author:
-//	Atsushi Enomoto  <atsushi@ximian.com>
-//	Ankit Jain	 <JAnkit@novell.com>
-//
-// (C)2005 Novell Inc,
-// (C)2006 Novell Inc,
-//
-
 using System.Runtime.Serialization;
 using System.Threading;
 
 namespace System.Transactions
 {
 	[Serializable]
-	public sealed class CommittableTransaction : Transaction,
-		ISerializable, IDisposable, System.IAsyncResult
+	public sealed class CommittableTransaction : Transaction, IDisposable, IAsyncResult
 	{
-		TransactionOptions options;
+		delegate void CommitHandler ();
 
 		AsyncCallback callback;
-		object user_defined_state;
-
+		object asyncState;
+		CommitHandler commitHandler;
 		IAsyncResult asyncResult;
+		bool endCommitCalled;
 
 		public CommittableTransaction ()
-			: this (new TransactionOptions ())
+			: base (new InternalTransaction (IsolationLevel.Serializable, TransactionManager.ValidateTimeout (TransactionManager.DefaultTimeout)))
 		{
 		}
 
 		public CommittableTransaction (TimeSpan timeout)
-			: base (IsolationLevel.Serializable)
+			: base (new InternalTransaction (IsolationLevel.Serializable, TransactionManager.ValidateTimeout (timeout)))
 		{
-			options = new TransactionOptions ();
-			options.Timeout = timeout;
 		}
 
 		public CommittableTransaction (TransactionOptions options)
-			: base (options.IsolationLevel)
+			: base (new InternalTransaction (TransactionManager.ValidateIsolationLevel (options.IsolationLevel), TransactionManager.ValidateTimeout (options.Timeout < TimeSpan.Zero ? TimeSpan.Zero : options.Timeout)))
 		{
-			this.options = options;
 		}
 
-		public IAsyncResult BeginCommit (AsyncCallback asyncCallback,
-			object asyncState)
+		public IAsyncResult BeginCommit (AsyncCallback asyncCallback, object asyncState)
 		{
-			this.callback = asyncCallback;
-			this.user_defined_state = asyncState;
-
-			AsyncCallback cb = null;
-			if (asyncCallback != null)
-				cb = new AsyncCallback (CommitCallback);
-
-			asyncResult = BeginCommitInternal (cb);
+			CheckDisposed ();
+			lock (this) {
+				callback = asyncCallback;
+				this.asyncState = asyncState;
+				commitHandler = Internal.Commit;
+				asyncResult = commitHandler.BeginInvoke (OnCommitDone, null);
+			}
 			return this;
 		}
-		
-		public void EndCommit (IAsyncResult asyncResult)
-		{
-			if (asyncResult != this)
-				throw new ArgumentException ("The IAsyncResult parameter must be the same parameter as returned by BeginCommit.", "asyncResult");
 
-			EndCommitInternal (this.asyncResult);
+		void OnCommitDone (IAsyncResult ar)
+		{
+			if (callback != null)
+				callback (this);
 		}
 
-		private void CommitCallback (IAsyncResult ar)
+		public void EndCommit (IAsyncResult asyncResult)
 		{
-			if (asyncResult == null && ar.CompletedSynchronously)
-				asyncResult = ar;
-			callback (this);
+			if (!ReferenceEquals (asyncResult, this) || commitHandler == null)
+				throw new ArgumentException (SR.BadAsyncResult, "asyncResult");
+			lock (this) {
+				if (endCommitCalled)
+					return;
+				endCommitCalled = true;
+			}
+			commitHandler.EndInvoke (this.asyncResult);
 		}
 
 		public void Commit ()
 		{
-			CommitInternal ();
+			CheckDisposed ();
+			Internal.Commit ();
 		}
-		
-		[MonoTODO ("Not implemented")]
-		void ISerializable.GetObjectData (SerializationInfo info,
-			StreamingContext context)
+
+		public new void Dispose ()
 		{
-			throw new NotImplementedException ();
+			if (Internal.Status == TransactionStatus.Active && !Internal.CommitStarted)
+				Internal.Rollback (null);
+			base.Dispose ();
 		}
 
 		object IAsyncResult.AsyncState {
-			get { return user_defined_state; }
+			get { return asyncState; }
 		}
 
 		WaitHandle IAsyncResult.AsyncWaitHandle {
@@ -93,14 +81,11 @@ namespace System.Transactions
 		}
 
 		bool IAsyncResult.CompletedSynchronously {
-			get { return asyncResult.CompletedSynchronously; }
+			get { return false; }
 		}
 
 		bool IAsyncResult.IsCompleted {
-			get { return asyncResult.IsCompleted; }
+			get { return asyncResult != null && asyncResult.IsCompleted; }
 		}
-
-
 	}
 }
-

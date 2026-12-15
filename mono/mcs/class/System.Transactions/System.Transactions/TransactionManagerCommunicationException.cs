@@ -15,6 +15,7 @@ namespace System.Transactions
 	public class TransactionManagerCommunicationException : TransactionException
 	{
 		public TransactionManagerCommunicationException ()
+			: base (SR.TransactionManagerCommunicationException)
 		{
 		}
 

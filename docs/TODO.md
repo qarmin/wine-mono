@@ -74,3 +74,9 @@ Fixed: machine.config delay-loaded client channels (tcp/http/ipc) are registered
 ## WCF (awcf)
 
 - MaxReceivedMessageSize/bigbytes enforcement, nohost inner exception and TransactionFlow details still differ.
+
+## System.Transactions, Caching, Packaging, Claims (atx)
+
+- System.Transactions is a local transaction manager written against the Framework behaviour (state machine, vote handling, dependent clones, timeouts, async flow through the logical call context, promotion is simulated: a non-single-phase or second durable enlistment only assigns a DistributedIdentifier and the propagation token/export cookie round trip inside the process; there is no MSDTC). Open: the real DTC delivers durable `Commit` callbacks asynchronously after `Commit()` returns (Mono calls them inline), `TransactionInterop.GetExportCookie` accepts only the whereabouts of this process.
+- System.IO.Packaging (WindowsBase from the released wine-mono, not built here): `ZipPackage` writes ZIP entries differently (Framework: version 10, no data descriptor, stored uncompressed for small parts and extra field 0x1C; Mono: deflate with data descriptor), stream class names/messages (`ZipIOModeEnforcingStream`), `Package.Open` argument checks for Append/Truncate/write-only access, `FileFormatException` for non-zip files, order of the `[Content_Types].xml` entry, `Flush` behaviour. About 40 atx cases; fix when WindowsBase is built from this tree.
+

@@ -18,6 +18,11 @@ namespace System.Transactions
 		{
 		}
 
+		internal static TransactionException CreateTransactionStateException (Exception innerException)
+		{
+			return new TransactionException (SR.TransactionStateException, innerException);
+		}
+
 		public TransactionException (string message)
 			: base (message)
 		{

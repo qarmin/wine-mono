@@ -1,60 +1,28 @@
-//
-// TransactionInformation.cs
-//
-// Author:
-//	Atsushi Enomoto  <atsushi@ximian.com>
-//
-// (C)2005 Novell Inc,
-//
-
-
 namespace System.Transactions
 {
 	public class TransactionInformation
 	{
-		string local_id;
-		Guid dtcId = Guid.Empty;
-		DateTime creation_time;
-		TransactionStatus status;
+		readonly InternalTransaction transaction;
 
-		internal TransactionInformation ()
+		internal TransactionInformation (InternalTransaction transaction)
 		{
-			status = TransactionStatus.Active;
-			creation_time = DateTime.Now.ToUniversalTime ();
-			local_id = Guid.NewGuid ().ToString () + ":1";
-		}
-
-		private TransactionInformation (TransactionInformation other)
-		{
-			local_id = other.local_id;
-			dtcId = other.dtcId;
-			creation_time = other.creation_time;
-			status = other.status;
+			this.transaction = transaction;
 		}
 
 		public DateTime CreationTime {
-			get { return creation_time; }
+			get { return transaction.CreationTime; }
 		}
 
 		public Guid DistributedIdentifier {
-			get { return dtcId; }
-			internal set { dtcId = value; }
+			get { return transaction.DistributedIdentifier; }
 		}
 
 		public string LocalIdentifier {
-			get { return local_id; }
+			get { return transaction.LocalIdentifier; }
 		}
 
 		public TransactionStatus Status {
-			get { return status; }
-			internal set { status = value; }
-		}
-
-		internal TransactionInformation Clone (
-			TransactionInformation other)
-		{
-			return new TransactionInformation (other);
+			get { return transaction.Status; }
 		}
 	}
 }
-

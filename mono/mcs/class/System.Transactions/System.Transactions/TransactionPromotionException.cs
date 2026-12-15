@@ -15,6 +15,7 @@ namespace System.Transactions
 	public class TransactionPromotionException : TransactionException
 	{
 		public TransactionPromotionException ()
+			: base (SR.PromotionFailed)
 		{
 		}
 
