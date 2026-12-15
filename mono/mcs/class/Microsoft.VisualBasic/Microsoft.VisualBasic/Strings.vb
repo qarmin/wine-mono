@@ -235,22 +235,22 @@ Namespace Microsoft.VisualBasic
                 Style = String.Empty
             End If
 
-            Select Case (Type.GetTypeCode(Expression.GetType()))
-                'Case TypeCode.Boolean
-
+            Dim convertible As IConvertible = DirectCast(Expression, IConvertible)
+            Select Case convertible.GetTypeCode()
+                Case TypeCode.Boolean
+                    If Style.Length = 0 Then Return convertible.ToString(Nothing)
+                    Return FormatNumeric(If(convertible.ToBoolean(Nothing), -1, 0), Style)
                 Case TypeCode.Byte, TypeCode.Decimal, TypeCode.Double, TypeCode.Int16, _
                     TypeCode.Int32, TypeCode.Int64, TypeCode.SByte, TypeCode.Single, _
                     TypeCode.UInt16, TypeCode.UInt32, TypeCode.UInt64
                     Return FormatNumeric(Expression, Style)
-                    'Case TypeCode.Char
                 Case TypeCode.DateTime
                     Return FormatDateTime(Expression, Style)
-                    'Case TypeCode.DBNull
-                    'Case TypeCode.String
-                    'Case Else
+                Case TypeCode.String
+                    Return If(Style.Length = 0, DirectCast(Expression, String), Style)
+                Case Else
+                    Throw New ArgumentException("Argument 'Expression' is not a valid value.")
             End Select
-
-            Return String.Empty
 
         End Function
 
@@ -307,84 +307,89 @@ Namespace Microsoft.VisualBasic
 
         End Function
 
+        Private Enum NumericStyle
+            Number
+            Currency
+            Percent
+        End Enum
+
+        Private Const MaxDigitsAfterDecimal As Integer = 99
+        Private Const UseCultureDigits As Integer = -1
+        Private Const NoGrouping As Integer = 0
+
+        Private Shared Function FormatStyled(ByVal Expression As Object, ByVal NumDigitsAfterDecimal As Integer, _
+                                            ByVal IncludeLeadingDigit As TriState, ByVal UseParensForNegativeNumbers As TriState, _
+                                            ByVal GroupDigits As TriState, ByVal style As NumericStyle) As String
+            If NumDigitsAfterDecimal > MaxDigitsAfterDecimal OrElse NumDigitsAfterDecimal < UseCultureDigits Then
+                Throw New ArgumentException("Argument 'NumDigitsAfterDecimal' must be within the range 0 to 99.")
+            End If
+            If Expression Is Nothing Then Return ""
+
+            Dim value As Object
+            If TypeOf Expression Is String Then
+                value = Conversions.ToDouble(DirectCast(Expression, String))
+            ElseIf TypeOf Expression Is Decimal Then
+                value = Expression
+            Else
+                value = Conversions.ToDouble(Expression)
+            End If
+
+            Dim info As NumberFormatInfo = DirectCast(CultureInfo.CurrentCulture.NumberFormat.Clone(), NumberFormatInfo)
+            Dim digits As Integer = NumDigitsAfterDecimal
+            Dim formatCode As String
+            Select Case style
+                Case NumericStyle.Currency
+                    formatCode = "C"
+                    If digits = UseCultureDigits Then digits = info.CurrencyDecimalDigits
+                    If GroupDigits = TriState.False Then info.CurrencyGroupSizes = New Integer() {NoGrouping}
+                    If UseParensForNegativeNumbers = TriState.True Then
+                        info.CurrencyNegativePattern = 0
+                    ElseIf UseParensForNegativeNumbers = TriState.False AndAlso info.CurrencyNegativePattern = 0 Then
+                        info.CurrencyNegativePattern = 1
+                    End If
+                Case Else
+                    formatCode = "N"
+                    If digits = UseCultureDigits Then digits = info.NumberDecimalDigits
+                    If GroupDigits = TriState.False Then info.NumberGroupSizes = New Integer() {NoGrouping}
+                    If UseParensForNegativeNumbers = TriState.True Then
+                        info.NumberNegativePattern = 0
+                    ElseIf UseParensForNegativeNumbers = TriState.False AndAlso info.NumberNegativePattern = 0 Then
+                        info.NumberNegativePattern = 1
+                    End If
+            End Select
+
+            If style = NumericStyle.Percent Then
+                If TypeOf value Is Decimal Then value = DirectCast(value, Decimal) * 100D Else value = DirectCast(value, Double) * 100.0R
+            End If
+            Dim text As String = DirectCast(value, IFormattable).ToString(formatCode + digits.ToString(CultureInfo.InvariantCulture), info)
+            If IncludeLeadingDigit = TriState.False AndAlso Math.Abs(Convert.ToDouble(value)) < 1.0 Then
+                text = RemoveLeadingZero(text, style, info)
+            End If
+            If style = NumericStyle.Percent Then
+                If text.EndsWith(")") Then
+                    text = text.Substring(0, text.Length - 1) + info.PercentSymbol + ")"
+                Else
+                    text += info.PercentSymbol
+                End If
+            End If
+            Return text
+        End Function
+
+        Private Shared Function RemoveLeadingZero(ByVal text As String, ByVal style As NumericStyle, ByVal info As NumberFormatInfo) As String
+            Dim separator As String = If(style = NumericStyle.Currency, info.CurrencyDecimalSeparator, info.NumberDecimalSeparator)
+            Dim at As Integer = text.IndexOf("0" + separator)
+            If at >= 0 AndAlso (at = 0 OrElse Not Char.IsDigit(text(at - 1))) Then
+                Return text.Remove(at, 1)
+            End If
+            Return text
+        End Function
+
         Public Shared Function FormatCurrency(ByVal Expression As Object, Optional ByVal NumDigitsAfterDecimal As Integer = -1, _
                                             Optional ByVal IncludeLeadingDigit As TriState = TriState.UseDefault, _
                                             Optional ByVal UseParensForNegativeNumbers As TriState = TriState.UseDefault, _
                                             Optional ByVal GroupDigits As TriState = TriState.UseDefault) As String
-
-            If (NumDigitsAfterDecimal > 99) Then
-                Throw New ArgumentException(" Argument 'NumDigitsAfterDecimal' must be within the range 0 to 99.")
-            End If
-
-            Try
-                If TypeOf Expression Is String Then
-                    Dim tmpstr1 As String
-                    Dim tmpstr2 As String = Conversions.ToString(Expression)
-                    If ((tmpstr2.StartsWith("(")) And (tmpstr2.EndsWith(")"))) Then
-                        tmpstr1 = tmpstr2.Substring(1, tmpstr2.Length - 1)
-                        tmpstr2 = tmpstr1.Substring(0, tmpstr1.Length - 2)
-
-                        Dim obj As CultureInfo = System.Globalization.CultureInfo.CurrentCulture()
-                        Dim currSym As String = obj.NumberFormat.CurrencySymbol()
-                        Dim ch1 As Char = tmpstr2.Chars(0)
-
-                        If Not Char.IsDigit(ch1) Then
-                            tmpstr2.TrimStart(currSym.Chars(0))
-                        End If
-                    End If
-                    Convert.ToDouble(tmpstr2)
-                End If
-            Catch ex As Exception
-                Throw New InvalidCastException(" Cast from String to type 'Double' is not valid.")
-            End Try
-
-            If Not ((TypeOf Expression Is Short) Or (TypeOf Expression Is Integer) Or (TypeOf Expression Is Long) _
-                Or (TypeOf Expression Is Decimal) Or (TypeOf Expression Is Single) Or (TypeOf Expression Is Double) _
-                Or (TypeOf Expression Is Byte)) Then
-                Throw New InvalidCastException(" Cast to type 'Currency' is not valid.")
-            End If
-
-
-            If NumDigitsAfterDecimal = -1 And IncludeLeadingDigit = TriState.UseDefault _
-                And UseParensForNegativeNumbers = TriState.UseDefault And GroupDigits = TriState.UseDefault Then
-                Return String.Format("{0:C}", Expression)
-            End If
-
-            ' FIXME
-            If UseParensForNegativeNumbers = TriState.UseDefault Then
-                UseParensForNegativeNumbers = TriState.True
-            End If
-
-            Dim sb As StringBuilder = New StringBuilder
-
-            sb.Append("{"c).Append("0"c).Append(":"c)
-
-            FormatCurrency(sb, Expression, NumDigitsAfterDecimal, IncludeLeadingDigit, UseParensForNegativeNumbers, GroupDigits)
-
-            If (UseParensForNegativeNumbers = TriState.True) Then
-                sb.Append(";"c).Append("("c)
-                FormatCurrency(sb, Expression, NumDigitsAfterDecimal, IncludeLeadingDigit, UseParensForNegativeNumbers, GroupDigits)
-                sb.Append(")"c)
-            End If
-
-            sb.Append("}"c)
-
-            Return String.Format(sb.ToString, Expression)
-
+            Return FormatStyled(Expression, NumDigitsAfterDecimal, IncludeLeadingDigit, UseParensForNegativeNumbers, GroupDigits, NumericStyle.Currency)
         End Function
-
-        Private Shared Sub FormatCurrency(ByVal sb As StringBuilder, ByVal Expression As Object, ByVal NumDigitsAfterDecimal As Integer, _
-                                            ByVal IncludeLeadingDigit As TriState, ByVal UseParensForNegativeNumbers As TriState, _
-                                            ByVal GroupDigits As TriState)
-
-            'FIXME : use NumberFormatInfo.CurrencyNegativePattern and NumberFormatInfo.CurrencyPositivePattern
-
-            Dim currencyChar As String = System.Globalization.CultureInfo.CurrentCulture.NumberFormat.CurrencySymbol
-            sb.Append(currencyChar)
-            FormatNumber(sb, Expression, NumDigitsAfterDecimal, IncludeLeadingDigit, UseParensForNegativeNumbers, GroupDigits)
-            
-        End Sub
-
         Public Shared Function FormatDateTime(ByVal Expression As DateTime, Optional ByVal NamedFormat As DateFormat = DateFormat.GeneralDate) As String
 
             Dim format As String
@@ -419,154 +424,15 @@ Namespace Microsoft.VisualBasic
                                 Optional ByVal IncludeLeadingDigit As TriState = TriState.UseDefault, _
                                 Optional ByVal UseParensForNegativeNumbers As TriState = TriState.UseDefault, _
                                 Optional ByVal GroupDigits As TriState = TriState.UseDefault) As String
-
-            If (NumDigitsAfterDecimal > 99) Then
-                Throw New ArgumentException("Argument 'NumDigitsAfterDecimal' must be within the range 0 to 99")
-            End If
-
-            Try
-                If TypeOf Expression Is String Then
-                    Dim tmpstr2 As String = Conversions.ToString(Expression)
-                    Convert.ToDouble(tmpstr2)
-                End If
-
-            Catch ex As Exception
-                Throw New InvalidCastException(" Cast from String to type 'Double' is not valid.")
-            End Try
-
-            If Not ((TypeOf Expression Is Short) Or (TypeOf Expression Is Integer) Or (TypeOf Expression Is Long) _
-                Or (TypeOf Expression Is Decimal) Or (TypeOf Expression Is Single) Or (TypeOf Expression Is Double) _
-                Or (TypeOf Expression Is Byte)) Then
-                Throw New InvalidCastException(" Cast to type 'Currency' is not valid.")
-            End If
-
-
-            ' FIXME : what affects default values
-            If UseParensForNegativeNumbers = TriState.UseDefault Then
-                UseParensForNegativeNumbers = TriState.False
-            End If
-
-            If GroupDigits = TriState.UseDefault Then
-                GroupDigits = TriState.True
-            End If
-
-            If IncludeLeadingDigit = TriState.UseDefault Then
-                IncludeLeadingDigit = TriState.True
-            End If
-
-            Dim sb As StringBuilder = New StringBuilder
-
-            sb.Append("{"c).Append("0"c).Append(":"c)
-
-            FormatNumber(sb, Expression, NumDigitsAfterDecimal, IncludeLeadingDigit, UseParensForNegativeNumbers, GroupDigits)
-
-            If (UseParensForNegativeNumbers = TriState.True) Then
-                sb.Append(";"c).Append("("c)
-                FormatNumber(sb, Expression, NumDigitsAfterDecimal, IncludeLeadingDigit, UseParensForNegativeNumbers, GroupDigits)
-                sb.Append(")"c)
-            End If
-
-            sb.Append("}"c)
-
-            Return String.Format(sb.ToString, Expression)
-
+            Return FormatStyled(Expression, NumDigitsAfterDecimal, IncludeLeadingDigit, UseParensForNegativeNumbers, GroupDigits, NumericStyle.Number)
         End Function
-
-        Private Shared Sub FormatNumber(ByVal sb As StringBuilder, ByVal Expression As Object, _
-                                Optional ByVal NumDigitsAfterDecimal As Integer = -1, _
-                                Optional ByVal IncludeLeadingDigit As TriState = TriState.UseDefault, _
-                                Optional ByVal UseParensForNegativeNumbers As TriState = TriState.UseDefault, _
-                                Optional ByVal GroupDigits As TriState = TriState.UseDefault)
-
-            'FIXME : perform more elegant type checking
-            'Expression = DirectCast(Expression, Double)
-
-            If (GroupDigits = TriState.True) Then
-                sb.Append("#"c).Append(","c).Append("#"c).Append("#"c).Append("#"c)
-            End If
-
-            If (IncludeLeadingDigit = TriState.True) Then
-                sb.Append("0"c)
-            End If
-
-            sb.Append("."c)
-            If NumDigitsAfterDecimal = -1 Then
-                sb.Append("0"c).Append("0"c)
-            Else
-                For i As Integer = 1 To NumDigitsAfterDecimal
-                    sb.Append("0"c)
-                Next
-            End If
-        End Sub
 
         Public Shared Function FormatPercent(ByVal Expression As Object, Optional ByVal NumDigitsAfterDecimal As Integer = -1, _
                                             Optional ByVal IncludeLeadingDigit As TriState = TriState.UseDefault, _
                                             Optional ByVal UseParensForNegativeNumbers As TriState = TriState.UseDefault, _
                                             Optional ByVal GroupDigits As TriState = TriState.UseDefault) As String
-
-            'FIXME : should throw IllegalCastException
-            'Expression = CDbl(Expression)
-            If (NumDigitsAfterDecimal < -1) Then
-                Throw New ArgumentException("Argument 'NumDigitsAfterDecimal' is Invalid")
-            End If
-
-            Try
-                If TypeOf Expression Is String Then
-                    Dim tmpstr2 As String = Conversions.ToString(Expression)
-                    Convert.ToDouble(tmpstr2)
-                End If
-
-            Catch ex As Exception
-                Throw New InvalidCastException(" Cast from String to type 'Double' is not valid.")
-            End Try
-
-            If Not ((TypeOf Expression Is Short) Or (TypeOf Expression Is Integer) Or (TypeOf Expression Is Long) _
-                Or (TypeOf Expression Is Decimal) Or (TypeOf Expression Is Single) Or (TypeOf Expression Is Double) _
-                Or (TypeOf Expression Is Byte)) Then
-                Throw New InvalidCastException(" Cast to type 'Currency' is not valid.")
-            End If
-            ' FIXME : what affects default values
-            If UseParensForNegativeNumbers = TriState.UseDefault Then
-                UseParensForNegativeNumbers = TriState.False
-            End If
-
-            If GroupDigits = TriState.UseDefault Then
-                GroupDigits = TriState.True
-            End If
-
-            If IncludeLeadingDigit = TriState.UseDefault Then
-                IncludeLeadingDigit = TriState.True
-            End If
-
-            Dim sb As StringBuilder = New StringBuilder
-
-            sb.Append("{"c).Append("0"c).Append(":"c)
-
-            FormatPercent(sb, Expression, NumDigitsAfterDecimal, IncludeLeadingDigit, UseParensForNegativeNumbers, GroupDigits)
-
-            If (UseParensForNegativeNumbers = TriState.True) Then
-                sb.Append(";"c).Append("("c)
-                FormatPercent(sb, Expression, NumDigitsAfterDecimal, IncludeLeadingDigit, UseParensForNegativeNumbers, GroupDigits)
-                sb.Append(")"c)
-            End If
-
-            sb.Append("}"c)
-
-            Return String.Format(sb.ToString, Expression)
-
+            Return FormatStyled(Expression, NumDigitsAfterDecimal, IncludeLeadingDigit, UseParensForNegativeNumbers, GroupDigits, NumericStyle.Percent)
         End Function
-
-        Private Shared Sub FormatPercent(ByVal sb As StringBuilder, ByVal Expression As Object, ByVal NumDigitsAfterDecimal As Integer, _
-                                            ByVal IncludeLeadingDigit As TriState, ByVal UseParensForNegativeNumbers As TriState, _
-                                            ByVal GroupDigits As TriState)
-
-            'FIXME : use NumberFormatInfo.PercentNegativePattern and NumberFormatInfo.PercentPositivePattern
-
-            Dim percentChar As String = System.Globalization.CultureInfo.CurrentCulture.NumberFormat.PercentSymbol
-            FormatNumber(sb, Expression, NumDigitsAfterDecimal, IncludeLeadingDigit, UseParensForNegativeNumbers, GroupDigits)
-            sb.Append(percentChar)
-
-        End Sub
 
         Public Shared Function GetChar(ByVal str As String, ByVal Index As Integer) As Char
             If str Is Nothing Then
