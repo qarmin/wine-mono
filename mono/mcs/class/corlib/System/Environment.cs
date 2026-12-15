@@ -154,6 +154,8 @@ namespace System {
 				return Directory.InsecureGetCurrentDirectory ();
 			}
 			set {
+				if (value == null)
+					throw new ArgumentNullException ("value");
 				Directory.InsecureSetCurrentDirectory  (value);
 			}
 		}
@@ -587,6 +589,11 @@ namespace System {
 		static string GetFolderPath(SpecialFolder folder, SpecialFolderOption option)
 		{
 			SecurityManager.EnsureElevatedPermissions (); // this is a no-op outside moonlight
+
+			if (!Enum.IsDefined (typeof (SpecialFolder), folder))
+				throw new ArgumentException ("Illegal enum value: " + (int) folder + ".");
+			if (!Enum.IsDefined (typeof (SpecialFolderOption), option))
+				throw new ArgumentException ("Illegal enum value: " + (int) option + ".");
 
 			string dir = null;
 

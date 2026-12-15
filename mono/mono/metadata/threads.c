@@ -38,6 +38,7 @@
 #include <mono/utils/mono-membar.h>
 #include <mono/utils/mono-time.h>
 #include <mono/utils/mono-threads.h>
+#include <mono/utils/mono-logger-internals.h>
 #include <mono/utils/mono-threads-coop.h>
 #include <mono/utils/mono-tls.h>
 #include <mono/utils/atomic.h>
@@ -3976,7 +3977,7 @@ gboolean mono_thread_suspend_all_other_threads (void)
 		mono_thread_info_sleep (50, NULL);
 
 	if (is_still_suspending()) {
-		g_debug ("Some threads failed to suspend before timeout reached. Continuing with shutdown.");
+		mono_trace (G_LOG_LEVEL_DEBUG, MONO_TRACE_GC, "Some threads failed to suspend before timeout reached. Continuing with shutdown.");
 		return FALSE;
 	}
 
