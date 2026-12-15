@@ -100,6 +100,39 @@ namespace System.Management
             }
         }
 
+        const uint RpcCAuthnWinnt = 10;
+        const uint RpcCAuthnLevelDefault = 0;
+        const uint RpcCAuthzNone = 0;
+        const uint EoacNone = 0;
+        const uint SecChannelDefaultPrincipal = 0xFFFFFFFF;
+
+        [DllImport("ole32.dll")]
+        static extern int CoSetProxyBlanket(IntPtr pProxy, uint dwAuthnSvc, uint dwAuthzSvc, IntPtr pServerPrincName, uint dwAuthnLevel, uint dwImpLevel, IntPtr pAuthInfo, uint dwCapabilities);
+
+        // The enumeration wrappers below receive (Authentication, Impersonation) in their misnamed (impLevel, authnLevel) parameters, hence the swapped arguments at their call sites.
+        // Without a blanket the proxies returned by WMI run at the process default COM security and enumerating a result fails with WBEM_E_ACCESS_DENIED.
+        static internal int BlessProxy(object proxy, Type interfaceType, int impersonationLevel, int authenticationLevel)
+        {
+            if (proxy == null || Environment.OSVersion.Platform != PlatformID.Win32NT || !Marshal.IsComObject(proxy))
+                return (int)tag_WBEMSTATUS.WBEM_NO_ERROR;
+
+            uint authnLevel = authenticationLevel < 0 ? RpcCAuthnLevelDefault : (uint)authenticationLevel;
+            IntPtr unknown = Marshal.GetIUnknownForObject(proxy);
+            IntPtr iface = Marshal.GetComInterfaceForObject(proxy, interfaceType);
+            try
+            {
+                int status = CoSetProxyBlanket(unknown, RpcCAuthnWinnt, RpcCAuthzNone, new IntPtr(unchecked((int)SecChannelDefaultPrincipal)), authnLevel, (uint)impersonationLevel, IntPtr.Zero, EoacNone);
+                if (status >= 0)
+                    status = CoSetProxyBlanket(iface, RpcCAuthnWinnt, RpcCAuthzNone, new IntPtr(unchecked((int)SecChannelDefaultPrincipal)), authnLevel, (uint)impersonationLevel, IntPtr.Zero, EoacNone);
+                return status;
+            }
+            finally
+            {
+                Marshal.Release(iface);
+                Marshal.Release(unknown);
+            }
+        }
+
         static internal IWbemClassObject_DoNotMarshal wbemobj(IntPtr pWbemClassObject)
         {
             Guid    clsid   = new Guid("DC12A681-737F-11CF-884D-00AA004B2E24");
@@ -307,8 +340,11 @@ namespace System.Management
                                                                                             [In][MarshalAs(UnmanagedType.BStr)]  string   strAuthority
                                                                                             )
         {
-            return pCurrentNamespace.CreateInstanceEnum_(strFilter, lFlags,
+            int status = pCurrentNamespace.CreateInstanceEnum_(strFilter, lFlags,
                 pCtx, out ppEnum);
+            if (status >= 0)
+                BlessProxy(ppEnum, typeof(IEnumWbemClassObject), authnLevel, impLevel);
+            return status;
         }
 
          internal delegate int CreateClassEnumWmi([In][MarshalAs(UnmanagedType.BStr)]  string   strSuperclass,
@@ -336,8 +372,11 @@ namespace System.Management
                                                                             )
         {
             AuthNotSup(strUser, strPassword, strAuthority);
-            return pCurrentNamespace.ExecQuery_(strQueryLanguage, strQuery,
+            int status = pCurrentNamespace.ExecQuery_(strQueryLanguage, strQuery,
                         lFlags, pCtx, out ppEnum);
+            if (status >= 0)
+                BlessProxy(ppEnum, typeof(IEnumWbemClassObject), authnLevel, impLevel);
+            return status;
         }
 
         internal delegate int ExecNotificationQueryWmi( [In][MarshalAs(UnmanagedType.BStr)]  string   strQueryLanguage,
@@ -385,7 +424,10 @@ namespace System.Management
                                                                 )
         {
             AuthNotSup(strUser, strPassword, strAuthority);
-            return pCurrentEnumWbemClassObject.Clone_(out ppEnum);
+            int status = pCurrentEnumWbemClassObject.Clone_(out ppEnum);
+            if (status >= 0)
+                BlessProxy(ppEnum, typeof(IEnumWbemClassObject), authnLevel, impLevel);
+            return status;
         }
 
         static internal int ConnectServerWmi_f(
@@ -408,6 +450,9 @@ namespace System.Management
 
             status = loc.ConnectServer_(strNetworkResource, strUser, strPassword,
                         strLocale, lSecurityFlags, strAuthority, pCtx, out ppNamespace);
+
+            if (status >= 0)
+                BlessProxy(ppNamespace, typeof(IWbemServices), impersonationLevel, authenticationLevel);
 
             if (status < 0) {
                 if ((status & 0xfffff000) == 0x80041000) {
