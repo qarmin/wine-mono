@@ -65,3 +65,12 @@ Fixed: machine.config delay-loaded client channels (tcp/http/ipc) are registered
 
 ## System.Data
 - adata (SqlClient connection strings, 3 known cases) and gend: SqlConnectionStringBuilder.Keys/Values follow the Framework 4.8 list (38 keys) with Authentication, PoolBlockingPeriod, TransparentNetworkIPResolution, Column Encryption Setting, Enclave Attestation Url stored as pass-through values; SqlConnection validates them, Network Library, Context Connection and |DataDirectory| in AttachDbFilename. gend 2121 -> 1150: remaining are OleDb (not implemented: oledbcsb 700, dbprovider 243) and DataTable sort order of culture-specific strings (dtsortstr 207, collation).
+
+## System.Configuration (aconf)
+
+- aconf: about 90 cases still differ (mapped.machine.* section lists and types, Configuration.HasFile, RSA/DPAPI protected configuration provider defaults, ConfigurationErrorsException.Errors/BareMessage, validator and converter message texts, saved XML formatting, line numbers).
+- machine.config still lacks system.web/browserCaps, deviceFilters, mobileControls and system.xaml.hosting declarations and some allowDefinition attributes.
+
+## WCF (awcf)
+
+- MaxReceivedMessageSize/bigbytes enforcement, nohost inner exception and TransactionFlow details still differ.
