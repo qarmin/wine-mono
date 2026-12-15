@@ -145,7 +145,8 @@ namespace System.Net.Sockets
 					/* This is the default, but it probably has nasty side
 					 * effects on Linux, as the socket option is kludged by
 					 * turning on or off PMTU discovery... */
-					this.DontFragment = false;
+					if (!Environment.IsRunningOnWindows)
+						this.DontFragment = false;
 					if (protocolType == ProtocolType.Tcp)
 						this.NoDelay = false;
 				// The socket was created successfully; enable IPV6_V6ONLY by default for normal AF_INET6 sockets.

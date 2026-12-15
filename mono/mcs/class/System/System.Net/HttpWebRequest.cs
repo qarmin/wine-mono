@@ -950,6 +950,9 @@ namespace System.Net
 			return RunWithTimeout (MyGetRequestStreamAsync);
 		}
 
+		// The Framework reports a timed out request as aborted
+		const string TimeoutAbortedMessage = "The request was aborted: The operation has timed out.";
+
 		internal static Task<T> RunWithTimeout<T> (
 			Func<CancellationToken, Task<T>> func, int timeout, Action abort,
 			Func<bool> aborted, CancellationToken cancellationToken)
@@ -979,7 +982,7 @@ namespace System.Net
 				// Fixes https://github.com/mono/mono/issues/10488.
 				workerTask.ContinueWith (t => t.Exception?.GetHashCode (), TaskContinuationOptions.OnlyOnFaulted);
 #pragma warning restore 4014
-				throw new WebException (SR.net_timeout, WebExceptionStatus.Timeout);
+				throw new WebException (TimeoutAbortedMessage, WebExceptionStatus.Timeout);
 			} catch (Exception ex) {
 				throw GetWebException (ex, aborted ());
 			} finally {
