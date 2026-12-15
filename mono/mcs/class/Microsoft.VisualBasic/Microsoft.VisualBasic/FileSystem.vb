@@ -48,18 +48,23 @@ Namespace Microsoft.VisualBasic
         'Private m_IsLastElem As Boolean = Nothing
 
         Private Shared m_OpenFiles As Hashtable
+        Private Shared ReadOnly InvalidPathNameChars As Char() = New Char() {"*"c, "?"c, "<"c, ">"c, "|"c, """"c}
+        Private Const VBAttributeMask As Integer = &H3F
+        Private Const SettableAttributeMask As Integer = 1 Or 2 Or 4 Or 32
+        Private Const SharingViolationErrors As Integer = 32
+        Private Const LockViolationErrors As Integer = 33
 
         Public Shared Sub ChDir(ByVal Path As String)
             If Path Is Nothing OrElse Path.Length = 0 Then Throw New System.ArgumentException("Argument 'Path' is Nothing or empty.")
 
             Dim fileinfo As New FileInfo(Path)
-            If (fileinfo.Exists) Then Throw New System.IO.IOException("The Directory name is invalid.")
+            If (fileinfo.Exists) Then Throw New System.IO.IOException("The directory name is invalid." & ControlChars.CrLf)
 
             Dim dirinfo As New DirectoryInfo(Path)
             If (dirinfo.Exists) Then
                 Directory.SetCurrentDirectory(Path)
             Else
-                Throw New System.IO.FileNotFoundException("Path " + "'" + Path + "'" + " not found.")
+                Throw New System.IO.DirectoryNotFoundException("Could not find a part of the path '" & System.IO.Path.GetFullPath(Path) & "'.")
             End If
 
         End Sub
@@ -95,9 +100,9 @@ Namespace Microsoft.VisualBasic
         End Function
         Public Shared Function Dir() As String
             If m_FileSystemInfos Is Nothing Then
-                Throw New System.ArgumentException("'Dir' function must first be called with a 'Pathname' argument.")
+                Throw New System.ArgumentException("'Dir' function must first be called with a 'PathName' argument.")
             ElseIf m_FileSystemInfos.Length < m_Index Then
-                Throw New System.ArgumentException("'Dir' function must first be called with a 'Pathname' argument.")
+                Throw New System.ArgumentException("'Dir' function must first be called with a 'PathName' argument.")
             ElseIf m_FileSystemInfos.Length = m_Index Then
                 m_Index += 1
                 Return Nothing
@@ -119,7 +124,12 @@ Namespace Microsoft.VisualBasic
             m_FileSystemInfos = Nothing
             m_Index = 0
 
-            If Not Pathname Is Nothing AndAlso Pathname.Length <> 0 Then
+            If Pathname Is Nothing Then Throw New NullReferenceException()
+
+            If (Attributes And FileAttribute.Volume) <> 0 Then Return VolumeLabel(Pathname)
+
+            If Pathname.Length <> 0 Then
+                If Pathname.EndsWith("..") AndAlso (Pathname.Length = 2 OrElse Pathname(Pathname.Length - 3) = IO.Path.DirectorySeparatorChar) Then Pathname = IO.Path.GetFullPath(Pathname) & IO.Path.DirectorySeparatorChar
                 str_parent_dir = IO.Path.GetDirectoryName(Pathname)
             End If
 
@@ -168,6 +178,15 @@ Namespace Microsoft.VisualBasic
             Return result
         End Function
 
+        Private Shared Function VolumeLabel(ByVal Pathname As String) As String
+            Try
+                Dim root As String = IO.Path.GetPathRoot(If(Pathname.Length = 0, Directory.GetCurrentDirectory(), IO.Path.GetFullPath(Pathname)))
+                Return New DriveInfo(root).VolumeLabel
+            Catch ex As Exception
+                Return String.Empty
+            End Try
+        End Function
+
         Private Shared Function FindFileData(ByVal FileNumber As Integer) As FileData
             If m_OpenFiles Is Nothing OrElse m_OpenFiles.ContainsKey(FileNumber) = False Then
                 Throw Microsoft.VisualBasic.CompilerServices.ExceptionUtils.GetVBException(VBErrors.ERR52_Bad_file_name_or_number)
@@ -209,7 +228,8 @@ Namespace Microsoft.VisualBasic
         End Sub
 
         Public Shared Sub FileCopy(ByVal Source As String, ByVal Destination As String)
-            '' seems File.Copy throw the same exceptions VB requires 
+            If Source Is Nothing OrElse Source.Length = 0 Then Throw New System.ArgumentException("Argument 'Source' is Nothing or empty.")
+            If Destination Is Nothing OrElse Destination.Length = 0 Then Throw New System.ArgumentException("Argument 'Destination' is Nothing or empty.")
             File.Copy(Source, Destination, True)
         End Sub
         Public Shared Function FileDateTime(ByVal PathName As String) As Date
@@ -347,11 +367,18 @@ Namespace Microsoft.VisualBasic
                 Throw New ArgumentException("Argument 'Access' is not valid. Valid values for Append mode are 'OpenAccess.Write' and 'OpenAccess.Default'.")
             End If
 
-            If RecordLength < -1 Then
+            If RecordLength < -1 OrElse RecordLength = 0 Then
                 Throw Microsoft.VisualBasic.CompilerServices.ExceptionUtils.GetVBException(VBErrors.ERR5_Invalid_procedure_call)
             End If
 
-            Dim data As New FileData(FileNumber, FileName, Mode, Access, Share, RecordLength)
+            If FileName Is Nothing OrElse FileName.Length = 0 Then Throw Microsoft.VisualBasic.CompilerServices.ExceptionUtils.GetVBException(VBErrors.ERR75_Path_File_access_error)
+
+            Dim data As FileData
+            Try
+                data = New FileData(FileNumber, FileName, Mode, Access, Share, RecordLength)
+            Catch ex As IOException When (ex.HResult And &HFFFF) = SharingViolationErrors OrElse (ex.HResult And &HFFFF) = LockViolationErrors
+                Throw Microsoft.VisualBasic.CompilerServices.ExceptionUtils.GetVBException(VBErrors.ERR55_File_already_open)
+            End Try
 
             m_OpenFiles.Add(FileNumber, data)
 
@@ -468,7 +495,7 @@ Namespace Microsoft.VisualBasic
                 Throw New System.IO.FileNotFoundException("File " + "'" + PathName + "'" + " not found.")
             End If
 
-            Return CType(attr, Microsoft.VisualBasic.FileAttribute)
+            Return CType(CInt(attr) And VBAttributeMask, Microsoft.VisualBasic.FileAttribute)
         End Function
         Public Shared Sub Input(ByVal FileNumber As Integer, ByRef Value As Boolean)
             FindFileData(FileNumber).Input(Value)
@@ -524,6 +551,7 @@ Namespace Microsoft.VisualBasic
             End If
 
             str_file_to_delete = PathName.Substring(last_ch + 1, PathName.Length - last_ch - 1)
+            If str_file_to_delete.Length = 0 Then Throw New System.IO.FileNotFoundException("No files found matching '" & PathName & "'.")
 
             di = New DirectoryInfo(str_parent_dir)
             tmpFile = di.GetFiles(str_file_to_delete)
@@ -532,7 +560,7 @@ Namespace Microsoft.VisualBasic
                     File.Delete(str_parent_dir & Path.DirectorySeparatorChar.ToString() & tmpFile(i).Name)
                 Next
             Else
-                Throw New System.IO.FileNotFoundException(" No files found matching: " + PathName)
+                Throw New System.IO.FileNotFoundException("No files found matching '" & PathName & "'.")
             End If
 
         End Sub
@@ -573,6 +601,9 @@ Namespace Microsoft.VisualBasic
         Public Shared Sub Rename(ByVal OldPath As String, ByVal NewPath As String)
             If OldPath Is Nothing OrElse OldPath.Length = 0 OrElse NewPath Is Nothing OrElse NewPath.Length = 0 Then Throw New System.ArgumentException("The path is not of a legal form.")
 
+            If OldPath.IndexOfAny(InvalidPathNameChars) >= 0 Then Throw New System.ArgumentException("Argument value '" & OldPath & "' contains characters that are not valid in a path name.")
+            If NewPath.IndexOfAny(InvalidPathNameChars) >= 0 Then Throw New System.ArgumentException("Argument value '" & NewPath & "' contains characters that are not valid in a path name.")
+
             Dim fiNew As New FileInfo(NewPath)
             Dim fiOld As New FileInfo(OldPath)
             Dim diNew As New DirectoryInfo(NewPath)
@@ -584,11 +615,11 @@ Namespace Microsoft.VisualBasic
                 Throw New System.ArgumentException("Procedure call or argument is not valid.")
             End Try
             If Not (fiOld.Exists) And Not (diOld.Exists) Then
-                Throw New System.ArgumentException("Procedure call or argument is not valid.")
+                Throw Microsoft.VisualBasic.CompilerServices.ExceptionUtils.GetVBException(VBErrors.ERR53_File_not_found)
             ElseIf (fiOld.Exists) And Not (diOld.Exists) Then
                 '' MSDN says IOException on this scenario(as File.Move throw), 
                 '' but FileSystem.Rename actually returns ArgumentException
-                If fiNew.Exists Then Throw New System.ArgumentException("Procedure call or argument is not valid.")
+                If fiNew.Exists OrElse diNew.Exists Then Throw Microsoft.VisualBasic.CompilerServices.ExceptionUtils.GetVBException(VBErrors.ERR58_File_already_exists)
                 Try
                     File.Move(OldPath, NewPath)
                 Catch ex As DirectoryNotFoundException
@@ -615,9 +646,8 @@ Namespace Microsoft.VisualBasic
 
             If Path Is Nothing OrElse Path.Length = 0 Then Throw New System.ArgumentException("Argument 'Path' is Nothing or empty.")
             Dim di As New DirectoryInfo(Path)
-            fi = di.GetFiles
-            If Not (fi.Length = 0) Then
-                Throw New System.IO.IOException("The directory is not empty.")
+            If di.Exists AndAlso di.GetFileSystemInfos().Length <> 0 Then
+                Throw New System.IO.IOException("The directory is not empty." & ControlChars.CrLf)
             Else
                 Directory.Delete(Path)
             End If
@@ -644,10 +674,12 @@ Namespace Microsoft.VisualBasic
 
             If (fi.Exists Or di.Exists) Then
                 Dim attr As System.IO.FileAttributes
-                attr = CType(Attributes, System.IO.FileAttributes)
+                If (CInt(Attributes) And Not SettableAttributeMask) <> 0 Then Throw New System.ArgumentException("Argument 'Attributes' is not a valid value.")
+                attr = CType(CInt(Attributes), System.IO.FileAttributes)
+                If attr = 0 Then attr = System.IO.FileAttributes.Normal
                 File.SetAttributes(PathName, attr)
             Else
-                Throw New System.IO.FileNotFoundException("File " + "'" + PathName + "'" + " not found.")
+                Throw New System.IO.FileNotFoundException("Could not find file '" & System.IO.Path.GetFullPath(PathName) & "'.")
             End If
 
         End Sub
