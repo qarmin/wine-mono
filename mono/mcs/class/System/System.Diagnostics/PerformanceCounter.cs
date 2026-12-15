@@ -50,6 +50,7 @@ namespace System.Diagnostics {
 		private string instanceName;
 		private string machineName;
 		IntPtr impl;
+		PdhCounter pdh;
 		PerformanceCounterType type;
 		CounterSample old_sample;
 		private bool readOnly;
@@ -163,11 +164,22 @@ namespace System.Diagnostics {
 		void UpdateInfo ()
 		{
 			// need to free the previous info
-			if (impl != IntPtr.Zero)
+			if (impl != IntPtr.Zero || pdh != null)
 				Close ();
 
-			if (IsValidMachine (machineName))
-				impl = GetImpl (categoryName, counterName, instanceName, out type, out is_custom);
+			if (IsValidMachine (machineName)) {
+				PdhCounter.OpenStatus status = PdhCounter.Open (categoryName, counterName, instanceName, out pdh);
+				if (status == PdhCounter.OpenStatus.Ok) {
+					type = pdh.CounterType;
+					is_custom = false;
+				} else {
+					if (status == PdhCounter.OpenStatus.NoCounter || status == PdhCounter.OpenStatus.NoInstance)
+						ThrowOpenFailure (status);
+					impl = GetImpl (categoryName, counterName, instanceName, out type, out is_custom);
+					if (impl == IntPtr.Zero)
+						ThrowOpenFailure (status);
+				}
+			}
 			// system counters are always readonly
 			if (!is_custom)
 				readOnly = true;
@@ -177,6 +189,18 @@ namespace System.Diagnostics {
 			//if (impl == IntPtr.Zero)
 			//	throw new InvalidOperationException ();
 			changed = false;
+		}
+
+		void ThrowOpenFailure (PdhCounter.OpenStatus status)
+		{
+			switch (status) {
+			case PdhCounter.OpenStatus.NoCategory:
+				throw new InvalidOperationException ("Category does not exist.");
+			case PdhCounter.OpenStatus.NoCounter:
+				throw new InvalidOperationException ("Could not locate Performance Counter with specified category name '" + categoryName + "', counter name '" + counterName + "'.");
+			case PdhCounter.OpenStatus.NoInstance:
+				throw new InvalidOperationException ("Instance '" + instanceName + "' does not exist in the specified Category.");
+			}
 		}
 
 		// may throw ArgumentNullException
@@ -272,6 +296,8 @@ namespace System.Diagnostics {
 				CounterSample sample;
 				if (changed)
 					UpdateInfo ();
+				if (pdh != null)
+					return pdh.Sample ().RawValue;
 				GetSample (impl, true, out sample);
 				// should this update old_sample as well?
 				return sample.RawValue;
@@ -288,7 +314,11 @@ namespace System.Diagnostics {
 		[Browsable (false), DefaultValue (true)]
 		[MonitoringDescription ("The accessability level of the counter.")]
 		public bool ReadOnly {
-			get {return readOnly;}
+			get {
+				if (changed)
+					UpdateInfo ();
+				return readOnly;
+			}
 			set {readOnly = value;}
 		}
 
@@ -304,6 +334,10 @@ namespace System.Diagnostics {
 
 		public void Close ()
 		{
+			if (pdh != null) {
+				pdh.Dispose ();
+				pdh = null;
+			}
 			IntPtr p = impl;
 			impl = IntPtr.Zero;
 			if (p != IntPtr.Zero)
@@ -352,7 +386,10 @@ namespace System.Diagnostics {
 			CounterSample sample;
 			if (changed)
 				UpdateInfo ();
-			GetSample (impl, false, out sample);
+			if (pdh != null)
+				sample = pdh.Sample ();
+			else
+				GetSample (impl, false, out sample);
 			valid_old = true;
 			old_sample = sample;
 			return sample;
@@ -364,6 +401,8 @@ namespace System.Diagnostics {
 			CounterSample sample;
 			if (changed)
 				UpdateInfo ();
+			if (pdh != null)
+				return pdh.NextValue ();
 			GetSample (impl, false, out sample);
 			float val;
 			if (valid_old)

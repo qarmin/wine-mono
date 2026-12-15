@@ -63,7 +63,16 @@ namespace System.Diagnostics
 		private static unsafe extern bool CounterCategoryExists_icall (char* counter, int counter_length,
 			char* category, int category_length);
 
-		static unsafe bool CounterCategoryExists (string counter, string category)
+		static bool CounterCategoryExists (string counter, string category)
+		{
+			string[] counters, instances;
+			if (PdhCounter.EnumerateItems (category, out counters, out instances)
+				&& (counter == null || Array.IndexOf (counters, counter) >= 0))
+				return true;
+			return CounterCategoryExistsMono (counter, category);
+		}
+
+		static unsafe bool CounterCategoryExistsMono (string counter, string category)
 		{
 			fixed (char* fixed_counter = counter,
 				     fixed_category = category)
@@ -89,7 +98,15 @@ namespace System.Diagnostics
 		static private unsafe extern bool InstanceExistsInternal_icall (char* instance, int instance_length,
 			char* category, int category_length);
 
-		static unsafe bool InstanceExistsInternal (string instance, string category)
+		static bool InstanceExistsInternal (string instance, string category)
+		{
+			string[] counters, instances;
+			if (PdhCounter.EnumerateItems (category, out counters, out instances) && Array.IndexOf (instances, instance) >= 0)
+				return true;
+			return InstanceExistsMono (instance, category);
+		}
+
+		static unsafe bool InstanceExistsMono (string instance, string category)
 		{
 			fixed (char* fixed_instance = instance,
 				     fixed_category = category)
@@ -100,10 +117,33 @@ namespace System.Diagnostics
 		[MethodImplAttribute (MethodImplOptions.InternalCall)]
 		static extern string[] GetCategoryNames ();
 
+		static string[] GetAllCategoryNames ()
+		{
+			return Union (PdhCounter.EnumerateCategories (), GetCategoryNames ());
+		}
+
+		static string[] Union (string[] first, string[] second)
+		{
+			if (first == null)
+				return second;
+			var all = new System.Collections.Generic.List<string> (first);
+			foreach (string name in second)
+				if (!all.Contains (name))
+					all.Add (name);
+			return all.ToArray ();
+		}
+
 		[MethodImplAttribute (MethodImplOptions.InternalCall)]
 		static private unsafe extern string[] GetCounterNames_icall (char* category, int category_length);
 
-		static unsafe string[] GetCounterNames (string category)
+		static string[] GetCounterNames (string category)
+		{
+			string[] counters, instances;
+			string[] mono = GetCounterNamesMono (category);
+			return PdhCounter.EnumerateItems (category, out counters, out instances) ? Union (counters, mono) : mono;
+		}
+
+		static unsafe string[] GetCounterNamesMono (string category)
 		{
 			fixed (char* fixed_category = category)
 				return GetCounterNames_icall (fixed_category, category?.Length ?? 0);
@@ -112,7 +152,14 @@ namespace System.Diagnostics
 		[MethodImplAttribute (MethodImplOptions.InternalCall)]
 		static private unsafe extern string[] GetInstanceNames_icall (char* category, int category_length);
 
-		static unsafe string[] GetInstanceNames (string category)
+		static string[] GetInstanceNames (string category)
+		{
+			string[] counters, instances;
+			string[] mono = GetInstanceNamesMono (category);
+			return PdhCounter.EnumerateItems (category, out counters, out instances) ? Union (instances, mono) : mono;
+		}
+
+		static unsafe string[] GetInstanceNamesMono (string category)
 		{
 			fixed (char* fixed_category = category)
 				return GetInstanceNames_icall (fixed_category, category?.Length ?? 0);
@@ -304,7 +351,7 @@ namespace System.Diagnostics
 			if (!IsValidMachine (machineName))
 				return Array.Empty<PerformanceCounterCategory>();
 
-			string[] catnames = GetCategoryNames ();
+			string[] catnames = GetAllCategoryNames ();
 			PerformanceCounterCategory[] cats = new PerformanceCounterCategory [catnames.Length];
 			for (int i = 0; i < catnames.Length; ++i)
 				cats [i] = new PerformanceCounterCategory (catnames [i], machineName);

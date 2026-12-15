@@ -121,6 +121,7 @@ System.Diagnostics/OverflowAction.cs
 System.Diagnostics/PerformanceCounterCategory.cs
 System.Diagnostics/PerformanceCounterCategoryType.cs
 System.Diagnostics/PerformanceCounter.cs
+System.Diagnostics/PdhCounter.cs
 System.Diagnostics/PerformanceCounterInstaller.cs
 System.Diagnostics/PerformanceCounterInstanceLifetime.cs
 System.Diagnostics/PerformanceCounterManager.cs
