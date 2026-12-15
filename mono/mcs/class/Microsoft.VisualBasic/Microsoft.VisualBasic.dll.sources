@@ -146,6 +146,7 @@ Microsoft.VisualBasic/OpenAccess.vb
 Microsoft.VisualBasic/OpenMode.vb
 Microsoft.VisualBasic/OpenShare.vb
 Microsoft.VisualBasic/Strings.vb
+Microsoft.VisualBasic/StringConversion.vb
 Microsoft.VisualBasic/TriState.vb
 Microsoft.VisualBasic/VariantType.vb
 Microsoft.VisualBasic/VBMath.vb

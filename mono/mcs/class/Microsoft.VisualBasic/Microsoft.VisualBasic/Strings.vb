@@ -516,7 +516,7 @@ Namespace Microsoft.VisualBasic
             Dim sb As StringBuilder = New StringBuilder
 
             If (SourceArray Is Nothing) Then
-                Return Nothing
+                Throw New ArgumentNullException(Utils.GetResourceString("Argument_InvalidNullValue1", "Array"))
             End If
             If (SourceArray.Length = 0) Then
                 Return Nothing
@@ -545,6 +545,7 @@ Namespace Microsoft.VisualBasic
         End Function
 
         Public Shared Function Join(ByVal SourceArray() As String, Optional ByVal Delimiter As String = " ") As String
+            If SourceArray Is Nothing Then Return Nothing
             Dim oarr() As Object
             oarr = SourceArray
             Return Join(oarr, Delimiter)
@@ -630,6 +631,16 @@ Namespace Microsoft.VisualBasic
             Return GetSize(Expression)
         End Function
 
+        Private Shared Function GetStructureSize(ByVal Expression As Object) As Integer
+            Dim expressionType As Type = Expression.GetType()
+            If Not expressionType.IsValueType Then Throw New InvalidCastException(Utils.GetResourceString("ERR13"))
+            Dim size As Integer = 0
+            For Each field As System.Reflection.FieldInfo In expressionType.GetFields(System.Reflection.BindingFlags.Public Or System.Reflection.BindingFlags.Instance)
+                size += GetSize(field.GetValue(Expression))
+            Next
+            Return size
+        End Function
+
         Private Shared Function GetSize(ByVal Expression As Object) As Integer
             If Expression Is Nothing Then
                 Return 0
@@ -661,7 +672,7 @@ Namespace Microsoft.VisualBasic
                 Case TypeCode.Int64
                     Return 8
                 Case TypeCode.Object
-                    Throw New InvalidCastException
+                    Return GetStructureSize(Expression)
                 Case TypeCode.SByte
                     Return 1
                 Case TypeCode.Single
@@ -983,40 +994,7 @@ Namespace Microsoft.VisualBasic
                                         ByVal Conversion As VbStrConv, _
                                         Optional ByVal LocaleID As Integer = 0) As String
 
-            If str Is Nothing Then
-                Throw New ArgumentNullException("Value can not be null.")
-            End If
-
-            Select Case Conversion
-                Case VbStrConv.None
-                    Return str
-                Case VbStrConv.Uppercase
-                    Return str.ToUpper()
-                Case VbStrConv.Lowercase
-                    Return str.ToLower()
-                Case VbStrConv.ProperCase
-                    Dim carr() As Char = str.ToCharArray()
-                    Dim inWord As Boolean = False
-                    For i As Integer = 0 To carr.Length - 1
-                        If (Char.IsLetter(carr(i)) Or carr(i) = "'"c Or Char.IsDigit(carr(i))) Then
-
-                            If Not inWord Then
-                                carr(i) = Char.ToUpper(carr(i))
-                            Else
-                                carr(i) = Char.ToLower(carr(i))
-                            End If
-                            inWord = True
-                        Else
-                            inWord = False
-                        End If
-                    Next
-                    Return New String(carr)
-                Case VbStrConv.LinguisticCasing
-                    Throw New ArgumentException("'StrConv.LinguisticCasing' requires 'StrConv.LowerCase' or 'StrConv.UpperCase'.")
-            End Select
-
-            Throw New NotSupportedException(String.Format("Conversion {0} is not supported yet", Conversion))
-
+            Return StringConversion.Convert(str, Conversion, LocaleID)
         End Function
 #End If
 
@@ -1046,6 +1024,7 @@ Namespace Microsoft.VisualBasic
         End Function
 
         Public Shared Function StrDup(ByVal Number As Integer, ByVal Character As Object) As Object
+            If Character Is Nothing Then Throw New ArgumentNullException(Utils.GetResourceString("Argument_InvalidNullValue1", "Character"))
             Dim c As Char = "c"c
             Try
                 c = DirectCast(Character, Char)
