@@ -14,18 +14,21 @@ class P {
     static void Case(string id, Func<object> body) {
         if (OnlyPrefixes.Length > 0 && !OnlyPrefixes.Any(x => id.StartsWith(x))) return;
         string r = null;
+        bool isFileCase = id.StartsWith("fs.");
         Action run = () => {
             try {
+                if (isFileCase) try { FileSystem.FileClose(); } catch { }
                 var o = body();
                 if (o == null) r = "null";
                 else if (o is Array) r = string.Join(",", ((Array)o).Cast<object>().Select(x => Convert.ToString(x, CultureInfo.InvariantCulture)).ToArray());
                 else r = o.GetType().Name + ":" + Convert.ToString(o, CultureInfo.InvariantCulture);
             } catch (Exception e) { r = "THROW " + e.GetType().FullName + " | " + e.Message + (e.InnerException != null ? " || " + e.InnerException.GetType().Name + ": " + e.InnerException.Message : ""); }
+            if (isFileCase) try { FileSystem.FileClose(); } catch { }
         };
         var t = new Thread(() => { Thread.CurrentThread.CurrentCulture = CultureInfo.InvariantCulture; Thread.CurrentThread.CurrentUICulture = CultureInfo.InvariantCulture; run(); }, 4 << 20);
         t.IsBackground = true; t.Start();
         if (!t.Join(30000)) r = "HANG";
-        Console.WriteLine(id + "\t" + r.Replace("\r", "").Replace("\n", "\\n"));
+        Console.WriteLine(id + "\t" + System.Text.RegularExpressions.Regex.Replace(r, @"tmp[0-9A-F]{1,4}\.tmp", "tmpXXXX.tmp").Replace("\r", "").Replace("\n", "\\n"));
     }
     static void Case(string id, Action a) { Case(id, () => { a(); return "ok"; }); }
     static void Main() {
