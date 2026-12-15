@@ -5062,7 +5062,7 @@ ves_icall_System_Reflection_RuntimeAssembly_get_global_assembly_cache (MonoRefle
 {
 	MonoAssembly *mass = MONO_HANDLE_GETVAL (assembly,assembly);
 
-	return mass->in_gac;
+	return mass->in_gac || mass->image == mono_defaults.corlib;
 }
 
 MonoReflectionAssemblyHandle
