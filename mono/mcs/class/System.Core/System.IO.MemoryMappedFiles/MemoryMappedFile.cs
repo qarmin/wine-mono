@@ -75,10 +75,18 @@ namespace System.IO.MemoryMappedFiles
 					return new FileNotFoundException ("Unable to find the specified file.");
 				return new FileNotFoundException (path);
 			case 4:
-				return new IOException ("The file already exists");
+				return new IOException ("Cannot create a file when that file already exists.\r\n");
 			case 5:
 				return new PathTooLongException ();
 			case 6:
+				if (path != null && path != "<none>") {
+					string full = Path.GetFullPath (path);
+					string dir = Path.GetDirectoryName (full);
+					if (dir != null && !Directory.Exists (dir))
+						return new DirectoryNotFoundException ("Could not find a part of the path '" + full + "'.");
+					if (!File.Exists (full) && !Directory.Exists (full))
+						return new FileNotFoundException ("Could not find file '" + full + "'.", full);
+				}
 				return new IOException ("Could not open file");
 			case 7:
 				return new ArgumentException ("Capacity must be bigger than zero for non-file mappings");
@@ -163,7 +171,7 @@ namespace System.IO.MemoryMappedFiles
 			if (path.Length == 0)
 				throw new ArgumentException ("path");
 			if (mode == FileMode.Append)
-				throw new ArgumentException ("mode");
+				throw new ArgumentException ("FileMode.Append is not permitted when creating new memory mapped files. Instead, use MemoryMappedFileView to ensure write-only access within a specified region.", "mode");
 
 			IntPtr handle = MemoryMapImpl.OpenFile (path, mode, null, out capacity, MemoryMappedFileAccess.ReadWrite, MemoryMappedFileOptions.None);
 
@@ -193,9 +201,11 @@ namespace System.IO.MemoryMappedFiles
 			if (mapName != null && mapName.Length == 0)
 				throw new ArgumentException ("mapName");
 			if (mode == FileMode.Append)
-				throw new ArgumentException ("mode");			
+				throw new ArgumentException ("FileMode.Append is not permitted when creating new memory mapped files. Instead, use MemoryMappedFileView to ensure write-only access within a specified region.", "mode");			
 			if (capacity < 0)
 				throw new ArgumentOutOfRangeException ("capacity");
+			if (mode == FileMode.Truncate && access == MemoryMappedFileAccess.ReadWrite)
+				throw new ArgumentException ("Combining FileMode: Truncate with FileSystemRights: ReadData, CreateFiles is invalid. FileMode.Truncate is valid only when used with FileSystemRights.Write.");
 
 			IntPtr handle = MemoryMapImpl.OpenFile (path, mode, mapName, out capacity, access, MemoryMappedFileOptions.None);
 			
@@ -266,9 +276,19 @@ namespace System.IO.MemoryMappedFiles
 							  HandleInheritability inheritability, FileMode mode)
 		{
 			if (mapName != null && mapName.Length == 0)
-				throw new ArgumentException ("mapName");
-			if (capacity < 0)
-				throw new ArgumentOutOfRangeException ("capacity");
+				throw new ArgumentException ("Map name cannot be an empty string.");
+			if (mode != FileMode.Open) {
+				if (capacity <= 0)
+					throw new ArgumentOutOfRangeException ("capacity", "A positive number is required.");
+				if (mode == FileMode.CreateNew && access == MemoryMappedFileAccess.Write)
+					throw new ArgumentException ("MemoryMappedFileAccess.Write is not permitted when creating new memory mapped files. Use MemoryMappedFileAccess.ReadWrite instead.", "access");
+			}
+			if (access < MemoryMappedFileAccess.ReadWrite || access > MemoryMappedFileAccess.ReadWriteExecute)
+				throw new ArgumentOutOfRangeException ("access");
+			if (options != MemoryMappedFileOptions.None && options != MemoryMappedFileOptions.DelayAllocatePages)
+				throw new ArgumentOutOfRangeException ("options");
+			if (inheritability < HandleInheritability.None || inheritability > HandleInheritability.Inheritable)
+				throw new ArgumentOutOfRangeException ("inheritability");
 
 			IntPtr handle = MemoryMapImpl.OpenFile (null, mode, mapName, out capacity, access, options);
 			
@@ -345,7 +365,8 @@ namespace System.IO.MemoryMappedFiles
 		[MonoLimitation ("Named mappings scope is process local")]
 		public static MemoryMappedFile OpenExisting (string mapName, MemoryMappedFileRights desiredAccessRights, HandleInheritability inheritability)
 		{
-			// FIXME: Actually use desiredAccessRights
+			if (mapName == null)
+				throw new ArgumentNullException ("mapName", "Map name cannot be null.");
 			return CoreShmCreate (mapName, 0, MemoryMappedFileAccess.ReadWrite, MemoryMappedFileOptions.None, null, inheritability, FileMode.Open);
 		}
 
@@ -361,6 +382,10 @@ namespace System.IO.MemoryMappedFiles
 
 		public MemoryMappedViewStream CreateViewStream (long offset, long size, MemoryMappedFileAccess access)
 		{
+			if (offset < 0)
+				throw new ArgumentOutOfRangeException ("offset", "Non negative number is required.");
+			if (size < 0)
+				throw new ArgumentOutOfRangeException ("size", "Non negative number is required.");
 			var view = MemoryMappedView.Create (handle.DangerousGetHandle (), offset, size, access);
 			return new MemoryMappedViewStream (view);
 		}
@@ -377,6 +402,10 @@ namespace System.IO.MemoryMappedFiles
 
 		public MemoryMappedViewAccessor CreateViewAccessor (long offset, long size, MemoryMappedFileAccess access)
 		{
+			if (offset < 0)
+				throw new ArgumentOutOfRangeException ("offset", "Non negative number is required.");
+			if (size < 0)
+				throw new ArgumentOutOfRangeException ("size", "Non negative number is required.");
 			var view = MemoryMappedView.Create (handle.DangerousGetHandle (), offset, size, access);
 			return new MemoryMappedViewAccessor (view);
 		}

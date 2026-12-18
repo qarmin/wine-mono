@@ -748,7 +748,6 @@ namespace System.Threading {
 
 		public void DisableComObjectEagerCleanup ()
 		{
-			throw new PlatformNotSupportedException ();
 		}
 
 		ThreadState ValidateThreadState ()

@@ -54,8 +54,7 @@ namespace System
 		public UIntPtr (ulong value)
 		{
 			if ((value > UInt32.MaxValue) && (UIntPtr.Size < 8)) {
-				throw new OverflowException (
-					Locale.GetText ("This isn't a 64bits machine."));
+				throw new OverflowException ();
 			}
 
 			_pointer = (void*) value;

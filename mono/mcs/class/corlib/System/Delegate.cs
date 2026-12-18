@@ -188,7 +188,7 @@ namespace System
 
 			if (!return_type_match (invoke.ReturnType, method.ReturnType)) {
 				if (throwOnBindFailure)
-					throw new ArgumentException ("method return type is incompatible");
+					throw new ArgumentException ("Cannot bind to the target method because its signature or security transparency is not compatible with that of the delegate type.");
 				else
 					return null;
 			}
@@ -227,7 +227,7 @@ namespace System
 			}
 			if (!argLengthMatch) {
 				if (throwOnBindFailure)
-					throw new TargetParameterCountException ("Parameter count mismatch.");
+					throw new ArgumentException ("Cannot bind to the target method because its signature or security transparency is not compatible with that of the delegate type.");
 				else
 					return null;
 			}
@@ -320,7 +320,7 @@ namespace System
 				throw new ArgumentNullException ("method");
 
 			if (!type.IsSubclassOf (typeof (MulticastDelegate)))
-				throw new ArgumentException ("type is not subclass of MulticastDelegate.");
+				throw new ArgumentException ("Type must derive from Delegate.", "type");
 
 			MethodInfo invoke = type.GetMethod ("Invoke");
 			ParameterInfo [] delargs = invoke.GetParametersInternal ();
@@ -545,7 +545,7 @@ namespace System
 				return a;
 
 			if (a.GetType () != b.GetType ())
-				throw new ArgumentException (string.Format ("Incompatible Delegate Types. First is {0} second is {1}.", a.GetType ().FullName, b.GetType ().FullName));
+				throw new ArgumentException ("Delegates must be of the same type.");
 
 			return a.CombineImpl (b);
 		}
@@ -582,7 +582,7 @@ namespace System
 				return source;
 
 			if (source.GetType () != value.GetType ())
-				throw new ArgumentException (string.Format ("Incompatible Delegate Types. First is {0} second is {1}.", source.GetType ().FullName, value.GetType ().FullName));
+				throw new ArgumentException ("Delegates must be of the same type.");
 
 			return source.RemoveImpl (value);
 		}

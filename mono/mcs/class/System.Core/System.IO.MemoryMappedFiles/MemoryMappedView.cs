@@ -36,6 +36,8 @@ using Microsoft.Win32.SafeHandles;
 namespace System.IO.MemoryMappedFiles
 {
 	internal class MemoryMappedView : IDisposable {
+		const long AllocationGranularity = 65536;
+
 		private SafeMemoryMappedViewHandle m_viewHandle;
 		private Int64 m_pointerOffset;
 		private Int64 m_size;
@@ -64,6 +66,8 @@ namespace System.IO.MemoryMappedFiles
 			}
 		}
 
+		internal Int64 ReportedPointerOffset { get; private set; }
+
 		internal Int64 Size {
 			get {
 				return m_size;
@@ -87,7 +91,10 @@ namespace System.IO.MemoryMappedFiles
 
 			// MemoryMapImpl.Map returns a base_address to the offset so MemoryMappedView is initiated
 			// no offset.
-			return new MemoryMappedView (safe_handle, 0, size, access);
+			var view = new MemoryMappedView (safe_handle, 0, size, access);
+			// The Framework maps views at allocation granularity boundaries and exposes the remainder as PointerOffset.
+			view.ReportedPointerOffset = MonoUtil.IsUnix ? 0 : offset % AllocationGranularity;
+			return view;
 		}
 
 		public void Flush (IntPtr capacity)

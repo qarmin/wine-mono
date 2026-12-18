@@ -127,3 +127,15 @@ alinq (about 950 cases): System.Linq is now the Framework reference-source `Enum
 - Async exception stack traces lack the Framework `TaskAwaiter.ThrowForNonSuccess` frames after "End of stack trace from previous location".
 - `ThreadPool.SetMinThreads/SetMaxThreads(0, 0)` return False on Mono and True on Framework, `RegisterWaitForSingleObject` bookkeeping and `ThreadPool.BindHandle` are not Framework-like; thread pool thread property cases were removed because the Framework run hangs after the max-thread cases.
 - Threading primitive edge cases still differing (known in `known.txt`): invalid `SafeWaitHandle` events, named event/mutex type mismatch and bad names, `SignalAndWait` on a non-signalable handle, STA `WaitAll`, `Monitor.Enter(null)`/`TryEnter`/`Wait` argument messages.
+
+## Runtime and language support (alang)
+
+- Static constructors of `beforefieldinit` classes run when the method using them is JITted, so an exception from such a constructor escapes outside a `try` block that surrounds the first access (Framework runs them lazily at the access).
+- `AssemblyName` string parsing: version components above 65535 or negative must be rejected, `Version=1` is accepted and ignored, a missing build/revision reads as 65535, a fifth component is invalid.
+- `Type.GetType`/assembly binding ignores the requested version and accepts partial names where the Framework fails.
+- Generic constraint violations in `MakeGenericType`/`MakeGenericMethod` throw "Invalid generic arguments" (Framework: text naming the argument, constraint and an inner `VerificationException`); `MakeByRefType().MakeArrayType()` must throw `TypeLoadException`.
+- `Module`: scope name of mscorlib (`CommonLanguageRuntimeLibrary`), `ResolveType/ResolveMethod/ResolveSignature` for foreign tokens, PE kind flags of mscorlib (`Required32Bit`).
+- `TypedReference.SetTypedReference`, `FieldInfo.GetValueDirect/SetValueDirect` are not implemented.
+- `Marshal.PtrToStructure/OffsetOf` for classes without layout throw `MarshalDirectiveException` (Framework: `ArgumentException`), `Marshal.SystemMaxDBCSCharSize` is a constant, reading native memory at address 0 raises `NullReferenceException` instead of `AccessViolationException`, `MemoryMappedFile.GetAccessControl` is not implemented.
+- `ValueType.GetHashCode` of structs with float fields hashes values, the Framework hashes the bits.
+- Mono keeps stack-referenced objects alive (conservative scanning), so `GC.GetGeneration` after `GC.Collect`, finalizer ordering and `WeakReference` death are not comparable; `GCSettings.LatencyMode` is not settable (the cases were removed from alang).

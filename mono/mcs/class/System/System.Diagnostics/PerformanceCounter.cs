@@ -55,6 +55,7 @@ namespace System.Diagnostics {
 		// a writable counter whose instance does not exist yet: the Framework creates the instance on first use, here its value only lives in this object
 		bool memoryOnly;
 		long memoryValue;
+		bool memoryWritten;
 		PerformanceCounterType type;
 		CounterSample old_sample;
 		private bool readOnly;
@@ -307,8 +308,10 @@ namespace System.Diagnostics {
 				CounterSample sample;
 				if (changed)
 					UpdateInfo ();
-				if (memoryOnly)
+				if (memoryOnly) {
+					CheckMemoryWritten ();
 					return Interlocked.Read (ref memoryValue);
+				}
 				if (pdh != null)
 					return pdh.Sample ().RawValue;
 				GetSample (impl, true, out sample);
@@ -321,6 +324,7 @@ namespace System.Diagnostics {
 				if (readOnly)
 					throw new InvalidOperationException ();
 				if (memoryOnly) {
+					memoryWritten = true;
 					Interlocked.Exchange (ref memoryValue, value);
 					return;
 				}
@@ -349,14 +353,22 @@ namespace System.Diagnostics {
 			// we likely don't need to do anything significant here
 		}
 
+		void CheckMemoryWritten ()
+		{
+			if (!memoryWritten)
+				ThrowOpenFailure (PdhCounter.OpenStatus.NoInstance);
+		}
+
 		CounterSample MemorySample ()
 		{
+			CheckMemoryWritten ();
 			return new CounterSample (Interlocked.Read (ref memoryValue), 0, 0, 0, 0, 0, type);
 		}
 
 		public void Close ()
 		{
 			memoryOnly = false;
+			memoryWritten = false;
 			if (pdh != null) {
 				pdh.Dispose ();
 				pdh = null;
@@ -400,8 +412,10 @@ namespace System.Diagnostics {
 				//throw new InvalidOperationException ();
 				return 0;
 			}
-			if (memoryOnly)
+			if (memoryOnly) {
+				memoryWritten = true;
 				return Interlocked.Add (ref memoryValue, value);
+			}
 			return UpdateValue (impl, true, value);
 		}
 
@@ -430,8 +444,10 @@ namespace System.Diagnostics {
 				UpdateInfo ();
 			if (pdh != null)
 				return pdh.NextValue ();
-			if (memoryOnly)
+			if (memoryOnly) {
+				CheckMemoryWritten ();
 				return Interlocked.Read (ref memoryValue);
+			}
 			GetSample (impl, false, out sample);
 			float val;
 			if (valid_old)

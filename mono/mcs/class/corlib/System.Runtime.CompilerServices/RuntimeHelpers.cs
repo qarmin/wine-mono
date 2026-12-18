@@ -178,11 +178,15 @@ namespace System.Runtime.CompilerServices
 //		[MonoTODO("Currently a no-op")]
 		public static void PrepareMethod (RuntimeMethodHandle method)
 		{
+			if (method.Value == IntPtr.Zero)
+				throw new ArgumentException ("Handle is not initialized.");
 		}
 
 //		[MonoTODO("Currently a no-op")]
 		public static void PrepareMethod (RuntimeMethodHandle method, RuntimeTypeHandle[] instantiation)
 		{
+			if (method.Value == IntPtr.Zero)
+				throw new ArgumentException ("Handle is not initialized.");
 		}
 
 		public static void RunModuleConstructor (ModuleHandle module)

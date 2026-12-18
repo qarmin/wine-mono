@@ -1078,7 +1078,17 @@ ves_icall_System_Runtime_CompilerServices_RuntimeHelpers_RunModuleConstructor (M
 MonoBoolean
 ves_icall_System_Runtime_CompilerServices_RuntimeHelpers_SufficientExecutionStack (void)
 {
-#if defined(TARGET_WIN32) || defined(HOST_WIN32)
+#if defined(HOST_WIN32)
+	/* The .NET Framework requires 64 KB of stack on 32-bit processes (128 KB on 64-bit). */
+	const size_t min_stack_remaining = SIZEOF_VOID_P == 4 ? 64 * 1024 : 128 * 1024;
+	MEMORY_BASIC_INFORMATION mbi;
+	guint8 *current = (guint8 *)&mbi;
+
+	if (VirtualQuery (current, &mbi, sizeof (mbi)) && mbi.AllocationBase) {
+		if ((size_t)(current - (guint8 *)mbi.AllocationBase) < min_stack_remaining)
+			return FALSE;
+	}
+#elif defined(TARGET_WIN32)
 	// It does not work on win32
 #elif defined(TARGET_ANDROID) || defined(__linux__)
 	// No need for now
@@ -1207,6 +1217,27 @@ ves_icall_System_ValueType_Equals (MonoObjectHandle this_obj, MonoObjectHandle t
 
 	if (m_class_is_enumtype (klass) && mono_class_enum_basetype_internal (klass) && mono_class_enum_basetype_internal (klass)->type == MONO_TYPE_I4)
 		return *(gint32*)mono_handle_get_data_unsafe (this_obj) == *(gint32*)mono_handle_get_data_unsafe (that);
+
+	/* Like the CLR: tightly packed structs without references are compared bitwise (so NaN equals NaN and 0.0 differs from -0.0). */
+	if (!m_class_has_references (klass) && !m_class_is_enumtype (klass)) {
+		gint32 value_size = mono_class_value_size (klass, NULL);
+		gint32 fields_size = 0;
+		gboolean tight = TRUE;
+		gpointer size_iter = NULL;
+		MonoClassField *f;
+		while ((f = mono_class_get_fields_internal (klass, &size_iter))) {
+			int align;
+			if (f->type->attrs & FIELD_ATTRIBUTE_STATIC)
+				continue;
+			if (mono_field_is_deleted (f))
+				continue;
+			fields_size += mono_type_size (f->type, &align);
+		}
+		if (fields_size != value_size)
+			tight = FALSE;
+		if (tight && value_size > 0)
+			return memcmp (mono_handle_get_data_unsafe (this_obj), mono_handle_get_data_unsafe (that), value_size) == 0;
+	}
 
 	/*
 	 * Do the comparison for fields of primitive type and return a result if
@@ -8107,6 +8138,10 @@ ves_icall_System_Runtime_InteropServices_Marshal_Prelink (MonoReflectionMethodHa
 {
 	error_init (error);
 
+	if (MONO_HANDLE_IS_NULL (method)) {
+		mono_error_set_argument_null (error, "m", "");
+		return;
+	}
 	prelink_method (MONO_HANDLE_GETVAL (method, method), error);
 }
 
@@ -8117,6 +8152,10 @@ void
 ves_icall_System_Runtime_InteropServices_Marshal_PrelinkAll (MonoReflectionTypeHandle type, MonoError *error)
 {
 	error_init (error);
+	if (MONO_HANDLE_IS_NULL (type)) {
+		mono_error_set_argument_null (error, "c", "");
+		return;
+	}
 	MonoClass *klass = mono_class_from_mono_type_internal (MONO_HANDLE_GETVAL (type, type));
 	MonoMethod* m;
 	gpointer iter = NULL;

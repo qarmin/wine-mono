@@ -312,13 +312,13 @@ namespace System
         }
         public static TimeSpan Parse(String s)
         {
-            if (s == null) ThrowHelper.ThrowArgumentNullException(ExceptionArgument.input);
+            if (s == null) throw new ArgumentNullException("input", SR.ArgumentNull_String);
             /* Constructs a TimeSpan from a string.  Leading and trailing white space characters are allowed. */
             return TimeSpanParse.Parse(s, null);
         }
         public static TimeSpan Parse(String input, IFormatProvider formatProvider)
         {
-            if (input == null) ThrowHelper.ThrowArgumentNullException(ExceptionArgument.input);
+            if (input == null) throw new ArgumentNullException(nameof(input), SR.ArgumentNull_String);
             return TimeSpanParse.Parse(input, formatProvider);
         }
         public static TimeSpan Parse(ReadOnlySpan<char> input, IFormatProvider formatProvider = null)
@@ -327,20 +327,20 @@ namespace System
         }
         public static TimeSpan ParseExact(String input, String format, IFormatProvider formatProvider)
         {
-            if (input == null) ThrowHelper.ThrowArgumentNullException(ExceptionArgument.input);
-            if (format == null) ThrowHelper.ThrowArgumentNullException(ExceptionArgument.format);
+            if (input == null) throw new ArgumentNullException(nameof(input), SR.ArgumentNull_String);
+            if (format == null) throw new ArgumentNullException(nameof(format), SR.ArgumentNull_String);
             return TimeSpanParse.ParseExact(input, format, formatProvider, TimeSpanStyles.None);
         }
         public static TimeSpan ParseExact(String input, String[] formats, IFormatProvider formatProvider)
         {
-            if (input == null) ThrowHelper.ThrowArgumentNullException(ExceptionArgument.input);
+            if (input == null) throw new ArgumentNullException(nameof(input), SR.ArgumentNull_String);
             return TimeSpanParse.ParseExactMultiple(input, formats, formatProvider, TimeSpanStyles.None);
         }
         public static TimeSpan ParseExact(String input, String format, IFormatProvider formatProvider, TimeSpanStyles styles)
         {
             ValidateStyles(styles, nameof(styles));
-            if (input == null) ThrowHelper.ThrowArgumentNullException(ExceptionArgument.input);
-            if (format == null) ThrowHelper.ThrowArgumentNullException(ExceptionArgument.format);
+            if (input == null) throw new ArgumentNullException(nameof(input), SR.ArgumentNull_String);
+            if (format == null) throw new ArgumentNullException(nameof(format), SR.ArgumentNull_String);
             return TimeSpanParse.ParseExact(input, format, formatProvider, styles);
         }
 
@@ -352,7 +352,7 @@ namespace System
         public static TimeSpan ParseExact(String input, String[] formats, IFormatProvider formatProvider, TimeSpanStyles styles)
         {
             ValidateStyles(styles, nameof(styles));
-            if (input == null) ThrowHelper.ThrowArgumentNullException(ExceptionArgument.input);
+            if (input == null) throw new ArgumentNullException(nameof(input), SR.ArgumentNull_String);
             return TimeSpanParse.ParseExactMultiple(input, formats, formatProvider, styles);
         }
         public static TimeSpan ParseExact(ReadOnlySpan<char> input, string[] formats, IFormatProvider formatProvider, TimeSpanStyles styles = TimeSpanStyles.None)

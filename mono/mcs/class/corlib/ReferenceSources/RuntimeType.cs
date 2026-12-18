@@ -551,14 +551,14 @@ namespace System
 
 			InterfaceMapping res;
 			if (!ifaceType.IsInterface)
-				throw new ArgumentException ("Argument must be an interface.", "ifaceType");
+				throw new ArgumentException ("Type passed must be an interface.");
 			if (IsInterface)
 				throw new ArgumentException ("'this' type cannot be an interface itself");
 			res.TargetType = this;
 			res.InterfaceType = ifaceType;
 			GetInterfaceMapData (this, ifaceType, out res.TargetMethods, out res.InterfaceMethods);
 			if (res.TargetMethods == null)
-				throw new ArgumentException ("Interface not found", "ifaceType");
+				throw new ArgumentException ("Interface not found.");
 
 			return res;
 		}

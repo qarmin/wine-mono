@@ -52,7 +52,7 @@ namespace System.Reflection {
 			if (add == null)
 				throw new InvalidOperationException (SR.InvalidOperation_NoPublicAddMethod);
 			if (target == null && !add.IsStatic)
-				throw new TargetException ("Cannot add a handler to a non static event with a null target");
+				throw new TargetException ("Non-static method requires a target.");
 			add.Invoke (target, new object [] {handler});
 #else
 			if (cached_add_event == null) {
@@ -62,14 +62,14 @@ namespace System.Reflection {
 
 				if (add.DeclaringType.IsValueType) {
 					if (target == null && !add.IsStatic)
-						throw new TargetException ("Cannot add a handler to a non static event with a null target");
+						throw new TargetException ("Non-static method requires a target.");
 					add.Invoke (target, new object [] {handler});
 					return;
 				}
 				cached_add_event = CreateAddEventDelegate (add);
 			}
 			//if (target == null && is_instance)
-			//	throw new TargetException ("Cannot add a handler to a non static event with a null target");
+			//	throw new TargetException ("Non-static method requires a target.");
 			cached_add_event (target, handler);
 #endif
 		}
@@ -89,7 +89,7 @@ namespace System.Reflection {
 		static void AddEventFrame<T,D> (AddEvent<T,D> addEvent, object obj, object dele)
 		{
 			if (obj == null)
-				throw new TargetException ("Cannot add a handler to a non static event with a null target");
+				throw new TargetException ("Non-static method requires a target.");
 			if (!(obj is T))
 				throw new TargetException ("Object doesn't match target");
 			if (!(dele is D))

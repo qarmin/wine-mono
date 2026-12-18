@@ -517,6 +517,8 @@ namespace System {
 				new EnvironmentPermission (EnvironmentPermissionAccess.Read, variable).Demand ();
 			}
 #endif
+			if (variable == null)
+				throw new ArgumentNullException ("variable");
 			return internalGetEnvironmentVariable (variable);
 		}
 

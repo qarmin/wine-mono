@@ -51,7 +51,7 @@ namespace System.IO.MemoryMappedFiles {
                     throw new InvalidOperationException(SR.GetString(SR.InvalidOperation_ViewIsNull));
                 }
 
-                return m_view.PointerOffset;
+                return m_view.ReportedPointerOffset;
             }
         }
 

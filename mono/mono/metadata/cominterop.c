@@ -2178,6 +2178,7 @@ ves_icall_System_Runtime_InteropServices_Marshal_IsComObject (MonoObjectHandle o
 {
 #ifndef DISABLE_COM
 	MonoRealProxyHandle real_proxy;
+	MONO_CHECK_ARG_NULL_HANDLE_NAMED (object, "o", FALSE);
 	return (MonoBoolean)cominterop_object_is_rcw_handle (object, &real_proxy);
 #else
 	g_assert_not_reached ();

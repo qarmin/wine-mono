@@ -161,7 +161,7 @@ namespace System.Reflection {
 					sb.Append (", ");
 			}
 
-			if (namedArgs.Count > 0)
+			if (ctorArgs.Count > 0 && namedArgs.Count > 0)
 				sb.Append (", ");
 			
 			for (int j = 0; j < namedArgs.Count; j++) {

@@ -157,8 +157,10 @@ namespace System.Runtime.InteropServices
 		unsafe private extern static void copy_to_unmanaged_fixed (Array source, int startIndex,
 		       IntPtr destination, int length, void* fixed_source_element);
 
-		static private bool skip_fixed (System.Array array, int startIndex)
+		static private bool skip_fixed (System.Array array, string arrayName, int startIndex)
 		{
+			if (array == null)
+				throw new ArgumentNullException (arrayName);
 			// In particular, we see length == 0 && startIndex == array.Length, and fixed fails.
 			return startIndex < 0 || startIndex >= array.Length;
 		}
@@ -166,7 +168,7 @@ namespace System.Runtime.InteropServices
 		unsafe internal static void copy_to_unmanaged (byte[] source, int startIndex, IntPtr destination, int length)
 		{
 			// This function is inconsistent with its surroundings.
-			if (skip_fixed (source, startIndex))
+			if (skip_fixed (source, "source", startIndex))
 				copy_to_unmanaged_fixed (source, startIndex, destination, length, null);
 			else fixed (void* fixed_source = &source [startIndex])
 				copy_to_unmanaged_fixed (source, startIndex, destination, length, fixed_source);
@@ -176,7 +178,7 @@ namespace System.Runtime.InteropServices
 		       IntPtr destination, int length)
 		{
 			// This function is inconsistent with its surroundings.
-			if (skip_fixed (source, startIndex))
+			if (skip_fixed (source, "source", startIndex))
 				copy_to_unmanaged_fixed (source, startIndex, destination, length, null);
 			else fixed (void* fixed_source = &source [startIndex])
 				copy_to_unmanaged_fixed (source, startIndex, destination, length, fixed_source);
@@ -184,7 +186,7 @@ namespace System.Runtime.InteropServices
 
 		public unsafe static void Copy (byte[] source, int startIndex, IntPtr destination, int length)
 		{
-			if (skip_fixed (source, startIndex))
+			if (skip_fixed (source, "source", startIndex))
 				copy_to_unmanaged (source, startIndex, destination, length);
 			else fixed (void* fixed_source = &source [startIndex])
 				copy_to_unmanaged_fixed (source, startIndex, destination, length, fixed_source);
@@ -192,7 +194,7 @@ namespace System.Runtime.InteropServices
 
 		public unsafe static void Copy (char[] source, int startIndex, IntPtr destination, int length)
 		{
-			if (skip_fixed (source, startIndex))
+			if (skip_fixed (source, "source", startIndex))
 				copy_to_unmanaged (source, startIndex, destination, length);
 			else fixed (void* fixed_source = &source [startIndex])
 				copy_to_unmanaged_fixed (source, startIndex, destination, length, fixed_source);
@@ -200,7 +202,7 @@ namespace System.Runtime.InteropServices
 
 		public unsafe static void Copy (short[] source, int startIndex, IntPtr destination, int length)
 		{
-			if (skip_fixed (source, startIndex))
+			if (skip_fixed (source, "source", startIndex))
 				copy_to_unmanaged (source, startIndex, destination, length);
 			else fixed (void* fixed_source = &source [startIndex])
 				copy_to_unmanaged_fixed (source, startIndex, destination, length, fixed_source);
@@ -208,7 +210,7 @@ namespace System.Runtime.InteropServices
 
 		public unsafe static void Copy (int[] source, int startIndex, IntPtr destination, int length)
 		{
-			if (skip_fixed (source, startIndex))
+			if (skip_fixed (source, "source", startIndex))
 				copy_to_unmanaged (source, startIndex, destination, length);
 			else fixed (void* fixed_source = &source [startIndex])
 				copy_to_unmanaged_fixed (source, startIndex, destination, length, fixed_source);
@@ -216,7 +218,7 @@ namespace System.Runtime.InteropServices
 
 		public unsafe static void Copy (long[] source, int startIndex, IntPtr destination, int length)
 		{
-			if (skip_fixed (source, startIndex))
+			if (skip_fixed (source, "source", startIndex))
 				copy_to_unmanaged (source, startIndex, destination, length);
 			else fixed (void* fixed_source = &source [startIndex])
 				copy_to_unmanaged_fixed (source, startIndex, destination, length, fixed_source);
@@ -224,7 +226,7 @@ namespace System.Runtime.InteropServices
 
 		public unsafe static void Copy (float[] source, int startIndex, IntPtr destination, int length)
 		{
-			if (skip_fixed (source, startIndex))
+			if (skip_fixed (source, "source", startIndex))
 				copy_to_unmanaged (source, startIndex, destination, length);
 			else fixed (void* fixed_source = &source [startIndex])
 				copy_to_unmanaged_fixed (source, startIndex, destination, length, fixed_source);
@@ -232,7 +234,7 @@ namespace System.Runtime.InteropServices
 
 		public unsafe static void Copy (double[] source, int startIndex, IntPtr destination, int length)
 		{
-			if (skip_fixed (source, startIndex))
+			if (skip_fixed (source, "source", startIndex))
 				copy_to_unmanaged (source, startIndex, destination, length);
 			else fixed (void* fixed_source = &source [startIndex])
 				copy_to_unmanaged_fixed (source, startIndex, destination, length, fixed_source);
@@ -240,7 +242,7 @@ namespace System.Runtime.InteropServices
 
 		public unsafe static void Copy (IntPtr[] source, int startIndex, IntPtr destination, int length)
 		{
-			if (skip_fixed (source, startIndex))
+			if (skip_fixed (source, "source", startIndex))
 				copy_to_unmanaged (source, startIndex, destination, length);
 			else fixed (void* fixed_source = &source [startIndex])
 				copy_to_unmanaged_fixed (source, startIndex, destination, length, fixed_source);
@@ -257,7 +259,7 @@ namespace System.Runtime.InteropServices
 
 		public unsafe static void Copy (IntPtr source, byte[] destination, int startIndex, int length)
 		{
-			if (skip_fixed (destination, startIndex))
+			if (skip_fixed (destination, "destination", startIndex))
 				copy_from_unmanaged (source, startIndex, destination, length);
 			else fixed (void* fixed_destination = &destination [startIndex])
 				copy_from_unmanaged_fixed (source, startIndex, destination, length, fixed_destination);
@@ -265,7 +267,7 @@ namespace System.Runtime.InteropServices
 
 		public unsafe static void Copy (IntPtr source, char[] destination, int startIndex, int length)
 		{
-			if (skip_fixed (destination, startIndex))
+			if (skip_fixed (destination, "destination", startIndex))
 				copy_from_unmanaged (source, startIndex, destination, length);
 			else fixed (void* fixed_destination = &destination [startIndex])
 				copy_from_unmanaged_fixed (source, startIndex, destination, length, fixed_destination);
@@ -273,7 +275,7 @@ namespace System.Runtime.InteropServices
 
 		public unsafe static void Copy (IntPtr source, short[] destination, int startIndex, int length)
 		{
-			if (skip_fixed (destination, startIndex))
+			if (skip_fixed (destination, "destination", startIndex))
 				copy_from_unmanaged (source, startIndex, destination, length);
 			else fixed (void* fixed_destination = &destination [startIndex])
 				copy_from_unmanaged_fixed (source, startIndex, destination, length, fixed_destination);
@@ -281,7 +283,7 @@ namespace System.Runtime.InteropServices
 
 		public unsafe static void Copy (IntPtr source, int[] destination, int startIndex, int length)
 		{
-			if (skip_fixed (destination, startIndex))
+			if (skip_fixed (destination, "destination", startIndex))
 				copy_from_unmanaged (source, startIndex, destination, length);
 			else fixed (void* fixed_destination = &destination [startIndex])
 				copy_from_unmanaged_fixed (source, startIndex, destination, length, fixed_destination);
@@ -289,7 +291,7 @@ namespace System.Runtime.InteropServices
 
 		public unsafe static void Copy (IntPtr source, long[] destination, int startIndex, int length)
 		{
-			if (skip_fixed (destination, startIndex))
+			if (skip_fixed (destination, "destination", startIndex))
 				copy_from_unmanaged (source, startIndex, destination, length);
 			else fixed (void* fixed_destination = &destination [startIndex])
 				copy_from_unmanaged_fixed (source, startIndex, destination, length, fixed_destination);
@@ -297,7 +299,7 @@ namespace System.Runtime.InteropServices
 
 		public unsafe static void Copy (IntPtr source, float[] destination, int startIndex, int length)
 		{
-			if (skip_fixed (destination, startIndex))
+			if (skip_fixed (destination, "destination", startIndex))
 				copy_from_unmanaged (source, startIndex, destination, length);
 			else fixed (void* fixed_destination = &destination [startIndex])
 				copy_from_unmanaged_fixed (source, startIndex, destination, length, fixed_destination);
@@ -305,7 +307,7 @@ namespace System.Runtime.InteropServices
 
 		public unsafe static void Copy (IntPtr source, double[] destination, int startIndex, int length)
 		{
-			if (skip_fixed (destination, startIndex))
+			if (skip_fixed (destination, "destination", startIndex))
 				copy_from_unmanaged (source, startIndex, destination, length);
 			else fixed (void* fixed_destination = &destination [startIndex])
 				copy_from_unmanaged_fixed (source, startIndex, destination, length, fixed_destination);
@@ -313,7 +315,7 @@ namespace System.Runtime.InteropServices
 
 		public unsafe static void Copy (IntPtr source, IntPtr[] destination, int startIndex, int length)
 		{
-			if (skip_fixed (destination, startIndex))
+			if (skip_fixed (destination, "destination", startIndex))
 				copy_from_unmanaged (source, startIndex, destination, length);
 			else fixed (void* fixed_destination = &destination [startIndex])
 				copy_from_unmanaged_fixed (source, startIndex, destination, length, fixed_destination);
@@ -656,6 +658,8 @@ namespace System.Runtime.InteropServices
 
 		public static IntPtr GetIUnknownForObject (object o)
 		{
+			if (o == null)
+				throw new ArgumentNullException ("o");
 #if FULL_AOT_RUNTIME || MONOTOUCH
 			throw new PlatformNotSupportedException ();
 #else
@@ -1747,7 +1751,7 @@ namespace System.Runtime.InteropServices
 					return new FieldAccessException ();
 				case COR_E_FILENOTFOUND:
 				case ERROR_FILE_NOT_FOUND:
-					return new System.IO.FileNotFoundException ();
+					return new System.IO.FileNotFoundException (HResultMessage (errorCode));
 				case COR_E_FORMAT:
 					return new FormatException ();
 				case COR_E_INDEXOUTOFRANGE:
@@ -1847,8 +1851,29 @@ namespace System.Runtime.InteropServices
 //					return new VTableCallsNotSupportedException ();
 			}
 			if (errorCode < 0)
-				return new COMException ("", errorCode);
+				return new COMException (HResultMessage (errorCode), errorCode);
 			return null;
+		}
+
+		const int FORMAT_MESSAGE_IGNORE_INSERTS = 0x200;
+		const int FORMAT_MESSAGE_FROM_SYSTEM = 0x1000;
+
+		[DllImport ("kernel32.dll", CharSet = CharSet.Unicode, EntryPoint = "FormatMessageW")]
+		static extern int FormatMessage (int flags, IntPtr source, int messageId, int languageId, [Out] char [] buffer, int size, IntPtr args);
+
+		// Like the CLR: the system text of the error (when there is one) followed by the HRESULT.
+		static string HResultMessage (int errorCode)
+		{
+			string text = null;
+			if (Environment.IsRunningOnWindows) {
+				int win32 = (errorCode & 0x1FFF0000) == 0x70000 ? errorCode & 0xFFFF : errorCode;
+				var buffer = new char [1024];
+				int len = FormatMessage (FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS, IntPtr.Zero, win32, 0, buffer, buffer.Length, IntPtr.Zero);
+				if (len > 0)
+					text = new string (buffer, 0, len).TrimEnd ('\r', '\n', ' ');
+			}
+			string hr = "Exception from HRESULT: 0x" + errorCode.ToString ("X");
+			return string.IsNullOrEmpty (text) ? hr : text + " (" + hr + ")";
 		}
 
 #if FEATURE_COMINTEROP
@@ -1963,7 +1988,7 @@ namespace System.Runtime.InteropServices
 			if (!t.IsSubclassOf (typeof (MulticastDelegate)) || (t == typeof (MulticastDelegate)))
 				throw new ArgumentException ("Type is not a delegate", "t");
 			if (t.IsGenericType)
-				throw new ArgumentException ("The specified Type must not be a generic type definition.");
+				throw new ArgumentException ("The specified Type must not be a generic type definition.", "t");
 			if (ptr == IntPtr.Zero)
 				throw new ArgumentNullException ("ptr");
 

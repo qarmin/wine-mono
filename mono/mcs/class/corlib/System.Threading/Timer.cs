@@ -89,7 +89,7 @@ namespace System.Threading
 
 		public Timer (TimerCallback callback, object state, TimeSpan dueTime, TimeSpan period)
 		{
-			Init (callback, state, (long)dueTime.TotalMilliseconds, (long)period.TotalMilliseconds);
+			Init (callback, state, (long)dueTime.TotalMilliseconds, (long)period.TotalMilliseconds, "dueTm", "periodTm");
 		}
 
 		[CLSCompliant(false)]
@@ -106,7 +106,7 @@ namespace System.Threading
 			Init (callback, this, Timeout.Infinite, Timeout.Infinite);
 		}
 
-		void Init (TimerCallback callback, object state, long dueTime, long period)
+		void Init (TimerCallback callback, object state, long dueTime, long period, string dueTimeName = "dueTime", string periodName = "period")
 		{
 			if (callback == null)
 				throw new ArgumentNullException ("callback");
@@ -116,7 +116,7 @@ namespace System.Threading
 			this.is_dead = false;
 			this.is_added = false;
 
-			Change (dueTime, period, true);
+			Change (dueTime, period, true, dueTimeName, periodName);
 		}
 
 		public bool Change (int dueTime, int period)
@@ -126,7 +126,7 @@ namespace System.Threading
 
 		public bool Change (TimeSpan dueTime, TimeSpan period)
 		{
-			return Change ((long)dueTime.TotalMilliseconds, (long)period.TotalMilliseconds, false);
+			return Change ((long)dueTime.TotalMilliseconds, (long)period.TotalMilliseconds, false, "dueTm", "periodTm");
 		}
 
 		[CLSCompliant(false)]
@@ -154,20 +154,20 @@ namespace System.Threading
 
 		const long MaxValue = UInt32.MaxValue - 1;
 
-		bool Change (long dueTime, long period, bool first)
+		bool Change (long dueTime, long period, bool first, string dueTimeName = "dueTime", string periodName = "period")
 		{
 			if (dueTime > MaxValue)
-				throw new ArgumentOutOfRangeException ("dueTime", "Time-out interval must be less than 2^32-2.");
+				throw new ArgumentOutOfRangeException (dueTimeName, "Time-out interval must be less than 2^32-2.");
 
 			if (period > MaxValue)
-				throw new ArgumentOutOfRangeException ("period", "Time-out interval must be less than 2^32-2.");
+				throw new ArgumentOutOfRangeException (periodName, "Time-out interval must be less than 2^32-2.");
 
 			// Timeout.Infinite == -1, so this accept everything greater than -1
 			if (dueTime < Timeout.Infinite)
-				throw new ArgumentOutOfRangeException ("dueTime", "Number must be either non-negative and less than or equal to Int32.MaxValue or -1.");
+				throw new ArgumentOutOfRangeException (dueTimeName, "Number must be either non-negative and less than or equal to Int32.MaxValue or -1.");
 
 			if (period < Timeout.Infinite)
-				throw new ArgumentOutOfRangeException ("period", "Number must be either non-negative and less than or equal to Int32.MaxValue or -1.");
+				throw new ArgumentOutOfRangeException (periodName, "Number must be either non-negative and less than or equal to Int32.MaxValue or -1.");
 
 			if (disposed)
 				throw new ObjectDisposedException (null, Environment.GetResourceString ("ObjectDisposed_Generic"));

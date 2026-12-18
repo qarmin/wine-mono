@@ -65,8 +65,10 @@ namespace System.Security {
 		{
 			if (value == null)
 				throw new ArgumentNullException ("value");
-			if ((length < 0) || (length > MaxSize))
-				throw new ArgumentOutOfRangeException ("length", "< 0 || > 65536");
+			if (length < 0)
+				throw new ArgumentOutOfRangeException ("length", "Non-negative number required.");
+			if (length > MaxSize)
+				throw new ArgumentOutOfRangeException ("length", "The specified length exceeds maximum capacity of SecureString.");
 
 			this.length = length; // real length
 			Alloc (length, false);
@@ -84,7 +86,7 @@ namespace System.Security {
 		public int Length {
 			get {
 				if (disposed)
-					throw new ObjectDisposedException ("SecureString");
+					throw new ObjectDisposedException (null);
 				return length;
 			}
 		}
@@ -93,13 +95,13 @@ namespace System.Security {
 		public void AppendChar (char c)
 		{
 			if (disposed)
-				throw new ObjectDisposedException ("SecureString");
+				throw new ObjectDisposedException (null);
 			if (read_only) {
 				throw new InvalidOperationException (Locale.GetText (
-					"SecureString is read-only."));
+					"Instance is read-only."));
 			}
 			if (length == MaxSize)
-				throw new ArgumentOutOfRangeException ("length", "> 65536");
+				throw new ArgumentOutOfRangeException ("capacity", "Capacity exceeds maximum capacity.");
 
 			try {
 				Decrypt ();
@@ -116,10 +118,10 @@ namespace System.Security {
 		public void Clear ()
 		{
 			if (disposed)
-				throw new ObjectDisposedException ("SecureString");
+				throw new ObjectDisposedException (null);
 			if (read_only) {
 				throw new InvalidOperationException (Locale.GetText (
-					"SecureString is read-only."));
+					"Instance is read-only."));
 			}
 
 			Array.Clear (data, 0, data.Length);
@@ -150,13 +152,13 @@ namespace System.Security {
 		public void InsertAt (int index, char c)
 		{
 			if (disposed)
-				throw new ObjectDisposedException ("SecureString");
+				throw new ObjectDisposedException (null);
 			if (read_only) {
 				throw new InvalidOperationException (Locale.GetText (
-					"SecureString is read-only."));
+					"Instance is read-only."));
 			}
 			if ((index < 0) || (index > length))
-				throw new ArgumentOutOfRangeException ("index", "< 0 || > length");
+				throw new ArgumentOutOfRangeException ("index", "Index was out of range. Must be non-negative and less than the length of the string.");
 			// insert increments length
 			if (length >= MaxSize) {
 				string msg = Locale.GetText ("Maximum string size is '{0}'.", MaxSize);
@@ -179,7 +181,7 @@ namespace System.Security {
 		public bool IsReadOnly ()
 		{
 			if (disposed)
-				throw new ObjectDisposedException ("SecureString");
+				throw new ObjectDisposedException (null);
 			return read_only;
 		}
 
@@ -192,13 +194,13 @@ namespace System.Security {
 		public void RemoveAt (int index)
 		{
 			if (disposed)
-				throw new ObjectDisposedException ("SecureString");
+				throw new ObjectDisposedException (null);
 			if (read_only) {
 				throw new InvalidOperationException (Locale.GetText (
-					"SecureString is read-only."));
+					"Instance is read-only."));
 			}
 			if ((index < 0) || (index >= length))
-				throw new ArgumentOutOfRangeException ("index", "< 0 || > length");
+				throw new ArgumentOutOfRangeException ("index", "Index was out of range. Must be non-negative and less than the length of the string.");
 
 			try {
 				Decrypt ();
@@ -214,13 +216,13 @@ namespace System.Security {
 		public void SetAt (int index, char c)
 		{
 			if (disposed)
-				throw new ObjectDisposedException ("SecureString");
+				throw new ObjectDisposedException (null);
 			if (read_only) {
 				throw new InvalidOperationException (Locale.GetText (
-					"SecureString is read-only."));
+					"Instance is read-only."));
 			}
 			if ((index < 0) || (index >= length))
-				throw new ArgumentOutOfRangeException ("index", "< 0 || > length");
+				throw new ArgumentOutOfRangeException ("index", "Index was out of range. Must be non-negative and less than the length of the string.");
 
 			try {
 				Decrypt ();

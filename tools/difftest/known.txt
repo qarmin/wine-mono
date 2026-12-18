@@ -365,3 +365,62 @@ case:atask.misc.monitor.tryenter.timeout.bad  # threading primitive edge case, s
 case:atask.misc.monitor.wait.neg  # threading primitive edge case, see docs/TODO.md (atask)
 case:atask.misc.mutex.named.bad  # threading primitive edge case, see docs/TODO.md (atask)
 case:atask.misc.stopwatch  # threading primitive edge case, see docs/TODO.md (atask)
+case:alang.assemblyname.version  # AssemblyName version string parsing in native assembly name parser (ranges, missing components, trailing text)
+case:alang.assemblyname.version.5
+case:alang.assemblyname.version.max
+case:alang.assemblyname.version.neg
+case:alang.assemblyname.version.over
+case:alang.assemblyname.version.single
+case:alang.assemblyname.version.wild
+case:alang.type.gettype.asm.badver  # Type.GetType / assembly binding ignores the version and accepts partial names, type name parser exception texts differ
+case:alang.type.gettype.asm.partial
+case:alang.type.gettype.badname.throw
+case:alang.type.gettype.nested
+case:alang.invoke.generic.makeconstraint  # generic constraint violation texts and TypeLoadException details of Make*Type
+case:alang.type.makegeneric.constraint
+case:alang.type.makearray.byref
+case:alang.type.makebyref.byref
+case:alang.type.makepointer.byref
+case:alang.rt.handles.module.pekind.mscorlib  # Module metadata: scope name of mscorlib, token resolution texts, PE kind flags
+case:alang.rt.handles.module.resolve
+case:alang.rt.handles.module.resolve.bad
+case:alang.rt.handles.module.resolve.signature
+case:alang.rt.handles.module.resolve.string.bad
+case:alang.rt.handles.module.resolve.wrongmodule
+case:alang.rt.handles.module.resolve.zero
+case:alang.rt.handles.module.tostring
+case:alang.type.module
+case:alang.rt.runhelpers.cctor.throws  # beforefieldinit static constructors run eagerly when the method is JITted, so their exception escapes outside the try block of the caller
+case:alang.rt.runhelpers.cctor.throws.twice
+case:alang.rt.runhelpers.cctor.throws.typename
+case:alang.type.attributes  # internal member ordering/format of reflection output (Type.Attributes flag order, GUIDs of non-CLR types, flag letters, field handle ToString)
+case:alang.type.guid
+case:alang.type.istypes
+case:alang.enum.typedef
+case:alang.rt.handles.fromfield.generic
+case:alang.typedref.settypedobject  # TypedReference/__refvalue internals are not implemented (SetTypedReference, GetValueDirect)
+case:alang.invoke.field.typedref
+case:alang.marshal.read.zero  # native memory errors: Mono raises NullReferenceException for a null pointer read and 'Out of memory' texts
+case:alang.marshal.alloc.neg
+case:alang.marshal.cotaskmem.neg
+case:alang.marshal.ptrtostructure.object  # Marshal.PtrToStructure/OffsetOf validation of types without layout (MarshalDirectiveException instead of ArgumentException)
+case:alang.marshal.ptrtostructure.string
+case:alang.marshal.offsetof.type
+case:alang.marshal.typelibs
+case:alang.marshal.systemdefaultcharsize  # Marshal.SystemMaxDBCSCharSize is a constant 2 (Framework reports the ANSI code page max char size)
+case:alang.rt.runhelpers.initarray  # RuntimeHelpers/RuntimeMethodHandle edge cases (InitializeArray, PrepareMethod on open generics, function pointer of abstract methods, wrong type handle text)
+case:alang.rt.runhelpers.runcctor.default
+case:alang.rt.runtimehelpers.prepare.generic
+case:alang.rt.handles.getfunctionpointer.abstract
+case:alang.rt.handles.frommethod.wrongtype
+case:alang.environment.stacktrace.first  # Environment.StackTrace starts with get_StackTrace on Mono (Framework: GetStackTrace)
+case:alang.environment.stacktrace.second
+case:alang.mmf.security  # MemoryMappedFile.GetAccessControl is not implemented
+case:alang.activator.createcominstancefrom  # Activator.CreateComInstanceFrom / CreateInstanceFrom edge cases
+case:alang.activator.createinstancefrom.empty
+case:alang.enum.isdefined.nonenum  # exception texts of reflection and Enum helpers
+case:alang.environment.setenv.badtarget
+case:alang.invoke.field.get.instance.wrong
+case:alang.invoke.interface.map.array
+case:alang.version.parse.bad3
+case:alang.valuetype.hash.float  # ValueType.GetHashCode of structs with float fields hashes the value instead of the bits
