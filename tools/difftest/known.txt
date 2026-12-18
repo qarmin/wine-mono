@@ -441,3 +441,9 @@ case:ahttp.content.loadintobuffer.neg  # the Framework returns Task<object> from
 case:ahttp.content.loadintobuffer.zero  # the corefx content buffers already-buffered ByteArrayContent without the size check
 case:ahttp.content.stream.pos  # StreamContent reads from the current position and advances the source stream
 case:ahttp.hdrs.well.known.case  # the corefx headers canonicalize the case of known header names
+case:adcs.dcs.abstract.ctor  # the Framework data contract reader throws InvalidOperationException for abstract types
+case:adcs.dcs.coll  # private field layout of Queue<T> (serialized by name) differs
+case:adcs.dcs.type.stream  # MemoryStream private fields (MarshalByRefObject.__identity) differ
+case:adcs.json.coll  # private field layout of Queue<T> (serialized by name) differs
+case:adcs.xs.err.arrayitem.bad  # compiler error text of the generated serializer comes from mcs instead of csc
+case:adcs.xs.top.cultureinfo  # Mono CultureInfo has a parameterless constructor

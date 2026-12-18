@@ -277,6 +277,16 @@ namespace System.Runtime.Serialization {
 #if MONO
         private static Object nativeGetUninitializedObject(RuntimeType type)
         {
+            if (type == typeof(string))
+                throw new ArgumentException(Environment.GetResourceString("Argument_NoUninitializedStrings"));
+            if (type.IsArray)
+                throw new ArgumentException(Environment.GetResourceString("Argument_InvalidValue"));
+            if (type.ContainsGenericParameters)
+                throw new MemberAccessException(Environment.GetResourceString("Acc_CreateGeneric"));
+            if (type.IsAbstract)
+                throw new MemberAccessException(Environment.GetResourceString("Acc_CreateAbst"));
+            if (type == typeof(void))
+                throw new MemberAccessException(Environment.GetResourceString("Acc_CreateVoid"));
             return System.Runtime.Remoting.Activation.ActivationServices.AllocateUninitializedClassInstance (type);
         }
 

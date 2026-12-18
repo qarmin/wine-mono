@@ -238,7 +238,7 @@ namespace System.Runtime.Serialization.Json
 				
 				memberIndex = memberCount;
 				if (!expectedElements.Load (index))
-					XmlObjectSerializerReadContextComplexJson.ThrowDuplicateMemberException (objectLocal, memberNames, memberIndex);
+					XmlObjectSerializerReadContextComplexJson.ThrowDuplicateMemberException (objectLocal, memberNames, index);
 
 				if (dataMember.IsGetOnlyCollection) {
 					var value = CodeInterpreter.GetMember (dataMember.MemberInfo, objectLocal);
