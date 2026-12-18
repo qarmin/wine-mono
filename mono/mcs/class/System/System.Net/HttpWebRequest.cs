@@ -1414,7 +1414,7 @@ namespace System.Net
 			if (keepAlive && (version == HttpVersion.Version10 || spoint10)) {
 				if (webHeaders[connectionHeader] == null
 				    || webHeaders[connectionHeader].IndexOf ("keep-alive", StringComparison.OrdinalIgnoreCase) == -1)
-					webHeaders.ChangeInternal (connectionHeader, "keep-alive");
+					webHeaders.ChangeInternal (connectionHeader, "Keep-Alive");
 			} else if (!keepAlive && version == HttpVersion.Version11) {
 				webHeaders.ChangeInternal (connectionHeader, "close");
 			}

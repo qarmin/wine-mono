@@ -435,3 +435,9 @@ case:acoll.hash.valuetuple  # hash codes of structs and tuples are implementatio
 case:acoll.linq.tostring  # compiler generated iterator class numbering
 case:acoll.stringcomparer.create  # tr-TR IgnoreCase collation (see TODO)
 case:acoll.stringcomparer.hash  # culture aware hash codes are not sort key based
+case:ahttp.content.copyto.readonly  # the Framework throws NullReferenceException on a read-only target stream
+case:ahttp.content.loadintobuffer.max  # the corefx content buffers already-buffered ByteArrayContent without the size check
+case:ahttp.content.loadintobuffer.neg  # the Framework returns Task<object> from LoadIntoBufferAsync
+case:ahttp.content.loadintobuffer.zero  # the corefx content buffers already-buffered ByteArrayContent without the size check
+case:ahttp.content.stream.pos  # StreamContent reads from the current position and advances the source stream
+case:ahttp.hdrs.well.known.case  # the corefx headers canonicalize the case of known header names
