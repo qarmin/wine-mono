@@ -101,7 +101,7 @@ namespace System.Drawing {
 
 			set {
 				if ((value < StringAlignment.Near) || (value > StringAlignment.Far))
-					throw new InvalidEnumArgumentException ("Alignment");
+					throw new InvalidEnumArgumentException ("value", (int) value, typeof (StringAlignment));
 
 				Status status = GDIPlus.GdipSetStringFormatAlign (nativeStrFmt, value);
 				GDIPlus.CheckStatus (status);
@@ -119,7 +119,7 @@ namespace System.Drawing {
 
 			set {
 				if ((value < StringAlignment.Near) || (value > StringAlignment.Far))
-					throw new InvalidEnumArgumentException ("Alignment");
+					throw new InvalidEnumArgumentException ("value", (int) value, typeof (StringAlignment));
 
 				Status status = GDIPlus.GdipSetStringFormatLineAlign (nativeStrFmt, value);
 				GDIPlus.CheckStatus (status);
@@ -152,7 +152,7 @@ namespace System.Drawing {
 
 			set {
 				if ((value < HotkeyPrefix.None) || (value > HotkeyPrefix.Hide))
-					throw new InvalidEnumArgumentException ("HotkeyPrefix");
+					throw new InvalidEnumArgumentException ("value", (int) value, typeof (HotkeyPrefix));
 
 				Status status = GDIPlus.GdipSetStringFormatHotkeyPrefix (nativeStrFmt, value);
 				GDIPlus.CheckStatus (status);
@@ -170,7 +170,7 @@ namespace System.Drawing {
 
 			set {
 				if ((value < StringTrimming.None) || (value > StringTrimming.EllipsisPath))
-					throw new InvalidEnumArgumentException ("Trimming");
+					throw new InvalidEnumArgumentException ("value", (int) value, typeof (StringTrimming));
 
 				Status status = GDIPlus.GdipSetStringFormatTrimming (nativeStrFmt, value);
 				GDIPlus.CheckStatus (status);
@@ -191,7 +191,11 @@ namespace System.Drawing {
 		
 		public int DigitSubstitutionLanguage {
 			get{
-				return language;
+				StringDigitSubstitute substitute;
+				int lang;
+				Status status = GDIPlus.GdipGetStringFormatDigitSubstitution (nativeStrFmt, out lang, out substitute);
+				GDIPlus.CheckStatus (status);
+				return lang;
 			}
 		}
 
@@ -210,8 +214,8 @@ namespace System.Drawing {
                 public StringDigitSubstitute  DigitSubstitutionMethod  {
 			get {
                                 StringDigitSubstitute substitute;
-                                
-                                Status status = GDIPlus.GdipGetStringFormatDigitSubstitution(nativeStrFmt, language, out substitute);
+                                int lang;
+                                Status status = GDIPlus.GdipGetStringFormatDigitSubstitution(nativeStrFmt, out lang, out substitute);
 				GDIPlus.CheckStatus (status);
 
                                 return substitute;     
@@ -277,7 +281,7 @@ namespace System.Drawing {
 
                 public void SetDigitSubstitution(int language,  StringDigitSubstitute substitute)
                 {
-			Status status = GDIPlus.GdipSetStringFormatDigitSubstitution(nativeStrFmt, this.language, substitute);
+			Status status = GDIPlus.GdipSetStringFormatDigitSubstitution(nativeStrFmt, language, substitute);
 			GDIPlus.CheckStatus (status);
                 }
 

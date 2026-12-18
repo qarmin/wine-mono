@@ -167,7 +167,7 @@ namespace System.Drawing.Imaging {
 		public Metafile (string filename) 
 		{
 			if (filename == null)
-				throw new ArgumentNullException ("filename");
+				throw new ArgumentNullException ("path");
 			if (filename.Length == 0)
 				throw new ArgumentException ("filename");
 

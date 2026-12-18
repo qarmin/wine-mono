@@ -55,7 +55,7 @@ namespace System.Drawing.Drawing2D
 			if (plgpts == null)
 				throw new ArgumentNullException ("plgpts");
 			if (plgpts.Length != 3)
-				throw new ArgumentException ("plgpts");
+				throw new ArgumentException ("Parameter is not valid.");
 
 			Status status = GDIPlus.GdipCreateMatrix3I (ref rect, plgpts, out nativeMatrix);
 			GDIPlus.CheckStatus (status);
@@ -66,7 +66,7 @@ namespace System.Drawing.Drawing2D
 			if (plgpts == null)
 				throw new ArgumentNullException ("plgpts");
 			if (plgpts.Length != 3)
-				throw new ArgumentException ("plgpts");
+				throw new ArgumentException ("Parameter is not valid.");
 
 			Status status = GDIPlus.GdipCreateMatrix3 (ref rect, plgpts, out nativeMatrix);
 			GDIPlus.CheckStatus (status);

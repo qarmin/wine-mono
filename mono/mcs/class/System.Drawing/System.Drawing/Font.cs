@@ -53,8 +53,15 @@ namespace System.Drawing
 		private const byte DefaultCharSet = 1;
 		private static int CharSetOffset = -1;
 
+		static void CheckEmSize (float emSize)
+		{
+			if (emSize <= 0 || float.IsNaN (emSize) || float.IsInfinity (emSize))
+				throw new ArgumentException (string.Format ("Value of '{0}' is not valid for 'emSize'. 'emSize' should be greater than 0 and less than or equal to System.Single.MaxValue.", emSize), "emSize");
+		}
+
 		private void CreateFont (string familyName, float emSize, FontStyle style, GraphicsUnit unit, byte charSet, bool isVertical)
 		{
+			CheckEmSize (emSize);
 			originalFontName = familyName;
                         FontFamily family;
 			// NOTE: If family name is null, empty or invalid,
@@ -145,7 +152,7 @@ namespace System.Drawing
 				inchs = nSrc / 72f;
 				break;
 			default:
-				throw new ArgumentException("Invalid GraphicsUnit");
+				throw new ArgumentException ("Parameter is not valid.");
 			}
 
 			switch (toUnit) {
@@ -169,7 +176,7 @@ namespace System.Drawing
 				nTrg = inchs * 72;
 				break;
 			default:
-				throw new ArgumentException("Invalid GraphicsUnit");
+				throw new ArgumentException ("Parameter is not valid.");
 			}
 		}
 
@@ -342,6 +349,7 @@ namespace System.Drawing
 			if (family == null)
 				throw new ArgumentNullException ("family");
 
+			CheckEmSize (emSize);
 			Status status;
 			setProperties (family, emSize, style, unit, gdiCharSet,  gdiVerticalFont );		
 			status = GDIPlus.GdipCreateFont (family.NativeFamily, emSize,  style,   unit,  out nativeFont);

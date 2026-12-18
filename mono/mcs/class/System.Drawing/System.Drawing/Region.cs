@@ -512,7 +512,7 @@ namespace System.Drawing
 		public static Region FromHrgn (IntPtr hrgn)
 		{
 			if (hrgn == IntPtr.Zero)
-				throw new ArgumentException ("hrgn");
+				throw new ArgumentException ("Parameter is not valid.");
 
 			IntPtr handle;
 			Status status = GDIPlus.GdipCreateRegionHrgn (hrgn, out handle);

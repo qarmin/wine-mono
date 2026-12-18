@@ -74,7 +74,11 @@ namespace System.Drawing {
 		}
 
 		public static Font DefaultFont  { 
-			get { return new Font ("Microsoft Sans Serif", 8.25f, "DefaultFont"); }
+			get {
+				var font = new Font ("Microsoft Sans Serif", 8.25f, FontStyle.Regular, GraphicsUnit.Point, 0);
+				font.SetSystemFontName ("DefaultFont");
+				return font;
+			}
 		}
 
 		public static Font DialogFont  { 

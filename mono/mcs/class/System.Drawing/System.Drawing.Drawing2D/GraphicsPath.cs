@@ -75,7 +75,7 @@ namespace System.Drawing.Drawing2D
 			if (pts == null)
 				throw new ArgumentNullException ("pts");
 			if (pts.Length != types.Length)
-				throw new ArgumentException ("Invalid parameter passed. Number of points and types must be same.");
+				throw new ArgumentException ("Parameter is not valid.");
 
 			Status status = GDIPlus.GdipCreatePath2I (pts, types, pts.Length, fillMode, out nativePath);
 			GDIPlus.CheckStatus (status);
@@ -86,7 +86,7 @@ namespace System.Drawing.Drawing2D
 			if (pts == null)
 				throw new ArgumentNullException ("pts");
 			if (pts.Length != types.Length)
-				throw new ArgumentException ("Invalid parameter passed. Number of points and types must be same.");
+				throw new ArgumentException ("Parameter is not valid.");
 
 			Status status = GDIPlus.GdipCreatePath2 (pts, types, pts.Length, fillMode, out nativePath);
 			GDIPlus.CheckStatus (status);
@@ -134,7 +134,7 @@ namespace System.Drawing.Drawing2D
 			}
 			set {
 				if ((value < FillMode.Alternate) || (value > FillMode.Winding))
-					throw new InvalidEnumArgumentException ("FillMode", (int)value, typeof (FillMode));
+					throw new InvalidEnumArgumentException ("value", (int)value, typeof (FillMode));
 
 				Status status = GDIPlus.GdipSetPathFillMode (nativePath, value);
 				GDIPlus.CheckStatus (status);
@@ -173,7 +173,7 @@ namespace System.Drawing.Drawing2D
 				Status status = GDIPlus.GdipGetPointCount (nativePath, out count);
 				GDIPlus.CheckStatus (status);
 				if (count == 0)
-					throw new ArgumentException ("PathPoints");
+					throw new ArgumentException ("Parameter is not valid.");
 
 				PointF [] points = new PointF [count];
 				status = GDIPlus.GdipGetPathPoints (nativePath, points, count); 
@@ -189,7 +189,7 @@ namespace System.Drawing.Drawing2D
 				Status status = GDIPlus.GdipGetPointCount (nativePath, out count);
 				GDIPlus.CheckStatus (status);
 				if (count == 0)
-					throw new ArgumentException ("PathTypes");
+					throw new ArgumentException ("Parameter is not valid.");
 
 				byte [] types = new byte [count];
 				status = GDIPlus.GdipGetPathTypes (nativePath, types, count);
@@ -626,7 +626,7 @@ namespace System.Drawing.Drawing2D
 		public void AddString (string s, FontFamily family, int style, float emSize, Rectangle layoutRect, StringFormat format)
 		{
 			if (family == null)
-				throw new ArgumentException ("family");
+				throw new ArgumentException ("Parameter is not valid.");
 
 			IntPtr sformat = (format == null) ? IntPtr.Zero : format.NativeObject;
 			// note: the NullReferenceException on s.Length is the expected (MS) exception
@@ -638,7 +638,7 @@ namespace System.Drawing.Drawing2D
   		public void AddString (string s, FontFamily family, int style, float emSize, RectangleF layoutRect, StringFormat format)
 		{
 			if (family == null)
-				throw new ArgumentException ("family");
+				throw new ArgumentException ("Parameter is not valid.");
 
 			IntPtr sformat = (format == null) ? IntPtr.Zero : format.NativeObject;
 			// note: the NullReferenceException on s.Length is the expected (MS) exception
