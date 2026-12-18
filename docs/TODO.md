@@ -99,3 +99,13 @@ Fixed: machine.config delay-loaded client channels (tcp/http/ipc) are registered
 - Layout differences by design: machine config directory (`4.5` vs `v4.0.30319\Config`), `strongNames` section, `PrintControllerWithStatusDialog` default controller, file ACL read-back with Synchronize (issues acl.dir.addrule), `ResourceManager("mscorlib")`, `typeof(string).MetadataToken`, `xsl:script` (msxsl) blocks.
 - `fs.longpath.windows` (PathTooLongException vs DirectoryNotFoundException) and `Some threads failed to suspend before timeout reached` on stderr at shutdown.
 
+
+## WinForms and System.Drawing (awf, awf2, adrawerr)
+
+awf 0 of 201, awf2 11 of 456 and adrawerr 11 of 193 cases differ. Open:
+- Control.ProductName/CompanyName/ProductVersion for the SWF assembly report Mono values (4.6.57.0) instead of 4.8.4400.0 "Microsoft Corporation" (misc.control.name).
+- Keys enum aliases: Framework prints Return, Capital, KanaMode, HanjaMode where Mono prints Enter, CapsLock, HangulMode, KanjiMode (conv.keys, conv.keys.allnames, misc.form.processcmdkey).
+- PropertyGrid (DataBindings) Text item is a DesignBinding on the Framework (needs designer support, misc.propertygrid.*).
+- conv.cursor, conv.font, conv.font.tostring, conv.systeminfo: not pinpointed yet.
+- Icon(icon, w, h) and Icon.Size for multi-size icons choose a different size (conv.icon, de.icon.size).
+- Font.FromHdc(0) and Font.FromHfont(0) behaviour, Font.FromLogFont(null) NRE, LinearGradientBrush.Blend validation, Bitmap.Save to MemoryBmp without encoder, HatchBrush invalid enum text, Image.SelectActiveFrame, thumbnail with bad size, Metafile.Create stream.

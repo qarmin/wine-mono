@@ -312,3 +312,5 @@ case:atx.pkg.zippackage.bytes.contenttypes  # System.IO.Packaging comes from the
 case:atx.pkg.zippackage.append  # System.IO.Packaging comes from the released wine-mono WindowsBase (see docs/TODO.md)
 case:atx.pkg.zippackage.flush  # System.IO.Packaging comes from the released wine-mono WindowsBase (see docs/TODO.md)
 case:avb.info.err.erl  # the Framework throws a NullReferenceException when Erl is called outside a VB project, Mono returns 0
+case:awf2.misc.propertygrid.setvalue  # the Framework shows a DesignBinding for (DataBindings) Text, needs designer support
+case:awf2.misc.propertygrid.value  # the Framework shows a DesignBinding for (DataBindings) Text, needs designer support
