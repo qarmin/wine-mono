@@ -148,7 +148,7 @@ namespace System.Windows.Forms
                 {
                     if (value < 1)
                     {
-                        throw new ArgumentOutOfRangeException(nameof(value), value, string.Format(SR.TimerInvalidInterval, value, 0));
+                        throw new ArgumentOutOfRangeException(nameof(Interval), string.Format(SR.TimerInvalidInterval, value, 0));
                     }
 
                     if (_interval != value)

@@ -30,7 +30,7 @@ namespace System.Windows.Forms
         public HtmlWindow this[int index] {
             get {
                 if (index < 0 || index >= Count) {
-                    throw new ArgumentOutOfRangeException(nameof(index), index, string.Format(SR.InvalidBoundArgument, nameof(index), index, 0, Count - 1));
+                    throw new ArgumentOutOfRangeException(nameof(index), string.Format(SR.InvalidBoundArgument, nameof(index), index, 0, Count - 1));
                 }
 
                 object oIndex = (object)index;

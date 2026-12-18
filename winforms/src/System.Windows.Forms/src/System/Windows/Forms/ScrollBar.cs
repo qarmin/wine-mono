@@ -223,7 +223,7 @@ namespace System.Windows.Forms
 
                     if (value < 0)
                     {
-                        throw new ArgumentOutOfRangeException(nameof(value), string.Format(SR.InvalidLowBoundArgumentEx, nameof(LargeChange), value, 0));
+                        throw new ArgumentOutOfRangeException(nameof(LargeChange), string.Format(SR.InvalidLowBoundArgumentEx, nameof(LargeChange), value, 0));
                     }
 
                     _largeChange = value;
@@ -312,7 +312,7 @@ namespace System.Windows.Forms
                 {
                     if (value < 0)
                     {
-                        throw new ArgumentOutOfRangeException(nameof(value), string.Format(SR.InvalidLowBoundArgumentEx, nameof(SmallChange), value, 0));
+                        throw new ArgumentOutOfRangeException(nameof(SmallChange), string.Format(SR.InvalidLowBoundArgumentEx, nameof(SmallChange), value, 0));
                     }
 
                     _smallChange = value;
@@ -363,7 +363,7 @@ namespace System.Windows.Forms
                 {
                     if (value < _minimum || value > _maximum)
                     {
-                        throw new ArgumentOutOfRangeException(nameof(value), string.Format(SR.InvalidBoundArgument, nameof(Value), value, $"'{nameof(Minimum)}'", "'{nameof(Maximum)}'"));
+                        throw new ArgumentOutOfRangeException(nameof(Value), string.Format(SR.InvalidBoundArgument, nameof(Value), value, "'minimum'", "'maximum'"));
                     }
 
                     _value = value;

@@ -825,7 +825,7 @@ namespace System.Windows.Forms {
             set {
 
                 if (value < 1 ) {
-                    throw new ArgumentOutOfRangeException(nameof(value), value, string.Format(SR.InvalidLowBoundArgumentEx, nameof(SplitterIncrement), value, 1));
+                    throw new ArgumentOutOfRangeException(nameof(SplitterIncrement), string.Format(SR.InvalidLowBoundArgumentEx, nameof(SplitterIncrement), value, 1));
                 }
 
                 splitterInc = value;
@@ -1322,17 +1322,17 @@ namespace System.Windows.Forms {
         /// </summary>
         private void ApplyPanel1MinSize(int value) {
             if (value < 0) {
-                throw new ArgumentOutOfRangeException(nameof(value), value, string.Format(SR.InvalidLowBoundArgument, nameof(Panel1MinSize), value));
+                throw new ArgumentOutOfRangeException(nameof(Panel1MinSize), string.Format(SR.InvalidLowBoundArgument, nameof(Panel1MinSize), value));
             }
 
             if (Orientation== Orientation.Vertical) {
                 if (DesignMode && Width != DefaultSize.Width && value + Panel2MinSize + SplitterWidth > Width) {
-                    throw new ArgumentOutOfRangeException(nameof(value), value, string.Format(SR.InvalidArgument, nameof(Panel1MinSize), value));
+                    throw new ArgumentOutOfRangeException(nameof(Panel1MinSize), string.Format(SR.InvalidArgument, nameof(Panel1MinSize), value));
                 }
             }
             else if (Orientation == Orientation.Horizontal) {
                 if (DesignMode && Height != DefaultSize.Height && value + Panel2MinSize + SplitterWidth > Height) {
-                    throw new ArgumentOutOfRangeException(nameof(value), value, string.Format(SR.InvalidArgument, nameof(Panel1MinSize), value));
+                    throw new ArgumentOutOfRangeException(nameof(Panel1MinSize), string.Format(SR.InvalidArgument, nameof(Panel1MinSize), value));
                 }
             }
 
@@ -1347,17 +1347,17 @@ namespace System.Windows.Forms {
         /// </summary>
         private void ApplyPanel2MinSize(int value) {
             if (value < 0) {
-                throw new ArgumentOutOfRangeException(nameof(value), value, string.Format(SR.InvalidLowBoundArgument, nameof(Panel2MinSize), value, 0));
+                throw new ArgumentOutOfRangeException(nameof(Panel2MinSize), string.Format(SR.InvalidLowBoundArgument, nameof(Panel2MinSize), value, 0));
             }
             if (Orientation == Orientation.Vertical) {
                 if (DesignMode && Width != DefaultSize.Width && value + Panel1MinSize + SplitterWidth > Width) {
-                    throw new ArgumentOutOfRangeException(nameof(value), value, string.Format(SR.InvalidArgument, nameof(Panel2MinSize), value.ToString()));
+                    throw new ArgumentOutOfRangeException(nameof(Panel2MinSize), string.Format(SR.InvalidArgument, nameof(Panel2MinSize), value.ToString()));
                 }
 
             }
             else if (Orientation == Orientation.Horizontal) {
                 if (DesignMode && Height != DefaultSize.Height && value + Panel1MinSize + SplitterWidth > Height) {
-                    throw new ArgumentOutOfRangeException(nameof(value), value, string.Format(SR.InvalidArgument, nameof(Panel2MinSize), value));
+                    throw new ArgumentOutOfRangeException(nameof(Panel2MinSize), string.Format(SR.InvalidArgument, nameof(Panel2MinSize), value));
                 }
             }
             panel2MinSize = value;
@@ -1371,17 +1371,17 @@ namespace System.Windows.Forms {
         /// </summary>
         private void ApplySplitterWidth(int value) {
             if (value < 1) {
-                throw new ArgumentOutOfRangeException(nameof(value), value, string.Format(SR.InvalidLowBoundArgumentEx, nameof(SplitterWidth), value, 1));
+                throw new ArgumentOutOfRangeException(nameof(SplitterWidth), string.Format(SR.InvalidLowBoundArgumentEx, nameof(SplitterWidth), value, 1));
             }
             if (Orientation == Orientation.Vertical) {
                 if (DesignMode && value + Panel1MinSize + Panel2MinSize > Width) {
-                    throw new ArgumentOutOfRangeException(nameof(value), value, string.Format(SR.InvalidArgument, nameof(SplitterWidth), value));
+                    throw new ArgumentOutOfRangeException(nameof(SplitterWidth), string.Format(SR.InvalidArgument, nameof(SplitterWidth), value));
                 }
 
             }
             else if (Orientation == Orientation.Horizontal) {
                 if (DesignMode && value + Panel1MinSize + Panel2MinSize > Height) {
-                    throw new ArgumentOutOfRangeException(nameof(value), value, string.Format(SR.InvalidArgument, nameof(SplitterWidth), value));
+                    throw new ArgumentOutOfRangeException(nameof(SplitterWidth), string.Format(SR.InvalidArgument, nameof(SplitterWidth), value));
                 }
             }
             splitterWidth = value;

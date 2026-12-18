@@ -465,7 +465,7 @@ namespace System.Windows.Forms
             {
                 if (value < -1)
                 {
-                    throw new ArgumentOutOfRangeException(nameof(value), value, string.Format(SR.InvalidLowBoundArgumentEx, nameof(ImageIndex), value, -1));
+                    throw new ArgumentOutOfRangeException(nameof(ImageIndex), string.Format(SR.InvalidLowBoundArgumentEx, nameof(ImageIndex), value, -1));
                 }
 
                 ImageIndexer.Index = value;
@@ -718,7 +718,7 @@ namespace System.Windows.Forms
             {
                 if (value < -1 || value > 14)
                 {
-                    throw new ArgumentOutOfRangeException(nameof(value), value, string.Format(SR.InvalidArgument, nameof(StateImageIndex), value));
+                    throw new ArgumentOutOfRangeException(nameof(StateImageIndex), string.Format(SR.InvalidArgument, nameof(StateImageIndex), value));
                 }
 
                 if (listView != null && listView.IsHandleCreated)
@@ -1596,7 +1596,7 @@ namespace System.Windows.Forms
                 {
                     if (index < 0 || index >= Count)
                     {
-                        throw new ArgumentOutOfRangeException(nameof(index), index, string.Format(SR.InvalidArgument, nameof(index), index));
+                        throw new ArgumentOutOfRangeException(nameof(index), string.Format(SR.InvalidArgument, nameof(index), index));
                     }
 
                     return _owner.subItems[index];
@@ -1605,7 +1605,7 @@ namespace System.Windows.Forms
                 {
                     if (index < 0 || index >= Count)
                     {
-                        throw new ArgumentOutOfRangeException(nameof(index), index, string.Format(SR.InvalidArgument, nameof(index), index));
+                        throw new ArgumentOutOfRangeException(nameof(index), string.Format(SR.InvalidArgument, nameof(index), index));
                     }
                     if (value == null)
                     {

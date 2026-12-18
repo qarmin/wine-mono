@@ -265,7 +265,7 @@ namespace System.Windows.Forms {
             set {
                 if (value < 0)
                 {
-                    throw new ArgumentOutOfRangeException(nameof(value), value, string.Format(SR.InvalidLowBoundArgumentEx, nameof(value), value, 0));
+                    throw new ArgumentOutOfRangeException(nameof(value), string.Format(SR.InvalidLowBoundArgumentEx, nameof(value), value, 0));
                 }
 
                 if (columnWidth != value) {
@@ -575,7 +575,7 @@ namespace System.Windows.Forms {
 
             set {
                 if (value < 1 || value > 255) {
-                    throw new ArgumentOutOfRangeException(nameof(value), value, string.Format(SR.InvalidExBoundArgument, nameof(ItemHeight), value, 0, 256));
+                    throw new ArgumentOutOfRangeException(nameof(ItemHeight), string.Format(SR.InvalidExBoundArgument, nameof(ItemHeight), value, 0, 256));
                 }
                 if (itemHeight != value) {
                     itemHeight = value;
@@ -801,11 +801,11 @@ namespace System.Windows.Forms {
                 int itemCount = (itemsCollection == null) ? 0 : itemsCollection.Count;
 
                 if (value < -1 || value >= itemCount) {
-                    throw new ArgumentOutOfRangeException(nameof(value), value, string.Format(SR.InvalidArgument, nameof(SelectedIndex), value));
+                    throw new ArgumentOutOfRangeException(nameof(SelectedIndex), string.Format(SR.InvalidArgument, nameof(SelectedIndex), value));
                 }
 
                 if (selectionMode == SelectionMode.None) {
-                    throw new ArgumentException(SR.ListBoxInvalidSelectionMode, nameof(value));
+                    throw new ArgumentException(SR.ListBoxInvalidSelectionMode, nameof(SelectedIndex));
                 }
 
                 if (selectionMode == SelectionMode.One && value != -1) {
@@ -1286,7 +1286,7 @@ namespace System.Windows.Forms {
             // no items.
             //
             if (index < 0 || (index > 0 && index >= itemCount))
-                throw new ArgumentOutOfRangeException(nameof(index), index, string.Format(SR.InvalidArgument, nameof(index), index));
+                throw new ArgumentOutOfRangeException(nameof(index), string.Format(SR.InvalidArgument, nameof(index), index));
 
             if (drawMode != DrawMode.OwnerDrawVariable) index = 0;
 
@@ -1892,7 +1892,7 @@ namespace System.Windows.Forms {
         public void SetSelected(int index, bool value) {
             int itemCount = (itemsCollection == null) ? 0: itemsCollection.Count;
             if (index < 0 || index >= itemCount)
-                throw new ArgumentOutOfRangeException(nameof(index), index, string.Format(SR.InvalidArgument, nameof(index), index));
+                throw new ArgumentOutOfRangeException(nameof(index), string.Format(SR.InvalidArgument, nameof(index), index));
 
             if (selectionMode == SelectionMode.None)
                 throw new InvalidOperationException(SR.ListBoxInvalidSelectionMode);
@@ -2873,7 +2873,7 @@ namespace System.Windows.Forms {
             public virtual object this[int index] {
                 get {
                     if (index < 0 || index >= InnerArray.GetCount(0)) {
-                        throw new ArgumentOutOfRangeException(nameof(index), index, string.Format(SR.InvalidArgument, nameof(index), index));
+                        throw new ArgumentOutOfRangeException(nameof(index), string.Format(SR.InvalidArgument, nameof(index), index));
                     }
 
                     return InnerArray.GetItem(index, 0);
@@ -2971,7 +2971,7 @@ namespace System.Windows.Forms {
                 owner.CheckNoDataSource();
 
                 if (index < 0 || index > InnerArray.GetCount(0)) {
-                    throw new ArgumentOutOfRangeException(nameof(index), index, string.Format(SR.InvalidArgument, nameof(index), index));
+                    throw new ArgumentOutOfRangeException(nameof(index), string.Format(SR.InvalidArgument, nameof(index), index));
                 }
 
                 if (item == null) {
@@ -3025,7 +3025,7 @@ namespace System.Windows.Forms {
                 owner.CheckNoDataSource();
 
                 if (index < 0 || index >= InnerArray.GetCount(0)) {
-                    throw new ArgumentOutOfRangeException(nameof(index), index, string.Format(SR.InvalidArgument, nameof(index), index));
+                    throw new ArgumentOutOfRangeException(nameof(index), string.Format(SR.InvalidArgument, nameof(index), index));
                 }
 
                 owner.UpdateMaxItemWidth(InnerArray.GetItem(index, 0), true);
@@ -3047,7 +3047,7 @@ namespace System.Windows.Forms {
                 }
 
                 if (index < 0 || index >= InnerArray.GetCount(0)) {
-                    throw new ArgumentOutOfRangeException(nameof(index), index, string.Format(SR.InvalidArgument, nameof(index), index));
+                    throw new ArgumentOutOfRangeException(nameof(index), string.Format(SR.InvalidArgument, nameof(index), index));
                 }
 
                 owner.UpdateMaxItemWidth(InnerArray.GetItem(index, 0), true);
@@ -3310,7 +3310,7 @@ namespace System.Windows.Forms {
             /// </summary>
             public void RemoveAt(int index) {
                 if (index < 0 || index >= count) {
-                    throw new ArgumentOutOfRangeException(nameof(index), index, string.Format(SR.InvalidArgument, nameof(index), index));
+                    throw new ArgumentOutOfRangeException(nameof(index), string.Format(SR.InvalidArgument, nameof(index), index));
                 }
 
                 count--;
@@ -3337,7 +3337,7 @@ namespace System.Windows.Forms {
                 set {
 
                     if (index < 0 || index >= count) {
-                        throw new ArgumentOutOfRangeException(nameof(index), index, string.Format(SR.InvalidArgument, nameof(index), index));
+                        throw new ArgumentOutOfRangeException(nameof(index), string.Format(SR.InvalidArgument, nameof(index), index));
                     }
                     innerArray[index] = (int)value;
                     owner.UpdateCustomTabOffsets();

@@ -2886,7 +2886,7 @@ namespace System.Windows.Forms
                 {
                     if (index < 0 || index >= this.InnerArray.Count) 
                     {
-                        throw new ArgumentOutOfRangeException(nameof(index), index, string.Format(SR.InvalidArgument, nameof(index), index));
+                        throw new ArgumentOutOfRangeException(nameof(index), string.Format(SR.InvalidArgument, nameof(index), index));
                     }
                     return this.InnerArray[index];
                 }
@@ -2902,7 +2902,7 @@ namespace System.Windows.Forms
 
                     if (index < 0 || index >= this.InnerArray.Count)
                     {
-                        throw new ArgumentOutOfRangeException(nameof(index), index, string.Format(SR.InvalidArgument, nameof(index), index));
+                        throw new ArgumentOutOfRangeException(nameof(index), string.Format(SR.InvalidArgument, nameof(index), index));
                     }
 
                     this.InnerArray[index] = value;
@@ -2991,7 +2991,7 @@ namespace System.Windows.Forms
                 
                 if (index < 0 || index > this.InnerArray.Count) 
                 {
-                    throw new ArgumentOutOfRangeException(nameof(index), index, string.Format(SR.InvalidArgument, nameof(index), nameof(index)));
+                    throw new ArgumentOutOfRangeException(nameof(index), string.Format(SR.InvalidArgument, nameof(index), nameof(index)));
                 }
                 
                 // If the combo box is sorted, then just treat this like an add
@@ -3031,7 +3031,7 @@ namespace System.Windows.Forms
                 
                 if (index < 0 || index >= this.InnerArray.Count) 
                 {
-                    throw new ArgumentOutOfRangeException(nameof(index), index, string.Format(SR.InvalidArgument, nameof(index), index));
+                    throw new ArgumentOutOfRangeException(nameof(index), string.Format(SR.InvalidArgument, nameof(index), index));
                 }
                 this.InnerArray.RemoveAt(index);
                 this.owner.OnItemsCollectionChanged();

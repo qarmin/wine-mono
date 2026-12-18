@@ -336,7 +336,7 @@ namespace System.Windows.Forms {
                     // Message: '%1' is not a valid value for '%0'. '%0' must be greater than %2.
                     // Should this set a boundary for the top end too?
                     if (value < 0)
-                        throw new ArgumentOutOfRangeException(nameof(value), value, string.Format(SR.InvalidLowBoundArgumentEx, nameof(Maximum), value, 0));
+                        throw new ArgumentOutOfRangeException(nameof(Maximum), string.Format(SR.InvalidLowBoundArgumentEx, nameof(Maximum), value, 0));
 
                     if (minimum > value) minimum = value;
 
@@ -373,7 +373,7 @@ namespace System.Windows.Forms {
                     // Message: '%1' is not a valid value for '%0'. '%0' must be greater than %2.
                     // Should this set a boundary for the top end too?
                     if (value < 0)
-                        throw new ArgumentOutOfRangeException(nameof(value), value, string.Format(SR.InvalidLowBoundArgumentEx, nameof(Minimum), value, 0));
+                        throw new ArgumentOutOfRangeException(nameof(Minimum), string.Format(SR.InvalidLowBoundArgumentEx, nameof(Minimum), value, 0));
                     if (maximum < value) maximum = value;
 
                     minimum = value;
@@ -535,7 +535,7 @@ namespace System.Windows.Forms {
             set {
                 if (this.value != value) {
                     if ((value < minimum) || (value > maximum))
-                        throw new ArgumentOutOfRangeException(nameof(value), value, string.Format(SR.InvalidBoundArgument, nameof(Value), value, "'minimum'", "'maximum'"));
+                        throw new ArgumentOutOfRangeException(nameof(Value), string.Format(SR.InvalidBoundArgument, nameof(Value), value, "'minimum'", "'maximum'"));
                     this.value = value;
                     UpdatePos() ;
                 }

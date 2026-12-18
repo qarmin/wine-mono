@@ -917,7 +917,7 @@ namespace System.Windows.Forms {
             }
             set {
                 if (value < -1 || value > ALLOWEDIMAGES) {
-                    throw new ArgumentOutOfRangeException(nameof(value), value, string.Format(SR.InvalidArgument, nameof(StateImageIndex), value));
+                    throw new ArgumentOutOfRangeException(nameof(StateImageIndex), string.Format(SR.InvalidArgument, nameof(StateImageIndex), value));
                 }
                 StateImageIndexer.Index = value;
                 if (treeView != null && !treeView.CheckBoxes)

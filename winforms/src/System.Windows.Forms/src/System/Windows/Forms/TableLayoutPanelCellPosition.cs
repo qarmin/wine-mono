@@ -16,11 +16,11 @@ namespace System.Windows.Forms
         {
             if (row < -1)
             {
-                throw new ArgumentOutOfRangeException(nameof(row), row, string.Format(SR.InvalidArgument, nameof(row), row));
+                throw new ArgumentOutOfRangeException(nameof(row), string.Format(SR.InvalidArgument, nameof(row), row));
             }
             if (column < -1)
             {
-                throw new ArgumentOutOfRangeException(nameof(column), column, string.Format(SR.InvalidArgument, nameof(column), column));
+                throw new ArgumentOutOfRangeException(nameof(column), string.Format(SR.InvalidArgument, nameof(column), column));
             }
 
             Row = row;

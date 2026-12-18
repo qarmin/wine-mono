@@ -665,7 +665,7 @@ namespace System.Windows.Forms {
             }
             set {
                 if (value < 0) {
-                    throw new ArgumentOutOfRangeException(nameof(value), value, string.Format(SR.InvalidLowBoundArgumentEx, nameof(MaxLength), value, 0));
+                    throw new ArgumentOutOfRangeException(nameof(MaxLength), string.Format(SR.InvalidLowBoundArgumentEx, nameof(MaxLength), value, 0));
                 }
 
                 if (maxLength != value) {
@@ -1033,7 +1033,7 @@ namespace System.Windows.Forms {
 
             set {
                 if (value < 0){
-                    throw new ArgumentOutOfRangeException(nameof(value), value, string.Format(SR.InvalidArgument, nameof(SelectionLength), value));
+                    throw new ArgumentOutOfRangeException(nameof(SelectionLength), string.Format(SR.InvalidArgument, nameof(SelectionLength), value));
                 }
 
                 int selStart, selLength;
@@ -1068,7 +1068,7 @@ namespace System.Windows.Forms {
             }
             set {
                 if (value < 0){
-                    throw new ArgumentOutOfRangeException(nameof(value), value, string.Format(SR.InvalidArgument, nameof(SelectionStart), value));
+                    throw new ArgumentOutOfRangeException(nameof(SelectionStart), string.Format(SR.InvalidArgument, nameof(SelectionStart), value));
                 }
                 Select(value, SelectionLength);
             }
@@ -1529,7 +1529,7 @@ namespace System.Windows.Forms {
         /// </summary>
         public virtual int GetCharIndexFromPosition(Point pt) {
             int longPoint = NativeMethods.Util.MAKELONG(pt.X, pt.Y);
-            int index = (int)UnsafeNativeMethods.SendMessage(new HandleRef(this, Handle), Interop.EditMessages.EM_CHARFROMPOS, 0, longPoint);
+            int index = (int)UnsafeNativeMethods.SendMessage(new HandleRef(this, Handle), Interop.EditMessages.EM_CHARFROMPOS_EDIT, 0, longPoint);
             index = NativeMethods.Util.LOWORD(index);
 
             if (index < 0) {
@@ -1566,7 +1566,7 @@ namespace System.Windows.Forms {
             if (index < 0 || index >= Text.Length)
                 return Point.Empty;
 
-            int i = (int)UnsafeNativeMethods.SendMessage(new HandleRef(this, Handle), Interop.EditMessages.EM_POSFROMCHAR, index, 0);
+            int i = (int)UnsafeNativeMethods.SendMessage(new HandleRef(this, Handle), Interop.EditMessages.EM_POSFROMCHAR_EDIT, index, 0);
             return new Point(NativeMethods.Util.SignedLOWORD(i), NativeMethods.Util.SignedHIWORD(i));
         }
 
@@ -1575,7 +1575,7 @@ namespace System.Windows.Forms {
         /// </summary>
         public int GetFirstCharIndexFromLine(int lineNumber) {
             if (lineNumber < 0) {
-                throw new ArgumentOutOfRangeException(nameof(lineNumber), lineNumber, string.Format(SR.InvalidArgument, nameof(lineNumber), lineNumber));
+                throw new ArgumentOutOfRangeException(nameof(lineNumber), string.Format(SR.InvalidArgument, nameof(lineNumber), lineNumber));
             }
             return unchecked( (int) (long)SendMessage(Interop.EditMessages.EM_LINEINDEX, lineNumber, 0));
         }
@@ -1687,7 +1687,7 @@ namespace System.Windows.Forms {
         /// </summary>
         public void Select(int start, int length) {
             if (start < 0){
-                throw new ArgumentOutOfRangeException(nameof(start), start, string.Format(SR.InvalidArgument, nameof(start), start));
+                throw new ArgumentOutOfRangeException(nameof(start), string.Format(SR.InvalidArgument, nameof(start), start));
             }
 
             int textLen = TextLength;

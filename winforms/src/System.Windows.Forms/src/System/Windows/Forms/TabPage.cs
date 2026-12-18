@@ -172,7 +172,7 @@ namespace System.Windows.Forms {
             set {
                 if (value < -1)
                 {
-                    throw new ArgumentOutOfRangeException(nameof(value), string.Format(SR.InvalidLowBoundArgumentEx, nameof(ImageIndex), value, -1));
+                    throw new ArgumentOutOfRangeException(nameof(ImageIndex), string.Format(SR.InvalidLowBoundArgumentEx, nameof(ImageIndex), value, -1));
                 }
 
                 TabControl parent = ParentInternal as TabControl;

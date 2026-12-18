@@ -98,7 +98,7 @@ namespace System.Windows.Forms
             {
                 if (value < 0)
                 {
-                    throw new ArgumentOutOfRangeException(nameof(value), string.Format(SR.InvalidLowBoundArgumentEx, nameof(MaxInputLength), value, 0));
+                    throw new ArgumentOutOfRangeException(nameof(MaxInputLength), string.Format(SR.InvalidLowBoundArgumentEx, nameof(MaxInputLength), value, 0));
                 }
 
                 this.Properties.SetInteger(PropTextBoxCellMaxInputLength, value);
