@@ -15,3 +15,13 @@ test *args:
 [group('test')]
 test-runtime:
     tools/difftest/run.sh --with-runtime
+
+# builds the installable packages (wine-mono msi, bin tar.xz) into the repo root, needs Wine for winemsibuilder (see README BUILD)
+[group('build')]
+package:
+    make -j"$(nproc)" msi bin
+
+# same as package, inside the Podman build container
+[group('build')]
+package-podman:
+    make podman-msi podman-bin

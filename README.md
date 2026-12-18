@@ -93,6 +93,10 @@ When using the Podman build container, only Podman is required on the host machi
 
 ---
 
+### NIGHTLY BINARIES
+
+The fork's CI (`.github/workflows/c-cpp.yml`) builds the msi, the x86 binary tarball and the tests zip every night (and on `workflow_dispatch`) and publishes them to the rolling `Nightly` pre-release on GitHub (when the repository has the `PAT_REPOSITORY` secret and `HAVE_PAT_REPOSITORY_TOKEN=1`; otherwise they are workflow artifacts). `just package` builds the same msi and tarball locally.
+
 ### BUILD
 
 To build Wine Mono, use the msi or bin target:
