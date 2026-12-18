@@ -314,3 +314,8 @@ case:atx.pkg.zippackage.flush  # System.IO.Packaging comes from the released win
 case:avb.info.err.erl  # the Framework throws a NullReferenceException when Erl is called outside a VB project, Mono returns 0
 case:awf2.misc.propertygrid.setvalue  # the Framework shows a DesignBinding for (DataBindings) Text, needs designer support
 case:awf2.misc.propertygrid.value  # the Framework shows a DesignBinding for (DataBindings) Text, needs designer support
+case:arx.compiletoassembly.null  # Regex.CompileToAssembly is not supported (corefx Regex), argument checks only
+case:arx.match.type  # corefx collections also implement IList<T>/IReadOnlyList<T>/IList
+case:arx.matchcollection.generic  # same
+case:arx.quant.huge  # Framework throws OutOfMemoryException for a{2147483647}, Mono matches nothing
+case:arx.unicode.categories.all  # Unicode data version: 2 chars in Ll and Lo differ
