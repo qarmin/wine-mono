@@ -424,3 +424,14 @@ case:alang.invoke.field.get.instance.wrong
 case:alang.invoke.interface.map.array
 case:alang.version.parse.bad3
 case:alang.valuetype.hash.float  # ValueType.GetHashCode of structs with float fields hashes the value instead of the bits
+case:bcl.refl.int  # Int32 exposes the span based TryFormat (Mono corlib is corefx based)
+case:acoll.array.fill.max  # OutOfMemoryException text comes from the Mono runtime
+case:acoll.array.sz.enum.type  # internal array enumerator type names
+case:acoll.hash.char.cultures  # culture aware hash codes are not sort key based
+case:acoll.hash.kvp  # hash codes of structs and tuples are implementation details
+case:acoll.hash.struct  # hash codes of structs and tuples are implementation details
+case:acoll.hash.uri  # Uri.GetHashCode algorithm differs
+case:acoll.hash.valuetuple  # hash codes of structs and tuples are implementation details
+case:acoll.linq.tostring  # compiler generated iterator class numbering
+case:acoll.stringcomparer.create  # tr-TR IgnoreCase collation (see TODO)
+case:acoll.stringcomparer.hash  # culture aware hash codes are not sort key based

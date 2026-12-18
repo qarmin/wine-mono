@@ -17,8 +17,8 @@ namespace System
     {
         private static readonly CultureAwareComparer s_invariantCulture = new CultureAwareComparer(CultureInfo.InvariantCulture, CompareOptions.None);
         private static readonly CultureAwareComparer s_invariantCultureIgnoreCase = new CultureAwareComparer(CultureInfo.InvariantCulture, CompareOptions.IgnoreCase);
-        private static readonly OrdinalCaseSensitiveComparer s_ordinal = new OrdinalCaseSensitiveComparer();
-        private static readonly OrdinalIgnoreCaseComparer s_ordinalIgnoreCase = new OrdinalIgnoreCaseComparer();        
+        private static readonly OrdinalComparer s_ordinal = new OrdinalComparer(false);
+        private static readonly OrdinalComparer s_ordinalIgnoreCase = new OrdinalComparer(true);        
 
         public static StringComparer InvariantCulture
         {

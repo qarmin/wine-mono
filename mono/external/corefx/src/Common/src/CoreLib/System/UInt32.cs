@@ -107,7 +107,7 @@ namespace System
         [CLSCompliant(false)]
         public static uint Parse(String s)
         {
-            if (s == null) ThrowHelper.ThrowArgumentNullException(ExceptionArgument.s);
+            if (s == null) throw new ArgumentNullException("String");
             return Number.ParseUInt32(s, NumberStyles.Integer, NumberFormatInfo.CurrentInfo);
         }
 
@@ -115,7 +115,7 @@ namespace System
         public static uint Parse(String s, NumberStyles style)
         {
             NumberFormatInfo.ValidateParseStyleInteger(style);
-            if (s == null) ThrowHelper.ThrowArgumentNullException(ExceptionArgument.s);
+            if (s == null) throw new ArgumentNullException("String");
             return Number.ParseUInt32(s, style, NumberFormatInfo.CurrentInfo);
         }
 
@@ -123,7 +123,7 @@ namespace System
         [CLSCompliant(false)]
         public static uint Parse(String s, IFormatProvider provider)
         {
-            if (s == null) ThrowHelper.ThrowArgumentNullException(ExceptionArgument.s);
+            if (s == null) throw new ArgumentNullException("String");
             return Number.ParseUInt32(s, NumberStyles.Integer, NumberFormatInfo.GetInstance(provider));
         }
 
@@ -131,7 +131,7 @@ namespace System
         public static uint Parse(String s, NumberStyles style, IFormatProvider provider)
         {
             NumberFormatInfo.ValidateParseStyleInteger(style);
-            if (s == null) ThrowHelper.ThrowArgumentNullException(ExceptionArgument.s);
+            if (s == null) throw new ArgumentNullException("String");
             return Number.ParseUInt32(s, style, NumberFormatInfo.GetInstance(provider));
         }
 

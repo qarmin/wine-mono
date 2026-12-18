@@ -1229,28 +1229,13 @@ namespace System.Globalization
         {
             Debug.Assert(source != null, "source must not be null");
 
-            // Do not allocate on the stack if string is empty
-            if (source.Length == 0)
+            // Same as the native ordinal ignore case hash of the Framework (djb2 xor over the upper-cased chars)
+            string upper = source.ToUpperInvariant();
+            int hash = 5381;
+            for (int i = 0; i < upper.Length; i++)
             {
-                return source.GetHashCode();
+                hash = ((hash << 5) + hash) ^ upper[i];
             }
-
-            char[] borrowedArr = null;
-            Span<char> span = source.Length <= 255 ?
-                stackalloc char[255] :
-                (borrowedArr = ArrayPool<char>.Shared.Rent(source.Length));
-
-            int charsWritten = source.AsSpan().ToUpperInvariant(span);
-
-            // Slice the array to the size returned by ToUpperInvariant.
-            int hash = Marvin.ComputeHash32(MemoryMarshal.AsBytes(span.Slice(0, charsWritten)), Marvin.DefaultSeed);
-
-            // Return the borrowed array if necessary.
-            if (borrowedArr != null)
-            {
-                ArrayPool<char>.Shared.Return(borrowedArr);
-            }
-
             return hash;
         }
 
