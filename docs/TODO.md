@@ -141,3 +141,10 @@ alinq (about 950 cases): System.Linq is now the Framework reference-source `Enum
 - Mono keeps stack-referenced objects alive (conservative scanning), so `GC.GetGeneration` after `GC.Collect`, finalizer ordering and `WeakReference` death are not comparable; `GCSettings.LatencyMode` is not settable (the cases were removed from alang).
 
 - Configuration: Mono machine.config declares an extra `strongNames` section (Sections.Count 23 vs 22 on Framework 4.8), and a `connectionStrings file='x'` error text differs (Framework: "Sections must only appear once per config file..."). Seen in gene cfg.* cases.
+
+## Expression trees and DLR (aexpr, 108 of 1387 cases differ, all known)
+
+- `Delegate.DynamicInvoke` of an expression-compiled delegate returns an exception raised by the JIT itself (OverflowException from AddChecked/Divide, int.MinValue / -1) unwrapped instead of in a `TargetInvocationException`; exceptions thrown by `Expression.Throw` and NullReferenceException are wrapped correctly (cases `dyninvoke.compiled.arith`, `binop.*Checked`).
+- `Expression.Lambda(..., tailCall: true)` is not honoured: a 100000 deep self tail call crashes the process (access violation) on Mono, the Framework runs it with `.tail` (the test uses depth 1000).
+- Framework `Compile()` refuses filters and fault blocks (NotSupportedException from DynamicMethod), Mono compiles them; kept as is.
+- The corefx `Expression` factories validate in a different order and with other parameter names/texts than the Framework 4.8 sources (57 `sweep.*` cases); only worth fixing when a program depends on the message.

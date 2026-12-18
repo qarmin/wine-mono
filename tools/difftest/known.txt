@@ -447,3 +447,111 @@ case:adcs.dcs.type.stream  # MemoryStream private fields (MarshalByRefObject.__i
 case:adcs.json.coll  # private field layout of Queue<T> (serialized by name) differs
 case:adcs.xs.err.arrayitem.bad  # compiler error text of the generated serializer comes from mcs instead of csc
 case:adcs.xs.top.cultureinfo  # Mono CultureInfo has a parameterless constructor
+case:aexpr.binop.Boolean.Power  # corefx Expression reports a different error for Power/unsupported operand types
+case:aexpr.binop.Byte.Power  # corefx Expression reports a different error for Power/unsupported operand types
+case:aexpr.binop.Char.Power  # corefx Expression reports a different error for Power/unsupported operand types
+case:aexpr.binop.Decimal.Power  # corefx Expression reports a different error for Power/unsupported operand types
+case:aexpr.binop.E.Power  # corefx Expression reports a different error for Power/unsupported operand types
+case:aexpr.binop.Int16.AddChecked  # DynamicInvoke of a compiled delegate returns the JIT-raised OverflowException unwrapped (no TargetInvocationException)
+case:aexpr.binop.Int16.MultiplyChecked  # DynamicInvoke of a compiled delegate returns the JIT-raised OverflowException unwrapped (no TargetInvocationException)
+case:aexpr.binop.Int16.SubtractChecked  # DynamicInvoke of a compiled delegate returns the JIT-raised OverflowException unwrapped (no TargetInvocationException)
+case:aexpr.binop.Int32.AddChecked  # DynamicInvoke of a compiled delegate returns the JIT-raised OverflowException unwrapped (no TargetInvocationException)
+case:aexpr.binop.Int32.Divide  # DynamicInvoke of a compiled delegate returns the JIT-raised OverflowException unwrapped (no TargetInvocationException)
+case:aexpr.binop.Int32.Modulo  # DynamicInvoke of a compiled delegate returns the JIT-raised OverflowException unwrapped (no TargetInvocationException)
+case:aexpr.binop.Int32.MultiplyChecked  # DynamicInvoke of a compiled delegate returns the JIT-raised OverflowException unwrapped (no TargetInvocationException)
+case:aexpr.binop.Int32.SubtractChecked  # DynamicInvoke of a compiled delegate returns the JIT-raised OverflowException unwrapped (no TargetInvocationException)
+case:aexpr.binop.Int64.AddChecked  # DynamicInvoke of a compiled delegate returns the JIT-raised OverflowException unwrapped (no TargetInvocationException)
+case:aexpr.binop.Int64.Divide  # DynamicInvoke of a compiled delegate returns the JIT-raised OverflowException unwrapped (no TargetInvocationException)
+case:aexpr.binop.Int64.Modulo  # DynamicInvoke of a compiled delegate returns the JIT-raised OverflowException unwrapped (no TargetInvocationException)
+case:aexpr.binop.Int64.MultiplyChecked  # DynamicInvoke of a compiled delegate returns the JIT-raised OverflowException unwrapped (no TargetInvocationException)
+case:aexpr.binop.Int64.SubtractChecked  # DynamicInvoke of a compiled delegate returns the JIT-raised OverflowException unwrapped (no TargetInvocationException)
+case:aexpr.binop.Nullable`1.Power  # corefx Expression reports a different error for Power/unsupported operand types
+case:aexpr.binop.SByte.Power  # corefx Expression reports a different error for Power/unsupported operand types
+case:aexpr.binop.String.Power  # corefx Expression reports a different error for Power/unsupported operand types
+case:aexpr.binop.UInt16.AddChecked  # DynamicInvoke of a compiled delegate returns the JIT-raised OverflowException unwrapped (no TargetInvocationException)
+case:aexpr.binop.UInt16.MultiplyChecked  # DynamicInvoke of a compiled delegate returns the JIT-raised OverflowException unwrapped (no TargetInvocationException)
+case:aexpr.binop.UInt16.SubtractChecked  # DynamicInvoke of a compiled delegate returns the JIT-raised OverflowException unwrapped (no TargetInvocationException)
+case:aexpr.binop.UInt32.AddChecked  # DynamicInvoke of a compiled delegate returns the JIT-raised OverflowException unwrapped (no TargetInvocationException)
+case:aexpr.binop.UInt32.MultiplyChecked  # DynamicInvoke of a compiled delegate returns the JIT-raised OverflowException unwrapped (no TargetInvocationException)
+case:aexpr.binop.UInt32.SubtractChecked  # DynamicInvoke of a compiled delegate returns the JIT-raised OverflowException unwrapped (no TargetInvocationException)
+case:aexpr.binop.UInt64.MultiplyChecked  # DynamicInvoke of a compiled delegate returns the JIT-raised OverflowException unwrapped (no TargetInvocationException)
+case:aexpr.binop.UInt64.SubtractChecked  # DynamicInvoke of a compiled delegate returns the JIT-raised OverflowException unwrapped (no TargetInvocationException)
+case:aexpr.callsite.create.badtype  # exception type for an invalid site delegate type
+case:aexpr.callsite.create.null  # Framework CallSite.Create does not validate the binder
+case:aexpr.conv.Single->UInt32  # float or 64 bit to 32 bit conversion of out-of-range values is undefined, JIT result differs
+case:aexpr.dynamic.runtime.overloads  # RuntimeBinder error text names a different overload candidate
+case:aexpr.dyninvoke.compiled.arith  # DynamicInvoke of a compiled delegate returns the JIT-raised OverflowException unwrapped (no TargetInvocationException)
+case:aexpr.expando.dict.api  # Mono adds the parameter name line to the ArgumentException text
+case:aexpr.lambda.17params.type  # generated delegate type name counter
+case:aexpr.lambda.18params.type  # same
+case:aexpr.run.compile.dynamic.delegate  # compiled delegate Method type is RTDynamicMethod on the Framework
+case:aexpr.run.compile.interp  # Framework Compile(bool) overload differs in delegate target
+case:aexpr.run.compile.shift.long  # shift count above 63 on a long is undefined in IL
+case:aexpr.run.new.abstract  # error text of the corefx compiler
+case:aexpr.run.try.catch.filter  # Framework Compile cannot emit filters or fault blocks into a DynamicMethod (NotSupportedException)
+case:aexpr.run.try.catch.filter.true  # same
+case:aexpr.run.try.fault  # same
+case:aexpr.sweep.System.Linq.Expressions.BinaryExpression Power(System.Linq.Expressions.Expression, System.Linq.Expressions.Expression)  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.BinaryExpression Power(System.Linq.Expressions.Expression, System.Linq.Expressions.Expression, System.Reflection.MethodInfo)  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.CatchBlock Catch(System.Type, System.Linq.Expressions.Expression)  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.CatchBlock Catch(System.Type, System.Linq.Expressions.Expression, System.Linq.Expressions.Expression)  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.CatchBlock MakeCatchBlock(System.Type, System.Linq.Expressions.ParameterExpression, System.Linq.Expressions.Expression, System.Linq.Expressions.Expression)  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.ConstantExpression Constant(System.Object, System.Type)  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.DebugInfoExpression DebugInfo(System.Linq.Expressions.SymbolDocumentInfo, Int32, Int32, Int32, Int32)  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.DefaultExpression Default(System.Type)  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.GotoExpression Break(System.Linq.Expressions.LabelTarget, System.Type)  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.GotoExpression Continue(System.Linq.Expressions.LabelTarget, System.Type)  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.GotoExpression Goto(System.Linq.Expressions.LabelTarget, System.Type)  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.GotoExpression Return(System.Linq.Expressions.LabelTarget, System.Type)  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.IndexExpression Property(System.Linq.Expressions.Expression, System.Reflection.PropertyInfo, System.Linq.Expressions.Expression[])  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.IndexExpression Property(System.Linq.Expressions.Expression, System.String, System.Linq.Expressions.Expression[])  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.LabelExpression Label(System.Linq.Expressions.LabelTarget)  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.LabelExpression Label(System.Linq.Expressions.LabelTarget, System.Linq.Expressions.Expression)  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.LabelTarget Label(System.Type)  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.LabelTarget Label(System.Type, System.String)  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.MemberAssignment Bind(System.Reflection.MemberInfo, System.Linq.Expressions.Expression)  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.MemberExpression Field(System.Linq.Expressions.Expression, System.String)  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.MemberExpression Property(System.Linq.Expressions.Expression, System.Reflection.PropertyInfo)  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.MemberListBinding ListBind(System.Reflection.MemberInfo, System.Linq.Expressions.ElementInit[])  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.MemberMemberBinding MemberBind(System.Reflection.MemberInfo, System.Linq.Expressions.MemberBinding[])  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.NewArrayExpression NewArrayBounds(System.Type, System.Linq.Expressions.Expression[])  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.NewArrayExpression NewArrayInit(System.Type, System.Linq.Expressions.Expression[])  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.NewExpression New(System.Type)  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.ParameterExpression Parameter(System.Type)  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.ParameterExpression Parameter(System.Type, System.String)  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.ParameterExpression Variable(System.Type)  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.ParameterExpression Variable(System.Type, System.String)  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.UnaryExpression Convert(System.Linq.Expressions.Expression, System.Type)  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.UnaryExpression Convert(System.Linq.Expressions.Expression, System.Type, System.Reflection.MethodInfo)  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.UnaryExpression ConvertChecked(System.Linq.Expressions.Expression, System.Type)  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.UnaryExpression ConvertChecked(System.Linq.Expressions.Expression, System.Type, System.Reflection.MethodInfo)  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.UnaryExpression MakeUnary(System.Linq.Expressions.ExpressionType, System.Linq.Expressions.Expression, System.Type)  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.UnaryExpression MakeUnary(System.Linq.Expressions.ExpressionType, System.Linq.Expressions.Expression, System.Type, System.Reflection.MethodInfo)  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.UnaryExpression Rethrow(System.Type)  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.UnaryExpression Throw(System.Linq.Expressions.Expression, System.Type)  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.UnaryExpression TypeAs(System.Linq.Expressions.Expression, System.Type)  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.tostring.binary.bool  # corefx Expression reports a different error for Power/unsupported operand types
+case:aexpr.tostring.binary.enum  # corefx Expression reports a different error for Power/unsupported operand types
+case:aexpr.tostring.binary.mixed  # corefx Expression reports a different error for Power/unsupported operand types
+case:aexpr.tostring.binary.object  # corefx Expression reports a different error for Power/unsupported operand types
+case:aexpr.tostring.binary.string  # corefx Expression reports a different error for Power/unsupported operand types
+case:aexpr.tostring.binary.userdefined  # corefx Expression reports a different error for Power/unsupported operand types
+case:aexpr.visitor.visitandconvert  # Framework throws NullReferenceException for a null collection
+case:aexpr.sweep.System.Linq.Expressions.BlockExpression Block(System.Collections.Generic.IEnumerable`1[System.Linq.Expressions.Expression])  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.BlockExpression Block(System.Collections.Generic.IEnumerable`1[System.Linq.Expressions.ParameterExpression], System.Collections.Generic.IEnumerable`1[System.Linq.Expressions.Expression])  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.BlockExpression Block(System.Type, System.Collections.Generic.IEnumerable`1[System.Linq.Expressions.Expression])  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.BlockExpression Block(System.Type, System.Collections.Generic.IEnumerable`1[System.Linq.Expressions.ParameterExpression], System.Collections.Generic.IEnumerable`1[System.Linq.Expressions.Expression])  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.ElementInit ElementInit(System.Reflection.MethodInfo, System.Collections.Generic.IEnumerable`1[System.Linq.Expressions.Expression])  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.IndexExpression MakeIndex(System.Linq.Expressions.Expression, System.Reflection.PropertyInfo, System.Collections.Generic.IEnumerable`1[System.Linq.Expressions.Expression])  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.IndexExpression Property(System.Linq.Expressions.Expression, System.Reflection.PropertyInfo, System.Collections.Generic.IEnumerable`1[System.Linq.Expressions.Expression])  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.MemberListBinding ListBind(System.Reflection.MemberInfo, System.Collections.Generic.IEnumerable`1[System.Linq.Expressions.ElementInit])  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.MemberMemberBinding MemberBind(System.Reflection.MemberInfo, System.Collections.Generic.IEnumerable`1[System.Linq.Expressions.MemberBinding])  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.MethodCallExpression ArrayIndex(System.Linq.Expressions.Expression, System.Collections.Generic.IEnumerable`1[System.Linq.Expressions.Expression])  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.MethodCallExpression Call(System.Linq.Expressions.Expression, System.Reflection.MethodInfo, System.Collections.Generic.IEnumerable`1[System.Linq.Expressions.Expression])  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.MethodCallExpression Call(System.Reflection.MethodInfo, System.Collections.Generic.IEnumerable`1[System.Linq.Expressions.Expression])  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.NewArrayExpression NewArrayBounds(System.Type, System.Collections.Generic.IEnumerable`1[System.Linq.Expressions.Expression])  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.NewArrayExpression NewArrayInit(System.Type, System.Collections.Generic.IEnumerable`1[System.Linq.Expressions.Expression])  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.NewExpression New(System.Reflection.ConstructorInfo, System.Collections.Generic.IEnumerable`1[System.Linq.Expressions.Expression])  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.NewExpression New(System.Reflection.ConstructorInfo, System.Collections.Generic.IEnumerable`1[System.Linq.Expressions.Expression], System.Collections.Generic.IEnumerable`1[System.Reflection.MemberInfo])  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.NewExpression New(System.Reflection.ConstructorInfo, System.Collections.Generic.IEnumerable`1[System.Linq.Expressions.Expression], System.Reflection.MemberInfo[])  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.SwitchCase SwitchCase(System.Linq.Expressions.Expression, System.Collections.Generic.IEnumerable`1[System.Linq.Expressions.Expression])  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
