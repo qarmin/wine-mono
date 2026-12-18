@@ -109,3 +109,14 @@ awf 0 of 201, awf2 11 of 456 and adrawerr 11 of 193 cases differ. Open:
 - conv.cursor, conv.font, conv.font.tostring, conv.systeminfo: not pinpointed yet.
 - Icon(icon, w, h) and Icon.Size for multi-size icons choose a different size (conv.icon, de.icon.size).
 - Font.FromHdc(0) and Font.FromHfont(0) behaviour, Font.FromLogFont(null) NRE, LinearGradientBrush.Blend validation, Bitmap.Save to MemoryBmp without encoder, HatchBrush invalid enum text, Image.SelectActiveFrame, thumbnail with bad size, Metafile.Create stream.
+
+
+## Regex and LINQ (arx, alinq)
+
+arx (16114 cases): 4 known differences. System.Text.RegularExpressions is the corefx implementation: `CompileToAssembly` is not supported (PlatformNotSupportedException after the argument checks), `a{2147483647}` matches nothing instead of OutOfMemoryException, the match, group and capture collections also implement IList<T>/IReadOnlyList<T>, Unicode category tables differ for 2 chars in Ll and Lo.
+
+alinq (about 950 cases): System.Linq is now the Framework reference-source `Enumerable.cs` (iterator types, evaluation order, exception types), the corefx Errors.cs is kept only for Queryable. Expression trees are still corefx `System.Linq.Expressions` with the Framework ExpressionStringBuilder, Framework exception parameter names for most Error helpers and the Framework empty Block/Switch/ListInit checks. Open (all in known.txt):
+- `Expression<T>` is a family of internal subclasses (`Expression0<T>`, `Expression1<T>`, ...), `GetType().Name` is `Expression0`1` instead of `Expression`1`.
+- Pointer and by-ref types are rejected by Constant/Default/Variable/New (Framework accepts pointer types in Constant/Default/Variable).
+- Fault and filter blocks compile on Mono, the Framework throws NotSupportedException when compiling them into a DynamicMethod.
+- Generic constraint violation text of `Expression.Call` with an invalid type argument, delegate `Target` of a compiled lambda.

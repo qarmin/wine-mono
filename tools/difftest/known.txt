@@ -319,3 +319,18 @@ case:arx.match.type  # corefx collections also implement IList<T>/IReadOnlyList<
 case:arx.matchcollection.generic  # same
 case:arx.quant.huge  # Framework throws OutOfMemoryException for a{2147483647}, Mono matches nothing
 case:arx.unicode.categories.all  # Unicode data version: 2 chars in Ll and Lo differ
+case:alinq.enum.types  # compiler generated iterator class names carry method numbers
+case:alinq.expr.bad.constant.ptr  # corefx System.Linq.Expressions rejects pointer types, the Framework accepts them
+case:alinq.expr.bad.default.ptr  # same
+case:alinq.expr.bad.variable.ptr  # same
+case:alinq.expr.new.byref  # same (different text)
+case:alinq.expr.new.ptr  # same
+case:alinq.expr.block.nullexpr  # parameter name of the null expression (arg1 vs expressions[1])
+case:alinq.expr.compile.call.generic.constraint  # generic constraint violation text
+case:alinq.expr.compile.lambda.delegate.dynamic  # DynamicMethod based delegates
+case:alinq.expr.compile.lambda.delegate.type  # delegate Target of a compiled lambda
+case:alinq.expr.compile.quote.type  # Expression<T> is a subclass (Expression0<T> ...) in corefx
+case:alinq.expr.lambda.ctor.type  # same
+case:alinq.expr.lambda.type.generic  # same
+case:alinq.expr.compile.try.fault  # the Framework cannot compile fault blocks and filters into a DynamicMethod
+case:alinq.expr.compile.try.filter  # same

@@ -182,6 +182,7 @@ namespace System.Linq.Expressions
 
             ReadOnlyCollection<SwitchCase> caseList = cases.ToReadOnly();
             ContractUtils.RequiresNotNullItems(caseList, nameof(cases));
+            ContractUtils.RequiresNotEmpty(caseList, nameof(cases));
 
             // Type of the result. Either provided, or it is type of the branches.
             Type resultType;

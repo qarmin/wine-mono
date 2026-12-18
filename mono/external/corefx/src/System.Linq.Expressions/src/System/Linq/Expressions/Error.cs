@@ -122,21 +122,21 @@ namespace System.Linq.Expressions
         /// </summary>
         internal static Exception SetterHasNoParams(string paramName)
         {
-            return new ArgumentException(Strings.SetterHasNoParams, paramName);
+            return new ArgumentException(Strings.SetterHasNoParams);
         }
         /// <summary>
         /// ArgumentException with message like "Property cannot have a managed pointer type."
         /// </summary>
         internal static Exception PropertyCannotHaveRefType(string paramName)
         {
-            return new ArgumentException(Strings.PropertyCannotHaveRefType, paramName);
+            return new ArgumentException(Strings.PropertyCannotHaveRefType);
         }
         /// <summary>
         /// ArgumentException with message like "Indexing parameters of getter and setter must match."
         /// </summary>
         internal static Exception IndexesOfSetGetMustMatch(string paramName)
         {
-            return new ArgumentException(Strings.IndexesOfSetGetMustMatch, paramName);
+            return new ArgumentException(Strings.IndexesOfSetGetMustMatch);
         }
         /// <summary>
         /// InvalidOperationException with message like "Type parameter is {0}. Expected a delegate."
@@ -157,7 +157,7 @@ namespace System.Linq.Expressions
         /// </summary>
         internal static Exception AccessorsCannotHaveVarArgs(string paramName)
         {
-            return new ArgumentException(Strings.AccessorsCannotHaveVarArgs, paramName);
+            return new ArgumentException(Strings.AccessorsCannotHaveVarArgs);
         }
         /// <summary>
         /// ArgumentException with message like "Accessor indexes cannot be passed ByRef."
@@ -192,14 +192,14 @@ namespace System.Linq.Expressions
         /// </summary>
         internal static Exception BoundsCannotBeLessThanOne(string paramName)
         {
-            return new ArgumentException(Strings.BoundsCannotBeLessThanOne, paramName);
+            return new ArgumentException(Strings.BoundsCannotBeLessThanOne);
         }
         /// <summary>
         /// ArgumentException with message like "Type must not be ByRef"
         /// </summary>
         internal static Exception TypeMustNotBeByRef(string paramName)
         {
-            return new ArgumentException(Strings.TypeMustNotBeByRef, paramName);
+            return new ArgumentException(Strings.TypeMustNotBeByRef);
         }
 
         /// <summary>
@@ -215,7 +215,7 @@ namespace System.Linq.Expressions
         /// </summary>
         internal static Exception SetterMustBeVoid(string paramName)
         {
-            return new ArgumentException(Strings.SetterMustBeVoid, paramName);
+            return new ArgumentException(Strings.SetterMustBeVoid);
         }
 
         /// <summary>
@@ -238,7 +238,7 @@ namespace System.Linq.Expressions
         /// </summary>
         internal static Exception BothAccessorsMustBeStatic(string paramName)
         {
-            return new ArgumentException(Strings.BothAccessorsMustBeStatic, paramName);
+            return new ArgumentException(Strings.BothAccessorsMustBeStatic);
         }
         /// <summary>
         /// ArgumentException with message like "Static field requires null instance, non-static field requires non-null instance."
@@ -257,23 +257,23 @@ namespace System.Linq.Expressions
         /// <summary>
         /// ArgumentException with message like "Static method requires null instance, non-static method requires non-null instance."
         /// </summary>
-        internal static Exception OnlyStaticMethodsHaveNullInstance()
+        internal static Exception OnlyStaticMethodsHaveNullInstance(string paramName)
         {
-            return new ArgumentException(Strings.OnlyStaticMethodsHaveNullInstance);
+            return new ArgumentException(Strings.OnlyStaticMethodsHaveNullInstance, paramName);
         }
         /// <summary>
         /// ArgumentException with message like "Property cannot have a void type."
         /// </summary>
         internal static Exception PropertyTypeCannotBeVoid(string paramName)
         {
-            return new ArgumentException(Strings.PropertyTypeCannotBeVoid, paramName);
+            return new ArgumentException(Strings.PropertyTypeCannotBeVoid);
         }
         /// <summary>
         /// ArgumentException with message like "Can only unbox from an object or interface type to a value type."
         /// </summary>
         internal static Exception InvalidUnboxType(string paramName)
         {
-            return new ArgumentException(Strings.InvalidUnboxType, paramName);
+            return new ArgumentException(Strings.InvalidUnboxType);
         }
         /// <summary>
         /// ArgumentException with message like "Expression must be writeable"
@@ -287,7 +287,7 @@ namespace System.Linq.Expressions
         /// </summary>
         internal static Exception ArgumentMustNotHaveValueType(string paramName)
         {
-            return new ArgumentException(Strings.ArgumentMustNotHaveValueType, paramName);
+            return new ArgumentException(Strings.ArgumentMustNotHaveValueType);
         }
         /// <summary>
         /// ArgumentException with message like "must be reducible node"
@@ -315,35 +315,35 @@ namespace System.Linq.Expressions
         /// </summary>
         internal static Exception DefaultBodyMustBeSupplied(string paramName)
         {
-            return new ArgumentException(Strings.DefaultBodyMustBeSupplied, paramName);
+            return new ArgumentException(Strings.DefaultBodyMustBeSupplied);
         }
         /// <summary>
         /// ArgumentException with message like "Label type must be System.Void if an expression is not supplied"
         /// </summary>
         internal static Exception LabelMustBeVoidOrHaveExpression(string paramName)
         {
-            return new ArgumentException(Strings.LabelMustBeVoidOrHaveExpression, paramName);
+            return new ArgumentException(Strings.LabelMustBeVoidOrHaveExpression);
         }
         /// <summary>
         /// ArgumentException with message like "Type must be System.Void for this label argument"
         /// </summary>
         internal static Exception LabelTypeMustBeVoid(string paramName)
         {
-            return new ArgumentException(Strings.LabelTypeMustBeVoid, paramName);
+            return new ArgumentException(Strings.LabelTypeMustBeVoid);
         }
         /// <summary>
         /// ArgumentException with message like "Quoted expression must be a lambda"
         /// </summary>
         internal static Exception QuotedExpressionMustBeLambda(string paramName)
         {
-            return new ArgumentException(Strings.QuotedExpressionMustBeLambda, paramName);
+            return new ArgumentException(Strings.QuotedExpressionMustBeLambda);
         }
         /// <summary>
         /// ArgumentException with message like "Variable '{0}' uses unsupported type '{1}'. Reference types are not supported for variables."
         /// </summary>
         internal static Exception VariableMustNotBeByRef(object p0, object p1, string paramName)
         {
-            return new ArgumentException(Strings.VariableMustNotBeByRef(p0, p1), paramName);
+            return new ArgumentException(Strings.VariableMustNotBeByRef(p0, p1));
         }
         /// <summary>
         /// ArgumentException with message like "Variable '{0}' uses unsupported type '{1}'. Reference types are not supported for variables."
@@ -357,7 +357,7 @@ namespace System.Linq.Expressions
         /// </summary>
         private static Exception DuplicateVariable(object p0, string paramName)
         {
-            return new ArgumentException(Strings.DuplicateVariable(p0), paramName);
+            return new ArgumentException(Strings.DuplicateVariable(p0));
         }
         /// <summary>
         /// ArgumentException with message like "Found duplicate parameter '{0}'. Each ParameterExpression in the list must be a unique object."
@@ -378,7 +378,7 @@ namespace System.Linq.Expressions
         /// </summary>
         internal static Exception FaultCannotHaveCatchOrFinally(string paramName)
         {
-            return new ArgumentException(Strings.FaultCannotHaveCatchOrFinally, paramName);
+            return new ArgumentException(Strings.FaultCannotHaveCatchOrFinally);
         }
         /// <summary>
         /// ArgumentException with message like "try must have at least one catch, finally, or fault clause"
@@ -406,14 +406,14 @@ namespace System.Linq.Expressions
         /// </summary>
         internal static Exception UserDefinedOperatorMustBeStatic(object p0, string paramName)
         {
-            return new ArgumentException(Strings.UserDefinedOperatorMustBeStatic(p0), paramName);
+            return new ArgumentException(Strings.UserDefinedOperatorMustBeStatic(p0));
         }
         /// <summary>
         /// ArgumentException with message like "User-defined operator method '{0}' must not be void."
         /// </summary>
         internal static Exception UserDefinedOperatorMustNotBeVoid(object p0, string paramName)
         {
-            return new ArgumentException(Strings.UserDefinedOperatorMustNotBeVoid(p0), paramName);
+            return new ArgumentException(Strings.UserDefinedOperatorMustNotBeVoid(p0));
         }
         /// <summary>
         /// InvalidOperationException with message like "No coercion operator is defined between types '{0}' and '{1}'."
@@ -476,21 +476,21 @@ namespace System.Linq.Expressions
         /// </summary>
         internal static Exception ArgumentMustBeArray(string paramName)
         {
-            return new ArgumentException(Strings.ArgumentMustBeArray, paramName);
+            return new ArgumentException(Strings.ArgumentMustBeArray);
         }
         /// <summary>
         /// ArgumentException with message like "Argument must be boolean"
         /// </summary>
         internal static Exception ArgumentMustBeBoolean(string paramName)
         {
-            return new ArgumentException(Strings.ArgumentMustBeBoolean, paramName);
+            return new ArgumentException(Strings.ArgumentMustBeBoolean);
         }
         /// <summary>
         /// ArgumentException with message like "The user-defined equality method '{0}' must return a boolean value."
         /// </summary>
         internal static Exception EqualityMustReturnBoolean(object p0, string paramName)
         {
-            return new ArgumentException(Strings.EqualityMustReturnBoolean(p0), paramName);
+            return new ArgumentException(Strings.EqualityMustReturnBoolean(p0));
         }
         /// <summary>
         /// ArgumentException with message like "Argument must be either a FieldInfo or PropertyInfo"
@@ -547,7 +547,7 @@ namespace System.Linq.Expressions
         /// </summary>
         internal static Exception ArgumentMustBeArrayIndexType(string paramName)
         {
-            return new ArgumentException(Strings.ArgumentMustBeArrayIndexType, paramName);
+            return new ArgumentException(Strings.ArgumentMustBeArrayIndexType);
         }
         /// <summary>
         /// ArgumentException with message like "Argument for array index must be of type Int32"
@@ -561,7 +561,7 @@ namespace System.Linq.Expressions
         /// </summary>
         internal static Exception ArgumentMustBeSingleDimensionalArrayType(string paramName)
         {
-            return new ArgumentException(Strings.ArgumentMustBeSingleDimensionalArrayType, paramName);
+            return new ArgumentException(Strings.ArgumentMustBeSingleDimensionalArrayType);
         }
         /// <summary>
         /// ArgumentException with message like "Argument types do not match"
@@ -575,7 +575,7 @@ namespace System.Linq.Expressions
         /// </summary>
         internal static Exception ArgumentTypesMustMatch(string paramName)
         {
-            return new ArgumentException(Strings.ArgumentTypesMustMatch, paramName);
+            return new ArgumentException(Strings.ArgumentTypesMustMatch);
         }
         /// <summary>
         /// InvalidOperationException with message like "Cannot auto initialize elements of value type through property '{0}', use assignment instead"
@@ -596,7 +596,7 @@ namespace System.Linq.Expressions
         /// </summary>
         internal static Exception IncorrectTypeForTypeAs(object p0, string paramName)
         {
-            return new ArgumentException(Strings.IncorrectTypeForTypeAs(p0), paramName);
+            return new ArgumentException(Strings.IncorrectTypeForTypeAs(p0));
         }
         /// <summary>
         /// InvalidOperationException with message like "Coalesce used with type that cannot be null"
@@ -668,7 +668,7 @@ namespace System.Linq.Expressions
         /// </summary>
         internal static Exception ExpressionTypeNotInvocable(object p0, string paramName)
         {
-            return new ArgumentException(Strings.ExpressionTypeNotInvocable(p0), paramName);
+            return new ArgumentException(Strings.ExpressionTypeNotInvocable(p0));
         }
         /// <summary>
         /// ArgumentException with message like "Field '{0}' is not defined for type '{1}'"
@@ -725,35 +725,35 @@ namespace System.Linq.Expressions
         /// </summary>
         internal static Exception LambdaTypeMustBeDerivedFromSystemDelegate(string paramName)
         {
-            return new ArgumentException(Strings.LambdaTypeMustBeDerivedFromSystemDelegate, paramName);
+            return new ArgumentException(Strings.LambdaTypeMustBeDerivedFromSystemDelegate);
         }
         /// <summary>
         /// ArgumentException with message like "Member '{0}' not field or property"
         /// </summary>
         internal static Exception MemberNotFieldOrProperty(object p0, string paramName)
         {
-            return new ArgumentException(Strings.MemberNotFieldOrProperty(p0), paramName);
+            return new ArgumentException(Strings.MemberNotFieldOrProperty(p0));
         }
         /// <summary>
         /// ArgumentException with message like "Method {0} contains generic parameters"
         /// </summary>
         internal static Exception MethodContainsGenericParameters(object p0, string paramName)
         {
-            return new ArgumentException(Strings.MethodContainsGenericParameters(p0), paramName);
+            return new ArgumentException(Strings.MethodContainsGenericParameters(p0));
         }
         /// <summary>
         /// ArgumentException with message like "Method {0} is a generic method definition"
         /// </summary>
         internal static Exception MethodIsGeneric(object p0, string paramName)
         {
-            return new ArgumentException(Strings.MethodIsGeneric(p0), paramName);
+            return new ArgumentException(Strings.MethodIsGeneric(p0));
         }
         /// <summary>
         /// ArgumentException with message like "The method '{0}.{1}' is not a property accessor"
         /// </summary>
         private static Exception MethodNotPropertyAccessor(object p0, object p1, string paramName)
         {
-            return new ArgumentException(Strings.MethodNotPropertyAccessor(p0, p1), paramName);
+            return new ArgumentException(Strings.MethodNotPropertyAccessor(p0, p1));
         }
         /// <summary>
         /// ArgumentException with message like "The method '{0}.{1}' is not a property accessor"
@@ -767,7 +767,7 @@ namespace System.Linq.Expressions
         /// </summary>
         internal static Exception PropertyDoesNotHaveGetter(object p0, string paramName)
         {
-            return new ArgumentException(Strings.PropertyDoesNotHaveGetter(p0), paramName);
+            return new ArgumentException(Strings.PropertyDoesNotHaveGetter(p0));
         }
         /// <summary>
         /// ArgumentException with message like "The property '{0}' has no 'get' accessor"
@@ -781,21 +781,21 @@ namespace System.Linq.Expressions
         /// </summary>
         internal static Exception PropertyDoesNotHaveSetter(object p0, string paramName)
         {
-            return new ArgumentException(Strings.PropertyDoesNotHaveSetter(p0), paramName);
+            return new ArgumentException(Strings.PropertyDoesNotHaveSetter(p0));
         }
         /// <summary>
         /// ArgumentException with message like "The property '{0}' has no 'get' or 'set' accessors"
         /// </summary>
         internal static Exception PropertyDoesNotHaveAccessor(object p0, string paramName)
         {
-            return new ArgumentException(Strings.PropertyDoesNotHaveAccessor(p0), paramName);
+            return new ArgumentException(Strings.PropertyDoesNotHaveAccessor(p0));
         }
         /// <summary>
         /// ArgumentException with message like "'{0}' is not a member of type '{1}'"
         /// </summary>
         internal static Exception NotAMemberOfType(object p0, object p1, string paramName)
         {
-            return new ArgumentException(Strings.NotAMemberOfType(p0, p1), paramName);
+            return new ArgumentException(Strings.NotAMemberOfType(p0, p1));
         }
         /// <summary>
         /// ArgumentException with message like "'{0}' is not a member of type '{1}'"
@@ -825,14 +825,14 @@ namespace System.Linq.Expressions
         /// </summary>
         internal static Exception PropertyNotDefinedForType(object p0, object p1, string paramName)
         {
-            return new ArgumentException(Strings.PropertyNotDefinedForType(p0, p1), paramName);
+            return new ArgumentException(Strings.PropertyNotDefinedForType(p0, p1));
         }
         /// <summary>
         /// ArgumentException with message like "Instance property '{0}' is not defined for type '{1}'"
         /// </summary>
         internal static Exception InstancePropertyNotDefinedForType(object p0, object p1, string paramName)
         {
-            return new ArgumentException(Strings.InstancePropertyNotDefinedForType(p0, p1), paramName);
+            return new ArgumentException(Strings.InstancePropertyNotDefinedForType(p0, p1));
         }
         /// <summary>
         /// ArgumentException with message like "Instance property '{0}' that takes no argument is not defined for type '{1}'"
@@ -846,7 +846,7 @@ namespace System.Linq.Expressions
         /// </summary>
         internal static Exception InstancePropertyWithSpecifiedParametersNotDefinedForType(object p0, object p1, object p2, string paramName)
         {
-            return new ArgumentException(Strings.InstancePropertyWithSpecifiedParametersNotDefinedForType(p0, p1, p2), paramName);
+            return new ArgumentException(Strings.InstancePropertyWithSpecifiedParametersNotDefinedForType(p0, p1, p2));
         }
         /// <summary>
         /// ArgumentException with message like "Method '{0}' declared on type '{1}' cannot be called with instance of type '{2}'"
@@ -861,7 +861,7 @@ namespace System.Linq.Expressions
         /// </summary>
         internal static Exception TypeMissingDefaultConstructor(object p0, string paramName)
         {
-            return new ArgumentException(Strings.TypeMissingDefaultConstructor(p0), paramName);
+            return new ArgumentException(Strings.TypeMissingDefaultConstructor(p0));
         }
 
         /// <summary>
@@ -869,35 +869,35 @@ namespace System.Linq.Expressions
         /// </summary>
         internal static Exception ElementInitializerMethodNotAdd(string paramName)
         {
-            return new ArgumentException(Strings.ElementInitializerMethodNotAdd, paramName);
+            return new ArgumentException(Strings.ElementInitializerMethodNotAdd);
         }
         /// <summary>
         /// ArgumentException with message like "Parameter '{0}' of element initializer method '{1}' must not be a pass by reference parameter"
         /// </summary>
         internal static Exception ElementInitializerMethodNoRefOutParam(object p0, object p1, string paramName)
         {
-            return new ArgumentException(Strings.ElementInitializerMethodNoRefOutParam(p0, p1), paramName);
+            return new ArgumentException(Strings.ElementInitializerMethodNoRefOutParam(p0, p1));
         }
         /// <summary>
         /// ArgumentException with message like "Element initializer method must have at least 1 parameter"
         /// </summary>
         internal static Exception ElementInitializerMethodWithZeroArgs(string paramName)
         {
-            return new ArgumentException(Strings.ElementInitializerMethodWithZeroArgs, paramName);
+            return new ArgumentException(Strings.ElementInitializerMethodWithZeroArgs);
         }
         /// <summary>
         /// ArgumentException with message like "Element initializer method must be an instance method"
         /// </summary>
         internal static Exception ElementInitializerMethodStatic(string paramName)
         {
-            return new ArgumentException(Strings.ElementInitializerMethodStatic, paramName);
+            return new ArgumentException(Strings.ElementInitializerMethodStatic);
         }
         /// <summary>
         /// ArgumentException with message like "Type '{0}' is not IEnumerable"
         /// </summary>
         internal static Exception TypeNotIEnumerable(object p0, string paramName)
         {
-            return new ArgumentException(Strings.TypeNotIEnumerable(p0), paramName);
+            return new ArgumentException(Strings.TypeNotIEnumerable(p0));
         }
 
         /// <summary>
@@ -905,7 +905,7 @@ namespace System.Linq.Expressions
         /// </summary>
         internal static Exception UnhandledBinary(object p0, string paramName)
         {
-            return new ArgumentException(Strings.UnhandledBinary(p0), paramName);
+            return new ArgumentException(Strings.UnhandledBinary(p0));
         }
         /// <summary>
         /// ArgumentException with message like "Unhandled binding "
@@ -927,7 +927,7 @@ namespace System.Linq.Expressions
         /// </summary>
         internal static Exception UnhandledUnary(object p0, string paramName)
         {
-            return new ArgumentException(Strings.UnhandledUnary(p0), paramName);
+            return new ArgumentException(Strings.UnhandledUnary(p0));
         }
         /// <summary>
         /// ArgumentException with message like "Unknown binding type"
@@ -990,21 +990,21 @@ namespace System.Linq.Expressions
         /// </summary>
         internal static Exception IncorrectNumberOfTypeArgsForFunc(string paramName)
         {
-            return new ArgumentException(Strings.IncorrectNumberOfTypeArgsForFunc, paramName);
+            return new ArgumentException(Strings.IncorrectNumberOfTypeArgsForFunc);
         }
         /// <summary>
         /// ArgumentException with message like "An incorrect number of type arguments were specified for the declaration of an Action type."
         /// </summary>
         internal static Exception IncorrectNumberOfTypeArgsForAction(string paramName)
         {
-            return new ArgumentException(Strings.IncorrectNumberOfTypeArgsForAction, paramName);
+            return new ArgumentException(Strings.IncorrectNumberOfTypeArgsForAction);
         }
         /// <summary>
         /// ArgumentException with message like "Argument type cannot be System.Void."
         /// </summary>
         internal static Exception ArgumentCannotBeOfTypeVoid(string paramName)
         {
-            return new ArgumentException(Strings.ArgumentCannotBeOfTypeVoid, paramName);
+            return new ArgumentException(Strings.ArgumentCannotBeOfTypeVoid);
         }
         /// <summary>
         /// ArgumentOutOfRangeException with message like "{0} must be greater than or equal to {1}"
@@ -1266,7 +1266,7 @@ namespace System.Linq.Expressions
         /// </summary>
         internal static Exception TypeIsGeneric(object p0, string paramName)
         {
-            return new ArgumentException(Strings.TypeIsGeneric(p0), paramName);
+            return new ArgumentException(Strings.TypeIsGeneric(p0));
         }
 
         /// <summary>
@@ -1290,7 +1290,7 @@ namespace System.Linq.Expressions
         /// </summary>
         internal static Exception ExpressionTypeDoesNotMatchMethodParameter(object p0, object p1, object p2, string paramName)
         {
-            return new ArgumentException(Strings.ExpressionTypeDoesNotMatchMethodParameter(p0, p1, p2), paramName);
+            return new ArgumentException(Strings.ExpressionTypeDoesNotMatchMethodParameter(p0, p1, p2));
         }
 
         /// <summary>
@@ -1306,7 +1306,7 @@ namespace System.Linq.Expressions
         /// </summary>
         internal static Exception ExpressionTypeDoesNotMatchParameter(object p0, object p1, string paramName)
         {
-            return new ArgumentException(Strings.ExpressionTypeDoesNotMatchParameter(p0, p1), paramName);
+            return new ArgumentException(Strings.ExpressionTypeDoesNotMatchParameter(p0, p1));
         }
 
         /// <summary>
@@ -1330,7 +1330,7 @@ namespace System.Linq.Expressions
         /// </summary>
         internal static Exception IncorrectNumberOfMethodCallArguments(object p0, string paramName)
         {
-            return new ArgumentException(Strings.IncorrectNumberOfMethodCallArguments(p0), paramName);
+            return new ArgumentException(Strings.IncorrectNumberOfMethodCallArguments(p0));
         }
 
         /// <summary>
@@ -1338,7 +1338,7 @@ namespace System.Linq.Expressions
         /// </summary>
         internal static Exception ExpressionTypeDoesNotMatchConstructorParameter(object p0, object p1, string paramName)
         {
-            return new ArgumentException(Strings.ExpressionTypeDoesNotMatchConstructorParameter(p0, p1), paramName);
+            return new ArgumentException(Strings.ExpressionTypeDoesNotMatchConstructorParameter(p0, p1));
         }
 
 

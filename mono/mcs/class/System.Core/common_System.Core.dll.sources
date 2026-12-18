@@ -104,7 +104,9 @@ System.Security.Cryptography/SHA512CryptoServiceProvider.cs
 ../../../external/corefx/src/System.Collections/src/System/Collections/Generic/HashSetEqualityComparer.cs
 ../../../external/corefx/src/System.Collections/src/System/Collections/Generic/ICollectionDebugView.cs
 
-../../../external/corefx/src/System.Linq/src/System/Linq/*.cs
+../referencesource/System.Core/System/Linq/Enumerable.cs
+../referencesource/System.Core/System/Linq/IIListProvider.cs
+../../../external/corefx/src/System.Linq/src/System/Linq/Errors.cs
 
 ../../../external/corefx/src/System.Linq.Expressions/src/System/Dynamic/*.cs
 ../../../external/corefx/src/System.Linq.Expressions/src/System/Dynamic/Utils/CachedReflectionInfo.cs

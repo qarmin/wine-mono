@@ -37,6 +37,7 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Runtime.CompilerServices;
 using System.Runtime.ConstrainedExecution;
+using System.Threading;
 
 namespace System.Diagnostics {
 
@@ -51,6 +52,9 @@ namespace System.Diagnostics {
 		private string machineName;
 		IntPtr impl;
 		PdhCounter pdh;
+		// a writable counter whose instance does not exist yet: the Framework creates the instance on first use, here its value only lives in this object
+		bool memoryOnly;
+		long memoryValue;
 		PerformanceCounterType type;
 		CounterSample old_sample;
 		private bool readOnly;
@@ -164,7 +168,7 @@ namespace System.Diagnostics {
 		void UpdateInfo ()
 		{
 			// need to free the previous info
-			if (impl != IntPtr.Zero || pdh != null)
+			if (impl != IntPtr.Zero || pdh != null || memoryOnly)
 				Close ();
 
 			if (IsValidMachine (machineName)) {
@@ -173,6 +177,13 @@ namespace System.Diagnostics {
 					type = pdh.CounterType;
 					is_custom = false;
 				} else {
+					if (status == PdhCounter.OpenStatus.NoInstance && !readOnly) {
+						memoryOnly = true;
+						type = PerformanceCounterType.NumberOfItems64;
+						is_custom = true;
+						changed = false;
+						return;
+					}
 					if (status == PdhCounter.OpenStatus.NoCounter || status == PdhCounter.OpenStatus.NoInstance)
 						ThrowOpenFailure (status);
 					impl = GetImpl (categoryName, counterName, instanceName, out type, out is_custom);
@@ -296,6 +307,8 @@ namespace System.Diagnostics {
 				CounterSample sample;
 				if (changed)
 					UpdateInfo ();
+				if (memoryOnly)
+					return Interlocked.Read (ref memoryValue);
 				if (pdh != null)
 					return pdh.Sample ().RawValue;
 				GetSample (impl, true, out sample);
@@ -307,6 +320,10 @@ namespace System.Diagnostics {
 					UpdateInfo ();
 				if (readOnly)
 					throw new InvalidOperationException ();
+				if (memoryOnly) {
+					Interlocked.Exchange (ref memoryValue, value);
+					return;
+				}
 				UpdateValue (impl, false, value);
 			}
 		}
@@ -332,8 +349,14 @@ namespace System.Diagnostics {
 			// we likely don't need to do anything significant here
 		}
 
+		CounterSample MemorySample ()
+		{
+			return new CounterSample (Interlocked.Read (ref memoryValue), 0, 0, 0, 0, 0, type);
+		}
+
 		public void Close ()
 		{
+			memoryOnly = false;
 			if (pdh != null) {
 				pdh.Dispose ();
 				pdh = null;
@@ -377,6 +400,8 @@ namespace System.Diagnostics {
 				//throw new InvalidOperationException ();
 				return 0;
 			}
+			if (memoryOnly)
+				return Interlocked.Add (ref memoryValue, value);
 			return UpdateValue (impl, true, value);
 		}
 
@@ -386,7 +411,9 @@ namespace System.Diagnostics {
 			CounterSample sample;
 			if (changed)
 				UpdateInfo ();
-			if (pdh != null)
+			if (memoryOnly)
+				sample = MemorySample ();
+			else if (pdh != null)
 				sample = pdh.Sample ();
 			else
 				GetSample (impl, false, out sample);
@@ -403,6 +430,8 @@ namespace System.Diagnostics {
 				UpdateInfo ();
 			if (pdh != null)
 				return pdh.NextValue ();
+			if (memoryOnly)
+				return Interlocked.Read (ref memoryValue);
 			GetSample (impl, false, out sample);
 			float val;
 			if (valid_old)

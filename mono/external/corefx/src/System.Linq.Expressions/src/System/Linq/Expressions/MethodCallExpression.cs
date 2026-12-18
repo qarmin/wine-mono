@@ -1252,11 +1252,11 @@ namespace System.Linq.Expressions
         {
             if (method.IsStatic)
             {
-                if (instance != null) throw Error.OnlyStaticMethodsHaveNullInstance();
+                if (instance != null) throw Error.OnlyStaticMethodsHaveNullInstance("instance");
             }
             else
             {
-                if (instance == null) throw Error.OnlyStaticMethodsHaveNullInstance();
+                if (instance == null) throw Error.OnlyStaticMethodsHaveNullInstance("method");
                 ExpressionUtils.RequiresCanRead(instance, nameof(instance));
                 ValidateCallInstanceType(instance.Type, method);
             }
@@ -1299,12 +1299,14 @@ namespace System.Linq.Expressions
         private static MethodInfo FindMethod(Type type, string methodName, Type[] typeArgs, Expression[] args, BindingFlags flags)
         {
             int count = 0;
+            bool nameFound = false;
             MethodInfo method = null;
 
             foreach (MethodInfo mi in type.GetMethods(flags))
             {
                 if (mi.Name.Equals(methodName, StringComparison.OrdinalIgnoreCase))
                 {
+                    nameFound = true;
                     MethodInfo moo = ApplyTypeArgs(mi, typeArgs);
                     if (moo != null && IsCompatible(moo, args))
                     {
@@ -1321,6 +1323,11 @@ namespace System.Linq.Expressions
                         }
                     }
                 }
+            }
+
+            if (!nameFound)
+            {
+                throw new InvalidOperationException("No method '" + methodName + "' exists on type '" + type + "'.");
             }
 
             if (count == 0)
