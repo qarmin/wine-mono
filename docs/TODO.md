@@ -120,3 +120,10 @@ alinq (about 950 cases): System.Linq is now the Framework reference-source `Enum
 - Pointer and by-ref types are rejected by Constant/Default/Variable/New (Framework accepts pointer types in Constant/Default/Variable).
 - Fault and filter blocks compile on Mono, the Framework throws NotSupportedException when compiling them into a DynamicMethod.
 - Generic constraint violation text of `Expression.Call` with an invalid type argument, delegate `Target` of a compiled lambda.
+
+## Tasks and threading (atask)
+
+- `AsyncLocal` value does not flow through a raw `TaskAwaiter.OnCompleted` / `UnsafeOnCompleted` continuation (Framework gives the captured value, Mono 0).
+- Async exception stack traces lack the Framework `TaskAwaiter.ThrowForNonSuccess` frames after "End of stack trace from previous location".
+- `ThreadPool.SetMinThreads/SetMaxThreads(0, 0)` return False on Mono and True on Framework, `RegisterWaitForSingleObject` bookkeeping and `ThreadPool.BindHandle` are not Framework-like; thread pool thread property cases were removed because the Framework run hangs after the max-thread cases.
+- Threading primitive edge cases still differing (known in `known.txt`): invalid `SafeWaitHandle` events, named event/mutex type mismatch and bad names, `SignalAndWait` on a non-signalable handle, STA `WaitAll`, `Monitor.Enter(null)`/`TryEnter`/`Wait` argument messages.

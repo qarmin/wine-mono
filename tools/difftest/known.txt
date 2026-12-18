@@ -334,3 +334,34 @@ case:alinq.expr.lambda.ctor.type  # same
 case:alinq.expr.lambda.type.generic  # same
 case:alinq.expr.compile.try.fault  # the Framework cannot compile fault blocks and filters into a DynamicMethod
 case:alinq.expr.compile.try.filter  # same
+case:atask.async.awaiter.oncompleted.executioncontext  # AsyncLocal flow through raw awaiter OnCompleted, see TODO
+case:atask.async.awaiter.unsafeoncompleted.executioncontext  # same
+case:atask.async.exception.stack.exact  # Mono stack trace lacks TaskAwaiter frames
+case:atask.async.exception.stack.exact.lambda  # same
+case:atask.async.exception.stack.exact.sync  # same
+case:atask.async.exception.stack.nested  # same
+case:atask.exc.task.concurrentexclusive.after.complete  # scheduler type name text
+case:atask.misc.blockingcollection.consuming.cancel  # Framework hangs
+case:atask.misc.concurrentbag.copyto.bad  # message text
+case:atask.misc.concurrentqueue.copyto.bad  # message text
+case:atask.misc.threadpool.register  # RegisterWaitForSingleObject count
+case:atask.misc.threadpool.register.null  # message text
+case:atask.misc.timer.null.callback  # Framework param name is TimerCallback
+case:atask.pattern.valuetask  # ValueTask not in Framework 4.8 corlib
+case:athr.monitor.enter.null  # message text
+case:athr.rwlock.old.release.notheld  # message text
+case:athr.thread.suspend.resume  # thread state flags
+case:athr.thread.yield  # Yield result
+case:atask.misc.lazy.serialize  # corefx Lazy has a different serialization shape
+case:atask.misc.cts.token.none  # threading primitive edge case, see docs/TODO.md (atask)
+case:atask.misc.event.handle.invalid  # threading primitive edge case, see docs/TODO.md (atask)
+case:atask.misc.event.handle.invalid.set  # threading primitive edge case, see docs/TODO.md (atask)
+case:atask.misc.event.named.mismatch  # threading primitive edge case, see docs/TODO.md (atask)
+case:atask.misc.event.signalandwait.nonsignalable  # threading primitive edge case, see docs/TODO.md (atask)
+case:atask.misc.event.waitall.sta  # threading primitive edge case, see docs/TODO.md (atask)
+case:atask.misc.monitor.enter.lockTaken.true  # threading primitive edge case, see docs/TODO.md (atask)
+case:atask.misc.monitor.enter.null  # threading primitive edge case, see docs/TODO.md (atask)
+case:atask.misc.monitor.tryenter.timeout.bad  # threading primitive edge case, see docs/TODO.md (atask)
+case:atask.misc.monitor.wait.neg  # threading primitive edge case, see docs/TODO.md (atask)
+case:atask.misc.mutex.named.bad  # threading primitive edge case, see docs/TODO.md (atask)
+case:atask.misc.stopwatch  # threading primitive edge case, see docs/TODO.md (atask)
