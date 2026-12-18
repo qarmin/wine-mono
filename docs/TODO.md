@@ -139,3 +139,5 @@ alinq (about 950 cases): System.Linq is now the Framework reference-source `Enum
 - `Marshal.PtrToStructure/OffsetOf` for classes without layout throw `MarshalDirectiveException` (Framework: `ArgumentException`), `Marshal.SystemMaxDBCSCharSize` is a constant, reading native memory at address 0 raises `NullReferenceException` instead of `AccessViolationException`, `MemoryMappedFile.GetAccessControl` is not implemented.
 - `ValueType.GetHashCode` of structs with float fields hashes values, the Framework hashes the bits.
 - Mono keeps stack-referenced objects alive (conservative scanning), so `GC.GetGeneration` after `GC.Collect`, finalizer ordering and `WeakReference` death are not comparable; `GCSettings.LatencyMode` is not settable (the cases were removed from alang).
+
+- Configuration: Mono machine.config declares an extra `strongNames` section (Sections.Count 23 vs 22 on Framework 4.8), and a `connectionStrings file='x'` error text differs (Framework: "Sections must only appear once per config file..."). Seen in gene cfg.* cases.
