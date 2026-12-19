@@ -3,7 +3,7 @@ name: Wine-Mono CI
 # The Nightly release needs the secret PAT_REPOSITORY (token that may write contents) and the repository variable HAVE_PAT_REPOSITORY_TOKEN=1; without them (forks) the packages stay workflow artifacts.
 on:
   push:
-    branches: [ main ]
+    branches: [ main, fixes_3 ]
   pull_request:
     branches: [ main ]
   schedule:
