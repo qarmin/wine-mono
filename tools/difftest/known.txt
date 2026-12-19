@@ -452,35 +452,13 @@ case:aexpr.binop.Byte.Power  # corefx Expression reports a different error for P
 case:aexpr.binop.Char.Power  # corefx Expression reports a different error for Power/unsupported operand types
 case:aexpr.binop.Decimal.Power  # corefx Expression reports a different error for Power/unsupported operand types
 case:aexpr.binop.E.Power  # corefx Expression reports a different error for Power/unsupported operand types
-case:aexpr.binop.Int16.AddChecked  # DynamicInvoke of a compiled delegate returns the JIT-raised OverflowException unwrapped (no TargetInvocationException)
-case:aexpr.binop.Int16.MultiplyChecked  # DynamicInvoke of a compiled delegate returns the JIT-raised OverflowException unwrapped (no TargetInvocationException)
-case:aexpr.binop.Int16.SubtractChecked  # DynamicInvoke of a compiled delegate returns the JIT-raised OverflowException unwrapped (no TargetInvocationException)
-case:aexpr.binop.Int32.AddChecked  # DynamicInvoke of a compiled delegate returns the JIT-raised OverflowException unwrapped (no TargetInvocationException)
-case:aexpr.binop.Int32.Divide  # DynamicInvoke of a compiled delegate returns the JIT-raised OverflowException unwrapped (no TargetInvocationException)
-case:aexpr.binop.Int32.Modulo  # DynamicInvoke of a compiled delegate returns the JIT-raised OverflowException unwrapped (no TargetInvocationException)
-case:aexpr.binop.Int32.MultiplyChecked  # DynamicInvoke of a compiled delegate returns the JIT-raised OverflowException unwrapped (no TargetInvocationException)
-case:aexpr.binop.Int32.SubtractChecked  # DynamicInvoke of a compiled delegate returns the JIT-raised OverflowException unwrapped (no TargetInvocationException)
-case:aexpr.binop.Int64.AddChecked  # DynamicInvoke of a compiled delegate returns the JIT-raised OverflowException unwrapped (no TargetInvocationException)
-case:aexpr.binop.Int64.Divide  # DynamicInvoke of a compiled delegate returns the JIT-raised OverflowException unwrapped (no TargetInvocationException)
-case:aexpr.binop.Int64.Modulo  # DynamicInvoke of a compiled delegate returns the JIT-raised OverflowException unwrapped (no TargetInvocationException)
-case:aexpr.binop.Int64.MultiplyChecked  # DynamicInvoke of a compiled delegate returns the JIT-raised OverflowException unwrapped (no TargetInvocationException)
-case:aexpr.binop.Int64.SubtractChecked  # DynamicInvoke of a compiled delegate returns the JIT-raised OverflowException unwrapped (no TargetInvocationException)
 case:aexpr.binop.Nullable`1.Power  # corefx Expression reports a different error for Power/unsupported operand types
 case:aexpr.binop.SByte.Power  # corefx Expression reports a different error for Power/unsupported operand types
 case:aexpr.binop.String.Power  # corefx Expression reports a different error for Power/unsupported operand types
-case:aexpr.binop.UInt16.AddChecked  # DynamicInvoke of a compiled delegate returns the JIT-raised OverflowException unwrapped (no TargetInvocationException)
-case:aexpr.binop.UInt16.MultiplyChecked  # DynamicInvoke of a compiled delegate returns the JIT-raised OverflowException unwrapped (no TargetInvocationException)
-case:aexpr.binop.UInt16.SubtractChecked  # DynamicInvoke of a compiled delegate returns the JIT-raised OverflowException unwrapped (no TargetInvocationException)
-case:aexpr.binop.UInt32.AddChecked  # DynamicInvoke of a compiled delegate returns the JIT-raised OverflowException unwrapped (no TargetInvocationException)
-case:aexpr.binop.UInt32.MultiplyChecked  # DynamicInvoke of a compiled delegate returns the JIT-raised OverflowException unwrapped (no TargetInvocationException)
-case:aexpr.binop.UInt32.SubtractChecked  # DynamicInvoke of a compiled delegate returns the JIT-raised OverflowException unwrapped (no TargetInvocationException)
-case:aexpr.binop.UInt64.MultiplyChecked  # DynamicInvoke of a compiled delegate returns the JIT-raised OverflowException unwrapped (no TargetInvocationException)
-case:aexpr.binop.UInt64.SubtractChecked  # DynamicInvoke of a compiled delegate returns the JIT-raised OverflowException unwrapped (no TargetInvocationException)
 case:aexpr.callsite.create.badtype  # exception type for an invalid site delegate type
 case:aexpr.callsite.create.null  # Framework CallSite.Create does not validate the binder
 case:aexpr.conv.Single->UInt32  # float or 64 bit to 32 bit conversion of out-of-range values is undefined, JIT result differs
 case:aexpr.dynamic.runtime.overloads  # RuntimeBinder error text names a different overload candidate
-case:aexpr.dyninvoke.compiled.arith  # DynamicInvoke of a compiled delegate returns the JIT-raised OverflowException unwrapped (no TargetInvocationException)
 case:aexpr.expando.dict.api  # Mono adds the parameter name line to the ArgumentException text
 case:aexpr.lambda.17params.type  # generated delegate type name counter
 case:aexpr.lambda.18params.type  # same
@@ -555,3 +533,5 @@ case:aexpr.sweep.System.Linq.Expressions.NewExpression New(System.Reflection.Con
 case:aexpr.sweep.System.Linq.Expressions.NewExpression New(System.Reflection.ConstructorInfo, System.Collections.Generic.IEnumerable`1[System.Linq.Expressions.Expression], System.Collections.Generic.IEnumerable`1[System.Reflection.MemberInfo])  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
 case:aexpr.sweep.System.Linq.Expressions.NewExpression New(System.Reflection.ConstructorInfo, System.Collections.Generic.IEnumerable`1[System.Linq.Expressions.Expression], System.Reflection.MemberInfo[])  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
 case:aexpr.sweep.System.Linq.Expressions.SwitchCase SwitchCase(System.Linq.Expressions.Expression, System.Collections.Generic.IEnumerable`1[System.Linq.Expressions.Expression])  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:axsd.set.psvi.particle  # which of two ambiguous particles is reported depends on hash order, differs from run to run
+case:avb.str.replace.ligature  # Windows text compare expands the oe ligature in Replace, Mono IndexOf does not

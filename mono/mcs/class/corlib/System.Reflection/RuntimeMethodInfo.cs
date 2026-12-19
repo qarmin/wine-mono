@@ -355,8 +355,6 @@ namespace System.Reflection {
 				} catch (MethodAccessException) {
 					throw;
 #endif
-				} catch (OverflowException) {
-					throw;
 				} catch (Exception e) {
 					throw new TargetInvocationException (e);
 				}
