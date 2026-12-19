@@ -250,16 +250,37 @@ jobs:
 
     runs-on: ubuntu-latest
     needs: build
-    # TEMP: fixes_3 publishes the Nightly too (remove with the fixes_3 trigger before merging)
-    if: ${{ vars.HAVE_PAT_REPOSITORY_TOKEN == '1' && (github.ref == format('refs/heads/{0}', github.event.repository.default_branch) || github.ref == 'refs/heads/fixes_3') && (github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
+    if: ${{ !cancelled() && needs.build.result == 'success' }}
+    env:
+      HAVE_TOKEN_VAR: ${{ vars.HAVE_PAT_REPOSITORY_TOKEN }}
+      HAS_PAT_SECRET: ${{ secrets.PAT_REPOSITORY != '' }}
+      # TEMP: fixes_3 publishes the Nightly too (remove with the fixes_3 trigger before merging)
+      PUBLISH_REF: ${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch) || github.ref == 'refs/heads/fixes_3' }}
+      PUBLISH_EVENT: ${{ github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
 
     steps:
+    - name: Check HAVE_PAT_REPOSITORY_TOKEN
+      if: ${{ env.HAVE_TOKEN_VAR == '1' }}
+      run: echo "OK - variable HAVE_PAT_REPOSITORY_TOKEN is 1"
+    - name: Check PAT_REPOSITORY secret
+      if: ${{ env.HAS_PAT_SECRET == 'true' }}
+      run: echo "OK - secret PAT_REPOSITORY is set"
+    - name: Check ref
+      if: ${{ env.PUBLISH_REF == 'true' }}
+      run: echo "OK - ${{ github.ref }} may publish"
+    - name: Check event
+      if: ${{ env.PUBLISH_EVENT == 'true' }}
+      run: echo "OK - event ${{ github.event_name }} may publish"
+    - name: Report publish decision
+      run: echo "publish=${{ env.HAVE_TOKEN_VAR == '1' && env.HAS_PAT_SECRET == 'true' && env.PUBLISH_REF == 'true' && env.PUBLISH_EVENT == 'true' }} (ref=${{ github.ref }} event=${{ github.event_name }})"
     - uses: actions/download-artifact@v8
+      if: ${{ env.HAVE_TOKEN_VAR == '1' && env.HAS_PAT_SECRET == 'true' && env.PUBLISH_REF == 'true' && env.PUBLISH_EVENT == 'true' }}
       with:
         pattern: make *
         path: dist
         merge-multiple: true
     - name: Publish to Nightly
+      if: ${{ env.HAVE_TOKEN_VAR == '1' && env.HAS_PAT_SECRET == 'true' && env.PUBLISH_REF == 'true' && env.PUBLISH_EVENT == 'true' }}
       uses: softprops/action-gh-release@v3
       with:
         tag_name: Nightly
