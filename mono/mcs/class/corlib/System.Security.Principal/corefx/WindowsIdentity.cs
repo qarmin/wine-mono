@@ -86,7 +86,7 @@ namespace System.Security.Principal
                 // the ArgumentNullException (provided that the prior LSA calls didn't fail first.) To make this compat decision explicit, we'll null check ourselves 
                 // and simulate the exception from Encoding.Unicode.GetBytes().
                 if (sUserPrincipalName == null)
-                    throw new ArgumentNullException("s");
+                    throw new ArgumentNullException("s", SR.ArgumentNull_String);
 
                 byte[] upnBytes = Encoding.Unicode.GetBytes(sUserPrincipalName);
                 if (upnBytes.Length > ushort.MaxValue)
@@ -848,7 +848,7 @@ namespace System.Security.Principal
             if ((uint)status == Interop.StatusOptions.STATUS_INSUFFICIENT_RESOURCES || (uint)status == Interop.StatusOptions.STATUS_NO_MEMORY)
                 return new OutOfMemoryException();
 
-            return new SecurityException(string.Format(CultureInfo.InvariantCulture, "NT error {0}", status));
+            return new SecurityException(Microsoft.Win32.Win32Native.GetMessage((int)Interop.Advapi32.LsaNtStatusToWinError((uint)status)));
         }
         
         private static SafeAccessTokenHandle GetCurrentToken(TokenAccessLevels desiredAccess, bool threadOnly, out bool isImpersonating, out int hr)

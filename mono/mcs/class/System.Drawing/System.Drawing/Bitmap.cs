@@ -114,7 +114,7 @@ namespace System.Drawing
 		public Bitmap (string filename, bool useIcm)
 		{
 			if (filename == null)
-				throw new ArgumentNullException ("filename");
+				throw new ArgumentNullException ("path");
 
 			IntPtr imagePtr;
 			Status st;
@@ -173,10 +173,19 @@ namespace System.Drawing
 
 		#endregion
 		// methods
+		void CheckPixelRange (int x, int y)
+		{
+			if (x < 0 || x >= Width)
+				throw new ArgumentOutOfRangeException ("x", "Parameter must be positive and < Width.");
+			if (y < 0 || y >= Height)
+				throw new ArgumentOutOfRangeException ("y", "Parameter must be positive and < Height.");
+		}
+
 		public Color GetPixel (int x, int y) {
 			
 			int argb;				
 			
+			CheckPixelRange (x, y);
 			Status s = GDIPlus.GdipBitmapGetPixel(nativeObject, x, y, out argb);
 			GDIPlus.CheckStatus (s);
 
@@ -186,9 +195,10 @@ namespace System.Drawing
 		public void SetPixel (int x, int y, Color color)
 		{
 			if ((this.PixelFormat & PixelFormat.Indexed) != 0) {
-				string msg = Locale.GetText ("SetPixel cannot be called on indexed bitmaps.");
+				string msg = Locale.GetText ("SetPixel is not supported for images with indexed pixel formats.");
 				throw new InvalidOperationException (msg);
 			}
+			CheckPixelRange (x, y);
 			Status s = GDIPlus.GdipBitmapSetPixel (nativeObject, x, y, color.ToArgb ());
 			GDIPlus.CheckStatus (s);
 		}

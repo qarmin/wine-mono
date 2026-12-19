@@ -1091,7 +1091,7 @@ namespace System.Windows.Forms
         {
             if (index < 0 || index >= this.Count)
             {
-                throw new ArgumentOutOfRangeException(nameof(index), index, string.Format(SR.InvalidArgument, nameof(index), index));
+                throw new ArgumentOutOfRangeException(nameof(index), string.Format(SR.InvalidArgument, nameof(index), index));
             }
 
             if (this.DataGridView.NoDimensionChangeAllowed)

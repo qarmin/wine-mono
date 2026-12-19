@@ -557,6 +557,7 @@ typedef enum {
 	MONO_THREAD_FLAG_DONT_MANAGE = 1, // Don't wait for or abort this thread
 	MONO_THREAD_FLAG_NAME_SET = 2, // Thread name set from managed code
 	MONO_THREAD_FLAG_APPDOMAIN_ABORT = 4, // Current requested abort originates from appdomain unload
+	MONO_THREAD_FLAG_ABORT_DELIVERED = 8, // A ThreadAbortException was raised on the thread: it ends as Aborted, not Stopped (.NET Framework)
 } MonoThreadFlags;
 
 struct _MonoThreadInfo;

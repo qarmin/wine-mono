@@ -157,7 +157,7 @@ mono_domain_from_appdomain_handle (MonoAppDomainHandle appdomain);
 static void
 mono_error_set_appdomain_unloaded (MonoError *error)
 {
-	mono_error_set_generic_error (error, "System", "AppDomainUnloadedException", "");
+	mono_error_set_generic_error (error, "System", "AppDomainUnloadedException", "Attempted to access an unloaded AppDomain.");
 }
 
 void
@@ -2400,10 +2400,24 @@ ves_icall_System_Reflection_Assembly_LoadFrom (MonoStringHandle fname, MonoBoole
 	ass = mono_assembly_request_open (filename, &req, &status);
 	
 	if (!ass) {
+#ifdef HOST_WIN32
+		/* Framework texts: the full path as a file:/// URI, an existing file that is not an assembly is a BadImageFormatException */
+		char *full = g_path_is_absolute (filename) ? g_strdup (filename) : g_build_filename (g_get_current_dir (), filename, (const char*)NULL);
+		char *uri = g_strdup_printf ("file:///%s", full);
+		if (!refOnly && (status == MONO_IMAGE_IMAGE_INVALID || g_file_test (filename, G_FILE_TEST_IS_REGULAR)))
+			mono_error_set_bad_image_by_name (error, uri, "Could not load file or assembly '%s' or one of its dependencies. The module was expected to contain an assembly manifest.", uri);
+		else if (!refOnly)
+			mono_error_set_simple_file_not_found (error, uri, refOnly);
+		else
+			mono_error_set_simple_file_not_found (error, name, refOnly);
+		g_free (uri);
+		g_free (full);
+#else
 		if (status == MONO_IMAGE_IMAGE_INVALID)
 			mono_error_set_bad_image_by_name (error, name, "Invalid Image: %s", name);
 		else
 			mono_error_set_simple_file_not_found (error, name, refOnly);
+#endif
 		goto leave;
 	}
 
@@ -2510,7 +2524,11 @@ mono_alc_load_raw_bytes (MonoAssemblyLoadContext *alc, guint8 *assembly_data, gu
 	MonoImage *image = mono_image_open_from_data_internal (alc, (char*)assembly_data, raw_assembly_len, TRUE, NULL, refonly, FALSE, NULL, NULL);
 
 	if (!image) {
-		mono_error_set_bad_image_by_name (error, "In memory assembly", "0x%p", assembly_data);
+		MonoAssembly *main_asm = mono_assembly_get_main ();
+		char *from_name = main_asm ? mono_stringify_assembly_name (&main_asm->aname) : NULL;
+		/* Framework text; the caller assembly is approximated by the entry assembly */
+		mono_error_set_bad_image_by_name (error, "In memory assembly", "Could not load file or assembly '%u bytes loaded from %s' or one of its dependencies. An attempt was made to load a program with an incorrect format.", raw_assembly_len, from_name ? from_name : "");
+		g_free (from_name);
 		return ass;
 	}
 
@@ -2646,7 +2664,7 @@ ves_icall_System_AppDomain_InternalUnload (gint32 domain_id, MonoError *error)
 	}
 	
 	if (domain == mono_get_root_domain ()) {
-		mono_error_set_generic_error (error, "System", "CannotUnloadAppDomainException", "The default appdomain can not be unloaded.");
+		mono_error_set_generic_error (error, "System", "CannotUnloadAppDomainException", "Error while unloading appdomain. (Exception from HRESULT: 0x80131015)");
 		return;
 	}
 

@@ -1,4 +1,5 @@
 System.IO/DefaultWatcher.cs
+System.IO/WindowsWatcher.cs
 System.IO/FAMWatcher.cs
 System.IO/NullFileWatcher.cs
 System.IO/FileAction.cs

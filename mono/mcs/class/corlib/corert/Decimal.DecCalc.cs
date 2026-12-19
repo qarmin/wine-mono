@@ -1901,8 +1901,10 @@ ReturnZero:
                 // Value taken via reverse engineering the double that corresponds to 2^64. (oleaut32 has ds2to64 = DEFDS(0, 0, DBLBIAS + 65, 0))
                 const double ds2to64 = 1.8446744073709552e+019;
 
-                double dbl = ((double)value.Low64 +
-                    (double)value.High * ds2to64) / s_doublePowers10[value.Scale];
+                // The Framework converts the 64-bit low part with a signed conversion plus 2^64 (double rounding for values >= 2^63).
+                ulong low64 = value.Low64;
+                double lowD = (long)low64 >= 0 ? (double)(long)low64 : (double)(long)low64 + ds2to64;
+                double dbl = (lowD + (double)value.High * ds2to64) / s_doublePowers10[value.Scale];
 
                 if (value.IsNegative)
                     dbl = -dbl;
@@ -1912,21 +1914,12 @@ ReturnZero:
 
             internal static int GetHashCode(in decimal d)
             {
-                if ((d.Low | d.Mid | d.High) == 0)
+                double dbl = VarR8FromDec(in d);
+                if (dbl == 0.0)
                     return 0;
-
-                uint flags = (uint)d.flags;
-                if ((flags & ScaleMask) == 0 || (d.Low & 1) != 0)
-                    return (int)(flags ^ d.High ^ d.Mid ^ d.Low);
-
-                int scale = (byte)(flags >> ScaleShift);
-                uint low = d.Low;
-                ulong high64 = ((ulong)d.High << 32) | d.Mid;
-
-                Unscale(ref low, ref high64, ref scale);
-
-                flags = ((flags) & ~ScaleMask) | (uint)scale << ScaleShift;
-                return (int)(flags ^ (uint)(high64 >> 32) ^ (uint)high64 ^ low);
+                // Framework: the lowest 4 bits of the (lossy) double are masked off.
+                long b = BitConverter.DoubleToInt64Bits(dbl);
+                return (((int)b) & unchecked((int)0xFFFFFFF0)) ^ ((int)(b >> 32));
             }
 
             /// <summary>

@@ -235,9 +235,9 @@ namespace System.Reflection {
 		{
 			Type res;
 			if (name == null)
-				throw new ArgumentNullException (name);
+				throw new ArgumentNullException ("name");
 			if (name.Length == 0)
-			throw new ArgumentException ("name", "Name cannot be empty");
+				throw new ArgumentException ("String cannot have zero length.");
 
 			res = InternalGetType (null, name, throwOnError, ignoreCase);
 			return res;
@@ -461,8 +461,7 @@ namespace System.Reflection {
 			if (name == null)
 				throw new ArgumentNullException ("name");
 			if (name.Length == 0)
-				throw new ArgumentException ("String cannot have zero length.",
-					"name");
+				throw new ArgumentException ("String cannot have zero length.");
 
 			ManifestResourceInfo info = GetManifestResourceInfo (name);
 			if (info == null) {

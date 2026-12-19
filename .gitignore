@@ -56,6 +56,7 @@
 /wpf/src/Microsoft.DotNet.Wpf/src/PresentationFramework/RowDefinition.cs
 /wpf/src/Microsoft.DotNet.Wpf/src/WindowsBase/PackageXmlStringTable.cs
 /monoDX/**/.built
+/mono/mcs/class/System.Configuration/Test/standalone/.built-tests
 
 # crash dumps, scratch and editor files
 core.[0-9]*

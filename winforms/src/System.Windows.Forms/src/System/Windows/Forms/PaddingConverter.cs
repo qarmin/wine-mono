@@ -67,7 +67,7 @@ namespace System.Windows.Forms
 
                 if (values.Length != 4)
                 {
-                    throw new ArgumentException(string.Format(SR.TextParseFailedFormat, stringValue, "left, top, right, bottom"), nameof(value));
+                    throw new ArgumentException(string.Format(SR.TextParseFailedFormat, "value", stringValue));
                 }
 
                 return new Padding(values[0], values[1], values[2], values[3]);

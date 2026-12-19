@@ -29,6 +29,7 @@
 //
 
 using System.Collections;
+using System.Collections.Generic;
 using System.Collections.Specialized;
 using System.Globalization;
 using System.IO;
@@ -134,14 +135,48 @@ namespace System.Net {
 			foreach (string kv in components) {
 				int pos = kv.IndexOf ('=');
 				if (pos == -1) {
-					query_string.Add (null, WebUtility.UrlDecode (kv));
+					query_string.Add (null, DecodeQueryComponent (kv));
 				} else {
-					string key = WebUtility.UrlDecode (kv.Substring (0, pos));
-					string val = WebUtility.UrlDecode (kv.Substring (pos + 1));
+					string key = DecodeQueryComponent (kv.Substring (0, pos));
+					string val = DecodeQueryComponent (kv.Substring (pos + 1));
 					
 					query_string.Add (key, val);
 				}
 			}
+		}
+
+		// The Framework decodes percent-escapes with the request encoding (the ANSI code page by default), not UTF-8
+		string DecodeQueryComponent (string component)
+		{
+			var bytes = new List<byte> (component.Length);
+			for (int i = 0; i < component.Length; i++) {
+				char c = component [i];
+				int high, low;
+				if (c == '%' && i + 2 < component.Length && (high = HexValue (component [i + 1])) >= 0 && (low = HexValue (component [i + 2])) >= 0) {
+					bytes.Add ((byte) (high << 4 | low));
+					i += 2;
+				} else if (c == '+') {
+					bytes.Add ((byte) ' ');
+				} else if (c < 0x80) {
+					bytes.Add ((byte) c);
+				} else {
+					int length = char.IsHighSurrogate (c) && i + 1 < component.Length ? 2 : 1;
+					bytes.AddRange (Encoding.UTF8.GetBytes (component.Substring (i, length)));
+					i += length - 1;
+				}
+			}
+			return ContentEncoding.GetString (bytes.ToArray ());
+		}
+
+		static int HexValue (char c)
+		{
+			if (c >= '0' && c <= '9')
+				return c - '0';
+			if (c >= 'a' && c <= 'f')
+				return c - 'a' + 10;
+			if (c >= 'A' && c <= 'F')
+				return c - 'A' + 10;
+			return -1;
 		}
 
 		static bool MaybeUri (string s)
@@ -285,6 +320,9 @@ namespace System.Net {
 			string name = header.Substring (0, colon).Trim ();
 			string val = header.Substring (colon + 1).Trim ();
 			string lower = name.ToLower (CultureInfo.InvariantCulture);
+			string existing = headers [name];
+			if (existing != null && lower != "content-length" && lower != "cookie" && lower != "host")
+				val = existing + ", " + val;
 			headers.SetInternal (name, val);
 			switch (lower) {
 				case "accept-language":

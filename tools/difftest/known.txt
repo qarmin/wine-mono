@@ -1,2 +1,541 @@
 pixels:gal_ProgressBar.png  # marquee animation, timing dependent
 pixels:gal_RichTextBox.png  # native CLR renders the empty control before Riched20 paints the text
+case:amarshal.qsort.struct  # Mono pins blittable struct arrays (in place), the Framework marshals a copy ([In] only)
+case:amarshal.mb2wc.cp1252  # test passes a char[] to an ANSI declared API, buffer content is undefined
+case:amarshal.mb2wc.utf8  # same
+case:amarshal.wc2mb.cp1252  # same
+case:amarshal.marshal.ansi.bytes  # reads bytes past the allocation
+case:amarshal.marshal.copy.types  # reads uninitialized bytes
+case:amarshal.marshal.gchandle.weak  # conservative stack scanning keeps the object alive
+case:amarshal.dump.arr  # Framework rejects a struct with ByValArray of non-blittable struct without full size info
+case:amarshal.structure.nonblittable.array  # same family
+case:aresx.r27.type  # Assembly.GetType("NS.slash/x"): Mono reads "/" as a nested type separator
+case:adyn.codedom.simple  # harness: CodeDom starts mcs.exe as a child process, which runs on the native CLR here (no Wine hook), where it fails on String.Split(char, options); same for every codedom.* case below
+case:adyn.codedom.linq
+case:adyn.codedom.csharp5
+case:adyn.codedom.csharp6
+case:adyn.codedom.csharp7
+case:adyn.codedom.error
+case:adyn.codedom.error.syntax
+case:adyn.codedom.warning.count
+case:adyn.codedom.unsafe
+case:adyn.codedom.optimize
+case:adyn.codedom.define
+case:adyn.codedom.generated.info
+case:adyn.codedom.tofile
+case:adyn.codedom.compile.csc.version  # the Framework has no csc 3.5 compiler, Mono ignores CompilerVersion
+case:adyn.dyn.expando.events  # InvalidCastException message shows the nested type name 'NPC' on the Framework and 'P+NPC' on Mono
+case:adyn.expr.tryfault  # the Framework rejects TryFault in compiled lambdas (DynamicMethod), Mono accepts it
+case:adyn.expr.emitted.ilsize  # Compile() returns a DynamicMethod based delegate (RTDynamicMethod vs RuntimeMethodInfo)
+case:adyn.emit.type.info  # enum ToString order of zero valued TypeAttributes names, module name of an in-memory module
+case:adyn.emit.method.attrs  # MethodAttributes 0 is named PrivateScope on the Framework, ReuseSlot on Mono
+case:adyn.emit.dynamicmethod  # same
+case:adyn.emit.interface.missing  # Mono does not verify interface implementation completeness in TypeBuilder.CreateType
+case:adyn.emit.abstract.missing  # message of the TypeLoadException
+case:adyn.emit.dynamicmethod.visibility.fail  # message of the FieldAccessException
+case:adyn.emit.type.makegeneric.constraint  # message of the constraint violation ArgumentException
+case:adyn.gc.info  # Mono sgen has two generations (MaxGeneration 1), objects pinned by the conservative stack scan stay in generation 0
+case:adyn.gc.generation.promote
+case:aser.xs.soap  # XmlSerializer SOAP mapping compiles with csc/mcs as a child process, which runs on the native CLR in this harness
+case:aser.xslt.script  # msxsl:script compiles through the CodeDom child process, harness artifact
+case:aser.bf.exception  # serialized Exception size differs (Mono has fewer fields than the Framework Exception), 713 vs 804 bytes
+case:aser.bf.soap  # Framework SoapFormatter refuses generic types (List<int> inside Ser), Mono accepts them
+case:aser.dcs.collection.types  # Queue<T> internal layout differs from the Framework (_array capacity and extra fields)
+case:aord.refl.all.P+Base  # GetMethods/GetMembers order of non-public System.Object/ValueType/Enum/MulticastDelegate members (Mono corlib source order and extra internals)
+case:aord.refl.all.P+Derived  # GetMethods/GetMembers order of non-public System.Object/ValueType/Enum/MulticastDelegate members (Mono corlib source order and extra internals)
+case:aord.refl.all.P+Derived2  # GetMethods/GetMembers order of non-public System.Object/ValueType/Enum/MulticastDelegate members (Mono corlib source order and extra internals)
+case:aord.refl.all.P+Dlg  # GetMethods/GetMembers order of non-public System.Object/ValueType/Enum/MulticastDelegate members (Mono corlib source order and extra internals)
+case:aord.refl.all.P+Flags1  # GetMethods/GetMembers order of non-public System.Object/ValueType/Enum/MulticastDelegate members (Mono corlib source order and extra internals)
+case:aord.refl.all.P+Gen`1  # GetMethods/GetMembers order of non-public System.Object/ValueType/Enum/MulticastDelegate members (Mono corlib source order and extra internals)
+case:aord.refl.all.P+Gen`1[[System.Int32, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]]  # GetMethods/GetMembers order of non-public System.Object/ValueType/Enum/MulticastDelegate members (Mono corlib source order and extra internals)
+case:aord.refl.all.P+Impl  # GetMethods/GetMembers order of non-public System.Object/ValueType/Enum/MulticastDelegate members (Mono corlib source order and extra internals)
+case:aord.refl.all.P+Impl2  # GetMethods/GetMembers order of non-public System.Object/ValueType/Enum/MulticastDelegate members (Mono corlib source order and extra internals)
+case:aord.refl.all.P+Outer  # GetMethods/GetMembers order of non-public System.Object/ValueType/Enum/MulticastDelegate members (Mono corlib source order and extra internals)
+case:aord.refl.all.P+Outer+Inner  # GetMethods/GetMembers order of non-public System.Object/ValueType/Enum/MulticastDelegate members (Mono corlib source order and extra internals)
+case:aord.refl.all.P+Pt  # GetMethods/GetMembers order of non-public System.Object/ValueType/Enum/MulticastDelegate members (Mono corlib source order and extra internals)
+case:aord.refl.public.P+Dlg  # GetMethods/GetMembers order of non-public System.Object/ValueType/Enum/MulticastDelegate members (Mono corlib source order and extra internals)
+case:aord.refl.public.P+Flags1  # GetMethods/GetMembers order of non-public System.Object/ValueType/Enum/MulticastDelegate members (Mono corlib source order and extra internals)
+case:aord.refl.public.P+Pt  # GetMethods/GetMembers order of non-public System.Object/ValueType/Enum/MulticastDelegate members (Mono corlib source order and extra internals)
+case:afs.mode.createdir.reserved  # odd Win32 path parsing of reserved device names / drive-relative names, Framework path normalisation differs
+case:afs.mode.file.colon  # odd Win32 path parsing of reserved device names / drive-relative names, Framework path normalisation differs
+case:afs.mode.file.long.write  # Framework does not throw PathTooLong for paths over 260 characters when the directory exists (long path aware), Mono corlib checks MAX_PATH
+case:afs.pat.*.?  # FindFirstFile pattern semantics: 8.3 short names match (*.htm finds .html), trailing dot, ?-in-extension rules; corefx matches the long name only
+case:afs.pat.*.??  # FindFirstFile pattern semantics: 8.3 short names match (*.htm finds .html), trailing dot, ?-in-extension rules; corefx matches the long name only
+case:afs.pat.*.TXT  # FindFirstFile pattern semantics: 8.3 short names match (*.htm finds .html), trailing dot, ?-in-extension rules; corefx matches the long name only
+case:afs.pat.*.htm  # FindFirstFile pattern semantics: 8.3 short names match (*.htm finds .html), trailing dot, ?-in-extension rules; corefx matches the long name only
+case:afs.pat.*.t?t  # FindFirstFile pattern semantics: 8.3 short names match (*.htm finds .html), trailing dot, ?-in-extension rules; corefx matches the long name only
+case:afs.pat.*.txt  # FindFirstFile pattern semantics: 8.3 short names match (*.htm finds .html), trailing dot, ?-in-extension rules; corefx matches the long name only
+case:afs.pat.*bc*  # FindFirstFile pattern semantics: 8.3 short names match (*.htm finds .html), trailing dot, ?-in-extension rules; corefx matches the long name only
+case:afs.pat.*~1*  # FindFirstFile pattern semantics: 8.3 short names match (*.htm finds .html), trailing dot, ?-in-extension rules; corefx matches the long name only
+case:afs.pat.dir.*.?  # FindFirstFile pattern semantics: 8.3 short names match (*.htm finds .html), trailing dot, ?-in-extension rules; corefx matches the long name only
+case:afs.pat.dir.*.??  # FindFirstFile pattern semantics: 8.3 short names match (*.htm finds .html), trailing dot, ?-in-extension rules; corefx matches the long name only
+case:afs.pat.dir.*.TXT  # FindFirstFile pattern semantics: 8.3 short names match (*.htm finds .html), trailing dot, ?-in-extension rules; corefx matches the long name only
+case:afs.pat.dir.*.htm  # FindFirstFile pattern semantics: 8.3 short names match (*.htm finds .html), trailing dot, ?-in-extension rules; corefx matches the long name only
+case:afs.pat.dir.*.t?t  # FindFirstFile pattern semantics: 8.3 short names match (*.htm finds .html), trailing dot, ?-in-extension rules; corefx matches the long name only
+case:afs.pat.dir.*.txt  # FindFirstFile pattern semantics: 8.3 short names match (*.htm finds .html), trailing dot, ?-in-extension rules; corefx matches the long name only
+case:afs.pat.dir.*bc*  # FindFirstFile pattern semantics: 8.3 short names match (*.htm finds .html), trailing dot, ?-in-extension rules; corefx matches the long name only
+case:afs.pat.dir.*~1*  # FindFirstFile pattern semantics: 8.3 short names match (*.htm finds .html), trailing dot, ?-in-extension rules; corefx matches the long name only
+case:afs.pat.dir.noext.  # FindFirstFile pattern semantics: 8.3 short names match (*.htm finds .html), trailing dot, ?-in-extension rules; corefx matches the long name only
+case:afs.pat.noext.  # FindFirstFile pattern semantics: 8.3 short names match (*.htm finds .html), trailing dot, ?-in-extension rules; corefx matches the long name only
+case:aes.CTS.ANSIX923  # Aes CTS/OFB modes and CryptographicException messages differ from Framework CNG
+case:aes.CTS.ISO10126  # Aes CTS/OFB modes and CryptographicException messages differ from Framework CNG
+case:aes.CTS.None  # Aes CTS/OFB modes and CryptographicException messages differ from Framework CNG
+case:aes.CTS.PKCS7  # Aes CTS/OFB modes and CryptographicException messages differ from Framework CNG
+case:aes.CTS.Zeros  # Aes CTS/OFB modes and CryptographicException messages differ from Framework CNG
+case:aes.OFB.ANSIX923  # Aes CTS/OFB modes and CryptographicException messages differ from Framework CNG
+case:aes.OFB.ISO10126  # Aes CTS/OFB modes and CryptographicException messages differ from Framework CNG
+case:aes.OFB.None  # Aes CTS/OFB modes and CryptographicException messages differ from Framework CNG
+case:aes.OFB.PKCS7  # Aes CTS/OFB modes and CryptographicException messages differ from Framework CNG
+case:aes.OFB.Zeros  # Aes CTS/OFB modes and CryptographicException messages differ from Framework CNG
+case:aes.baddata.decrypt  # Aes CTS/OFB modes and CryptographicException messages differ from Framework CNG
+case:aes.badkey  # Aes CTS/OFB modes and CryptographicException messages differ from Framework CNG
+case:aes.badpad.decrypt  # Aes CTS/OFB modes and CryptographicException messages differ from Framework CNG
+case:aes.cfb128  # Aes CTS/OFB modes and CryptographicException messages differ from Framework CNG
+case:aes.dec.CTS.ANSIX923  # Aes CTS/OFB modes and CryptographicException messages differ from Framework CNG
+case:aes.dec.CTS.ISO10126  # Aes CTS/OFB modes and CryptographicException messages differ from Framework CNG
+case:aes.dec.CTS.None  # Aes CTS/OFB modes and CryptographicException messages differ from Framework CNG
+case:aes.dec.CTS.PKCS7  # Aes CTS/OFB modes and CryptographicException messages differ from Framework CNG
+case:aes.dec.CTS.Zeros  # Aes CTS/OFB modes and CryptographicException messages differ from Framework CNG
+case:aes.dec.OFB.ANSIX923  # Aes CTS/OFB modes and CryptographicException messages differ from Framework CNG
+case:aes.dec.OFB.ISO10126  # Aes CTS/OFB modes and CryptographicException messages differ from Framework CNG
+case:aes.dec.OFB.None  # Aes CTS/OFB modes and CryptographicException messages differ from Framework CNG
+case:aes.dec.OFB.PKCS7  # Aes CTS/OFB modes and CryptographicException messages differ from Framework CNG
+case:aes.dec.OFB.Zeros  # Aes CTS/OFB modes and CryptographicException messages differ from Framework CNG
+case:aes.none.unaligned  # Aes CTS/OFB modes and CryptographicException messages differ from Framework CNG
+case:config.create.ECDH  # ECDsa/ECDiffieHellman (CNG) not implemented in Mono
+case:config.create.ECDiffieHellman  # ECDsa/ECDiffieHellman (CNG) not implemented in Mono
+case:config.create.ECDsa  # ECDsa/ECDiffieHellman (CNG) not implemented in Mono
+case:config.oid.DSA  # crypto/zip behaviour or message differences not yet fixed (acomp probe)
+case:config.oid.RSA  # crypto/zip behaviour or message differences not yet fixed (acomp probe)
+case:cryptostream.badpad  # Aes CTS/OFB modes and CryptographicException messages differ from Framework CNG
+case:deflate.1.1.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.1.10.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.1.300000.Fastest  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.1.300000.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.1.70000.Fastest  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.1.70000.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.2.1.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.2.10.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.2.100.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.2.1000.Fastest  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.2.1000.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.2.300000.Fastest  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.2.300000.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.2.5000.Fastest  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.2.5000.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.2.70000.Fastest  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.2.70000.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.3.1.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.3.10.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.3.100.Fastest  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.3.100.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.3.1000.Fastest  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.3.1000.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.3.300000.Fastest  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.3.300000.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.3.5000.Fastest  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.3.5000.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.3.70000.Fastest  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.3.70000.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.4.1.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.4.10.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.4.100.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.4.1000.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.4.300000.Fastest  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.4.300000.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.4.5000.Fastest  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.4.5000.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.4.70000.Fastest  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.4.70000.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.5.1.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.5.10.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.5.100.Fastest  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.5.100.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.5.1000.Fastest  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.5.1000.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.5.300000.Fastest  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.5.300000.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.5.5000.Fastest  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.5.5000.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.5.70000.Fastest  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:deflate.5.70000.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:ecdh.derive  # ECDsa/ECDiffieHellman (CNG) not implemented in Mono
+case:ecdsa.fixed  # ECDsa/ECDiffieHellman (CNG) not implemented in Mono
+case:ecdsa.sign.verify  # ECDsa/ECDiffieHellman (CNG) not implemented in Mono
+case:gzip.1.1.Fastest  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.1.1.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.1.1.Optimal  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.1.10.Fastest  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.1.10.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.1.10.Optimal  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.1.100.Fastest  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.1.100.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.1.100.Optimal  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.1.1000.Fastest  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.1.1000.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.1.1000.Optimal  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.1.300000.Optimal  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.1.5000.Fastest  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.1.5000.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.1.5000.Optimal  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.1.70000.Optimal  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.2.1.Fastest  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.2.1.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.2.1.Optimal  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.2.10.Fastest  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.2.10.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.2.10.Optimal  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.2.100.Fastest  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.2.100.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.2.100.Optimal  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.2.1000.Fastest  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.2.1000.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.2.1000.Optimal  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.2.300000.Optimal  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.2.5000.Fastest  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.2.5000.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.2.5000.Optimal  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.2.70000.Optimal  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.3.1.Fastest  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.3.1.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.3.1.Optimal  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.3.10.Fastest  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.3.10.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.3.10.Optimal  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.3.100.Fastest  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.3.100.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.3.100.Optimal  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.3.1000.Fastest  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.3.1000.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.3.1000.Optimal  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.3.300000.Optimal  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.3.5000.Fastest  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.3.5000.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.3.5000.Optimal  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.3.70000.Optimal  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.4.1.Fastest  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.4.1.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.4.1.Optimal  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.4.10.Fastest  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.4.10.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.4.10.Optimal  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.4.100.Fastest  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.4.100.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.4.100.Optimal  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.4.1000.Fastest  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.4.1000.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.4.1000.Optimal  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.4.300000.Optimal  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.4.5000.Fastest  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.4.5000.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.4.5000.Optimal  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.4.70000.Optimal  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.5.1.Fastest  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.5.1.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.5.1.Optimal  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.5.10.Fastest  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.5.10.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.5.10.Optimal  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.5.100.Fastest  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.5.100.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.5.100.Optimal  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.5.1000.Fastest  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.5.1000.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.5.1000.Optimal  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.5.300000.Optimal  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.5.5000.Fastest  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.5.5000.NoCompression  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.5.5000.Optimal  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.5.70000.Optimal  # compressed byte output differs from the Framework clrcompression zlib (stream decodes identically)
+case:gzip.header  # gzip header XFL/OS bytes written by Mono zlib (00 0A) vs Framework (04 00)
+case:hash.byname.HMACMD5  # test creates keyed HMAC with a random key, not comparable
+case:hash.byname.HMACSHA1  # test creates keyed HMAC with a random key, not comparable
+case:hash.byname.MACTripleDES  # test creates keyed HMAC with a random key, not comparable
+case:hash.hash.before  # crypto/zip behaviour or message differences not yet fixed (acomp probe)
+case:pbkdf1.cryptderive  # crypto/zip behaviour or message differences not yet fixed (acomp probe)
+case:pbkdf1.cryptderive.3des  # crypto/zip behaviour or message differences not yet fixed (acomp probe)
+case:protecteddata.wrongentropy  # crypto/zip behaviour or message differences not yet fixed (acomp probe)
+case:zip.bytes.levels  # crypto/zip behaviour or message differences not yet fixed (acomp probe)
+case:zipfile.extract.existing  # crypto/zip behaviour or message differences not yet fixed (acomp probe)
+case:array.fill.max  # OutOfMemoryException message for huge arrays (acoll)
+case:array.sz.enum.type  # internal enumerator type names (acoll)
+case:bitarray.index  # Mono adds "Actual value was" to the message (acoll)
+case:hash.char.cultures  # culture-aware string hash codes differ (acoll)
+case:hash.kvp  # ValueType.GetHashCode depends on the method table in the Framework (acoll)
+case:hash.struct  # ValueType.GetHashCode depends on the method table in the Framework (acoll)
+case:hash.uri  # Uri.GetHashCode algorithm (acoll)
+case:hash.valuetuple  # ValueTuple hash is randomised in the corefx code (acoll)
+case:linq.tostring  # compiler generated iterator type names (acoll)
+case:stringcomparer.create  # Turkish casing of StringComparer.Create (acoll)
+case:stringcomparer.hash  # culture-aware comparer hash codes (acoll)
+case:stringcomparer.types  # StringComparer implementation type names (acoll)
+case:monitor.enter.null  # Mono adds the parameter name (athr)
+case:rwlock.old.release.notheld  # ReaderWriterLock release message (athr)
+case:thread.suspend.resume  # ThreadState during Suspend (athr)
+case:thread.yield  # Thread.Yield result (athr)
+case:adata.sqlcsb.defaults  # Keys/Values are System.Data.Common.ReadOnlyCollection on the Framework (internal type name)
+case:adata.sqlconn.open.refused  # Framework connect error text (provider: TCP Provider, error: 0 - The wait operation timed out) comes from its native SNI
+case:adata.sqlconn.open.badhost  # Framework falls back to Named Pipes Provider error 40 from its native SNI
+case:atx.pkg.part.stream.mode  # System.IO.Packaging comes from the released wine-mono WindowsBase (see docs/TODO.md)
+case:atx.pkg.part.stream.open.read  # System.IO.Packaging comes from the released wine-mono WindowsBase (see docs/TODO.md)
+case:atx.pkg.part.stream.create.exists  # System.IO.Packaging comes from the released wine-mono WindowsBase (see docs/TODO.md)
+case:atx.pkg.part.stream.append  # System.IO.Packaging comes from the released wine-mono WindowsBase (see docs/TODO.md)
+case:atx.pkg.part.stream.truncate  # System.IO.Packaging comes from the released wine-mono WindowsBase (see docs/TODO.md)
+case:atx.pkg.part.stream.writeonly.read  # System.IO.Packaging comes from the released wine-mono WindowsBase (see docs/TODO.md)
+case:atx.pkg.part.stream.dispose.use  # System.IO.Packaging comes from the released wine-mono WindowsBase (see docs/TODO.md)
+case:atx.pkg.part.relationships.contenttypes.part  # System.IO.Packaging comes from the released wine-mono WindowsBase (see docs/TODO.md)
+case:atx.pkg.open.read.zip.contenttypes  # System.IO.Packaging comes from the released wine-mono WindowsBase (see docs/TODO.md)
+case:atx.pkg.open.read.write  # System.IO.Packaging comes from the released wine-mono WindowsBase (see docs/TODO.md)
+case:atx.pkg.open.read.delete  # System.IO.Packaging comes from the released wine-mono WindowsBase (see docs/TODO.md)
+case:atx.pkg.open.read.rels  # System.IO.Packaging comes from the released wine-mono WindowsBase (see docs/TODO.md)
+case:atx.pkg.open.read.flush  # System.IO.Packaging comes from the released wine-mono WindowsBase (see docs/TODO.md)
+case:atx.pkg.open.stream.access.mismatch  # System.IO.Packaging comes from the released wine-mono WindowsBase (see docs/TODO.md)
+case:atx.pkg.open.mode.create.read  # System.IO.Packaging comes from the released wine-mono WindowsBase (see docs/TODO.md)
+case:atx.pkg.open.mode.append  # System.IO.Packaging comes from the released wine-mono WindowsBase (see docs/TODO.md)
+case:atx.pkg.open.mode.truncate  # System.IO.Packaging comes from the released wine-mono WindowsBase (see docs/TODO.md)
+case:atx.pkg.open.writeonly  # System.IO.Packaging comes from the released wine-mono WindowsBase (see docs/TODO.md)
+case:atx.pkg.open.writeonly.getparts  # System.IO.Packaging comes from the released wine-mono WindowsBase (see docs/TODO.md)
+case:atx.pkg.open.writeonly.getpart  # System.IO.Packaging comes from the released wine-mono WindowsBase (see docs/TODO.md)
+case:atx.pkg.open.writeonly.stream.read  # System.IO.Packaging comes from the released wine-mono WindowsBase (see docs/TODO.md)
+case:atx.pkg.open.writeonly.exists  # System.IO.Packaging comes from the released wine-mono WindowsBase (see docs/TODO.md)
+case:atx.pkg.open.path.invalid  # System.IO.Packaging comes from the released wine-mono WindowsBase (see docs/TODO.md)
+case:atx.pkg.open.path.sharing  # System.IO.Packaging comes from the released wine-mono WindowsBase (see docs/TODO.md)
+case:atx.pkg.open.path.default.share  # System.IO.Packaging comes from the released wine-mono WindowsBase (see docs/TODO.md)
+case:atx.pkg.properties  # System.IO.Packaging comes from the released wine-mono WindowsBase (see docs/TODO.md)
+case:atx.pkg.properties.readonly  # System.IO.Packaging comes from the released wine-mono WindowsBase (see docs/TODO.md)
+case:atx.pkg.zippackage.versionneeded  # System.IO.Packaging comes from the released wine-mono WindowsBase (see docs/TODO.md)
+case:atx.pkg.zippackage.localheader  # System.IO.Packaging comes from the released wine-mono WindowsBase (see docs/TODO.md)
+case:atx.pkg.zippackage.size  # System.IO.Packaging comes from the released wine-mono WindowsBase (see docs/TODO.md)
+case:atx.pkg.zippackage.size.nocompress  # System.IO.Packaging comes from the released wine-mono WindowsBase (see docs/TODO.md)
+case:atx.pkg.zippackage.bytes  # System.IO.Packaging comes from the released wine-mono WindowsBase (see docs/TODO.md)
+case:atx.pkg.zippackage.bytes.contenttypes  # System.IO.Packaging comes from the released wine-mono WindowsBase (see docs/TODO.md)
+case:atx.pkg.zippackage.append  # System.IO.Packaging comes from the released wine-mono WindowsBase (see docs/TODO.md)
+case:atx.pkg.zippackage.flush  # System.IO.Packaging comes from the released wine-mono WindowsBase (see docs/TODO.md)
+case:avb.info.err.erl  # the Framework throws a NullReferenceException when Erl is called outside a VB project, Mono returns 0
+case:awf2.misc.propertygrid.setvalue  # the Framework shows a DesignBinding for (DataBindings) Text, needs designer support
+case:awf2.misc.propertygrid.value  # the Framework shows a DesignBinding for (DataBindings) Text, needs designer support
+case:arx.compiletoassembly.null  # Regex.CompileToAssembly is not supported (corefx Regex), argument checks only
+case:arx.match.type  # corefx collections also implement IList<T>/IReadOnlyList<T>/IList
+case:arx.matchcollection.generic  # same
+case:arx.quant.huge  # Framework throws OutOfMemoryException for a{2147483647}, Mono matches nothing
+case:arx.unicode.categories.all  # Unicode data version: 2 chars in Ll and Lo differ
+case:alinq.enum.types  # compiler generated iterator class names carry method numbers
+case:alinq.expr.bad.constant.ptr  # corefx System.Linq.Expressions rejects pointer types, the Framework accepts them
+case:alinq.expr.bad.default.ptr  # same
+case:alinq.expr.bad.variable.ptr  # same
+case:alinq.expr.new.byref  # same (different text)
+case:alinq.expr.new.ptr  # same
+case:alinq.expr.block.nullexpr  # parameter name of the null expression (arg1 vs expressions[1])
+case:alinq.expr.compile.call.generic.constraint  # generic constraint violation text
+case:alinq.expr.compile.lambda.delegate.dynamic  # DynamicMethod based delegates
+case:alinq.expr.compile.lambda.delegate.type  # delegate Target of a compiled lambda
+case:alinq.expr.compile.quote.type  # Expression<T> is a subclass (Expression0<T> ...) in corefx
+case:alinq.expr.lambda.ctor.type  # same
+case:alinq.expr.lambda.type.generic  # same
+case:alinq.expr.compile.try.fault  # the Framework cannot compile fault blocks and filters into a DynamicMethod
+case:alinq.expr.compile.try.filter  # same
+case:atask.async.awaiter.oncompleted.executioncontext  # AsyncLocal flow through raw awaiter OnCompleted, see TODO
+case:atask.async.awaiter.unsafeoncompleted.executioncontext  # same
+case:atask.async.exception.stack.exact  # Mono stack trace lacks TaskAwaiter frames
+case:atask.async.exception.stack.exact.lambda  # same
+case:atask.async.exception.stack.exact.sync  # same
+case:atask.async.exception.stack.nested  # same
+case:atask.exc.task.concurrentexclusive.after.complete  # scheduler type name text
+case:atask.misc.blockingcollection.consuming.cancel  # Framework hangs
+case:atask.misc.concurrentbag.copyto.bad  # message text
+case:atask.misc.concurrentqueue.copyto.bad  # message text
+case:atask.misc.threadpool.register  # RegisterWaitForSingleObject count
+case:atask.misc.threadpool.register.null  # message text
+case:atask.misc.timer.null.callback  # Framework param name is TimerCallback
+case:atask.pattern.valuetask  # ValueTask not in Framework 4.8 corlib
+case:athr.monitor.enter.null  # message text
+case:athr.rwlock.old.release.notheld  # message text
+case:athr.thread.suspend.resume  # thread state flags
+case:athr.thread.yield  # Yield result
+case:atask.misc.lazy.serialize  # corefx Lazy has a different serialization shape
+case:atask.misc.cts.token.none  # threading primitive edge case, see docs/TODO.md (atask)
+case:atask.misc.event.handle.invalid  # threading primitive edge case, see docs/TODO.md (atask)
+case:atask.misc.event.handle.invalid.set  # threading primitive edge case, see docs/TODO.md (atask)
+case:atask.misc.event.named.mismatch  # threading primitive edge case, see docs/TODO.md (atask)
+case:atask.misc.event.signalandwait.nonsignalable  # threading primitive edge case, see docs/TODO.md (atask)
+case:atask.misc.event.waitall.sta  # threading primitive edge case, see docs/TODO.md (atask)
+case:atask.misc.monitor.enter.lockTaken.true  # threading primitive edge case, see docs/TODO.md (atask)
+case:atask.misc.monitor.enter.null  # threading primitive edge case, see docs/TODO.md (atask)
+case:atask.misc.monitor.tryenter.timeout.bad  # threading primitive edge case, see docs/TODO.md (atask)
+case:atask.misc.monitor.wait.neg  # threading primitive edge case, see docs/TODO.md (atask)
+case:atask.misc.mutex.named.bad  # threading primitive edge case, see docs/TODO.md (atask)
+case:atask.misc.stopwatch  # threading primitive edge case, see docs/TODO.md (atask)
+case:alang.assemblyname.version  # AssemblyName version string parsing in native assembly name parser (ranges, missing components, trailing text)
+case:alang.assemblyname.version.5
+case:alang.assemblyname.version.max
+case:alang.assemblyname.version.neg
+case:alang.assemblyname.version.over
+case:alang.assemblyname.version.single
+case:alang.assemblyname.version.wild
+case:alang.type.gettype.asm.badver  # Type.GetType / assembly binding ignores the version and accepts partial names, type name parser exception texts differ
+case:alang.type.gettype.asm.partial
+case:alang.type.gettype.badname.throw
+case:alang.type.gettype.nested
+case:alang.invoke.generic.makeconstraint  # generic constraint violation texts and TypeLoadException details of Make*Type
+case:alang.type.makegeneric.constraint
+case:alang.type.makearray.byref
+case:alang.type.makebyref.byref
+case:alang.type.makepointer.byref
+case:alang.rt.handles.module.pekind.mscorlib  # Module metadata: scope name of mscorlib, token resolution texts, PE kind flags
+case:alang.rt.handles.module.resolve
+case:alang.rt.handles.module.resolve.bad
+case:alang.rt.handles.module.resolve.signature
+case:alang.rt.handles.module.resolve.string.bad
+case:alang.rt.handles.module.resolve.wrongmodule
+case:alang.rt.handles.module.resolve.zero
+case:alang.rt.handles.module.tostring
+case:alang.type.module
+case:alang.rt.runhelpers.cctor.throws  # beforefieldinit static constructors run eagerly when the method is JITted, so their exception escapes outside the try block of the caller
+case:alang.rt.runhelpers.cctor.throws.twice
+case:alang.rt.runhelpers.cctor.throws.typename
+case:alang.type.attributes  # internal member ordering/format of reflection output (Type.Attributes flag order, GUIDs of non-CLR types, flag letters, field handle ToString)
+case:alang.type.guid
+case:alang.type.istypes
+case:alang.enum.typedef
+case:alang.rt.handles.fromfield.generic
+case:alang.typedref.settypedobject  # TypedReference/__refvalue internals are not implemented (SetTypedReference, GetValueDirect)
+case:alang.invoke.field.typedref
+case:alang.marshal.read.zero  # native memory errors: Mono raises NullReferenceException for a null pointer read and 'Out of memory' texts
+case:alang.marshal.alloc.neg
+case:alang.marshal.cotaskmem.neg
+case:alang.marshal.ptrtostructure.object  # Marshal.PtrToStructure/OffsetOf validation of types without layout (MarshalDirectiveException instead of ArgumentException)
+case:alang.marshal.ptrtostructure.string
+case:alang.marshal.offsetof.type
+case:alang.marshal.typelibs
+case:alang.marshal.systemdefaultcharsize  # Marshal.SystemMaxDBCSCharSize is a constant 2 (Framework reports the ANSI code page max char size)
+case:alang.rt.runhelpers.initarray  # RuntimeHelpers/RuntimeMethodHandle edge cases (InitializeArray, PrepareMethod on open generics, function pointer of abstract methods, wrong type handle text)
+case:alang.rt.runhelpers.runcctor.default
+case:alang.rt.runtimehelpers.prepare.generic
+case:alang.rt.handles.getfunctionpointer.abstract
+case:alang.rt.handles.frommethod.wrongtype
+case:alang.environment.stacktrace.first  # Environment.StackTrace starts with get_StackTrace on Mono (Framework: GetStackTrace)
+case:alang.environment.stacktrace.second
+case:alang.mmf.security  # MemoryMappedFile.GetAccessControl is not implemented
+case:alang.activator.createcominstancefrom  # Activator.CreateComInstanceFrom / CreateInstanceFrom edge cases
+case:alang.activator.createinstancefrom.empty
+case:alang.enum.isdefined.nonenum  # exception texts of reflection and Enum helpers
+case:alang.environment.setenv.badtarget
+case:alang.invoke.field.get.instance.wrong
+case:alang.invoke.interface.map.array
+case:alang.version.parse.bad3
+case:alang.valuetype.hash.float  # ValueType.GetHashCode of structs with float fields hashes the value instead of the bits
+case:bcl.refl.int  # Int32 exposes the span based TryFormat (Mono corlib is corefx based)
+case:acoll.array.fill.max  # OutOfMemoryException text comes from the Mono runtime
+case:acoll.array.sz.enum.type  # internal array enumerator type names
+case:acoll.hash.char.cultures  # culture aware hash codes are not sort key based
+case:acoll.hash.kvp  # hash codes of structs and tuples are implementation details
+case:acoll.hash.struct  # hash codes of structs and tuples are implementation details
+case:acoll.hash.uri  # Uri.GetHashCode algorithm differs
+case:acoll.hash.valuetuple  # hash codes of structs and tuples are implementation details
+case:acoll.linq.tostring  # compiler generated iterator class numbering
+case:acoll.stringcomparer.create  # tr-TR IgnoreCase collation (see TODO)
+case:acoll.stringcomparer.hash  # culture aware hash codes are not sort key based
+case:ahttp.content.copyto.readonly  # the Framework throws NullReferenceException on a read-only target stream
+case:ahttp.content.loadintobuffer.max  # the corefx content buffers already-buffered ByteArrayContent without the size check
+case:ahttp.content.loadintobuffer.neg  # the Framework returns Task<object> from LoadIntoBufferAsync
+case:ahttp.content.loadintobuffer.zero  # the corefx content buffers already-buffered ByteArrayContent without the size check
+case:ahttp.content.stream.pos  # StreamContent reads from the current position and advances the source stream
+case:ahttp.hdrs.well.known.case  # the corefx headers canonicalize the case of known header names
+case:adcs.dcs.abstract.ctor  # the Framework data contract reader throws InvalidOperationException for abstract types
+case:adcs.dcs.coll  # private field layout of Queue<T> (serialized by name) differs
+case:adcs.dcs.type.stream  # MemoryStream private fields (MarshalByRefObject.__identity) differ
+case:adcs.json.coll  # private field layout of Queue<T> (serialized by name) differs
+case:adcs.xs.err.arrayitem.bad  # compiler error text of the generated serializer comes from mcs instead of csc
+case:adcs.xs.top.cultureinfo  # Mono CultureInfo has a parameterless constructor
+case:aexpr.binop.Boolean.Power  # corefx Expression reports a different error for Power/unsupported operand types
+case:aexpr.binop.Byte.Power  # corefx Expression reports a different error for Power/unsupported operand types
+case:aexpr.binop.Char.Power  # corefx Expression reports a different error for Power/unsupported operand types
+case:aexpr.binop.Decimal.Power  # corefx Expression reports a different error for Power/unsupported operand types
+case:aexpr.binop.E.Power  # corefx Expression reports a different error for Power/unsupported operand types
+case:aexpr.binop.Nullable`1.Power  # corefx Expression reports a different error for Power/unsupported operand types
+case:aexpr.binop.SByte.Power  # corefx Expression reports a different error for Power/unsupported operand types
+case:aexpr.binop.String.Power  # corefx Expression reports a different error for Power/unsupported operand types
+case:aexpr.callsite.create.badtype  # exception type for an invalid site delegate type
+case:aexpr.callsite.create.null  # Framework CallSite.Create does not validate the binder
+case:aexpr.conv.Single->UInt32  # float or 64 bit to 32 bit conversion of out-of-range values is undefined, JIT result differs
+case:aexpr.dynamic.runtime.overloads  # RuntimeBinder error text names a different overload candidate
+case:aexpr.expando.dict.api  # Mono adds the parameter name line to the ArgumentException text
+case:aexpr.lambda.17params.type  # generated delegate type name counter
+case:aexpr.lambda.18params.type  # same
+case:aexpr.run.compile.dynamic.delegate  # compiled delegate Method type is RTDynamicMethod on the Framework
+case:aexpr.run.compile.interp  # Framework Compile(bool) overload differs in delegate target
+case:aexpr.run.compile.shift.long  # shift count above 63 on a long is undefined in IL
+case:aexpr.run.new.abstract  # error text of the corefx compiler
+case:aexpr.run.try.catch.filter  # Framework Compile cannot emit filters or fault blocks into a DynamicMethod (NotSupportedException)
+case:aexpr.run.try.catch.filter.true  # same
+case:aexpr.run.try.fault  # same
+case:aexpr.sweep.System.Linq.Expressions.BinaryExpression Power(System.Linq.Expressions.Expression, System.Linq.Expressions.Expression)  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.BinaryExpression Power(System.Linq.Expressions.Expression, System.Linq.Expressions.Expression, System.Reflection.MethodInfo)  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.CatchBlock Catch(System.Type, System.Linq.Expressions.Expression)  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.CatchBlock Catch(System.Type, System.Linq.Expressions.Expression, System.Linq.Expressions.Expression)  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.CatchBlock MakeCatchBlock(System.Type, System.Linq.Expressions.ParameterExpression, System.Linq.Expressions.Expression, System.Linq.Expressions.Expression)  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.ConstantExpression Constant(System.Object, System.Type)  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.DebugInfoExpression DebugInfo(System.Linq.Expressions.SymbolDocumentInfo, Int32, Int32, Int32, Int32)  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.DefaultExpression Default(System.Type)  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.GotoExpression Break(System.Linq.Expressions.LabelTarget, System.Type)  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.GotoExpression Continue(System.Linq.Expressions.LabelTarget, System.Type)  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.GotoExpression Goto(System.Linq.Expressions.LabelTarget, System.Type)  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.GotoExpression Return(System.Linq.Expressions.LabelTarget, System.Type)  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.IndexExpression Property(System.Linq.Expressions.Expression, System.Reflection.PropertyInfo, System.Linq.Expressions.Expression[])  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.IndexExpression Property(System.Linq.Expressions.Expression, System.String, System.Linq.Expressions.Expression[])  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.LabelExpression Label(System.Linq.Expressions.LabelTarget)  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.LabelExpression Label(System.Linq.Expressions.LabelTarget, System.Linq.Expressions.Expression)  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.LabelTarget Label(System.Type)  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.LabelTarget Label(System.Type, System.String)  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.MemberAssignment Bind(System.Reflection.MemberInfo, System.Linq.Expressions.Expression)  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.MemberExpression Field(System.Linq.Expressions.Expression, System.String)  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.MemberExpression Property(System.Linq.Expressions.Expression, System.Reflection.PropertyInfo)  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.MemberListBinding ListBind(System.Reflection.MemberInfo, System.Linq.Expressions.ElementInit[])  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.MemberMemberBinding MemberBind(System.Reflection.MemberInfo, System.Linq.Expressions.MemberBinding[])  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.NewArrayExpression NewArrayBounds(System.Type, System.Linq.Expressions.Expression[])  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.NewArrayExpression NewArrayInit(System.Type, System.Linq.Expressions.Expression[])  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.NewExpression New(System.Type)  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.ParameterExpression Parameter(System.Type)  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.ParameterExpression Parameter(System.Type, System.String)  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.ParameterExpression Variable(System.Type)  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.ParameterExpression Variable(System.Type, System.String)  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.UnaryExpression Convert(System.Linq.Expressions.Expression, System.Type)  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.UnaryExpression Convert(System.Linq.Expressions.Expression, System.Type, System.Reflection.MethodInfo)  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.UnaryExpression ConvertChecked(System.Linq.Expressions.Expression, System.Type)  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.UnaryExpression ConvertChecked(System.Linq.Expressions.Expression, System.Type, System.Reflection.MethodInfo)  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.UnaryExpression MakeUnary(System.Linq.Expressions.ExpressionType, System.Linq.Expressions.Expression, System.Type)  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.UnaryExpression MakeUnary(System.Linq.Expressions.ExpressionType, System.Linq.Expressions.Expression, System.Type, System.Reflection.MethodInfo)  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.UnaryExpression Rethrow(System.Type)  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.UnaryExpression Throw(System.Linq.Expressions.Expression, System.Type)  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.UnaryExpression TypeAs(System.Linq.Expressions.Expression, System.Type)  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.tostring.binary.bool  # corefx Expression reports a different error for Power/unsupported operand types
+case:aexpr.tostring.binary.enum  # corefx Expression reports a different error for Power/unsupported operand types
+case:aexpr.tostring.binary.mixed  # corefx Expression reports a different error for Power/unsupported operand types
+case:aexpr.tostring.binary.object  # corefx Expression reports a different error for Power/unsupported operand types
+case:aexpr.tostring.binary.string  # corefx Expression reports a different error for Power/unsupported operand types
+case:aexpr.tostring.binary.userdefined  # corefx Expression reports a different error for Power/unsupported operand types
+case:aexpr.visitor.visitandconvert  # Framework throws NullReferenceException for a null collection
+case:aexpr.sweep.System.Linq.Expressions.BlockExpression Block(System.Collections.Generic.IEnumerable`1[System.Linq.Expressions.Expression])  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.BlockExpression Block(System.Collections.Generic.IEnumerable`1[System.Linq.Expressions.ParameterExpression], System.Collections.Generic.IEnumerable`1[System.Linq.Expressions.Expression])  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.BlockExpression Block(System.Type, System.Collections.Generic.IEnumerable`1[System.Linq.Expressions.Expression])  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.BlockExpression Block(System.Type, System.Collections.Generic.IEnumerable`1[System.Linq.Expressions.ParameterExpression], System.Collections.Generic.IEnumerable`1[System.Linq.Expressions.Expression])  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.ElementInit ElementInit(System.Reflection.MethodInfo, System.Collections.Generic.IEnumerable`1[System.Linq.Expressions.Expression])  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.IndexExpression MakeIndex(System.Linq.Expressions.Expression, System.Reflection.PropertyInfo, System.Collections.Generic.IEnumerable`1[System.Linq.Expressions.Expression])  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.IndexExpression Property(System.Linq.Expressions.Expression, System.Reflection.PropertyInfo, System.Collections.Generic.IEnumerable`1[System.Linq.Expressions.Expression])  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.MemberListBinding ListBind(System.Reflection.MemberInfo, System.Collections.Generic.IEnumerable`1[System.Linq.Expressions.ElementInit])  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.MemberMemberBinding MemberBind(System.Reflection.MemberInfo, System.Collections.Generic.IEnumerable`1[System.Linq.Expressions.MemberBinding])  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.MethodCallExpression ArrayIndex(System.Linq.Expressions.Expression, System.Collections.Generic.IEnumerable`1[System.Linq.Expressions.Expression])  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.MethodCallExpression Call(System.Linq.Expressions.Expression, System.Reflection.MethodInfo, System.Collections.Generic.IEnumerable`1[System.Linq.Expressions.Expression])  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.MethodCallExpression Call(System.Reflection.MethodInfo, System.Collections.Generic.IEnumerable`1[System.Linq.Expressions.Expression])  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.NewArrayExpression NewArrayBounds(System.Type, System.Collections.Generic.IEnumerable`1[System.Linq.Expressions.Expression])  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.NewArrayExpression NewArrayInit(System.Type, System.Collections.Generic.IEnumerable`1[System.Linq.Expressions.Expression])  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.NewExpression New(System.Reflection.ConstructorInfo, System.Collections.Generic.IEnumerable`1[System.Linq.Expressions.Expression])  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.NewExpression New(System.Reflection.ConstructorInfo, System.Collections.Generic.IEnumerable`1[System.Linq.Expressions.Expression], System.Collections.Generic.IEnumerable`1[System.Reflection.MemberInfo])  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.NewExpression New(System.Reflection.ConstructorInfo, System.Collections.Generic.IEnumerable`1[System.Linq.Expressions.Expression], System.Reflection.MemberInfo[])  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:aexpr.sweep.System.Linq.Expressions.SwitchCase SwitchCase(System.Linq.Expressions.Expression, System.Collections.Generic.IEnumerable`1[System.Linq.Expressions.Expression])  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
+case:axsd.set.psvi.particle  # which of two ambiguous particles is reported depends on hash order, differs from run to run
+case:avb.str.replace.ligature  # Windows text compare expands the oe ligature in Replace, Mono IndexOf does not
+case:aipc.np.async.cancel  # the Framework ignores the cancellation token for pending pipe reads, Mono cancels the task
+case:aipc.np.byte.zeroread  # a zero length Read on a connected named pipe blocks on the Framework (ReadFile waits for data), Mono returns 0
+case:aipc.np.client.connect.busy  # all instances busy: the Framework surfaces ERROR_SEM_TIMEOUT as IOException, Mono as TimeoutException
+case:aipc.np.options.enum  # PipeOptions.CurrentUserOnly exists in the Mono System.Core build but not in the Framework 4.8

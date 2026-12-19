@@ -131,7 +131,7 @@ namespace System.Windows.Forms {
 
             set {
                 if (value < 0 || value > 99) {
-                    throw new ArgumentOutOfRangeException(nameof(value), value, string.Format(SR.InvalidBoundArgument, nameof(DecimalPlaces), value, 0, 99));
+                    throw new ArgumentOutOfRangeException(nameof(DecimalPlaces), string.Format(SR.InvalidBoundArgument, nameof(DecimalPlaces), value, 0, 99));
                 }
                 decimalPlaces = value;
                 UpdateEditText();
@@ -181,7 +181,7 @@ namespace System.Windows.Forms {
 
             set {
                 if (value < 0.0m) {
-                    throw new ArgumentOutOfRangeException(nameof(value), value, string.Format(SR.InvalidArgument, nameof(Increment), value));
+                    throw new ArgumentOutOfRangeException(nameof(Increment), string.Format(SR.InvalidArgument, nameof(Increment), value));
                 }
                 else {
                     this.increment = value;
@@ -342,7 +342,7 @@ namespace System.Windows.Forms {
                 if (value != currentValue) {
                 
                     if (!initializing && ((value < minimum) || (value > maximum))) {
-                        throw new ArgumentOutOfRangeException(nameof(value), value, string.Format(SR.InvalidBoundArgument, nameof(Value), value, $"'{nameof(Minimum)}'", $"'{nameof(Maximum)}'"));
+                        throw new ArgumentOutOfRangeException(nameof(Value), string.Format(SR.InvalidBoundArgument, nameof(Value), value, $"'{nameof(Minimum)}'", $"'{nameof(Maximum)}'"));
                     }
                     else {
                         currentValue = value;                       

@@ -68,14 +68,18 @@ namespace System.ServiceModel.Channels
 		TcpBinaryFrameManager frame;
 		PipeStream stream;
 		
-		public NamedPipeDuplexSessionChannel (ChannelFactoryBase factory, EndpointAddress address, Uri via)
+		public NamedPipeDuplexSessionChannel (ChannelFactoryBase factory, MessageEncoder encoder, EndpointAddress address, Uri via)
 			: base (factory, address, via)
 		{
 			is_service_side = false;
 			var npstream = new NamedPipeClientStream (".", Via.LocalPath.Substring (1).Replace ('/', '\\'), PipeDirection.InOut);
-			npstream.Connect ();
+			try {
+				npstream.Connect (2000);
+			} catch (TimeoutException ex) {
+				throw new EndpointNotFoundException (String.Format ("There was no endpoint listening at {0} that could accept the message.", Via), ex);
+			}
 			stream = npstream;
-			Encoder = new BinaryMessageEncoder (); // FIXME
+			Encoder = encoder;
 			Session = new NamedPipeDuplexSession (this);
 			frame = new TcpBinaryFrameManager (TcpBinaryFrameManager.DuplexMode, stream, false) {
 				Encoder = this.Encoder,

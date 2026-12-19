@@ -128,7 +128,11 @@ Namespace Microsoft.VisualBasic.CompilerServices
                     BindingFlags.Public Or _
                     BindingFlags.Static
 
-            realType.InvokeMember(name, flags, LBinder, o, args, Nothing, Nothing, paramnames)
+            Try
+                realType.InvokeMember(name, flags, LBinder, o, args, Nothing, Nothing, paramnames)
+            Catch e As MissingMemberException
+                Throw MissingMember(realType, name, args)
+            End Try
         End Sub
 
         <DebuggerStepThrough(), DebuggerHidden()> _
@@ -148,13 +152,13 @@ Namespace Microsoft.VisualBasic.CompilerServices
                 realType = o.GetType()
             End If
 
+            If name Is Nothing Then name = String.Empty
             Dim flags As BindingFlags = BindingFlags.FlattenHierarchy Or _
                                         BindingFlags.GetField Or _
                                         BindingFlags.GetProperty Or _
                                         BindingFlags.IgnoreCase Or _
                                         BindingFlags.Instance Or _
                                         BindingFlags.InvokeMethod Or _
-                                        BindingFlags.NonPublic Or _
                                         BindingFlags.OptionalParamBinding Or _
                                         BindingFlags.Public Or _
                                         BindingFlags.Static
@@ -167,10 +171,23 @@ Namespace Microsoft.VisualBasic.CompilerServices
                     result = lb.InvokeNext.Invoke(result, lb.InvokeNextArgs)
                 End If
                 Return result
-            Catch e As MissingMethodException
-                'FIXME: should the InvokeMember always call a binder instead of throwing an exceptions
-                Throw New MissingMemberException
+            Catch e As MissingMemberException
+                Throw MissingMember(realType, name, args)
             End Try
+        End Function
+
+        Private Shared Function MissingMember(ByVal realType As System.Type, ByVal name As String, ByVal args() As Object) As MissingMemberException
+            Dim typeName As String = Utils.VBFriendlyName(realType)
+            If name Is Nothing Then name = String.Empty
+            Dim callable As BindingFlags = BindingFlags.FlattenHierarchy Or BindingFlags.IgnoreCase Or BindingFlags.Instance Or BindingFlags.Public Or BindingFlags.Static
+            For Each member As MemberInfo In realType.GetMember(name, MemberTypes.Method, callable)
+                If Not DirectCast(member, MethodInfo).IsGenericMethodDefinition Then
+                    Dim argCount As Integer = 0
+                    If args IsNot Nothing Then argCount = args.Length
+                    Return New MissingMemberException("Method '" + typeName + "." + name + "' cannot be called with " + argCount.ToString() + " argument(s).")
+                End If
+            Next
+            Return New MissingMemberException("Public member '" + name + "' on type '" + typeName + "' not found.")
         End Function
 
         <DebuggerStepThrough(), DebuggerHidden()> _

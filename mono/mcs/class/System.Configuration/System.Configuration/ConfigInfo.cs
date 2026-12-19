@@ -45,10 +45,29 @@ namespace System.Configuration {
 		public ConfigInfo Parent;
 		public IInternalConfigHost ConfigHost;
 		
+		public int DeclarationLine;
+
 		public virtual object CreateInstance ()
 		{
-			if (Type == null) Type = ConfigHost.GetConfigType (TypeName, true);
+			if (Type == null) {
+				try {
+					Type = ConfigHost.GetConfigType (TypeName, true);
+				} catch (ConfigurationErrorsException ex) {
+					int comma = TypeName.IndexOf (',');
+					string text = comma < 0 ? ex.BareMessage : "Could not load type '" + TypeName.Substring (0, comma).Trim () + "' from assembly '" + TypeName.Substring (comma + 1).Trim () + "'.";
+					throw CreationError (text, new TypeLoadException (text));
+				}
+			}
+			if (this is SectionInfo && !typeof (ConfigurationSection).IsAssignableFrom (Type) && !typeof (IConfigurationSectionHandler).IsAssignableFrom (Type)) {
+				string text = SR.GetString (SR.Config_type_doesnt_inherit_from_type, Type.FullName, typeof (IConfigurationSectionHandler).FullName);
+				throw CreationError (text, new TypeLoadException (text));
+			}
 			return Activator.CreateInstance (Type, true);
+		}
+
+		ConfigurationErrorsException CreationError (string text, Exception inner)
+		{
+			return new ConfigurationErrorsException (SR.GetString (SR.Config_exception_creating_section_handler, Name) + ": " + text, inner, StreamName, DeclarationLine);
 		}
 		
 		public string XPath {

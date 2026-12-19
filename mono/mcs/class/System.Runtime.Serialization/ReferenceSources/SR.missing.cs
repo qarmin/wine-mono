@@ -150,7 +150,7 @@ public const string JsonAttributeMustHaveElement = "WriteStartElement must be ca
 public const string JsonCannotWriteStandaloneTextAfterQuotedText = "Cannot write a CLR value that maps to number, array, object, true, false or null in JSON after a string value has been written.";
 public const string JsonCannotWriteTextAfterNonTextAttribute = "Attempted to write text after writing attribute type='{0}'. Text may be written only after the attributes type='number', type='boolean', or type='string'.";
 public const string JsonDateTimeOutOfRange = "DateTime values that are greater than DateTime.MaxValue or smaller than DateTime.MinValue when converted to UTC cannot be serialized to JSON.";
-public const string JsonDuplicateMemberInInput = @"Duplicate member '{0}' is found in JSON input.";
+public const string JsonDuplicateMemberInInput = @"The data contract type '{0}' cannot be deserialized because the data member '{1}' was found more than once in the input.";
 public const string JsonDuplicateMemberNames = "The data contract type '{0}' is not serializable with DataContractJsonSerializer because the data member '{1}' is duplicated in its type hierarchy.";
 public const string JsonEncodingNotSupported = "Encoding not supported in JSON. UTF-8, Unicode, and BigEndianUnicode are the only supported encodings.";
 public const string JsonEncounteredUnexpectedCharacter = "Encountered unexpected character '{0}'.";

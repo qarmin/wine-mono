@@ -73,7 +73,7 @@ namespace System.Windows.Forms {
             set { 
                 //valid values are 0x0 to 0x6
                 if (!ClientUtils.IsEnumValid(value, (int)value, (int)TableLayoutPanelCellBorderStyle.None, (int)TableLayoutPanelCellBorderStyle.OutsetPartial)){
-                    throw new ArgumentOutOfRangeException(nameof(value), value, string.Format(SR.InvalidArgument, nameof(CellBorderStyle), value));
+                    throw new ArgumentOutOfRangeException(nameof(CellBorderStyle), string.Format(SR.InvalidArgument, nameof(CellBorderStyle), value));
                 }
                 _borderStyle = value;   
                 //set the CellBorderWidth according to the current CellBorderStyle.
@@ -105,7 +105,7 @@ namespace System.Windows.Forms {
             set { 
                 if (value < 0)
                 {
-                    throw new ArgumentOutOfRangeException(nameof(value), value, string.Format(SR.InvalidLowBoundArgumentEx, nameof(ColumnCount), value, 0));
+                    throw new ArgumentOutOfRangeException(nameof(ColumnCount), string.Format(SR.InvalidLowBoundArgumentEx, nameof(ColumnCount), value, 0));
                 }
 
                 TableLayout.ContainerInfo containerInfo = TableLayout.GetContainerInfo(Owner);         
@@ -132,7 +132,7 @@ namespace System.Windows.Forms {
             set { 
                 if (value < 0)
                 {
-                    throw new ArgumentOutOfRangeException(nameof(value), value, string.Format(SR.InvalidLowBoundArgumentEx, nameof(RowCount), value, 0));
+                    throw new ArgumentOutOfRangeException(nameof(RowCount), string.Format(SR.InvalidLowBoundArgumentEx, nameof(RowCount), value, 0));
                 }
 
                 TableLayout.ContainerInfo containerInfo = TableLayout.GetContainerInfo(Owner);
@@ -189,7 +189,7 @@ namespace System.Windows.Forms {
             set { 
                 //valid values are 0x0 to 0x2
                 if (!ClientUtils.IsEnumValid(value, (int)value, (int)TableLayoutPanelGrowStyle.FixedSize, (int)TableLayoutPanelGrowStyle.AddColumns)){
-                    throw new ArgumentOutOfRangeException(nameof(value), value, string.Format(SR.InvalidArgument, nameof(GrowStyle), value));
+                    throw new ArgumentOutOfRangeException(nameof(GrowStyle), string.Format(SR.InvalidArgument, nameof(GrowStyle), value));
                 }            
                
                 TableLayout.ContainerInfo containerInfo = TableLayout.GetContainerInfo(Owner);
@@ -251,7 +251,7 @@ namespace System.Windows.Forms {
             }
             if (value < 1)
             {
-                throw new ArgumentOutOfRangeException(nameof(value), value, string.Format(SR.InvalidArgument, nameof(value), value));
+                throw new ArgumentOutOfRangeException(nameof(value), string.Format(SR.InvalidArgument, nameof(value), value));
             }
 
             if (IsStub)
@@ -298,7 +298,7 @@ namespace System.Windows.Forms {
             }
             if (value < 1)
             {
-                throw new ArgumentOutOfRangeException(nameof(value), value, string.Format(SR.InvalidArgument, nameof(value), value));
+                throw new ArgumentOutOfRangeException(nameof(value), string.Format(SR.InvalidArgument, nameof(value), value));
             }
 
             if (IsStub)
@@ -356,7 +356,7 @@ namespace System.Windows.Forms {
             }
             if (row < -1)
             {
-                throw new ArgumentOutOfRangeException(nameof(row), row, string.Format(SR.InvalidArgument, nameof(row), row));
+                throw new ArgumentOutOfRangeException(nameof(row), string.Format(SR.InvalidArgument, nameof(row), row));
             }
 
             SetCellPosition(control, row, -1, rowSpecified: true, colSpecified: false);
@@ -432,7 +432,7 @@ namespace System.Windows.Forms {
             }
             if (column < -1)
             {
-                throw new ArgumentOutOfRangeException(nameof(column), column, string.Format(SR.InvalidArgument, nameof(column), column));
+                throw new ArgumentOutOfRangeException(nameof(column), string.Format(SR.InvalidArgument, nameof(column), column));
             }
 
             if (IsStub)

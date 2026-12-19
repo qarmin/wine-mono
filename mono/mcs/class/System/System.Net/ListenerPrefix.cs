@@ -106,7 +106,7 @@ namespace System.Net {
 
 			int root = uri.IndexOf ('/', start_host, length - start_host);
 			if (root == -1)
-				throw new ArgumentException ("No path specified.");
+				throw new ArgumentException ("Only Uri prefixes ending in '/' are allowed.", "uriPrefix");
 
 			if (startPort > 0) {
 				host = uri.Substring (start_host, startPort - start_host).Trim ('[', ']');
@@ -127,7 +127,7 @@ namespace System.Net {
 				throw new ArgumentNullException ("uriPrefix");
 
 			if (!uri.StartsWith ("http://") && !uri.StartsWith ("https://"))
-				throw new ArgumentException ("Only 'http' and 'https' schemes are supported.");
+				throw new ArgumentException ("Only Uri prefixes starting with 'http://' or 'https://' are supported.", "uriPrefix");
 
 			int length = uri.Length;
 			int start_host = uri.IndexOf (':') + 3;
@@ -141,7 +141,7 @@ namespace System.Net {
 				throw new ArgumentException ("No host specified.");
 			int root = uri.IndexOf ('/', start_host, length - start_host);
 			if (root == -1)
-				throw new ArgumentException ("No path specified.");
+				throw new ArgumentException ("Only Uri prefixes ending in '/' are allowed.", "uriPrefix");
 
 			if (startPort > 0) {
 				try {

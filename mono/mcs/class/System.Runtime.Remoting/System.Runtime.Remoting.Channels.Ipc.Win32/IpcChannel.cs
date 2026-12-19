@@ -39,6 +39,8 @@ namespace System.Runtime.Remoting.Channels.Ipc.Win32
     {
         readonly IpcClientChannel clientChannel;
         readonly IpcServerChannel serverChannel;
+        readonly string channelName = IpcChannelHelper.Scheme;
+        readonly int channelPriority = 1;
 
         /// <summary>
         /// Creates a client channel.
@@ -69,6 +71,21 @@ namespace System.Runtime.Remoting.Channels.Ipc.Win32
             IServerChannelSinkProvider serverProvider
             )
         {
+            if (properties != null)
+            {
+                foreach (DictionaryEntry e in properties)
+                {
+                    switch ((string)e.Key)
+                    {
+                        case "name":
+                            channelName = (string)e.Value;
+                            break;
+                        case "priority":
+                            channelPriority = Convert.ToInt32(e.Value);
+                            break;
+                    }
+                }
+            }
             clientChannel = new IpcClientChannel(properties, clientProvider);
             serverChannel = new IpcServerChannel(properties, serverProvider);
         }
@@ -88,9 +105,7 @@ namespace System.Runtime.Remoting.Channels.Ipc.Win32
         {
             get
             {
-                return serverChannel != null 
-                    ? serverChannel.ChannelName 
-                    : clientChannel.ChannelName;
+                return channelName;
             }
         }
 
@@ -98,9 +113,7 @@ namespace System.Runtime.Remoting.Channels.Ipc.Win32
         {
             get
             {
-                return serverChannel != null
-                    ? serverChannel.ChannelPriority 
-                    : clientChannel.ChannelPriority;
+                return channelPriority;
             }
         }
 

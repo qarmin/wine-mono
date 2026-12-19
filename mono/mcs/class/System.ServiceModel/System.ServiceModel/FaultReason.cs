@@ -53,7 +53,7 @@ namespace System.ServiceModel
 			foreach (FaultReasonText t in translations)
 				trans.Add (t);
 			if (trans.Count == 0)
-				throw new ArgumentException ("The argument list should contain at least one fault reason text.");
+				throw new ArgumentException ("At least one fault reason must be specified.", "translations");
 		}
 
 		public FaultReason (string text)

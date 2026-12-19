@@ -43,7 +43,13 @@ namespace System.ServiceModel.Channels
 		OneWayBindingElement (OneWayBindingElement other)
 		{
 			pool = new ChannelPoolSettings (other.pool);
+			MaxAcceptedChannels = other.MaxAcceptedChannels;
+			PacketRoutable = other.PacketRoutable;
 		}
+
+		public int MaxAcceptedChannels { get; set; } = 10;
+
+		public bool PacketRoutable { get; set; }
 
 		ChannelPoolSettings pool;
 

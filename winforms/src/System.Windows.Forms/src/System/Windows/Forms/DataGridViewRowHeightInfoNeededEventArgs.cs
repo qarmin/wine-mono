@@ -32,7 +32,7 @@ namespace System.Windows.Forms
                 }
                 if (value > DataGridViewBand.MaxBandThickness)
                 {
-                    throw new ArgumentOutOfRangeException(nameof(value), string.Format(SR.InvalidHighBoundArgumentEx, nameof(Height), value, DataGridViewBand.MaxBandThickness));
+                    throw new ArgumentOutOfRangeException(nameof(Height), string.Format(SR.InvalidHighBoundArgumentEx, nameof(Height), value, DataGridViewBand.MaxBandThickness));
                 }
 
                 _height = value;

@@ -68,7 +68,11 @@ namespace System.ServiceModel.Channels
 
 		public virtual long MaxReceivedMessageSize {
 			get { return max_recv_message_size; }
-			set { max_recv_message_size = value; }
+			set {
+				if (value <= 0)
+					throw new ArgumentOutOfRangeException ("value", value, "The value of this argument must be positive.");
+				max_recv_message_size = value;
+			}
 		}
 
 		public abstract string Scheme { get; }

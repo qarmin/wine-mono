@@ -15,6 +15,12 @@ namespace System.Transactions
 	public class TransactionInDoubtException : TransactionException
 	{
 		public TransactionInDoubtException ()
+			: base (SR.TransactionIndoubt)
+		{
+		}
+
+		internal TransactionInDoubtException (Exception innerException)
+			: base (SR.TransactionIndoubt, innerException)
 		{
 		}
 

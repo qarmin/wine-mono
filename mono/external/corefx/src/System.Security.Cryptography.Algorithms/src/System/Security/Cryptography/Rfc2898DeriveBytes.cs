@@ -208,13 +208,10 @@ namespace System.Security.Cryptography
 
         public byte[] CryptDeriveKey(string algname, string alghashname, int keySize, byte[] rgbIV)
         {
-            // If this were to be implemented here, CAPI would need to be used (not CNG) because of
-            // unfortunate differences between the two. Using CNG would break compatibility. Since this
-            // assembly currently doesn't use CAPI it would require non-trivial additions.
-            // In addition, if implemented here, only Windows would be supported as it is intended as
-            // a thin wrapper over the corresponding native API.
-            // Note that this method is implemented in PasswordDeriveBytes (in the Csp assembly) using CAPI.
-            throw new PlatformNotSupportedException();
+            if (keySize < 0)
+                throw new CryptographicException(SR.Cryptography_InvalidKeySize);
+            return PasswordDeriveBytes.MonoCryptDeriveKey(_password, algname, alghashname, keySize, rgbIV);
+            // Framework result: CAPI CryptDeriveKey over the password hash, see PasswordDeriveBytes.MonoCryptDeriveKey
         }
 
         public override void Reset()

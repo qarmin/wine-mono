@@ -200,7 +200,7 @@ System.Diagnostics.SymbolStore/SymDocumentType.cs
 System.Diagnostics.SymbolStore/SymLanguageType.cs
 System.Diagnostics.SymbolStore/SymLanguageVendor.cs
 System.Globalization/CultureInfo.cs
-System.Globalization/IdnMapping.cs
+../referencesource/mscorlib/system/globalization/idnmapping.cs
 System.Globalization/RegionInfo.cs
 System.Globalization/RegionInfo.MonoTouch.cs
 System.IO/DriveInfo.cs
@@ -868,6 +868,7 @@ ReferenceSources/__ConsoleStream.cs
 ReferenceSources/Array.cs
 ReferenceSources/BCLDebug.cs
 ReferenceSources/CalendarData.cs
+ReferenceSources/CalendarDataWin32.cs
 ReferenceSources/CultureEras.cs
 ReferenceSources/CultureCalendars.cs
 ReferenceSources/CompatibilitySwitches.cs

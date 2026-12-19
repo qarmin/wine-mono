@@ -105,10 +105,14 @@ namespace System.Net
 			if (content_encoding == "gzip" && (stream.Request.AutomaticDecompression & DecompressionMethods.GZip) != 0) {
 				this.stream = new GZipStream (stream, CompressionMode.Decompress);
 				webHeaders.Remove (HttpRequestHeader.ContentEncoding);
+				webHeaders.RemoveInternal ("Content-Length");
+				contentLength = -1;
 			}
 			else if (content_encoding == "deflate" && (stream.Request.AutomaticDecompression & DecompressionMethods.Deflate) != 0) {
 				this.stream = new DeflateStream (stream, CompressionMode.Decompress);
 				webHeaders.Remove (HttpRequestHeader.ContentEncoding);
+				webHeaders.RemoveInternal ("Content-Length");
+				contentLength = -1;
 			}
 		}
 
@@ -206,7 +210,7 @@ namespace System.Net
 		public override bool IsMutuallyAuthenticated
 		{
 			get {
-				throw GetMustImplement ();
+				return false;
 			}
 		}
 		

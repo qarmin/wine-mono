@@ -213,59 +213,54 @@ namespace System.Drawing
 			return dest;
 		}
 
-		// Converts a status into exception
-		// TODO: Add more status code mappings here
+		// Converts a status into the exception (type and text) the .NET Framework throws
 		static internal void CheckStatus (Status status)
 		{
-			string msg;
+			const int E_FAIL = unchecked ((int) 0x80004005), E_ABORT = unchecked ((int) 0x80004004), E_ACCESSDENIED = unchecked ((int) 0x80070005);
 			switch (status) {
 			case Status.Ok:
 				return;
 			case Status.GenericError:
-				msg = Locale.GetText ("Generic Error [GDI+ status: {0}]", status);
-				throw new Exception (msg);
-			case Status.InvalidParameter:
-				msg = Locale.GetText ("A null reference or invalid value was found [GDI+ status: {0}]", status);
-				throw new ArgumentException (msg);
-			case Status.OutOfMemory:
-				msg = Locale.GetText ("Not enough memory to complete operation [GDI+ status: {0}]", status);
-				throw new OutOfMemoryException (msg);
-			case Status.ObjectBusy:
-				msg = Locale.GetText ("Object is busy and cannot state allow this operation [GDI+ status: {0}]", status);
-				throw new MemberAccessException (msg);
-			case Status.InsufficientBuffer:
-				msg = Locale.GetText ("Insufficient buffer provided to complete operation [GDI+ status: {0}]", status);
-				throw new InternalBufferOverflowException (msg);
-			case Status.PropertyNotSupported:
-				msg = Locale.GetText ("Property not supported [GDI+ status: {0}]", status);
-				throw new NotSupportedException (msg);
-			case Status.FileNotFound:
-				msg = Locale.GetText ("Requested file was not found [GDI+ status: {0}]", status);
-				throw new FileNotFoundException (msg);
-			case Status.AccessDenied:
-				msg = Locale.GetText ("Access to resource was denied [GDI+ status: {0}]", status);
-				throw new UnauthorizedAccessException (msg);
-			case Status.UnknownImageFormat:
-				msg = Locale.GetText ("Either the image format is unknown or you don't have the required libraries to decode this format [GDI+ status: {0}]", status);
-				throw new NotSupportedException (msg);
-			case Status.NotImplemented:
-				msg = Locale.GetText ("The requested feature is not implemented [GDI+ status: {0}]", status);
-				throw new NotImplementedException (msg);
-			case Status.WrongState:
-				msg = Locale.GetText ("Object is not in a state that can allow this operation [GDI+ status: {0}]", status);
-				throw new InvalidOperationException (msg);
-			case Status.FontFamilyNotFound:
-				msg = Locale.GetText ("The requested FontFamily could not be found [GDI+ status: {0}]", status);
-				throw new ArgumentException (msg);
-			case Status.ValueOverflow:
-				msg = Locale.GetText ("Argument is out of range [GDI+ status: {0}]", status);
-				throw new OverflowException (msg);
 			case Status.Win32Error:
-				msg = Locale.GetText ("The operation is invalid [GDI+ status: {0}]", status);
-				throw new InvalidOperationException (msg);
+				throw new ExternalException ("A generic error occurred in GDI+.", E_FAIL);
+			case Status.InvalidParameter:
+				throw new ArgumentException ("Parameter is not valid.");
+			case Status.OutOfMemory:
+				throw new OutOfMemoryException ("Out of memory.");
+			case Status.ObjectBusy:
+				throw new InvalidOperationException ("The object is currently in use elsewhere.");
+			case Status.InsufficientBuffer:
+				throw new OutOfMemoryException ("Insufficient buffer.");
+			case Status.NotImplemented:
+				throw new NotImplementedException ("Not implemented.");
+			case Status.WrongState:
+				throw new InvalidOperationException ("Bitmap region is already locked.");
+			case Status.Aborted:
+				throw new ExternalException ("Function was ended.", E_ABORT);
+			case Status.FileNotFound:
+				throw new FileNotFoundException ("File not found.");
+			case Status.ValueOverflow:
+				throw new OverflowException ("Overflow error.");
+			case Status.AccessDenied:
+				throw new ExternalException ("File access is denied.", E_ACCESSDENIED);
+			case Status.UnknownImageFormat:
+				throw new ArgumentException ("Image format is unknown.");
+			case Status.PropertyNotFound:
+				throw new ArgumentException ("Property cannot be found.");
+			case Status.PropertyNotSupported:
+				throw new ArgumentException ("Property is not supported.");
+			case Status.FontFamilyNotFound:
+				throw new ArgumentException ("Font cannot be found.");
+			case Status.FontStyleNotFound:
+				throw new ArgumentException ("Font does not support style.");
+			case Status.NotTrueTypeFont:
+				throw new ArgumentException ("Only TrueType fonts are supported.");
+			case Status.UnsupportedGdiplusVersion:
+				throw new ExternalException ("Current version of GDI+ does not support this feature.", E_FAIL);
+			case Status.GdiplusNotInitialized:
+				throw new ExternalException ("GDI+ is not properly initialized.", E_FAIL);
 			default:
-				msg = Locale.GetText ("Unknown Error [GDI+ status: {0}]", status);
-				throw new Exception (msg);
+				throw new ExternalException ("Unknown GDI+ error occurred.", E_FAIL);
 			}
 		}
 
@@ -1640,7 +1635,7 @@ namespace System.Drawing
 		[DllImport (GdiPlus)]
 		internal static extern Status GdipSetStringFormatTabStops(IntPtr format, float firstTabOffset, int count, float [] tabStops);
 		[DllImport (GdiPlus)]
-		internal static extern Status GdipGetStringFormatDigitSubstitution(IntPtr format, int language, out StringDigitSubstitute substitute);
+		internal static extern Status GdipGetStringFormatDigitSubstitution(IntPtr format, out int language, out StringDigitSubstitute substitute);
 		[DllImport (GdiPlus)]
 		internal static extern Status GdipSetStringFormatDigitSubstitution(IntPtr format, int language, StringDigitSubstitute substitute);
 		[DllImport (GdiPlus)]

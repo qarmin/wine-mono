@@ -79,7 +79,11 @@ namespace System.ServiceModel.Channels.NetTcp
 
 			// make sure to acquire TcpClient here.
 			int explicitPort = Via.Port;
-			client = new TcpClient (Via.Host, explicitPort <= 0 ? TcpTransportBindingElement.DefaultPort : explicitPort);
+			try {
+				client = new TcpClient (Via.Host, explicitPort <= 0 ? TcpTransportBindingElement.DefaultPort : explicitPort);
+			} catch (SocketException ex) {
+				throw new EndpointNotFoundException (String.Format ("Could not connect to {0}. {1}", Via, ex.Message), ex);
+			}
 			counterpart_address = GetEndpointAddressFromTcpClient (client);
 		}
 		

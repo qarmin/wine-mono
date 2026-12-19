@@ -22,6 +22,7 @@ namespace System.Text.RegularExpressions
     /// contains static methods that allow use of regular expressions without instantiating
     /// a Regex explicitly.
     /// </summary>
+    [Serializable]
     public partial class Regex : ISerializable
     {
         internal const int MaxOptionShift = 10;
@@ -70,12 +71,12 @@ namespace System.Text.RegularExpressions
         protected Regex(SerializationInfo info, StreamingContext context)
             : this(info.GetString("pattern"), (RegexOptions)info.GetInt32("options"))
         {
-            throw new PlatformNotSupportedException();
         }
 
         void ISerializable.GetObjectData(SerializationInfo si, StreamingContext context)
         {
-            throw new PlatformNotSupportedException();
+            si.AddValue("pattern", ToString());
+            si.AddValue("options", Options);
         }
 
         private Regex(string pattern, RegexOptions options, TimeSpan matchTimeout, bool addToCache)
@@ -213,18 +214,29 @@ namespace System.Text.RegularExpressions
             return RegexCompiler.Compile(code, roptions);
         }
 
+        private static void CheckCompileToAssemblyArguments(RegexCompilationInfo[] regexinfos, AssemblyName assemblyname)
+        {
+            if (assemblyname == null)
+                throw new ArgumentNullException(nameof(assemblyname));
+            if (regexinfos == null)
+                throw new ArgumentNullException(nameof(regexinfos));
+        }
+
         public static void CompileToAssembly(RegexCompilationInfo[] regexinfos, AssemblyName assemblyname)
         {
+            CheckCompileToAssemblyArguments(regexinfos, assemblyname);
             throw new PlatformNotSupportedException(SR.PlatformNotSupported_CompileToAssembly);
         }
 
         public static void CompileToAssembly(RegexCompilationInfo[] regexinfos, AssemblyName assemblyname, CustomAttributeBuilder[] attributes)
         {
+            CheckCompileToAssemblyArguments(regexinfos, assemblyname);
             throw new PlatformNotSupportedException(SR.PlatformNotSupported_CompileToAssembly);
         }
 
         public static void CompileToAssembly(RegexCompilationInfo[] regexinfos, AssemblyName assemblyname, CustomAttributeBuilder[] attributes, string resourceFile)
         {
+            CheckCompileToAssemblyArguments(regexinfos, assemblyname);
             throw new PlatformNotSupportedException(SR.PlatformNotSupported_CompileToAssembly);
         }
 #endif
@@ -440,7 +452,7 @@ namespace System.Text.RegularExpressions
         internal Match Run(bool quick, int prevlen, string input, int beginning, int length, int startat)
         {
             if (startat < 0 || startat > input.Length)
-                throw new ArgumentOutOfRangeException(nameof(startat), SR.BeginIndexNotNegative);
+                throw new ArgumentOutOfRangeException("start", SR.BeginIndexNotNegative);
 
             if (length < 0 || length > input.Length)
                 throw new ArgumentOutOfRangeException(nameof(length), SR.LengthNotNegative);

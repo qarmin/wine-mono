@@ -117,7 +117,7 @@ partial class SR
 	public const string Argument_InvalidSeekOrigin = "Invalid seek origin.";
 	public const string Argument_InvalidSubPath = "The directory specified, '{0}', is not a subdirectory of '{1}'.";
 	public const string Argument_PathEmpty = "Path cannot be the empty string or all whitespace.";
-	public const string IO_AlreadyExists_Name = "Cannot create '{0}' because a file or directory with the same name already exists.";
+	public const string IO_AlreadyExists_Name = "Cannot create \"{0}\" because a file or directory with the same name already exists.";
 	public const string IO_BindHandleFailed = "BindHandle for ThreadPool failed on this handle.";
 	public const string IO_CannotCreateDirectory = "The specified directory '{0}' cannot be created.";
 	public const string IO_EOF_ReadBeyondEOF = "Unable to read beyond the end of the stream.";
@@ -495,7 +495,7 @@ partial class SR
 	public const string PlatformNotSupported_RuntimeInformation = "RuntimeInformation is not supported for Portable Class Libraries.";
 	public const string Overflow_Negative_Unsigned = "Negative values do not have an unsigned representation.";
 	public const string Cryptography_Oid_InvalidName = "No OID value matches this name.";
-	public const string Cryptography_SSE_InvalidDataSize = "NoLength of the data to encrypt is invalid.";
+	public const string Cryptography_SSE_InvalidDataSize = "Length of the data to encrypt is invalid.";
 	public const string Cryptography_Der_Invalid_Encoding = "ASN1 corrupted data.";
 	public const string ObjectDisposed_Generic = "Cannot access a disposed object.";
 	public const string Cryptography_Asn_EnumeratedValueRequiresNonFlagsEnum = "ASN.1 Enumerated values only apply to enum types without the [Flags] attribute.";
@@ -838,7 +838,7 @@ partial class SR
 	public const string Arg_SynchronizationLockException = "Object synchronization method was called from an unsynchronized block of code.";
 	public const string Arg_SystemException = "System error.";
 	public const string Arg_TargetInvocationException = "Exception has been thrown by the target of an invocation.";
-	public const string Arg_TargetParameterCountException = "Number of parameters specified does not match the expected number.";
+	public const string Arg_TargetParameterCountException = "Parameter count mismatch.";
 	public const string Arg_DefaultValueMissingException = "Missing parameter does not have a default value.";
 	public const string Arg_ThreadStartException = "Thread failed to start.";
 	public const string Arg_ThreadStateException = "Thread was in an invalid state for the operation being executed.";
@@ -1075,7 +1075,7 @@ partial class SR
 	public const string Lazy_ToString_ValueNotCreated = "Value is not created.";
 	public const string Lazy_Value_RecursiveCallsToValue = "ValueFactory attempted to access the Value property of this instance.";
 	public const string MissingConstructor_Name = "Constructor on type '{0}' not found.";
-	public const string MustUseCCRewrite = "An assembly (probably \"{1}\") must be rewritten using the code contracts binary rewriter (CCRewrite) because it is calling Contract.{0} and the CONTRACTS_FULL symbol is defined.  Remove any explicit definitions of the CONTRACTS_FULL symbol from your project and rebuild.  CCRewrite can be downloaded from http://go.microsoft.com/fwlink/?LinkID=169180. \\r\\nAfter the rewriter is installed, it can be enabled in Visual Studio from the project's Properties page on the Code Contracts pane.  Ensure that \"Perform Runtime Contract Checking\" is enabled, which will define CONTRACTS_FULL.";
+	public const string MustUseCCRewrite = "An assembly (probably \"{1}\") must be rewritten using the code contracts binary rewriter (CCRewrite) because it is calling Contract.{0} and the CONTRACTS_FULL symbol is defined.  Remove any explicit definitions of the CONTRACTS_FULL symbol from your project and rebuild.  CCRewrite can be downloaded from http://go.microsoft.com/fwlink/?LinkID=169180. \r\nAfter the rewriter is installed, it can be enabled in Visual Studio from the project's Properties page on the Code Contracts pane.  Ensure that \"Perform Runtime Contract Checking\" is enabled, which will define CONTRACTS_FULL.";
 	public const string NotSupported_MaxWaitHandles = "The number of WaitHandles must be less than or equal to 64.";
 	public const string NotSupported_NoCodepageData = "No data is available for encoding {0}. For information on defining a custom encoding, see the documentation for the Encoding.RegisterProvider method.";
 	public const string NotSupported_StringComparison = "The string comparison type passed in is currently not supported.";
@@ -1099,7 +1099,7 @@ partial class SR
 	public const string Rank_MultiDimNotSupported = "Only single dimension arrays are supported here.";
 	public const string RuntimeWrappedException = "An object that does not derive from System.Exception has been wrapped in a RuntimeWrappedException.";
 	public const string SpinWait_SpinUntil_ArgumentNull = "The condition argument is null.";
-	public const string Serialization_CorruptField = "The value of the field '{0}' is invalid.  The serialized data is corrupt.";
+	public const string Serialization_CorruptField = "The value of the field '{0}' is invalid.  The serialized data is corrupt.  ";
 	public const string Serialization_InvalidData = "An error occurred while deserializing the object.  The serialized data is corrupt.";
 	public const string Serialization_InvalidEscapeSequence = "The serialized data contained an invalid escape sequence '\\{0}'.";
 	public const string Serialization_InvalidType = "Only system-provided types can be passed to the GetUninitializedObject method. '{0}' is not a valid instance of a type.";
@@ -1323,7 +1323,7 @@ partial class SR
 	public const string ArgumentNull_Stream = "Stream cannot be null.";
 	public const string IO_InvalidStringLen_Len = "BinaryReader encountered an invalid string length of {0} characters.";
 	public const string ArgumentOutOfRange_BinaryReaderFillBuffer = "The number of bytes requested does not fit into BinaryReader's internal buffer.";
-	public const string Serialization_InsufficientDeserializationState = "Insufficient state to deserialize the object. Missing field '{0}'.";
+	public const string Serialization_InsufficientDeserializationState = "Insufficient state to deserialize the object. Missing field '{0}'. More information is needed.";
 	public const string NotSupported_UnitySerHolder = "The UnitySerializationHolder object is designed to transmit information about other types and is not serializable itself.";
 	public const string Serialization_UnableToFindModule = "The given module {0} cannot be found within the assembly {1}.";
 	public const string Argument_InvalidUnity = "Invalid Unity type.";
@@ -1400,7 +1400,7 @@ partial class SR
 	public const string PlatformNotSupported_Remoting = "Remoting is not supported on this platform.";
 	public const string PlatformNotSupported_StrongNameSigning = "Strong-name signing is not supported on this platform.";
 	public const string Serialization_MissingDateTimeData = "Invalid serialized DateTime data. Unable to find 'ticks' or 'dateData'.";
-	public const string Serialization_DateTimeTicksOutOfRange = "Invalid serialized DateTime data. Ticks must be between DateTime.MinValue.Ticks and DateTime.MaxValue.Ticks.";
+	public const string Serialization_DateTimeTicksOutOfRange = "Invalid serialized DateTime data. Ticks must be between DateTime.MinValue.Ticks and DateTime.MaxValue.Ticks. ";
 	public const string FeatureRemoved_Message = "Code to support feature '{0}' was removed during publishing. If this is in error, update the project configuration to not disable feature '{0}'.";
 	public const string Arg_InvalidANSIString = "The ANSI string passed in could not be converted from the default ANSI code page to Unicode.";
 	public const string PlatformNotSupported_ArgIterator = "ArgIterator is not supported on this platform.";
@@ -1410,7 +1410,7 @@ partial class SR
 	public const string Serialization_InvalidPtrValue = "An IntPtr or UIntPtr with an eight byte value cannot be deserialized on a machine with a four byte word size.";
 	public const string EventSource_AbstractMustNotDeclareEventMethods = "Abstract event source must not declare event methods ({0} with ID {1}).";
 	public const string EventSource_AbstractMustNotDeclareKTOC = "Abstract event source must not declare {0} nested type.";
-	public const string EventSource_AddScalarOutOfRange = "Getting out of bounds during scalar addition.";
+	public const string EventSource_AddScalarOutOfRange = "Getting out of bounds during scalar addition. ";
 	public const string EventSource_BadHexDigit = "Bad Hexidecimal digit \"{0}\".";
 	public const string EventSource_ChannelTypeDoesNotMatchEventChannelValue = "Channel {0} does not match event channel value {1}.";
 	public const string EventSource_DataDescriptorsOutOfRange = "Data descriptors are out of range.";
@@ -1423,7 +1423,7 @@ partial class SR
 	public const string EventSource_EventMustNotBeExplicitImplementation = "Event method {0} (with ID {1}) is an explicit interface method implementation. Re-write method as implicit implementation.";
 	public const string EventSource_EventNameDoesNotEqualTaskPlusOpcode = "Event {0} (with ID {1}) has a name that is not the concatenation of its task name and opcode.";
 	public const string EventSource_EventNameReused = "Event name {0} used more than once.  If you wish to overload a method, the overloaded method should have a NonEvent attribute.";
-	public const string EventSource_EventParametersMismatch = "Event {0} was called with {1} argument(s), but it is defined with {2} parameter(s).";
+	public const string EventSource_EventParametersMismatch = "Event {0} was called with {1} argument(s) , but it is defined with {2} paramenter(s).";
 	public const string EventSource_EventSourceGuidInUse = "An instance of EventSource with Guid {0} already exists.";
 	public const string EventSource_EventTooBig = "The payload for a single event is too large.";
 	public const string EventSource_EventWithAdminChannelMustHaveMessage = "Event {0} specifies an Admin channel {1}. It must specify a Message property.";
@@ -1440,7 +1440,7 @@ partial class SR
 	public const string EventSource_ListenerNotFound = "Listener not found.";
 	public const string EventSource_ListenerWriteFailure = "An error occurred when writing to a listener.";
 	public const string EventSource_MaxChannelExceeded = "Attempt to define more than the maximum limit of 8 channels for a provider.";
-	public const string EventSource_MismatchIdToWriteEvent = "Event {0} was assigned event ID {1} but {2} was passed to WriteEvent.";
+	public const string EventSource_MismatchIdToWriteEvent = "Event {0} is givien event ID {1} but {2} was passed to WriteEvent.";
 	public const string EventSource_NeedGuid = "The Guid of an EventSource must be non zero.";
 	public const string EventSource_NeedName = "The name of an EventSource must not be null.";
 	public const string EventSource_NeedPositiveId = "Event IDs must be positive integers.";
@@ -1454,7 +1454,7 @@ partial class SR
 	public const string EventSource_NotSupportedNestedArraysEnums = "Nested arrays/enumerables are not supported.";
 	public const string EventSource_NullInput = "Null passed as a event argument.";
 	public const string EventSource_OpcodeCollision = "Opcodes {0} and {1} are defined with the same value ({2}).";
-	public const string EventSource_PinArrayOutOfRange = "Pins are out of range.";
+	public const string EventSource_PinArrayOutOfRange = " Pins are out of range.";
 	public const string EventSource_RecursiveTypeDefinition = "Recursive type definition is not supported.";
 	public const string EventSource_SessionIdError = "Bit position in AllKeywords ({0}) must equal the command argument named \"EtwSessionKeyword\" ({1}).";
 	public const string EventSource_StopsFollowStarts = "An event with stop suffix must follow a corresponding event with a start suffix.";
@@ -1488,7 +1488,7 @@ partial class SR
 	public const string Serialization_DelegatesNotSupported = "Serializing delegates is not supported on this platform.";
 	public const string Arg_OpenType = "Cannot create an instance of {0} as it is an open type.";
 	public const string Arg_PlatformNotSupported_AssemblyName_GetAssemblyName = "AssemblyName.GetAssemblyName() is not supported on this platform.";
-	public const string NotSupported_OpenType = "Cannot create arrays of open type.";
+	public const string NotSupported_OpenType = "Cannot create arrays of open type. ";
 	public const string NotSupported_ByRefLikeArray = "Cannot create arrays of ByRef-like values.";
 	public const string StackTrace_AtWord = "   at ";
 	public const string StackTrace_EndStackTraceFromPreviousThrow = "--- End of stack trace from previous location where exception was thrown ---";

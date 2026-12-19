@@ -1,33 +1,40 @@
-//
-// SinglePhaseEnlistment.cs
-//
-// Author:
-//	Atsushi Enomoto  <atsushi@ximian.com>
-//	Ankit Jain	 <JAnkit@novell.com>
-//
-// (C)2005 Novell Inc,
-// (C)2006 Novell Inc,
-//
-
+using System.Threading;
 
 namespace System.Transactions
 {
 	public class SinglePhaseEnlistment : Enlistment
 	{
-//		bool committed;
-		Transaction tx;
-		object abortingEnlisted;
-		
-		/// <summary>
-		/// The empty ctor is used only for enlistments passed to resource managers when rolling back a transaction that
-		///  has already been aborted by another resource manager; no need to retrigger (another) rollback.
-		/// </summary>
-		internal SinglePhaseEnlistment () {}
+		internal enum OutcomeKind { None, Committed, Aborted, InDoubt }
 
-		internal SinglePhaseEnlistment (Transaction tx, object abortingEnlisted)
+		readonly ManualResetEvent decided = new ManualResetEvent (false);
+		OutcomeKind outcome;
+		Exception reason;
+
+		internal SinglePhaseEnlistment ()
 		{
-			this.tx = tx;
-			this.abortingEnlisted = abortingEnlisted;
+		}
+
+		internal OutcomeKind Outcome {
+			get { lock (this) return outcome; }
+		}
+
+		internal Exception Reason {
+			get { lock (this) return reason; }
+		}
+
+		internal WaitHandle DecidedHandle {
+			get { return decided; }
+		}
+
+		void SetOutcome (OutcomeKind kind, Exception e)
+		{
+			lock (this) {
+				if (outcome != OutcomeKind.None)
+					throw new InvalidOperationException (SR.EnlistmentStateException);
+				outcome = kind;
+				reason = e;
+			}
+			decided.Set ();
 		}
 
 		public void Aborted ()
@@ -37,28 +44,22 @@ namespace System.Transactions
 
 		public void Aborted (Exception e)
 		{
-			if (tx != null)
-				tx.Rollback (e, abortingEnlisted);
+			SetOutcome (OutcomeKind.Aborted, e);
 		}
 
-		[MonoTODO]
 		public void Committed ()
 		{
-			/* FIXME */
-//			committed = true;
+			SetOutcome (OutcomeKind.Committed, null);
 		}
 
-		[MonoTODO ("Not implemented")]
 		public void InDoubt ()
 		{
-			throw new NotImplementedException ();
+			InDoubt (null);
 		}
 
-		[MonoTODO ("Not implemented")]
 		public void InDoubt (Exception e)
 		{
-			throw new NotImplementedException ();
+			SetOutcome (OutcomeKind.InDoubt, e);
 		}
 	}
 }
-

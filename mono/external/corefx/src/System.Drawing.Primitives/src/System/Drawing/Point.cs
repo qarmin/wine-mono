@@ -194,7 +194,7 @@ namespace System.Drawing
         ///       Returns a hash code.
         ///    </para>
         /// </summary>
-        public override int GetHashCode() => HashHelpers.Combine(X, Y);
+        public override int GetHashCode() => X ^ Y;
 
         /// <summary>
         ///    Translates this <see cref='System.Drawing.Point'/> by the specified amount.

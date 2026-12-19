@@ -108,6 +108,8 @@ namespace System.Drawing {
 		{
 			IntPtr handle = (fontCollection == null) ? IntPtr.Zero : fontCollection._nativeFontCollection;
 			Status status = GDIPlus.GdipCreateFontFamilyFromName (name, handle, out nativeFontFamily);
+			if (status == Status.FontFamilyNotFound)
+				throw new ArgumentException (string.Format ("Font '{0}' cannot be found.", name));
 			GDIPlus.CheckStatus (status);
 		}
 		

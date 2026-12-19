@@ -72,7 +72,7 @@ namespace System.ServiceModel.Channels
 
 			// FIXME: implement duplex session channel.
 			if (typeof (TChannel) == typeof (IDuplexSessionChannel))
-				return (TChannel) (object) new NamedPipeDuplexSessionChannel (this, address, via);
+				return (TChannel) (object) new NamedPipeDuplexSessionChannel (this, MessageEncoder, address, via);
 
 			if (typeof (TChannel) == typeof (IRequestChannel))
 				return (TChannel) (object) new NamedPipeRequestChannel (this, MessageEncoder, address, targetUri);

@@ -162,6 +162,8 @@ namespace System.Net
 			this.proxy = InternalDefaultWebProxy;
 			this.webHeaders = new WebHeaderCollection (WebHeaderCollectionType.HttpWebRequest);
 			ThrowOnError = true;
+			CachePolicy = defaultCachePolicy;
+			maxResponseHeadersLength = defaultMaxResponseHeadersLength;
 			ResetAuthorization ();
 		}
 
@@ -189,6 +191,35 @@ namespace System.Net
 #else
 		internal readonly int ID;
 #endif
+
+		static string GetStatusCodeString (HttpStatusCode code, string statusDescription)
+		{
+			string text;
+			switch ((int) code) {
+			case 304: text = "Not Modified"; break;
+			case 400: text = "Bad Request"; break;
+			case 401: text = "Unauthorized"; break;
+			case 402: text = "Payment Required"; break;
+			case 403: text = "Forbidden"; break;
+			case 404: text = "Not Found"; break;
+			case 405: text = "Method Not Allowed"; break;
+			case 406: text = "Not Acceptable"; break;
+			case 407: text = "Proxy Authentication Required"; break;
+			case 408: text = "Request Timeout"; break;
+			case 409: text = "Conflict"; break;
+			case 410: text = "Gone"; break;
+			case 411: text = "Length Required"; break;
+			case 500: text = "Internal Server Error"; break;
+			case 501: text = "Not Implemented"; break;
+			case 502: text = "Bad Gateway"; break;
+			case 503: text = "Server Unavailable"; break;
+			case 504: text = "Gateway Timeout"; break;
+			case 505: text = "Http Version Not Supported"; break;
+			default: text = statusDescription; break;
+			}
+			string result = "(" + ((int) code).ToString (System.Globalization.CultureInfo.InvariantCulture) + ")";
+			return string.IsNullOrEmpty (text) ? result : result + " " + text;
+		}
 
 		void ResetAuthorization ()
 		{
@@ -470,11 +501,11 @@ namespace System.Net
 			get {
 				string str = webHeaders["If-Modified-Since"];
 				if (str == null)
-					return DateTime.Now;
+					return DateTime.MinValue;
 				try {
 					return MonoHttpDate.Parse (str);
 				} catch (Exception) {
-					return DateTime.Now;
+					return DateTime.MinValue;
 				}
 			}
 			set {
@@ -919,6 +950,9 @@ namespace System.Net
 			return RunWithTimeout (MyGetRequestStreamAsync);
 		}
 
+		// The Framework reports a timed out request as aborted
+		const string TimeoutAbortedMessage = "The request was aborted: The operation has timed out.";
+
 		internal static Task<T> RunWithTimeout<T> (
 			Func<CancellationToken, Task<T>> func, int timeout, Action abort,
 			Func<bool> aborted, CancellationToken cancellationToken)
@@ -948,7 +982,7 @@ namespace System.Net
 				// Fixes https://github.com/mono/mono/issues/10488.
 				workerTask.ContinueWith (t => t.Exception?.GetHashCode (), TaskContinuationOptions.OnlyOnFaulted);
 #pragma warning restore 4014
-				throw new WebException (SR.net_timeout, WebExceptionStatus.Timeout);
+				throw new WebException (TimeoutAbortedMessage, WebExceptionStatus.Timeout);
 			} catch (Exception ex) {
 				throw GetWebException (ex, aborted ());
 			} finally {
@@ -1380,7 +1414,7 @@ namespace System.Net
 			if (keepAlive && (version == HttpVersion.Version10 || spoint10)) {
 				if (webHeaders[connectionHeader] == null
 				    || webHeaders[connectionHeader].IndexOf ("keep-alive", StringComparison.OrdinalIgnoreCase) == -1)
-					webHeaders.ChangeInternal (connectionHeader, "keep-alive");
+					webHeaders.ChangeInternal (connectionHeader, "Keep-Alive");
 			} else if (!keepAlive && version == HttpVersion.Version11) {
 				webHeaders.ChangeInternal (connectionHeader, "close");
 			}
@@ -1627,16 +1661,16 @@ namespace System.Net
 			}
 
 			if ((int)code >= 400) {
-				string err = String.Format ("The remote server returned an error: ({0}) {1}.",
-				                            (int)code, response.StatusDescription);
+				string err = String.Format ("The remote server returned an error: {0}.",
+				                            GetStatusCodeString (code, response.StatusDescription));
 				throwMe = new WebException (err, null, WebExceptionStatus.ProtocolError, response);
 				mustReadAll = true;
 			} else if ((int)code == 304 && allowAutoRedirect) {
-				string err = String.Format ("The remote server returned an error: ({0}) {1}.",
-				                            (int)code, response.StatusDescription);
+				string err = String.Format ("The remote server returned an error: {0}.",
+				                            GetStatusCodeString (code, response.StatusDescription));
 				throwMe = new WebException (err, null, WebExceptionStatus.ProtocolError, response);
 			} else if ((int)code >= 300 && allowAutoRedirect && redirects >= maxAutoRedirect) {
-				throwMe = new WebException ("Max. redirections exceeded.", null,
+				throwMe = new WebException ("Too many automatic redirections were attempted.", null,
 				                            WebExceptionStatus.ProtocolError, response);
 				mustReadAll = true;
 			}

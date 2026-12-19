@@ -50,6 +50,17 @@ typedef struct {
 	MonoGenericContext context;
 } MonoInflatedMethodSignature;
 
+/* Field and local types of class kind that cannot be loaded (missing assembly) are parsed as object while this is set: the Framework loads them lazily. */
+static MonoNativeTlsKey lenient_class_tls_id;
+
+gboolean
+mono_metadata_set_lenient_class_parse (gboolean enable)
+{
+	gboolean previous = GPOINTER_TO_INT (mono_native_tls_get_value (lenient_class_tls_id));
+	mono_native_tls_set_value (lenient_class_tls_id, GINT_TO_POINTER (enable ? 1 : 0));
+	return previous;
+}
+
 static gboolean do_mono_metadata_parse_type (MonoType *type, MonoImage *m, MonoGenericContainer *container, gboolean transient,
 					 const char *ptr, const char **rptr, MonoError *error);
 
@@ -1152,8 +1163,9 @@ mono_metadata_string_heap (MonoImage *meta, guint32 index)
 	}
 #endif
 
-	g_assertf (index < meta->heap_strings.size, " index = 0x%08x size = 0x%08x meta=%s ", index, meta->heap_strings.size, meta && meta->name ? meta->name : "unknown image" );
-	g_return_val_if_fail (index < meta->heap_strings.size, "");
+	/* Obfuscated assemblies contain decoy rows with out of range indexes; the Framework only fails when such a row is used (Wine Bugzilla 57545) */
+	if (G_UNLIKELY (index >= meta->heap_strings.size))
+		return "";
 	return meta->heap_strings.data + index;
 }
 
@@ -1222,8 +1234,8 @@ mono_metadata_user_string (MonoImage *meta, guint32 index)
 		index = dindex;
 	}
 #endif
-	g_assert (index < meta->heap_us.size);
-	g_return_val_if_fail (index < meta->heap_us.size, "");
+	if (G_UNLIKELY (index >= meta->heap_us.size))
+		return "";
 	return meta->heap_us.data + index;
 }
 
@@ -1240,7 +1252,10 @@ mono_metadata_blob_heap (MonoImage *meta, guint32 index)
 	 * blob value is optional, if the index == 0 and heap_blob.size == 0
 	 * assertion is hit, consider updating caller to use
 	 * mono_metadata_blob_heap_null_ok and handling a null return value. */
-	g_assert (!(index == 0 && meta->heap_blob.size == 0));
+	if (G_UNLIKELY (index == 0 && meta->heap_blob.size == 0)) {
+		static const char empty_blob [] = { 0, 0, 0, 0 };
+		return empty_blob;
+	}
 #ifdef ENABLE_METADATA_UPDATE
 	if (G_UNLIKELY (index >= meta->heap_blob.size && meta->delta_image)) {
 		MonoImage *dmeta;
@@ -1251,7 +1266,10 @@ mono_metadata_blob_heap (MonoImage *meta, guint32 index)
 		index = dindex;
 	}
 #endif
-	g_assert (index < meta->heap_blob.size);
+	if (G_UNLIKELY (index >= meta->heap_blob.size)) {
+		static const char empty_blob [] = { 0, 0, 0, 0 };
+		return empty_blob;
+	}
 	return meta->heap_blob.data + index;
 }
 
@@ -2029,6 +2047,8 @@ mono_metadata_init (void)
 	if (inited)
 		return;
 	inited = TRUE;
+
+	mono_native_tls_alloc (&lenient_class_tls_id, NULL);
 
 	type_cache = g_hash_table_new (mono_type_hash, mono_type_equal);
 
@@ -4415,6 +4435,15 @@ do_mono_metadata_parse_type (MonoType *type, MonoImage *m, MonoGenericContainer 
 		MonoClass *klass;
 		token = mono_metadata_parse_typedef_or_ref (m, ptr, &ptr);
 		klass = mono_class_get_checked (m, token, error);
+		if (!klass && type->type == MONO_TYPE_CLASS && GPOINTER_TO_INT (mono_native_tls_get_value (lenient_class_tls_id)) &&
+		    (mono_error_get_error_code (error) == MONO_ERROR_FILE_NOT_FOUND || mono_error_get_error_code (error) == MONO_ERROR_TYPE_LOAD)) {
+			mono_error_cleanup (error);
+			error_init (error);
+			klass = mono_defaults.object_class;
+			type->type = MONO_TYPE_OBJECT;
+			type->data.klass = klass;
+			break;
+		}
 		type->data.klass = klass;
 		if (!klass)
 			return FALSE;
@@ -4813,10 +4842,15 @@ mono_metadata_parse_mh_full (MonoImage *m, MonoGenericContainer *container, cons
 		len = mono_metadata_decode_value (locals_ptr, &locals_ptr);
 		mh = (MonoMethodHeader *)g_malloc0 (MONO_SIZEOF_METHOD_HEADER + len * sizeof (MonoType*) + num_clauses * sizeof (MonoExceptionClause));
 		mh->num_locals = len;
+		gboolean was_lenient = mono_metadata_set_lenient_class_parse (TRUE);
 		for (i = 0; i < len; ++i) {
 			mh->locals [i] = mono_metadata_parse_type_internal (m, container, 0, TRUE, locals_ptr, &locals_ptr, error);
-			goto_if_nok (error, fail);
+			if (!is_ok (error)) {
+				mono_metadata_set_lenient_class_parse (was_lenient);
+				goto fail;
+			}
 		}
+		mono_metadata_set_lenient_class_parse (was_lenient);
 	} else {
 		mh = (MonoMethodHeader *)g_malloc0 (MONO_SIZEOF_METHOD_HEADER + num_clauses * sizeof (MonoExceptionClause));
 	}

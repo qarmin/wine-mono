@@ -153,11 +153,11 @@ namespace System.IO
 		internal FileStream (string path, FileMode mode, FileAccess access, FileShare share, int bufferSize, bool anonymous, FileOptions options)
 		{
 			if (path == null) {
-				throw new ArgumentNullException ("path");
+				throw new ArgumentNullException ("path", "Path cannot be null.");
 			}
 
 			if (path.Length == 0) {
-				throw new ArgumentException ("Path is empty");
+				throw new ArgumentException ("Empty path name is not legal.");
 			}
 
 			this.anonymous = anonymous;
@@ -185,7 +185,7 @@ namespace System.IO
 			}
 
 			if (path.IndexOfAny (Path.InvalidPathChars) != -1) {
-				throw new ArgumentException ("Name has invalid chars");
+				throw new ArgumentException ("Illegal characters in path.");
 			}
 
 			path = Path.InsecureGetFullPath (path);
@@ -199,16 +199,16 @@ namespace System.IO
 			/* Append streams can't be read (see FileMode
 			 * docs)
 			 */
-			if (mode==FileMode.Append &&
-				(access&FileAccess.Read)==FileAccess.Read) {
-				throw new ArgumentException("Append access can be requested only in write-only mode.");
-			}
-
 			if ((access & FileAccess.Write) == 0 &&
 				(mode != FileMode.Open && mode != FileMode.OpenOrCreate)) {
 				string msg = Locale.GetText ("Combining FileMode: {0} with " +
 					"FileAccess: {1} is invalid.");
-				throw new ArgumentException (string.Format (msg, access, mode));
+				throw new ArgumentException (string.Format (msg, mode, access));
+			}
+
+			if (mode==FileMode.Append &&
+				(access&FileAccess.Read)==FileAccess.Read) {
+				throw new ArgumentException("Append access can be requested only in write-only mode.");
 			}
 
 			SecurityManager.EnsureElevatedPermissions (); // this is a no-op outside moonlight
@@ -359,10 +359,10 @@ namespace System.IO
 		public override long Length {
 			get {
 				if (safeHandle.IsClosed)
-					throw new ObjectDisposedException ("Stream has been closed");
+					throw new ObjectDisposedException (null, "Cannot access a closed file.");
 
 				if (!CanSeek)
-					throw new NotSupportedException ("The stream does not support seeking");
+					throw new NotSupportedException ("Stream does not support seeking.");
 
 				// Buffered data might change the length of the stream
 				FlushBufferIfDirty ();
@@ -383,10 +383,10 @@ namespace System.IO
 		public override long Position {
 			get {
 				if (safeHandle.IsClosed)
-					throw new ObjectDisposedException ("Stream has been closed");
+					throw new ObjectDisposedException (null, "Cannot access a closed file.");
 
 				if (CanSeek == false)
-					throw new NotSupportedException("The stream does not support seeking");
+					throw new NotSupportedException ("Stream does not support seeking.");
 
 				if (!isExposed)
 					return(buf_start + buf_offset);
@@ -444,10 +444,10 @@ namespace System.IO
 		public override int ReadByte ()
 		{
 			if (safeHandle.IsClosed)
-				throw new ObjectDisposedException ("Stream has been closed");
+				throw new ObjectDisposedException (null, "Cannot access a closed file.");
 
 			if (!CanRead)
-				throw new NotSupportedException ("Stream does not support reading");
+				throw new NotSupportedException ("Stream does not support reading.");
 
 			if (buf_size == 0) {
 				int n = ReadData (safeHandle, buf, 0, 1);
@@ -467,10 +467,10 @@ namespace System.IO
 		public override void WriteByte (byte value)
 		{
 			if (safeHandle.IsClosed)
-				throw new ObjectDisposedException ("Stream has been closed");
+				throw new ObjectDisposedException (null, "Cannot access a closed file.");
 
 			if (!CanWrite)
-				throw new NotSupportedException ("Stream does not support writing");
+				throw new NotSupportedException ("Stream does not support writing.");
 
 			if (buf_offset == buf_size)
 				FlushBuffer ();
@@ -493,21 +493,21 @@ namespace System.IO
 		public override int Read ([In,Out] byte[] array, int offset, int count)
 		{
 			if (safeHandle.IsClosed)
-				throw new ObjectDisposedException ("Stream has been closed");
+				throw new ObjectDisposedException (null, "Cannot access a closed file.");
 			if (array == null)
 				throw new ArgumentNullException ("array");
 			if (!CanRead)
-				throw new NotSupportedException ("Stream does not support reading");
+				throw new NotSupportedException ("Stream does not support reading.");
 			int len = array.Length;
 			if (offset < 0)
-				throw new ArgumentOutOfRangeException ("offset", "< 0");
+				throw new ArgumentOutOfRangeException ("offset", "Non-negative number required.");
 			if (count < 0)
-				throw new ArgumentOutOfRangeException ("count", "< 0");
+				throw new ArgumentOutOfRangeException ("count", "Non-negative number required.");
 			if (offset > len)
 				throw new ArgumentException ("destination offset is beyond array size");
 			// reordered to avoid possible integer overflow
 			if (offset > len - count)
-				throw new ArgumentException ("Reading would overrun buffer");
+				throw new ArgumentException ("Offset and length were out of bounds for the array or count is greater than the number of elements from index to the end of the source collection.");
 
 			if (async) {
 				IAsyncResult ares = BeginRead (array, offset, count, null, null);
@@ -552,19 +552,19 @@ namespace System.IO
 							AsyncCallback userCallback, object stateObject)
 		{
 			if (safeHandle.IsClosed)
-				throw new ObjectDisposedException ("Stream has been closed");
+				throw new ObjectDisposedException (null, "Cannot access a closed file.");
 
 			if (!CanRead)
-				throw new NotSupportedException ("This stream does not support reading");
+				throw new NotSupportedException ("Stream does not support reading.");
 
 			if (array == null)
 				throw new ArgumentNullException ("array");
 
 			if (numBytes < 0)
-				throw new ArgumentOutOfRangeException ("numBytes", "Must be >= 0");
+				throw new ArgumentOutOfRangeException ("numBytes", "Non-negative number required.");
 
 			if (offset < 0)
-				throw new ArgumentOutOfRangeException ("offset", "Must be >= 0");
+				throw new ArgumentOutOfRangeException ("offset", "Non-negative number required.");
 
 			// reordered to avoid possible integer overflow
 			if (numBytes > array.Length - offset)
@@ -599,18 +599,18 @@ namespace System.IO
 		public override void Write (byte[] array, int offset, int count)
 		{
 			if (safeHandle.IsClosed)
-				throw new ObjectDisposedException ("Stream has been closed");
+				throw new ObjectDisposedException (null, "Cannot access a closed file.");
 			if (array == null)
 				throw new ArgumentNullException ("array");
 			if (offset < 0)
-				throw new ArgumentOutOfRangeException ("offset", "< 0");
+				throw new ArgumentOutOfRangeException ("offset", "Non-negative number required.");
 			if (count < 0)
-				throw new ArgumentOutOfRangeException ("count", "< 0");
+				throw new ArgumentOutOfRangeException ("count", "Non-negative number required.");
 			// ordered to avoid possible integer overflow
 			if (offset > array.Length - count)
-				throw new ArgumentException ("Reading would overrun buffer");
+				throw new ArgumentException ("Offset and length were out of bounds for the array or count is greater than the number of elements from index to the end of the source collection.");
 			if (!CanWrite)
-				throw new NotSupportedException ("Stream does not support writing");
+				throw new NotSupportedException ("Stream does not support writing.");
 
 			if (async) {
 				IAsyncResult ares = BeginWrite (array, offset, count, null, null);
@@ -670,19 +670,19 @@ namespace System.IO
 							AsyncCallback userCallback, object stateObject)
 		{
 			if (safeHandle.IsClosed)
-				throw new ObjectDisposedException ("Stream has been closed");
+				throw new ObjectDisposedException (null, "Cannot access a closed file.");
 
 			if (!CanWrite)
-				throw new NotSupportedException ("This stream does not support writing");
+				throw new NotSupportedException ("Stream does not support writing.");
 
 			if (array == null)
 				throw new ArgumentNullException ("array");
 
 			if (numBytes < 0)
-				throw new ArgumentOutOfRangeException ("numBytes", "Must be >= 0");
+				throw new ArgumentOutOfRangeException ("numBytes", "Non-negative number required.");
 
 			if (offset < 0)
-				throw new ArgumentOutOfRangeException ("offset", "Must be >= 0");
+				throw new ArgumentOutOfRangeException ("offset", "Non-negative number required.");
 
 			// reordered to avoid possible integer overflow
 			if (numBytes > array.Length - offset)
@@ -738,12 +738,12 @@ namespace System.IO
 			long pos;
 
 			if (safeHandle.IsClosed)
-				throw new ObjectDisposedException ("Stream has been closed");
+				throw new ObjectDisposedException (null, "Cannot access a closed file.");
 			
 			// make absolute
 
 			if(CanSeek == false) {
-				throw new NotSupportedException("The stream does not support seeking");
+				throw new NotSupportedException ("Stream does not support seeking.");
 			}
 
 			switch (origin) {
@@ -767,12 +767,12 @@ namespace System.IO
 				/* LAMESPEC: shouldn't this be
 				 * ArgumentOutOfRangeException?
 				 */
-				throw new IOException("Attempted to Seek before the beginning of the stream");
+				throw new IOException (Path.DirectorySeparatorChar == '\\' ? MonoIO.FormatWin32Message (131) : "An attempt was made to move the file pointer before the beginning of the file.", unchecked ((int)0x80070083));
 			}
 
 			if(pos < this.append_startpos) {
 				/* More undocumented crap */
-				throw new IOException("Can't seek back over pre-existing data in append mode");
+				throw new IOException ("Unable seek backward to overwrite data that previously existed in a file opened in Append mode.");
 			}
 
 			FlushBuffer ();
@@ -792,16 +792,16 @@ namespace System.IO
 		public override void SetLength (long value)
 		{
 			if (safeHandle.IsClosed)
-				throw new ObjectDisposedException ("Stream has been closed");
+				throw new ObjectDisposedException (null, "Cannot access a closed file.");
 
 			if(CanSeek == false)
-				throw new NotSupportedException("The stream does not support seeking");
+				throw new NotSupportedException ("Stream does not support seeking.");
 
 			if(CanWrite == false)
-				throw new NotSupportedException("The stream does not support writing");
+				throw new NotSupportedException ("Stream does not support writing.");
 
 			if(value < 0)
-				throw new ArgumentOutOfRangeException("value is less than 0");
+				throw new ArgumentOutOfRangeException ("value", "Non-negative number required.");
 			
 			FlushBuffer ();
 
@@ -820,7 +820,7 @@ namespace System.IO
 		public override void Flush ()
 		{
 			if (safeHandle.IsClosed)
-				throw new ObjectDisposedException ("Stream has been closed");
+				throw new ObjectDisposedException (null, "Cannot access a closed file.");
 
 			FlushBuffer ();
 		}
@@ -828,7 +828,7 @@ namespace System.IO
 		public virtual void Flush (bool flushToDisk)
 		{
 			if (safeHandle.IsClosed)
-				throw new ObjectDisposedException ("Stream has been closed");
+				throw new ObjectDisposedException (null, "Cannot access a closed file.");
 
 			FlushBuffer ();
 
@@ -842,7 +842,7 @@ namespace System.IO
 		public virtual void Lock (long position, long length)
 		{
 			if (safeHandle.IsClosed)
-				throw new ObjectDisposedException ("Stream has been closed");
+				throw new ObjectDisposedException (null, "Cannot access a closed file.");
 			if (position < 0) {
 				throw new ArgumentOutOfRangeException ("position must not be negative");
 			}
@@ -862,7 +862,7 @@ namespace System.IO
 		public virtual void Unlock (long position, long length)
 		{
 			if (safeHandle.IsClosed)
-				throw new ObjectDisposedException ("Stream has been closed");
+				throw new ObjectDisposedException (null, "Cannot access a closed file.");
 			if (position < 0) {
 				throw new ArgumentOutOfRangeException ("position must not be negative");
 			}
@@ -934,7 +934,7 @@ namespace System.IO
 		public FileSecurity GetAccessControl ()
 		{
 			if (safeHandle.IsClosed)
-				throw new ObjectDisposedException ("Stream has been closed");
+				throw new ObjectDisposedException (null, "Cannot access a closed file.");
 
 			return new FileSecurity (SafeFileHandle,
 						 AccessControlSections.Owner |
@@ -945,7 +945,7 @@ namespace System.IO
 		public void SetAccessControl (FileSecurity fileSecurity)
 		{
 			if (safeHandle.IsClosed)
-				throw new ObjectDisposedException ("Stream has been closed");
+				throw new ObjectDisposedException (null, "Cannot access a closed file.");
 
 			if (null == fileSecurity)
 				throw new ArgumentNullException ("fileSecurity");
@@ -956,7 +956,7 @@ namespace System.IO
 		public override Task FlushAsync (CancellationToken cancellationToken)
 		{
 			if (safeHandle.IsClosed)
-				throw new ObjectDisposedException ("Stream has been closed");
+				throw new ObjectDisposedException (null, "Cannot access a closed file.");
 
 			return base.FlushAsync (cancellationToken);
 		}

@@ -384,6 +384,8 @@ namespace Internal.Cryptography.Pal
             }
 
             DerSequenceReader altNameReader = new DerSequenceReader(extensionBytes);
+            // Windows (CertGetNameString) reports the last dNSName of the alternative names
+            string lastDnsName = null;
 
             while (altNameReader.HasData)
             {
@@ -421,8 +423,10 @@ namespace Internal.Cryptography.Pal
                         // If the OtherName OID didn't match, move to the next entry.
                         continue;
                     }
-                    case GeneralNameType.Rfc822Name:
                     case GeneralNameType.DnsName:
+                        lastDnsName = altNameReader.ReadIA5String();
+                        continue;
+                    case GeneralNameType.Rfc822Name:
                     case GeneralNameType.UniformResourceIdentifier:
                         return altNameReader.ReadIA5String();
                     default:
@@ -431,7 +435,7 @@ namespace Internal.Cryptography.Pal
                 }
             }
 
-            return null;
+            return lastDnsName;
         }
 
         private static IEnumerable<KeyValuePair<string, string>> ReadReverseRdns(X500DistinguishedName name)

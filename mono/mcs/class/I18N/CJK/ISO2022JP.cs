@@ -54,6 +54,28 @@ namespace I18N.CJK
 		}
 	}
 
+	// The Framework maps characters like U+00E4 or U+00AD to ASCII with the Windows code page 932 best fit table.
+	internal static class Cp932BestFit
+	{
+		[System.Runtime.InteropServices.DllImport ("kernel32.dll")]
+		static extern unsafe int WideCharToMultiByte (uint codePage, uint flags, char* wide, int wideCount, byte* multi, int multiCount, IntPtr defaultChar, IntPtr usedDefaultChar);
+
+		static readonly bool windows = Environment.OSVersion.Platform == PlatformID.Win32NT;
+
+		public static unsafe int ToAscii (char ch)
+		{
+			if (!windows || char.IsSurrogate (ch))
+				return -1;
+			try {
+				byte b;
+				int n = WideCharToMultiByte (932, 0, &ch, 1, &b, 1, IntPtr.Zero, IntPtr.Zero);
+				return (n == 1 && b < 0x80 && b != (byte) '?') ? b : -1;
+			} catch (Exception) {
+				return -1;
+			}
+		}
+	}
+
 	[Serializable]
 	public class ISO2022JPEncoding : MonoEncoding
 	{
@@ -75,13 +97,12 @@ namespace I18N.CJK
 		}
 
 		public override string WebName {
-			get { return "csISO2022JP"; }
+			get { return CodePage == 50221 ? "csISO2022JP" : "iso-2022-jp"; }
 		}
 
 		public override int GetMaxByteCount (int charCount)
 		{
-			// ESC w ESC s ESC w ... (even number) ESC s
-			return charCount / 2 * 5 + 4;
+			return (int)(((long)charCount + 1) * 5 + 3);
 		}
 
 		public override int GetMaxCharCount (int byteCount)
@@ -130,12 +151,12 @@ namespace I18N.CJK
 
 		public override int GetCharCount (byte [] bytes, int index, int count)
 		{
-			return new ISO2022JPDecoder (allow_1byte_kana, allow_shift_io).GetCharCount (bytes, index, count);
+			return new ISO2022JPDecoder (allow_1byte_kana, allow_shift_io, DecoderFallback).GetCharCount (bytes, index, count);
 		}
 
 		public override int GetChars (byte [] bytes, int byteIndex, int byteCount, char [] chars, int charIndex)
 		{
-			return new ISO2022JPDecoder (allow_1byte_kana, allow_shift_io).GetChars (bytes, byteIndex, byteCount, chars, charIndex);
+			return new ISO2022JPDecoder (allow_1byte_kana, allow_shift_io, DecoderFallback).GetChars (bytes, byteIndex, byteCount, chars, charIndex);
 		}
 	}
 
@@ -159,7 +180,13 @@ namespace I18N.CJK
 		{
 			this.allow_1byte_kana = allow1ByteKana;
 			this.allow_shift_io = allowShiftIO;
+			EncoderFallback fallback = owner.EncoderFallback;
+			Fallback = fallback;
+			EncoderReplacementFallback replacement = fallback as EncoderReplacementFallback;
+			this.best_fit = !(fallback is EncoderExceptionFallback) && (replacement == null || replacement.DefaultString == "?");
 		}
+
+		readonly bool best_fit;
 
 #if !DISABLE_UNSAFE
 		public unsafe override int GetByteCountImpl (char* chars, int charCount, bool flush)
@@ -302,6 +329,12 @@ namespace I18N.CJK
 			for (int i = charIndex; i < end; i++, charCount--) {
 				char ch = chars [i];
 
+				if (best_fit && ch >= 0x80 && ch < 0x2010) {
+					int fit = Cp932BestFit.ToAscii (ch);
+					if (fit >= 0)
+						ch = (char) fit;
+				}
+
 				// When half-kana is not allowed and it is
 				// actually in the input, convert to full width
 				// kana.
@@ -427,6 +460,12 @@ namespace I18N.CJK
 			for (int i = charIndex; i < end; i++, charCount--)
 			{
 				char ch = chars[i];
+
+				if (best_fit && ch >= 0x80 && ch < 0x2010) {
+					int fit = Cp932BestFit.ToAscii (ch);
+					if (fit >= 0)
+						ch = (char) fit;
+				}
 
 				// When half-kana is not allowed and it is
 				// actually in the input, convert to full width
@@ -590,8 +629,25 @@ namespace I18N.CJK
 		ISO2022JPMode m = ISO2022JPMode.ASCII;
 		bool shifted_in_conv, shifted_in_count;
 
-		public ISO2022JPDecoder (bool allow1ByteKana, bool allowShiftIO)
+		Encoding cp932;
+		readonly DecoderFallback decoder_fallback;
+		Encoding Cp932 {
+			get {
+				if (cp932 == null)
+					cp932 = Encoding.GetEncoding (932, EncoderFallback.ReplacementFallback, decoder_fallback);
+				return cp932;
+			}
+		}
+
+		// Lead bytes are not paired with the next byte, like the Framework.
+		static int HighByteLength (byte [] bytes, int i, int end)
 		{
+			return 1;
+		}
+
+		public ISO2022JPDecoder (bool allow1ByteKana, bool allowShiftIO, DecoderFallback decoderFallback)
+		{
+			this.decoder_fallback = decoderFallback;
 			this.allow_shift_io = allowShiftIO;
 		}
 
@@ -619,6 +675,11 @@ namespace I18N.CJK
 						else
 							ret++;
 						i++; // 2 byte char
+					}
+					else if (bytes [i] >= 0x80) {
+						int len = HighByteLength (bytes, i, end);
+						ret += Cp932.GetCharCount (bytes, i, len);
+						i += len - 1;
 					}
 					else
 						ret++; // half-kana or ASCII
@@ -700,12 +761,14 @@ namespace I18N.CJK
 							chars [charIndex++] = (char) ch;
 						i++;
 					}
-					// LAMESPEC: actually this should not
-					// be allowed when 1byte-kana is not
-					// allowed, but MS.NET seems to allow
-					// it in any mode.
-					else if (bytes [i] > 0xA0 && bytes [i] < 0xE0) // half-width Katakana
-						chars [charIndex++] = (char) (bytes [i] - 0xA0 + 0xFF60);
+					// Bytes >= 0x80 outside of an escape sequence are
+					// decoded like code page 932 (half-width Katakana in
+					// any mode, user defined and undefined characters).
+					else if (bytes [i] >= 0x80) {
+						int len = HighByteLength (bytes, i, end);
+						charIndex += Cp932.GetChars (bytes, i, len, chars, charIndex);
+						i += len - 1;
+					}
 					else
 						chars [charIndex++] = (char) bytes [i];
 					continue;

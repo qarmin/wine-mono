@@ -32,6 +32,7 @@ using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 [assembly: AssemblyTitle ("System.ServiceModel.Internals.dll")]
 [assembly: AssemblyDescription ("Contains share code for some System.ServiceModel libraries")]
+[assembly: AssemblyVersion (Consts.FxVersion)]
 [assembly: AssemblyDefaultAlias ("System.ServiceModel.dll")]
 
 [assembly: AssemblyInformationalVersion (Consts.FxFileVersion)]

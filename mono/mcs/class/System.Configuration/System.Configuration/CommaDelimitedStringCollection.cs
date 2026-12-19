@@ -60,8 +60,9 @@ namespace System.Configuration {
 		public new string this [int index] {
 			get { return base [index]; }
 			set {
-				if (readOnly) throw new ConfigurationErrorsException ("The configuration is read only");
+				if (readOnly) throw new ConfigurationErrorsException ("The configuration is read only.");
 
+				VerifyValue (value);
 				base [index] = value;
 				modified = true;
 			}
@@ -69,23 +70,26 @@ namespace System.Configuration {
 
 		public new void Add (string value)
 		{
-			if (readOnly) throw new ConfigurationErrorsException ("The configuration is read only");
+			if (readOnly) throw new ConfigurationErrorsException ("The configuration is read only.");
 
+			VerifyValue (value);
 			base.Add (value);
 			modified = true;
 		}
 
 		public new void AddRange (string[] range)
 		{
-			if (readOnly) throw new ConfigurationErrorsException ("The configuration is read only");
+			if (readOnly) throw new ConfigurationErrorsException ("The configuration is read only.");
 
+			foreach (string value in range)
+				VerifyValue (value);
 			base.AddRange (range);
 			modified = true;
 		}
 
 		public new void Clear ()
 		{
-			if (readOnly) throw new ConfigurationErrorsException ("The configuration is read only");
+			if (readOnly) throw new ConfigurationErrorsException ("The configuration is read only.");
 
 			base.Clear ();
 			modified = true;
@@ -105,18 +109,25 @@ namespace System.Configuration {
 
 		public new void Insert (int index, string value)
 		{
-			if (readOnly) throw new ConfigurationErrorsException ("The configuration is read only");
+			if (readOnly) throw new ConfigurationErrorsException ("The configuration is read only.");
 
+			VerifyValue (value);
 			base.Insert (index, value);
 			modified = true;
 		}
 
 		public new void Remove (string value)
 		{
-			if (readOnly) throw new ConfigurationErrorsException ("The configuration is read only");
+			if (readOnly) throw new ConfigurationErrorsException ("The configuration is read only.");
 
 			base.Remove (value);
 			modified = true;
+		}
+
+		static void VerifyValue (string value)
+		{
+			if (value != null && value.IndexOf (',') >= 0)
+				throw new ConfigurationErrorsException ("The value may not contain the ',' character.");
 		}
 
 		public void SetReadOnly ()

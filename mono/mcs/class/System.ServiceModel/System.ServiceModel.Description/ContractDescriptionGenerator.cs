@@ -135,7 +135,7 @@ namespace System.ServiceModel.Description
 		{
 			var ret = GetContractInternal (givenContractType, givenServiceType, serviceTypeForCallback);
 			if (ret == null)
-				throw new InvalidOperationException (String.Format ("Attempted to get contract type from '{0}' which neither is a service contract nor does it inherit service contract.", serviceTypeForCallback ?? givenContractType));
+				throw new InvalidOperationException (String.Format ("Attempted to get contract type for {0}, but that type is not a ServiceContract, nor does it inherit a ServiceContract.", (serviceTypeForCallback ?? givenContractType).Name));
 			return ret;
 		}
 
@@ -374,7 +374,7 @@ namespace System.ServiceModel.Description
 				foreach (FaultContractAttribute a in mi.GetCustomAttributes (typeof (FaultContractAttribute), false)) {
 					var fname = a.Name ?? a.DetailType.Name + "Fault";
 					var fns = a.Namespace ?? cd.Namespace;
-					var fd = new FaultDescription (a.Action ?? cd.Namespace + cd.Name + "/" + od.Name + fname) { DetailType = a.DetailType, Name = fname, Namespace = fns };
+					var fd = new FaultDescription (a.Action ?? (cd.Namespace.Length == 0 ? "urn:" : cd.Namespace.EndsWith ("/") ? cd.Namespace : cd.Namespace + "/") + cd.Name + "/" + od.Name + fname) { DetailType = a.DetailType, Name = fname, Namespace = fns };
 #if !MOBILE
 					if (a.HasProtectionLevel)
 						fd.ProtectionLevel = a.ProtectionLevel;
@@ -537,9 +537,13 @@ namespace System.ServiceModel.Description
 					mb.Parts.Add (pd);
 				}
 			}
+			var sorted = mb.Parts.OrderBy (p => p.Index).ThenBy (p => p.Name, StringComparer.Ordinal).ToList ();
+			mb.Parts.Clear ();
 			int index = 0;
-			foreach (var part in mb.Parts)
-				part.Index = index++;			
+			foreach (var part in sorted) {
+				part.Index = index++;
+				mb.Parts.Add (part);
+			}
 
 			return md;
 		}

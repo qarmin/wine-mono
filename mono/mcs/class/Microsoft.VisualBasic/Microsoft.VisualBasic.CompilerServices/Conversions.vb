@@ -94,7 +94,7 @@ Namespace Microsoft.VisualBasic.CompilerServices
                 Return ToCharArrayRankOne(DirectCast(Value, String))
             End If
 
-            Throw New InvalidCastException("Conversion from type '" + Value.GetType().Name + "' to type 'Char()' is not valid.")
+            Throw NumericConv.TypeCastError(Value, "Char()")
         End Function
 
         Public Shared Function ToCharArrayRankOne(ByVal Value As String) As Char()
@@ -125,6 +125,23 @@ Namespace Microsoft.VisualBasic.CompilerServices
             Return DoubleType.FromString(Value)
         End Function
         Public Shared Function ToGenericParameter(Of T)(ByVal Value As Object) As T
+            Select Case Type.GetTypeCode(GetType(T))
+                Case TypeCode.Boolean : Return DirectCast(CObj(ToBoolean(Value)), T)
+                Case TypeCode.Byte : Return DirectCast(CObj(ToByte(Value)), T)
+                Case TypeCode.SByte : Return DirectCast(CObj(ToSByte(Value)), T)
+                Case TypeCode.Int16 : Return DirectCast(CObj(ToShort(Value)), T)
+                Case TypeCode.UInt16 : Return DirectCast(CObj(ToUShort(Value)), T)
+                Case TypeCode.Int32 : Return DirectCast(CObj(ToInteger(Value)), T)
+                Case TypeCode.UInt32 : Return DirectCast(CObj(ToUInteger(Value)), T)
+                Case TypeCode.Int64 : Return DirectCast(CObj(ToLong(Value)), T)
+                Case TypeCode.UInt64 : Return DirectCast(CObj(ToULong(Value)), T)
+                Case TypeCode.Single : Return DirectCast(CObj(ToSingle(Value)), T)
+                Case TypeCode.Double : Return DirectCast(CObj(ToDouble(Value)), T)
+                Case TypeCode.Decimal : Return DirectCast(CObj(ToDecimal(Value)), T)
+                Case TypeCode.Char : Return DirectCast(CObj(ToChar(Value)), T)
+                Case TypeCode.DateTime : Return DirectCast(CObj(ToDate(Value)), T)
+                Case TypeCode.String : Return DirectCast(CObj(ToString(Value)), T)
+            End Select
             Return DirectCast(Value, T)
         End Function
         Public Shared Function ToInteger(ByVal Value As Object) As Integer
@@ -141,11 +158,11 @@ Namespace Microsoft.VisualBasic.CompilerServices
         End Function
         <CLSCompliant(False)> _
         Public Shared Function ToSByte(ByVal Value As Object) As SByte
-            Return System.Convert.ToSByte(Value)
+            Return CType(NumericConv.IntegralFromObject(Value, "SByte", -128D, 127D), SByte)
         End Function
         <CLSCompliant(False)> _
         Public Shared Function ToSByte(ByVal Value As String) As SByte
-            Return System.Convert.ToSByte(Value)
+            Return CType(NumericConv.IntegralFromString(Value, "SByte", -128D, 127D), SByte)
         End Function
         Public Shared Function ToShort(ByVal Value As Object) As Short
             Return ShortType.FromObject(Value)
@@ -211,27 +228,27 @@ Namespace Microsoft.VisualBasic.CompilerServices
         End Function
         <CLSCompliant(False)> _
         Public Shared Function ToUInteger(ByVal Value As Object) As UInteger
-            Return System.Convert.ToUInt32(Value)
+            Return CType(NumericConv.IntegralFromObject(Value, "UInteger", 0D, 4294967295D), UInteger)
         End Function
         <CLSCompliant(False)> _
         Public Shared Function ToUInteger(ByVal Value As String) As UInteger
-            Return System.Convert.ToUInt32(Value)
+            Return CType(NumericConv.IntegralFromString(Value, "UInteger", 0D, 4294967295D), UInteger)
         End Function
         <CLSCompliant(False)> _
         Public Shared Function ToULong(ByVal Value As Object) As ULong
-            Return System.Convert.ToUInt64(Value)
+            Return CType(NumericConv.IntegralFromObject(Value, "ULong", 0D, 18446744073709551615D), ULong)
         End Function
         <CLSCompliant(False)> _
         Public Shared Function ToULong(ByVal Value As String) As ULong
-            Return System.Convert.ToUInt64(Value)
+            Return CType(NumericConv.IntegralFromString(Value, "ULong", 0D, 18446744073709551615D, True), ULong)
         End Function
         <CLSCompliant(False)> _
         Public Shared Function ToUShort(ByVal Value As Object) As UShort
-            Return System.Convert.ToUInt16(Value)
+            Return CType(NumericConv.IntegralFromObject(Value, "UShort", 0D, 65535D), UShort)
         End Function
         <CLSCompliant(False)> _
         Public Shared Function ToUShort(ByVal Value As String) As UShort
-            Return System.Convert.ToUInt16(Value)
+            Return CType(NumericConv.IntegralFromString(Value, "UShort", 0D, 65535D), UShort)
         End Function
     End Class
 End Namespace

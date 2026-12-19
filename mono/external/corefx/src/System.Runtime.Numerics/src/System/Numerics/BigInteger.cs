@@ -802,20 +802,27 @@ namespace System.Numerics
             if (value._bits == null)
                 return Math.Log(value._sign, baseValue);
 
-            ulong h = value._bits[value._bits.Length - 1];
-            ulong m = value._bits.Length > 1 ? value._bits[value._bits.Length - 2] : 0;
-            ulong l = value._bits.Length > 2 ? value._bits[value._bits.Length - 3] : 0;
+            // The Framework's algorithm (accumulates the bits as a fraction), its results differ from the exact ones in the last digits.
+            double c = 0, d = 0.5D;
+            const double log2 = 0.69314718055994529D;
 
-            // Measure the exact bit count
-            int c = NumericsHelpers.CbitHighZero((uint)h);
-            long b = (long)value._bits.Length * 32 - c;
+            int uintLength = value._bits.Length;
+            int topbits = 32 - NumericsHelpers.CbitHighZero(value._bits[uintLength - 1]);
+            int bitlen = (uintLength - 1) * 32 + topbits;
+            uint indbit = (uint)(1 << (topbits - 1));
 
-            // Extract most significant bits
-            ulong x = (h << 32 + c) | (m << c) | (l >> 32 - c);
-
-            // Let v = value, b = bit count, x = v/2^b-64
-            // log ( v/2^b-64 * 2^b-64 ) = log ( x ) + log ( 2^b-64 )
-            return Math.Log(x, baseValue) + (b - 64) / Math.Log(baseValue, 2);
+            for (int index = uintLength - 1; index >= 0; --index)
+            {
+                while (indbit != 0)
+                {
+                    if ((value._bits[index] & indbit) != 0)
+                        c += d;
+                    d *= 0.5;
+                    indbit >>= 1;
+                }
+                indbit = 0x80000000;
+            }
+            return (Math.Log(c) + log2 * bitlen) / Math.Log(baseValue);
         }
 
         public static double Log10(BigInteger value)

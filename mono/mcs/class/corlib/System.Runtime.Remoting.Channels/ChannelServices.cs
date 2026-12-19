@@ -38,6 +38,7 @@ using System.Runtime.Remoting;
 using System.Runtime.Remoting.Channels;
 using System.Runtime.Remoting.Messaging;
 using System.Runtime.Remoting.Contexts;
+using System.Threading;
 
 namespace System.Runtime.Remoting
 {
@@ -71,6 +72,46 @@ namespace System.Runtime.Remoting
 
 namespace System.Runtime.Remoting.Channels
 {
+	sealed class RegisterOnUseSink : IMessageSink
+	{
+		readonly IMessageSink sink;
+		IChannelSender channel;
+
+		public RegisterOnUseSink (IMessageSink sink, IChannelSender channel)
+		{
+			this.sink = sink;
+			this.channel = channel;
+		}
+
+		void RegisterChannel ()
+		{
+			IChannelSender c = Interlocked.Exchange (ref channel, null);
+			if (c == null)
+				return;
+			try {
+				ChannelServices.RegisterChannel (c, false);
+			} catch (RemotingException) {
+				// registered by the application in the meantime
+			}
+		}
+
+		public IMessageSink NextSink {
+			get { return sink.NextSink; }
+		}
+
+		public IMessage SyncProcessMessage (IMessage msg)
+		{
+			RegisterChannel ();
+			return sink.SyncProcessMessage (msg);
+		}
+
+		public IMessageCtrl AsyncProcessMessage (IMessage msg, IMessageSink replySink)
+		{
+			RegisterChannel ();
+			return sink.AsyncProcessMessage (msg, replySink);
+		}
+	}
+
 	[System.Runtime.InteropServices.ComVisible (true)]
 	public sealed class ChannelServices
 	{
@@ -115,9 +156,8 @@ namespace System.Runtime.Remoting.Channels
 				{
 					IMessageSink sink = CreateClientChannelSinkChain (sender, url, channelDataArray, out objectUri);
 					if (sink != null) {
-						delayedClientChannels.Remove (sender);
-						RegisterChannel (sender);
-						return sink;
+						// Like the Framework, the channel is registered by the first call through the sink (Activator.GetObject alone does not).
+						return new RegisterOnUseSink (sink, sender);
 					}
 				}
 			}
@@ -287,7 +327,7 @@ namespace System.Runtime.Remoting.Channels
 					IChannel regc = (IChannel) registeredChannels[n];
 					
 					if (regc.ChannelName == chnl.ChannelName && chnl.ChannelName != "")
-						throw new RemotingException ("Channel " + regc.ChannelName + " already registered");
+						throw new RemotingException ("The channel '" + regc.ChannelName + "' is already registered.");
 						
 					if (regc.ChannelPriority < chnl.ChannelPriority && pos==-1)
 						pos = n;

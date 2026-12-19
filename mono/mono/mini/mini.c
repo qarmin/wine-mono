@@ -3032,6 +3032,10 @@ is_simd_supported (MonoCompile *cfg)
 #ifdef DISABLE_SIMD
     return FALSE;
 #endif
+#ifdef TARGET_X86
+	/* The x86 .NET Framework JIT has no hardware acceleration for System.Numerics (IsHardwareAccelerated is false); SSE gives different last-digit results than its x87 software code. */
+	return FALSE;
+#endif
 	// FIXME: Clean this up
 #ifdef TARGET_WASM
 	if ((mini_get_cpu_features (cfg) & MONO_CPU_WASM_SIMD) == 0)

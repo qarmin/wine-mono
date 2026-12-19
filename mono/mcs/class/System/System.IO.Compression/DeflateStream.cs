@@ -175,7 +175,7 @@ namespace System.IO.Compression
 			if (array == null)
 				throw new ArgumentNullException ("Destination array is null.");
 			if (!CanRead)
-				throw new InvalidOperationException ("Stream does not support reading.");
+				throw new InvalidOperationException ("Reading from the compression stream is not supported.");
 			int len = array.Length;
 			if (offset < 0 || count < 0)
 				throw new ArgumentException ("Dest or count is negative.");
@@ -223,7 +223,7 @@ namespace System.IO.Compression
 				throw new ArgumentOutOfRangeException ("count");
 
 			if (!CanWrite)
-				throw new NotSupportedException ("Stream does not support writing");
+				throw new InvalidOperationException ("Writing to the compression stream is not supported.");
 
 			if (offset > array.Length - count)
 				throw new ArgumentException ("Buffer too small. count/offset wrong.");
@@ -248,7 +248,7 @@ namespace System.IO.Compression
 				throw new ObjectDisposedException (GetType ().FullName);
 
 			if (!CanRead)
-				throw new NotSupportedException ("This stream does not support reading");
+				throw new NotSupportedException ("Reading from the compression stream is not supported.");
 
 			if (array == null)
 				throw new ArgumentNullException ("array");
@@ -273,7 +273,7 @@ namespace System.IO.Compression
 				throw new ObjectDisposedException (GetType ().FullName);
 
 			if (!CanWrite)
-				throw new InvalidOperationException ("This stream does not support writing");
+				throw new InvalidOperationException ("Writing to the compression stream is not supported.");
 
 			if (array == null)
 				throw new ArgumentNullException ("array");
@@ -326,12 +326,12 @@ namespace System.IO.Compression
 
 		public override long Seek (long offset, SeekOrigin origin)
 		{
-			throw new NotSupportedException();
+			throw new NotSupportedException("This operation is not supported.");
 		}
 
 		public override void SetLength (long value)
 		{
-			throw new NotSupportedException();
+			throw new NotSupportedException("This operation is not supported.");
 		}
 
 		public Stream BaseStream {
@@ -351,12 +351,12 @@ namespace System.IO.Compression
 		}
 
 		public override long Length {
-			get { throw new NotSupportedException(); }
+			get { throw new NotSupportedException("This operation is not supported."); }
 		}
 
 		public override long Position {
-			get { throw new NotSupportedException(); }
-			set { throw new NotSupportedException(); }
+			get { throw new NotSupportedException("This operation is not supported."); }
+			set { throw new NotSupportedException("This operation is not supported."); }
 		}
 	}
 

@@ -92,14 +92,14 @@ namespace System.Reflection {
 			if (assemblyName == null)
 				throw new ArgumentNullException ("assemblyName");
 			if (assemblyName.Length < 1)
-				throw new ArgumentException ("assemblyName cannot have zero length.");
+				throw new ArgumentException ("String cannot have zero length.");
 
 			using (var name = RuntimeMarshal.MarshalString (assemblyName)) {
 				MonoAssemblyName nativeName;
 				bool isVersionDefined, isTokenDefined;
 				//ParseName free the name if it fails.
 				if (!ParseAssemblyName (name.Value, out nativeName, out isVersionDefined, out isTokenDefined))
-					throw new FileLoadException ("The assembly name is invalid.");
+					throw new FileLoadException ("The given assembly name or codebase was invalid. (Exception from HRESULT: 0x80131047)");
 				try {
 					unsafe {
 						this.FillName (&nativeName, null, isVersionDefined, false, isTokenDefined, false);

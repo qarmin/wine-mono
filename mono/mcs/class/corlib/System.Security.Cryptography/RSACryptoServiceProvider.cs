@@ -139,6 +139,15 @@ namespace System.Security.Cryptography {
 				else
 				      return rsa.KeySize;
 			}
+			// RSA.Create (int) sets the size on a provider that has not generated a key yet
+			set {
+				base.KeySize = value;
+				if (rsa != null && rsa.KeySize != value && !m_disposed) {
+					rsa.Dispose ();
+					rsa = new RSAManaged (value);
+					rsa.KeyGenerated += new RSAManaged.KeyGeneratedEventHandler (OnKeyGenerated);
+				}
+			}
 		}
 
 		public bool PersistKeyInCsp {

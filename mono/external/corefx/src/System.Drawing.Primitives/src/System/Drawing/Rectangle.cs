@@ -293,7 +293,7 @@ namespace System.Drawing
             (Y <= rect.Y) && (rect.Y + rect.Height <= Y + Height);
 
         public override int GetHashCode() =>
-            HashHelpers.Combine(HashHelpers.Combine(HashHelpers.Combine(X, Y), Width), Height);
+            unchecked(X ^ (int)(((uint)Y << 13) | ((uint)Y >> 19)) ^ (int)(((uint)Width << 26) | ((uint)Width >> 6)) ^ (int)(((uint)Height << 7) | ((uint)Height >> 25)));
 
         /// <summary>
         ///    <para>

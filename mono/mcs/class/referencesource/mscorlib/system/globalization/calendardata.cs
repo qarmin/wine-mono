@@ -324,7 +324,7 @@ namespace System.Globalization
                     {
                         throw new PlatformNotSupportedException();
                     }
-                    this.saAbbrevEraNames = this.saEraNames;
+                    this.saAbbrevEraNames = JapaneseCalendar.AbbrevEraNames();
                     break;
                 case CalendarId.HIJRI:
                 case CalendarId.UMALQURA:

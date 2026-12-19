@@ -59,6 +59,11 @@ namespace System.Runtime.InteropServices
 			// MS does not crash/throw on (most) invalid GCHandleType values (except -1)
 			if ((type < GCHandleType.Weak) || (type > GCHandleType.Pinned))
 				type = GCHandleType.Normal;
+			if (type == GCHandleType.Pinned && value != null) {
+				Type vt = value.GetType ();
+				if (vt.IsArray && !vt.GetElementType ().IsValueType)
+					throw new ArgumentException ("Object contains non-primitive or non-blittable data.");
+			}
 			handle = GetTargetHandle (value, IntPtr.Zero, type);
 		}
 
@@ -77,7 +82,7 @@ namespace System.Runtime.InteropServices
 			get
 			{
 				if (!IsAllocated)
-					throw new InvalidOperationException ("Handle is not allocated");
+					throw new InvalidOperationException ("Handle is not initialized.");
 				return GetTarget (handle);
 			} 
 			set
@@ -130,7 +135,7 @@ namespace System.Runtime.InteropServices
 		public static explicit operator GCHandle(IntPtr value)
 		{
 			if (value == IntPtr.Zero)
-				throw new InvalidOperationException ("GCHandle value cannot be zero");
+				throw new InvalidOperationException ("Handle is not initialized.");
 			if (!CheckCurrentDomain (value))
 				throw new ArgumentException ("GCHandle value belongs to a different domain");
 			return new GCHandle (value);

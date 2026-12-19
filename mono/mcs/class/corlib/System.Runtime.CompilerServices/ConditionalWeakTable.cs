@@ -181,7 +181,7 @@ namespace System.Runtime.CompilerServices
 		public void AddOrUpdate (TKey key, TValue value)
 		{
 			if (key == default (TKey))
-				throw new ArgumentNullException ("Null key", "key");
+				throw new ArgumentNullException ("key");
 
 			lock (_lock) {
 				if (size >= data.Length * LOAD_FACTOR)
@@ -218,7 +218,7 @@ namespace System.Runtime.CompilerServices
 		public void Add (TKey key, TValue value)
 		{
 			if (key == default (TKey))
-				throw new ArgumentNullException ("Null key", "key");
+				throw new ArgumentNullException ("key");
 
 			lock (_lock) {
 				if (size >= data.Length * LOAD_FACTOR)
@@ -239,7 +239,7 @@ namespace System.Runtime.CompilerServices
 					} else if (k == GC.EPHEMERON_TOMBSTONE && free_slot == -1) { //Add requires us to check for dupes :(
 						free_slot = idx;
 					} else if (k == key) {
-						throw new ArgumentException ("Key already in the list", "key");
+						throw new ArgumentException ("An item with the same key has already been added.");
 					}
 
 					if (++idx == len) //Wrap around
@@ -255,7 +255,7 @@ namespace System.Runtime.CompilerServices
 		public bool Remove (TKey key)
 		{
 			if (key == default (TKey))
-				throw new ArgumentNullException ("Null key", "key");
+				throw new ArgumentNullException ("key");
 
 			lock (_lock) {
 				int len = data.Length;
@@ -280,7 +280,7 @@ namespace System.Runtime.CompilerServices
 		public bool TryGetValue (TKey key, out TValue value)
 		{
 			if (key == null)
-				throw new ArgumentNullException ("Null key", "key");
+				throw new ArgumentNullException ("key");
 
 			value = default (TValue);
 			lock (_lock) {

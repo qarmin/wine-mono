@@ -34,6 +34,7 @@ namespace System.IO.Enumeration
         private string _currentPath;
         private bool _lastEntryFound;
         private List<(IntPtr Handle, string Path)> _pending;
+        private int _pendingInsertAt;
 
         /// <summary>
         /// Encapsulates a find operation.
@@ -176,7 +177,8 @@ namespace System.IO.Enumeration
                                 {
                                     if (_pending == null)
                                         _pending = new List<(IntPtr, string)>();
-                                    _pending.Add((subDirectoryHandle, subDirectory));
+                                    // depth first, in directory order: the Framework lists a subdirectory's files before its siblings'
+                                    _pending.Insert(_pendingInsertAt++, (subDirectoryHandle, subDirectory));
                                 }
                                 catch
                                 {
@@ -215,6 +217,7 @@ namespace System.IO.Enumeration
 
             (_directoryHandle, _currentPath) = _pending[0];
 			_pending.RemoveAt(0);
+            _pendingInsertAt = 0;
             return true;
         }
 

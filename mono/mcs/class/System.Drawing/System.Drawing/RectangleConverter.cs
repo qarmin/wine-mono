@@ -84,7 +84,7 @@ namespace System.Drawing {
 			}
 
 			if (subs.Length != 4)
-				throw new ArgumentException ("Failed to parse Text(" + s + ") expected text in the format \"x,y,Width,Height.\"");
+				throw new ArgumentException (string.Format ("Text \"{0}\" cannot be parsed. The expected text format is \"{1}\".", "text", s));
 
 			return new Rectangle (numSubs[0], numSubs[1], numSubs[2], numSubs[3]);
 		}

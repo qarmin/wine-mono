@@ -6,7 +6,7 @@ partial class SR
 {
 	public const string InternalCompilerError = "An unexpected exception occurred while binding a dynamic operation";
 	public const string BindPropertyFailedMethodGroup = "The name '{0}' is bound to a method and cannot be used like a property";
-	public const string BindPropertyFailedEvent = "The event '{0}' can only appear on the left hand side of +";
+	public const string BindPropertyFailedEvent = "The event '{0}' can only appear on the left hand side of += or -=";
 	public const string BindInvokeFailedNonDelegate = "Cannot invoke a non-delegate type";
 	public const string NullReferenceOnMemberException = "Cannot perform runtime binding on a null reference";
 	public const string BindCallToConditionalMethod = "Cannot dynamically invoke method '{0}' because it has a Conditional attribute";
@@ -57,7 +57,7 @@ partial class SR
 	public const string CantCallSpecialMethod = "'{0}': cannot explicitly call operator or accessor";
 	public const string ConvertToStaticClass = "Cannot convert to static type '{0}'";
 	public const string IncrementLvalueExpected = "The operand of an increment or decrement operator must be a variable, property or indexer";
-	public const string BadArgCount = "No overload for method '{0}' takes {1} arguments";
+	public const string BadArgCount = "No overload for method '{0}' takes '{1}' arguments";
 	public const string BadArgTypes = "The best overloaded method match for '{0}' has some invalid arguments";
 	public const string BadProtectedAccess = "Cannot access protected member '{0}' via a qualifier of type '{1}'; the qualifier must be of type '{2}' (or derived from it)";
 	public const string BindToBogusProp2 = "Property, indexer, or event '{0}' is not supported by the language; try directly calling accessor methods '{1}' or '{2}'";

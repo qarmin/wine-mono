@@ -15,6 +15,12 @@ namespace System.Transactions
 	public class TransactionAbortedException : TransactionException
 	{
 		public TransactionAbortedException ()
+			: base (SR.TransactionAborted)
+		{
+		}
+
+		internal TransactionAbortedException (Exception innerException)
+			: base (SR.TransactionAborted, innerException)
 		{
 		}
 

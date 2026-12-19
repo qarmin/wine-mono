@@ -19,6 +19,7 @@ CoreWinforms/Microsoft/VisualBasic/ApplicationServices/WindowsFormsApplicationBa
 CoreWinforms/Microsoft/VisualBasic/ApplicationServices/WindowsFormsApplicationBase.WinFormsAppContext.vb
 Microsoft.VisualBasic.CompilerServices/BooleanType.vb
 Microsoft.VisualBasic.CompilerServices/ByteType.vb
+Microsoft.VisualBasic.CompilerServices/NumericConv.vb
 Microsoft.VisualBasic.CompilerServices/CharArrayType.vb
 Microsoft.VisualBasic.CompilerServices/CharType.vb
 Microsoft.VisualBasic.CompilerServices/Conversions.vb
@@ -145,6 +146,7 @@ Microsoft.VisualBasic/OpenAccess.vb
 Microsoft.VisualBasic/OpenMode.vb
 Microsoft.VisualBasic/OpenShare.vb
 Microsoft.VisualBasic/Strings.vb
+Microsoft.VisualBasic/StringConversion.vb
 Microsoft.VisualBasic/TriState.vb
 Microsoft.VisualBasic/VariantType.vb
 Microsoft.VisualBasic/VBMath.vb

@@ -37,7 +37,14 @@ namespace System.ServiceModel.Channels
 	{
 		public ReliableSessionBindingElement ()
 		{
-			// FIXME: apply configuration
+			AcknowledgementInterval = TimeSpan.FromMilliseconds (200);
+			FlowControlEnabled = true;
+			InactivityTimeout = TimeSpan.FromMinutes (10);
+			MaxPendingChannels = 4;
+			MaxRetryCount = 8;
+			MaxTransferWindowSize = 8;
+			Ordered = true;
+			ReliableMessagingVersion = ReliableMessagingVersion.WSReliableMessagingFebruary2005;
 		}
 
 		public ReliableSessionBindingElement (bool ordered)

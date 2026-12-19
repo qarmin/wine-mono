@@ -48,8 +48,17 @@ namespace System.ServiceModel.Channels
 			get { return encoding; }
 		}
 
+		string CharSetName {
+			get {
+				var u = encoding as UnicodeEncoding;
+				if (u != null)
+					return u.CodePage == 1201 ? "utf-16BE" : "utf-16LE";
+				return encoding.WebName;
+			}
+		}
+
 		public override string ContentType {
-			get { return String.Concat (MediaType, "; charset=", encoding.WebName); }
+			get { return String.Concat (MediaType, "; charset=", CharSetName); }
 		}
 
 		public override string MediaType {
@@ -115,13 +124,8 @@ namespace System.ServiceModel.Channels
 				throw new ArgumentNullException ("stream");
 			VerifyMessageVersion (message);
 
-			XmlWriterSettings s = new XmlWriterSettings ();
-			s.Encoding = encoding;
-			s.CheckCharacters = false;
-			using (XmlWriter w = XmlWriter.Create (stream, s)) {
-				message.WriteMessage (
-					XmlDictionaryWriter.CreateDictionaryWriter (w));
-			}
+			using (var w = XmlDictionaryWriter.CreateTextWriter (stream, encoding, false))
+				message.WriteMessage (w);
 		}
 
 		[MonoTODO]

@@ -509,7 +509,7 @@ namespace System.Windows.Forms {
 
             set {
                 if (value.Width < 0 || value.Height < 0) {
-                    throw new ArgumentOutOfRangeException(nameof(value), value, string.Format(SR.InvalidArgument, nameof(ItemSize), value));
+                    throw new ArgumentOutOfRangeException(nameof(ItemSize), string.Format(SR.InvalidArgument, nameof(ItemSize), value));
                 }
                 itemSize = value;
                 ApplyItemSize();
@@ -576,7 +576,7 @@ namespace System.Windows.Forms {
             set {
                 if (value.X < 0 || value.Y < 0)
                 {
-                    throw new ArgumentOutOfRangeException(nameof(value), value, string.Format(SR.InvalidArgument, nameof(Padding), value));
+                    throw new ArgumentOutOfRangeException(nameof(Padding), string.Format(SR.InvalidArgument, nameof(Padding), value));
                 }
 
                 if (padding != value) {
@@ -663,7 +663,7 @@ namespace System.Windows.Forms {
             }
             set {
                 if (value < -1) {
-                    throw new ArgumentOutOfRangeException(nameof(value), value, string.Format(SR.InvalidLowBoundArgumentEx, nameof(SelectedIndex), value, -1));
+                    throw new ArgumentOutOfRangeException(nameof(SelectedIndex), string.Format(SR.InvalidLowBoundArgumentEx, nameof(SelectedIndex), value, -1));
                 }
 
                 if (SelectedIndex != value) {
@@ -1053,7 +1053,7 @@ namespace System.Windows.Forms {
         internal TabPage GetTabPage(int index) {
 
             if (index < 0 || index >= tabPageCount) {
-                throw new ArgumentOutOfRangeException(nameof(index), index, string.Format(SR.InvalidArgument, nameof(index), index));
+                throw new ArgumentOutOfRangeException(nameof(index), string.Format(SR.InvalidArgument, nameof(index), index));
             }
             return tabPages[index];
         }
@@ -1085,7 +1085,7 @@ namespace System.Windows.Forms {
         /// </summary>
         public Rectangle GetTabRect(int index) {
             if (index < 0 || (index >= tabPageCount && !tabControlState[TABCONTROLSTATE_getTabRectfromItemSize])) {
-                throw new ArgumentOutOfRangeException(nameof(index), index, string.Format(SR.InvalidArgument, nameof(index), index));
+                throw new ArgumentOutOfRangeException(nameof(index), string.Format(SR.InvalidArgument, nameof(index), index));
             }
             tabControlState[TABCONTROLSTATE_getTabRectfromItemSize] = false ;
             NativeMethods.RECT rect = new NativeMethods.RECT();
@@ -1139,7 +1139,7 @@ namespace System.Windows.Forms {
         private void InsertItem(int index, TabPage tabPage) {
 
             if (index < 0 || ((tabPages != null) && index > tabPageCount))
-                throw new ArgumentOutOfRangeException(nameof(index), index, string.Format(SR.InvalidArgument, nameof(index), index));
+                throw new ArgumentOutOfRangeException(nameof(index), string.Format(SR.InvalidArgument, nameof(index), index));
             if (tabPage == null)
                 throw new ArgumentNullException(nameof(tabPage));
 
@@ -1501,7 +1501,7 @@ namespace System.Windows.Forms {
         /// </summary>
         internal void RemoveTabPage(int index) {
             if (index < 0 || index >= tabPageCount)
-                throw new ArgumentOutOfRangeException(nameof(index), index, string.Format(SR.InvalidArgument, nameof(index), index));
+                throw new ArgumentOutOfRangeException(nameof(index), string.Format(SR.InvalidArgument, nameof(index), index));
             tabPageCount--;
             if (index < tabPageCount) {
                 Array.Copy(tabPages, index + 1, tabPages, index, tabPageCount - index);
@@ -1543,7 +1543,7 @@ namespace System.Windows.Forms {
         /// </summary>
         internal void SetTabPage(int index, TabPage tabPage, NativeMethods.TCITEM_T tcitem) {
             if (index < 0 || index >= tabPageCount)
-                throw new ArgumentOutOfRangeException(nameof(index), index, string.Format(SR.InvalidArgument, nameof(index), index));
+                throw new ArgumentOutOfRangeException(nameof(index), string.Format(SR.InvalidArgument, nameof(index), index));
             if (IsHandleCreated)
                 UnsafeNativeMethods.SendMessage(new HandleRef(this, Handle), NativeMethods.TCM_SETITEM, index, tcitem);
             // Make the Updated tab page the currently selected tab page

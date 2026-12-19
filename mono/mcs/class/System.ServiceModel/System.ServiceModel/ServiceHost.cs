@@ -100,6 +100,9 @@ namespace System.ServiceModel
 
 			ContractDescription cd = GetExistingContract (implementedContract);
 			if (cd == null) {
+				var svcType = instance != null ? instance.GetType () : service_type;
+				if (svcType != null && implementedContract.IsInterface && !implementedContract.IsAssignableFrom (svcType) && implementedContract != typeof (System.ServiceModel.Description.IMetadataExchange))
+					throw new InvalidOperationException (String.Format ("The contract name '{0}' could not be found in the list of contracts implemented by the service '{1}'.", implementedContract.Name, svcType.Name));
 				cd = ContractDescription.GetContract (implementedContract);
 				if (!contracts.ContainsKey (cd.ContractType.FullName)) {
 					contracts.Add (cd.ContractType.FullName, cd);

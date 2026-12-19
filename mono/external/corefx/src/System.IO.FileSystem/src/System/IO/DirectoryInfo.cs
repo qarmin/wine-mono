@@ -60,9 +60,9 @@ namespace System.IO
             if (path == null)
                 throw new ArgumentNullException(nameof(path));
             if (PathInternal.IsEffectivelyEmpty(path))
-                throw new ArgumentException(SR.Argument_PathEmpty, nameof(path));
+                throw new ArgumentException(SR.Argument_PathEmpty);
             if (Path.IsPathRooted(path))
-                throw new ArgumentException(SR.Arg_Path2IsRooted, nameof(path));
+                throw new ArgumentException(SR.Arg_Path2IsRooted, "path2");
 
             string newPath = Path.GetFullPath(Path.Combine(FullPath, path));
 
@@ -79,13 +79,13 @@ namespace System.IO
             }
 
             // We weren't nested
-            throw new ArgumentException(SR.Format(SR.Argument_InvalidSubPath, path, FullPath), nameof(path));
+            throw new ArgumentException(SR.Format(SR.Argument_InvalidSubPath, path, FullPath));
         }
 
         public void Create()
         {
             FileSystem.CreateDirectory(FullPath);
-            Invalidate();
+            // the Framework does not refresh the cached Exists/attributes here
         }
 
         // Returns an array of Files in the DirectoryInfo specified by path
@@ -217,7 +217,7 @@ namespace System.IO
                 throw new DirectoryNotFoundException(SR.Format(SR.IO_PathNotFound_Path, FullPath));
 
             if (FileSystem.DirectoryExists(destination))
-                throw new IOException(SR.Format(SR.IO_AlreadyExists_Name, destinationWithSeparator));
+                throw new IOException(SR.IO_FileCreateAlreadyExists + (Path.DirectorySeparatorChar == '\\' ? "\r\n" : ""), unchecked((int)0x800700B7));
 
             FileSystem.MoveDirectory(FullPath, destination);
 

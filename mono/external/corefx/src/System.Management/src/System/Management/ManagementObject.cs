@@ -712,16 +712,10 @@ namespace System.Management
                 classPath.NamespacePath = String.Empty;
                 classPath.ClassName = String.Empty;
                 
-                // Some of these may throw if they are NULL
-                try 
-                {
-                    classPath.Server = (string)(serverName is System.DBNull ? "" : serverName);
-                    classPath.NamespacePath = (string)(scopeName is System.DBNull ? "" : scopeName);
-                    classPath.ClassName = (string)(className is System.DBNull ? "" : className);
-                } 
-                catch  
-                {
-                }
+                // Each of these may throw if the value is NULL; the others must still be applied
+                try { classPath.Server = (string)(serverName is System.DBNull ? "" : serverName); } catch { }
+                try { classPath.NamespacePath = (string)(scopeName is System.DBNull ? "" : scopeName); } catch { }
+                try { classPath.ClassName = (string)(className is System.DBNull ? "" : className); } catch { }
 
                 return classPath;
             } 

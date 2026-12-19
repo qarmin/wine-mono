@@ -776,6 +776,7 @@ System.ServiceModel/DefaultCommunicationTimeouts.cs
 System.ServiceModel/DeliveryRequirementsAttribute.cs
 System.ServiceModel/DnsEndpointIdentity.cs
 System.ServiceModel/Dummy.cs
+System.ServiceModel.Activation.Configuration/ActivationConfiguration.cs
 System.ServiceModel/DuplexChannelFactory.cs
 System.ServiceModel/DuplexClientBase.cs
 System.ServiceModel/DuplexClientRuntimeChannel.cs

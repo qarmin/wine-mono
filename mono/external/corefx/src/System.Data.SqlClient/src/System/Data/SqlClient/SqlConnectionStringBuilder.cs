@@ -212,7 +212,7 @@ namespace System.Data.SqlClient
                 if (passThrough != null)
                 {
                     object stored;
-                    return base.TryGetValue(passThrough, out stored) ? stored : PassThroughDefault(passThrough);
+                    return base.TryGetValue(passThrough, out stored) ? CoerceStored(passThrough, keyword, stored) : PassThroughDefault(passThrough);
                 }
                 Keywords index = GetIndex(keyword);
                 return GetAt(index);
@@ -224,7 +224,7 @@ namespace System.Data.SqlClient
                 {
                     if (null != value)
                     {
-                        base[passThrough] = passThrough == DbConnectionStringKeywords.NetworkLibrary ? (object)ConvertToString(value) : ConvertToBoolean(value);
+                        base[passThrough] = ConvertPassThrough(passThrough, keyword, value);
                     }
                     else
                     {
@@ -630,7 +630,7 @@ namespace System.Data.SqlClient
         {
             get
             {
-                return new System.Collections.ObjectModel.ReadOnlyCollection<string>(s_validKeywords);
+                return new System.Collections.ObjectModel.ReadOnlyCollection<string>(s_frameworkKeyOrder);
             }
         }
 
@@ -638,12 +638,10 @@ namespace System.Data.SqlClient
         {
             get
             {
-                // written this way so if the ordering of Keywords & _validKeywords changes
-                // this is one less place to maintain
-                object[] values = new object[s_validKeywords.Length];
+                object[] values = new object[s_frameworkKeyOrder.Length];
                 for (int i = 0; i < values.Length; ++i)
                 {
-                    values[i] = GetAt((Keywords)i);
+                    values[i] = this[s_frameworkKeyOrder[i]];
                 }
                 return new System.Collections.ObjectModel.ReadOnlyCollection<object>(values);
             }
@@ -894,10 +892,7 @@ namespace System.Data.SqlClient
             string passThrough = PassThroughKeyword(keyword);
             if (passThrough != null)
             {
-                if (!base.TryGetValue(passThrough, out value))
-                {
-                    value = PassThroughDefault(passThrough);
-                }
+                value = base.TryGetValue(passThrough, out value) ? CoerceStored(passThrough, keyword, value) : PassThroughDefault(passThrough);
                 return true;
             }
             Keywords index;
@@ -926,21 +921,145 @@ namespace System.Data.SqlClient
             DbConnectionStringSynonyms.NETWORK
         };
 
+        // The order of SqlConnectionStringBuilder.Keys on the .NET Framework 4.8.
+        private static readonly string[] s_frameworkKeyOrder = new string[] {
+            DbConnectionStringKeywords.DataSource,
+            DbConnectionStringKeywords.FailoverPartner,
+            DbConnectionStringKeywords.AttachDBFilename,
+            DbConnectionStringKeywords.InitialCatalog,
+            DbConnectionStringKeywords.IntegratedSecurity,
+            DbConnectionStringKeywords.PersistSecurityInfo,
+            DbConnectionStringKeywords.UserID,
+            DbConnectionStringKeywords.Password,
+            DbConnectionStringKeywords.Enlist,
+            DbConnectionStringKeywords.Pooling,
+            DbConnectionStringKeywords.MinPoolSize,
+            DbConnectionStringKeywords.MaxPoolSize,
+            PoolBlockingPeriodKeyword,
+            DbConnectionStringKeywords.AsynchronousProcessing,
+            DbConnectionStringKeywords.ConnectionReset,
+            DbConnectionStringKeywords.MultipleActiveResultSets,
+            DbConnectionStringKeywords.Replication,
+            DbConnectionStringKeywords.ConnectTimeout,
+            DbConnectionStringKeywords.Encrypt,
+            DbConnectionStringKeywords.TrustServerCertificate,
+            DbConnectionStringKeywords.LoadBalanceTimeout,
+            DbConnectionStringKeywords.NetworkLibrary,
+            DbConnectionStringKeywords.PacketSize,
+            DbConnectionStringKeywords.TypeSystemVersion,
+            AuthenticationKeyword,
+            DbConnectionStringKeywords.ApplicationName,
+            DbConnectionStringKeywords.CurrentLanguage,
+            DbConnectionStringKeywords.WorkstationID,
+            DbConnectionStringKeywords.UserInstance,
+            DbConnectionStringKeywords.ContextConnection,
+            DbConnectionStringKeywords.TransactionBinding,
+            DbConnectionStringKeywords.ApplicationIntent,
+            DbConnectionStringKeywords.MultiSubnetFailover,
+            TransparentNetworkIPResolutionKeyword,
+            DbConnectionStringKeywords.ConnectRetryCount,
+            DbConnectionStringKeywords.ConnectRetryInterval,
+            ColumnEncryptionSettingKeyword,
+            EnclaveAttestationUrlKeyword,
+        };
+
+        internal const string PoolBlockingPeriodKeyword = "PoolBlockingPeriod";
+        internal const string AuthenticationKeyword = "Authentication";
+        internal const string TransparentNetworkIPResolutionKeyword = "TransparentNetworkIPResolution";
+        internal const string ColumnEncryptionSettingKeyword = "Column Encryption Setting";
+        internal const string EnclaveAttestationUrlKeyword = "Enclave Attestation Url";
+
+        private static readonly string[] s_passThroughKeywords = new string[] {
+            DbConnectionStringKeywords.AsynchronousProcessing,
+            DbConnectionStringKeywords.ConnectionReset,
+            DbConnectionStringKeywords.ContextConnection,
+            DbConnectionStringKeywords.NetworkLibrary,
+            PoolBlockingPeriodKeyword,
+            AuthenticationKeyword,
+            TransparentNetworkIPResolutionKeyword,
+            ColumnEncryptionSettingKeyword,
+            EnclaveAttestationUrlKeyword,
+        };
+
         // Framework keywords that the cross-platform SqlClient does not implement: kept in the connection string, otherwise ignored.
         private static string PassThroughKeyword(string keyword)
         {
             if (keyword == null) return null;
-            if (string.Equals(keyword, DbConnectionStringKeywords.AsynchronousProcessing, StringComparison.OrdinalIgnoreCase) || string.Equals(keyword, DbConnectionStringSynonyms.Async, StringComparison.OrdinalIgnoreCase)) return DbConnectionStringKeywords.AsynchronousProcessing;
-            if (string.Equals(keyword, DbConnectionStringKeywords.ConnectionReset, StringComparison.OrdinalIgnoreCase)) return DbConnectionStringKeywords.ConnectionReset;
-            if (string.Equals(keyword, DbConnectionStringKeywords.ContextConnection, StringComparison.OrdinalIgnoreCase)) return DbConnectionStringKeywords.ContextConnection;
-            if (string.Equals(keyword, DbConnectionStringKeywords.NetworkLibrary, StringComparison.OrdinalIgnoreCase) || string.Equals(keyword, DbConnectionStringSynonyms.NET, StringComparison.OrdinalIgnoreCase) || string.Equals(keyword, DbConnectionStringSynonyms.NETWORK, StringComparison.OrdinalIgnoreCase)) return DbConnectionStringKeywords.NetworkLibrary;
+            if (string.Equals(keyword, DbConnectionStringSynonyms.Async, StringComparison.OrdinalIgnoreCase)) return DbConnectionStringKeywords.AsynchronousProcessing;
+            if (string.Equals(keyword, DbConnectionStringSynonyms.NET, StringComparison.OrdinalIgnoreCase) || string.Equals(keyword, DbConnectionStringSynonyms.NETWORK, StringComparison.OrdinalIgnoreCase)) return DbConnectionStringKeywords.NetworkLibrary;
+            foreach (string canonical in s_passThroughKeywords)
+            {
+                if (string.Equals(keyword, canonical, StringComparison.OrdinalIgnoreCase)) return canonical;
+            }
             return null;
+        }
+
+        private static object ConvertPassThrough(string canonical, string keyword, object value)
+        {
+            switch (canonical)
+            {
+                case DbConnectionStringKeywords.NetworkLibrary:
+                    string canonicalNetworkLibrary;
+                    if (!SqlConnectionString.TryGetNetworkLibrary(ConvertToString(value), out canonicalNetworkLibrary))
+                    {
+                        throw ADP.InvalidConnectionOptionValue(DbConnectionStringKeywords.NetworkLibrary);
+                    }
+                    return canonicalNetworkLibrary;
+                case EnclaveAttestationUrlKeyword:
+                    return ConvertToString(value);
+                case PoolBlockingPeriodKeyword:
+                    return ConvertToEnum<PoolBlockingPeriod>(keyword, value);
+                case AuthenticationKeyword:
+                    return ConvertToEnum<SqlAuthenticationMethod>(keyword, value);
+                case ColumnEncryptionSettingKeyword:
+                    return ConvertToEnum<SqlConnectionColumnEncryptionSetting>(keyword, value);
+                default:
+                    return ConvertToBoolean(value);
+            }
+        }
+
+        private static T ConvertToEnum<T>(string keyword, object value) where T : struct
+        {
+            string text = value as string;
+            if (text != null)
+            {
+                T parsed;
+                if (Enum.TryParse<T>(text.Trim(), true, out parsed) && Enum.IsDefined(typeof(T), parsed) && !char.IsDigit(text.Trim()[0]))
+                {
+                    return parsed;
+                }
+                throw ADP.InvalidConnectionOptionValue(keyword);
+            }
+            if (value is T)
+            {
+                return (T)value;
+            }
+            throw ADP.ConvertFailed(value.GetType(), typeof(T), null);
+        }
+
+        private static object CoerceStored(string canonical, string keyword, object stored)
+        {
+            return stored is string ? ConvertPassThrough(canonical, keyword, stored) : stored;
         }
 
         private static object PassThroughDefault(string canonical)
         {
-            if (canonical == DbConnectionStringKeywords.NetworkLibrary) return "";
-            return canonical == DbConnectionStringKeywords.ConnectionReset;
+            switch (canonical)
+            {
+                case DbConnectionStringKeywords.NetworkLibrary:
+                case EnclaveAttestationUrlKeyword:
+                    return "";
+                case PoolBlockingPeriodKeyword:
+                    return PoolBlockingPeriod.Auto;
+                case AuthenticationKeyword:
+                    return SqlAuthenticationMethod.NotSpecified;
+                case ColumnEncryptionSettingKeyword:
+                    return SqlConnectionColumnEncryptionSetting.Disabled;
+                case TransparentNetworkIPResolutionKeyword:
+                    return true;
+                default:
+                    return canonical == DbConnectionStringKeywords.ConnectionReset;
+            }
         }
 
         private Exception UnsupportedKeyword(string keyword)

@@ -139,7 +139,6 @@ namespace System.Management
 
             IFormatProvider frmInt32 = (IFormatProvider)CultureInfo.InvariantCulture.GetFormat(typeof(int));
             long ticks = 0;
-            int utcOffset = 0;
             try
             {
                 var tempString = dmtf.Substring(0, 4);
@@ -177,13 +176,6 @@ namespace System.Management
                 {
                     ticks = (long.Parse(tempString,(IFormatProvider)CultureInfo.InvariantCulture.GetFormat(typeof(Int64)))) * (TimeSpan.TicksPerMillisecond/1000);
                 }
-                tempString = dmtf.Substring(22, 3);
-                if (("***" != tempString)) 
-                {
-                    tempString = dmtf.Substring(21, 4);
-                    utcOffset = int.Parse(tempString,frmInt32);
-                }
-
                 if( year < 0 || month < 0 || day < 0 || hour < 0 || minute < 0 || second < 0 || ticks < 0)
                 {
                     throw new ArgumentOutOfRangeException(nameof(dmtfDate));
@@ -194,17 +186,25 @@ namespace System.Management
                 throw new ArgumentOutOfRangeException(nameof(dmtfDate));
             }
 
-
-            // Construct a new System.DateTime object
-            var datetime = new DateTime(year, month, day, hour, minute, second, 0, DateTimeKind.Utc);
-            // Then add the ticks calculated from the microseconds
+            // The .NET Framework builds an unspecified-kind value and shifts it from the offset in the string to the local offset
+            var datetime = new DateTime(year, month, day, hour, minute, second, 0);
             datetime = datetime.AddTicks(ticks);
-            // Then subtruct offset in minutes
-            datetime = datetime.AddMinutes(-utcOffset);
 
-            // Convert to local Time
-            datetime = datetime.ToLocalTime();
-            
+            if ("***" != dmtf.Substring(22, 3))
+            {
+                int utcOffset;
+                try
+                {
+                    utcOffset = int.Parse(dmtf.Substring(21, 4), frmInt32);
+                }
+                catch
+                {
+                    throw new ArgumentOutOfRangeException(nameof(dmtfDate));
+                }
+                double localOffsetMinutes = TimeZoneInfo.Local.GetUtcOffset(datetime).Ticks / TimeSpan.TicksPerMinute;
+                datetime = datetime.AddMinutes(localOffsetMinutes - utcOffset);
+            }
+
             return datetime;
         }
 

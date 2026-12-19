@@ -1,14 +1,3 @@
-//
-// TransactionScope.cs
-//
-// Author:
-//	Atsushi Enomoto  <atsushi@ximian.com>
-//	Ankit Jain	 <JAnkit@novell.com>
-//
-// (C)2005 Novell Inc,
-// (C)2006 Novell Inc,
-//
-
 using System.Threading;
 
 using DTCOption = System.Transactions.EnterpriseServicesInteropOption;
@@ -17,34 +6,25 @@ namespace System.Transactions
 {
 	public sealed class TransactionScope : IDisposable
 	{
-		static TransactionOptions defaultOptions =
-			new TransactionOptions (0, TransactionManager.DefaultTimeout);
-
+		readonly Thread scopeThread = Thread.CurrentThread;
+		readonly bool asyncFlow;
+		ContextData data;
+		Transaction savedTransaction;
+		TransactionScope savedScope;
+		Transaction expectedCurrent;
+		CommittableTransaction committable;
+		DependentTransaction dependent;
 		Timer scopeTimer;
-		Transaction transaction;
-		Transaction oldTransaction;
-		TransactionScope parentScope;
-		TimeSpan timeout;
-
-		/* Num of non-disposed nested scopes */
-		int nested;
-
+		bool complete;
 		bool disposed;
-		bool completed;
-		bool aborted;
-		bool isRoot;
-
-		bool asyncFlowEnabled;
 
 		public TransactionScope ()
-			: this (TransactionScopeOption.Required,
-				TransactionManager.DefaultTimeout)
+			: this (TransactionScopeOption.Required)
 		{
 		}
 
-		public TransactionScope(TransactionScopeAsyncFlowOption asyncFlowOption)
-			: this(TransactionScopeOption.Required,
-				TransactionManager.DefaultTimeout, asyncFlowOption)
+		public TransactionScope (TransactionScopeAsyncFlowOption asyncFlowOption)
+			: this (TransactionScopeOption.Required, TransactionManager.DefaultTimeout, asyncFlowOption)
 		{
 		}
 
@@ -53,18 +33,26 @@ namespace System.Transactions
 		{
 		}
 
-		public TransactionScope (Transaction transactionToUse,
-			TimeSpan scopeTimeout)
+		public TransactionScope (Transaction transactionToUse, TimeSpan scopeTimeout)
 			: this (transactionToUse, scopeTimeout, DTCOption.None)
 		{
 		}
 
-		[MonoTODO ("EnterpriseServicesInteropOption not supported.")]
-		public TransactionScope (Transaction transactionToUse,
-			TimeSpan scopeTimeout, DTCOption interopOption)
+		public TransactionScope (Transaction transactionToUse, TimeSpan scopeTimeout, DTCOption interopOption)
 		{
-			Initialize (TransactionScopeOption.Required,
-				transactionToUse, defaultOptions, interopOption, scopeTimeout, TransactionScopeAsyncFlowOption.Suppress);
+			RequireTransaction (transactionToUse);
+			Setup (TransactionScopeOption.Required, transactionToUse, new TransactionOptions { IsolationLevel = IsolationLevel.Unspecified }, scopeTimeout, TransactionScopeAsyncFlowOption.Suppress, out asyncFlow);
+		}
+
+		public TransactionScope (Transaction transactionToUse, TransactionScopeAsyncFlowOption asyncFlowOption)
+			: this (transactionToUse, TransactionManager.DefaultTimeout, asyncFlowOption)
+		{
+		}
+
+		public TransactionScope (Transaction transactionToUse, TimeSpan scopeTimeout, TransactionScopeAsyncFlowOption asyncFlowOption)
+		{
+			RequireTransaction (transactionToUse);
+			Setup (TransactionScopeOption.Required, transactionToUse, new TransactionOptions { IsolationLevel = IsolationLevel.Unspecified }, scopeTimeout, asyncFlowOption, out asyncFlow);
 		}
 
 		public TransactionScope (TransactionScopeOption scopeOption)
@@ -72,249 +60,170 @@ namespace System.Transactions
 		{
 		}
 
-		public TransactionScope (TransactionScopeOption scopeOption,
-			TimeSpan scopeTimeout)
+		public TransactionScope (TransactionScopeOption scopeOption, TimeSpan scopeTimeout)
 			: this (scopeOption, scopeTimeout, TransactionScopeAsyncFlowOption.Suppress)
 		{
 		}
 
-		public TransactionScope(TransactionScopeOption option, TransactionScopeAsyncFlowOption asyncFlow)
-			: this(option, TransactionManager.DefaultTimeout, asyncFlow)
+		public TransactionScope (TransactionScopeOption scopeOption, TransactionScopeAsyncFlowOption asyncFlow)
+			: this (scopeOption, TransactionManager.DefaultTimeout, asyncFlow)
 		{
 		}
 
-		public TransactionScope (TransactionScopeOption scopeOption,
-			TimeSpan scopeTimeout, TransactionScopeAsyncFlowOption asyncFlow)
+		public TransactionScope (TransactionScopeOption scopeOption, TimeSpan scopeTimeout, TransactionScopeAsyncFlowOption asyncFlow)
 		{
-			Initialize (scopeOption, null, defaultOptions,
-				DTCOption.None, scopeTimeout, asyncFlow);
+			Setup (scopeOption, null, new TransactionOptions { IsolationLevel = IsolationLevel.Unspecified }, scopeTimeout, asyncFlow, out this.asyncFlow);
 		}
 
-		public TransactionScope (TransactionScopeOption scopeOption,
-			TransactionOptions transactionOptions)
+		public TransactionScope (TransactionScopeOption scopeOption, TransactionOptions transactionOptions)
 			: this (scopeOption, transactionOptions, DTCOption.None)
 		{
 		}
 
-		[MonoTODO ("EnterpriseServicesInteropOption not supported")]
-		public TransactionScope (TransactionScopeOption scopeOption,
-			TransactionOptions transactionOptions,
-			DTCOption interopOption)
+		public TransactionScope (TransactionScopeOption scopeOption, TransactionOptions transactionOptions, DTCOption interopOption)
 		{
-			Initialize (scopeOption, null, transactionOptions, interopOption,
-				transactionOptions.Timeout, TransactionScopeAsyncFlowOption.Suppress);
+			Setup (scopeOption, null, transactionOptions, transactionOptions.Timeout, TransactionScopeAsyncFlowOption.Suppress, out asyncFlow);
 		}
 
-		public TransactionScope (Transaction transactionToUse,
-			TransactionScopeAsyncFlowOption asyncFlowOption)
+		public TransactionScope (TransactionScopeOption scopeOption, TransactionOptions transactionOptions, TransactionScopeAsyncFlowOption asyncFlowOption)
 		{
-			throw new NotImplementedException ();
+			Setup (scopeOption, null, transactionOptions, transactionOptions.Timeout, asyncFlowOption, out asyncFlow);
 		}
 
-		public TransactionScope (Transaction transactionToUse,
-			TimeSpan scopeTimeout,
-			TransactionScopeAsyncFlowOption asyncFlowOption)
+		static void RequireTransaction (Transaction transactionToUse)
 		{
-			throw new NotImplementedException ();
+			if (transactionToUse == null)
+				throw new ArgumentNullException ("transactionToUse");
 		}
 
-		public TransactionScope (TransactionScopeOption scopeOption,
-			TransactionOptions transactionOptions,
-			TransactionScopeAsyncFlowOption asyncFlowOption)
+		void Setup (TransactionScopeOption scopeOption, Transaction transactionToUse, TransactionOptions options, TimeSpan scopeTimeout, TransactionScopeAsyncFlowOption asyncFlowOption, out bool flow)
 		{
-			throw new NotImplementedException ();
-		}
-
-		void Initialize (TransactionScopeOption scopeOption,
-			Transaction tx, TransactionOptions options,
-			DTCOption interop, TimeSpan scopeTimeout, TransactionScopeAsyncFlowOption asyncFlow)
-		{
-			completed = false;
-			isRoot = false;
-			nested = 0;
-			asyncFlowEnabled = asyncFlow == TransactionScopeAsyncFlowOption.Enabled;
-
+			flow = false;
+			if (scopeOption < TransactionScopeOption.Required || scopeOption > TransactionScopeOption.Suppress)
+				throw new ArgumentOutOfRangeException ("scopeOption");
+			if (asyncFlowOption < TransactionScopeAsyncFlowOption.Suppress || asyncFlowOption > TransactionScopeAsyncFlowOption.Enabled)
+				throw new ArgumentOutOfRangeException ("asyncFlowOption");
 			if (scopeTimeout < TimeSpan.Zero)
 				throw new ArgumentOutOfRangeException ("scopeTimeout");
+			if (options.IsolationLevel < IsolationLevel.Serializable || options.IsolationLevel > IsolationLevel.Unspecified)
+				throw new ArgumentOutOfRangeException ("transactionIsolationLevel");
+			scopeTimeout = TransactionManager.ValidateTimeout (scopeTimeout);
+			flow = asyncFlowOption == TransactionScopeAsyncFlowOption.Enabled;
 
-			this.timeout = scopeTimeout;
+			var current = ContextData.Current;
+			savedTransaction = current.CurrentTransaction;
+			savedScope = current.CurrentScope;
 
-			oldTransaction = Transaction.CurrentInternal;
-
-			Transaction.CurrentInternal = transaction = InitTransaction (tx, scopeOption, options);
-			if (transaction != null)
-				transaction.InitScope (this);
-			if (parentScope != null)
-				parentScope.nested ++;
-			if (timeout != TimeSpan.Zero)
-				scopeTimer = new Timer (TransactionScope.TimerCallback, this, scopeTimeout, TimeSpan.Zero);
-		}
-
-		private static void TimerCallback (object state)
-		{
-			TransactionScope scope = state as TransactionScope;
-			if (null == scope)
-			{
-				throw new TransactionException ("TransactionScopeTimerObjectInvalid", null);
+			if (transactionToUse == null && savedScope != null && savedScope.complete && scopeOption != TransactionScopeOption.Suppress) {
+				if (savedTransaction != null)
+					savedTransaction.Rollback ();
+				throw new TransactionAbortedException ();
 			}
 
-			scope.TimeoutScope ();
-		}
-
-		private void TimeoutScope()
-		{
-			if (!completed && transaction != null)
-			{
-				try
-				{
-					this.transaction.Rollback ();
-					this.aborted = true;
-				}
-				catch (ObjectDisposedException ex) { }
-				catch (TransactionException txEx) { }
-			}
- 		}
-
-		Transaction InitTransaction (Transaction tx, TransactionScopeOption scopeOption, TransactionOptions options)
-		{
-			if (tx != null)
-				return tx;
-				
-			if (scopeOption == TransactionScopeOption.Suppress) {
-				if (Transaction.CurrentInternal != null)
-					parentScope = Transaction.CurrentInternal.Scope;
-				return null;
+			if (transactionToUse != null) {
+				dependent = transactionToUse.DependentClone (DependentCloneOption.RollbackIfNotComplete);
+				expectedCurrent = dependent.Clone ();
+				if (scopeTimeout != TimeSpan.Zero)
+					scopeTimer = new Timer (OnScopeTimeout, null, scopeTimeout, Timeout.InfiniteTimeSpan);
+			} else if (scopeOption == TransactionScopeOption.Required && savedTransaction != null) {
+				if (options.IsolationLevel != IsolationLevel.Unspecified && options.IsolationLevel != savedTransaction.IsolationLevel)
+					throw new ArgumentException (SR.TransactionScopeIsolationLevelDifferentFromTransaction, "transactionOptions.IsolationLevel");
+				dependent = savedTransaction.DependentClone (DependentCloneOption.RollbackIfNotComplete);
+				expectedCurrent = dependent.Clone ();
+			} else if (scopeOption != TransactionScopeOption.Suppress) {
+				var level = options.IsolationLevel == IsolationLevel.Unspecified ? IsolationLevel.Serializable : options.IsolationLevel;
+				committable = new CommittableTransaction (new TransactionOptions { IsolationLevel = level, Timeout = scopeTimeout });
+				expectedCurrent = committable.Clone ();
 			}
 
-			if (scopeOption == TransactionScopeOption.Required) {
-				if (Transaction.CurrentInternal == null) {
-					isRoot = true;
-					return new Transaction (options.IsolationLevel);
-				}
+			data = flow ? ContextData.EnableFlow () : current;
+			data.CurrentTransaction = expectedCurrent;
+			data.CurrentScope = this;
+		}
 
-				parentScope = Transaction.CurrentInternal.Scope;
-				return Transaction.CurrentInternal;
-			}
-
-			/* RequiresNew */
-			if (Transaction.CurrentInternal != null)
-				parentScope = Transaction.CurrentInternal.Scope;
-			isRoot = true;
-			return new Transaction (options.IsolationLevel);
-        }
-
-		public void Complete ()
+		void OnScopeTimeout (object state)
 		{
-			if (completed)
-				throw new InvalidOperationException ("The current TransactionScope is already complete. You should dispose the TransactionScope.");
-
-			completed = true;
-		}
-
-		internal bool IsAborted {
-			get { return aborted; }
-		}
-
-		internal bool IsDisposed {
-			get { return disposed; }
+			if (complete || expectedCurrent == null)
+				return;
+			try {
+				expectedCurrent.Rollback ();
+			} catch (ObjectDisposedException) {
+			} catch (TransactionException) {
+			}
 		}
 
 		internal bool IsComplete {
-			get { return completed; }
+			get { return complete; }
 		}
 
-		internal TimeSpan Timeout
+		public void Complete ()
 		{
-			get { return timeout; }
+			if (disposed)
+				throw new ObjectDisposedException (typeof (TransactionScope).Name);
+			if (complete)
+				throw new InvalidOperationException (SR.DisposeScope);
+			complete = true;
+		}
+
+		void RollbackQuietly (Transaction transaction)
+		{
+			if (transaction == null)
+				return;
+			try {
+				transaction.Rollback ();
+			} catch (ObjectDisposedException) {
+			} catch (TransactionException) {
+			}
 		}
 
 		public void Dispose ()
 		{
 			if (disposed)
 				return;
-
+			if (!asyncFlow && scopeThread != Thread.CurrentThread)
+				throw new InvalidOperationException (SR.InvalidScopeThread);
 			disposed = true;
-
-			if (parentScope != null)
-				parentScope.nested --;
-
-			if (nested > 0) {
-				transaction.Rollback ();
-				throw new InvalidOperationException ("TransactionScope nested incorrectly");
-			}
-
-			if (Transaction.CurrentInternal != transaction && !asyncFlowEnabled) {
-				if (transaction != null)
-					transaction.Rollback ();
-				if (Transaction.CurrentInternal != null)
-					Transaction.CurrentInternal.Rollback ();
-
-				throw new InvalidOperationException ("Transaction.Current has changed inside of the TransactionScope");
-			} 
-
-			if (scopeTimer != null)
-				scopeTimer.Dispose();
-
-			if (asyncFlowEnabled) {
-				if (oldTransaction != null)
-					oldTransaction.Scope = parentScope;
-
-				var variedTransaction = Transaction.CurrentInternal;
-
-				if (transaction == null && variedTransaction == null)
-					/* scope was not in a transaction, (Suppress) */
-					return;
-
-				variedTransaction.Scope = parentScope;
-				Transaction.CurrentInternal = oldTransaction;
-
-				transaction.Scope = null;
-
-				if (IsAborted) {
-					throw new TransactionAbortedException("Transaction has aborted");
+			try {
+				if (data.CurrentScope != this) {
+					RollbackQuietly (expectedCurrent);
+					throw new InvalidOperationException (SR.TransactionScopeInvalidNesting);
 				}
-				else if (!IsComplete) {
-					transaction.Rollback ();
-					variedTransaction.Rollback();
-					return;
+				if (!ReferenceEquals (data.CurrentTransaction, expectedCurrent)) {
+					RollbackQuietly (expectedCurrent);
+					RollbackQuietly (data.CurrentTransaction);
+					throw new InvalidOperationException (SR.TransactionScopeIncorrectCurrent);
 				}
-
-				if (!isRoot)
-					/* Non-root scope has completed+ended */
-					return;
-
-				variedTransaction.CommitInternal();
-				transaction.CommitInternal();
-			} else {
-				if (Transaction.CurrentInternal == oldTransaction && oldTransaction != null)
-					oldTransaction.Scope = parentScope;
-
-				Transaction.CurrentInternal = oldTransaction;
-
-				if (transaction == null)
-					/* scope was not in a transaction, (Suppress) */
-					return;
-
-				if (IsAborted) {
-					transaction.Scope = null;
-					throw new TransactionAbortedException("Transaction has aborted");
-				}
-				else if (!IsComplete)
-				{
-					transaction.Rollback();
-					return;
-				}
-
-				if (!isRoot)
-					/* Non-root scope has completed+ended */
-					return;
-
-				transaction.CommitInternal();
-
-				transaction.Scope = null;
+				Finish ();
+			} finally {
+				if (scopeTimer != null)
+					scopeTimer.Dispose ();
+				data.CurrentTransaction = savedTransaction;
+				data.CurrentScope = savedScope;
+				if (asyncFlow && savedScope == null && savedTransaction == null)
+					ContextData.DisableFlow ();
+				if (expectedCurrent != null)
+					expectedCurrent.Dispose ();
 			}
 		}
 
-
+		void Finish ()
+		{
+			if (expectedCurrent == null)
+				return;
+			if (!complete) {
+				RollbackQuietly (expectedCurrent);
+				return;
+			}
+			if (committable != null) {
+				try {
+					committable.Commit ();
+				} finally {
+					committable.Dispose ();
+				}
+			} else {
+				dependent.Complete ();
+				dependent.Dispose ();
+			}
+		}
 	}
 }

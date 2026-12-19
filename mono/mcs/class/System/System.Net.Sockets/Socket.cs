@@ -145,7 +145,8 @@ namespace System.Net.Sockets
 					/* This is the default, but it probably has nasty side
 					 * effects on Linux, as the socket option is kludged by
 					 * turning on or off PMTU discovery... */
-					this.DontFragment = false;
+					if (!Environment.IsRunningOnWindows)
+						this.DontFragment = false;
 					if (protocolType == ProtocolType.Tcp)
 						this.NoDelay = false;
 				// The socket was created successfully; enable IPV6_V6ONLY by default for normal AF_INET6 sockets.
@@ -866,6 +867,7 @@ namespace System.Net.Sockets
 			if (remoteEP == null)
 				throw new ArgumentNullException ("remoteEP");
 
+			EndPoint originalEP = remoteEP;
 			IPEndPoint ep = remoteEP as IPEndPoint;
 			/* Dgram uses Any to 'disconnect' */
 			if (ep != null && socketType != SocketType.Dgram) {
@@ -891,7 +893,7 @@ namespace System.Net.Sockets
 			if (error != 0) {
 				if (is_closed)
 					error = SOCKET_CLOSED_CODE;
-				throw new SocketException (error);
+				throw new SocketException (error, originalEP);
 			}
 
 			is_connected = !(socketType == SocketType.Dgram && ep != null && (ep.Address.Equals (IPAddress.Any) || ep.Address.Equals (IPAddress.IPv6Any)));

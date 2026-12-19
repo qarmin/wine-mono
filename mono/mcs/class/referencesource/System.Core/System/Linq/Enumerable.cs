@@ -13,8 +13,8 @@ namespace System.Linq
     public static partial class Enumerable
     {
         public static IEnumerable<TSource> Where<TSource>(this IEnumerable<TSource> source, Func<TSource, bool> predicate) {
-            if (source == null) throw Error.ArgumentNull("source");
-            if (predicate == null) throw Error.ArgumentNull("predicate");
+            if (source == null) throw LinqError.ArgumentNull("source");
+            if (predicate == null) throw LinqError.ArgumentNull("predicate");
             if (source is Iterator<TSource>) return ((Iterator<TSource>)source).Where(predicate);
             if (source is TSource[]) return new WhereArrayIterator<TSource>((TSource[])source, predicate);
             if (source is List<TSource>) return new WhereListIterator<TSource>((List<TSource>)source, predicate);
@@ -22,8 +22,8 @@ namespace System.Linq
         }
 
         public static IEnumerable<TSource> Where<TSource>(this IEnumerable<TSource> source, Func<TSource, int, bool> predicate) {
-            if (source == null) throw Error.ArgumentNull("source");
-            if (predicate == null) throw Error.ArgumentNull("predicate");
+            if (source == null) throw LinqError.ArgumentNull("source");
+            if (predicate == null) throw LinqError.ArgumentNull("predicate");
             return WhereIterator<TSource>(source, predicate);
         }
 
@@ -36,8 +36,8 @@ namespace System.Linq
         }
 
         public static IEnumerable<TResult> Select<TSource, TResult>(this IEnumerable<TSource> source, Func<TSource, TResult> selector) {
-            if (source == null) throw Error.ArgumentNull("source");
-            if (selector == null) throw Error.ArgumentNull("selector");
+            if (source == null) throw LinqError.ArgumentNull("source");
+            if (selector == null) throw LinqError.ArgumentNull("selector");
             if (source is Iterator<TSource>) return ((Iterator<TSource>)source).Select(selector);
             if (source is TSource[]) return new WhereSelectArrayIterator<TSource, TResult>((TSource[])source, null, selector);
             if (source is List<TSource>) return new WhereSelectListIterator<TSource, TResult>((List<TSource>)source, null, selector);
@@ -45,8 +45,8 @@ namespace System.Linq
         }
 
         public static IEnumerable<TResult> Select<TSource, TResult>(this IEnumerable<TSource> source, Func<TSource, int, TResult> selector) {
-            if (source == null) throw Error.ArgumentNull("source");
-            if (selector == null) throw Error.ArgumentNull("selector");
+            if (source == null) throw LinqError.ArgumentNull("source");
+            if (selector == null) throw LinqError.ArgumentNull("selector");
             return SelectIterator<TSource, TResult>(source, selector);
         }
 
@@ -503,8 +503,8 @@ namespace System.Linq
         }
 
         //public static IEnumerable<TSource> Where<TSource>(this IEnumerable<TSource> source, Func<TSource, bool> predicate) {
-        //    if (source == null) throw Error.ArgumentNull("source");
-        //    if (predicate == null) throw Error.ArgumentNull("predicate");
+        //    if (source == null) throw LinqError.ArgumentNull("source");
+        //    if (predicate == null) throw LinqError.ArgumentNull("predicate");
         //    return WhereIterator<TSource>(source, predicate);
         //}
 
@@ -515,8 +515,8 @@ namespace System.Linq
         //}
 
         //public static IEnumerable<TResult> Select<TSource, TResult>(this IEnumerable<TSource> source, Func<TSource, TResult> selector) {
-        //    if (source == null) throw Error.ArgumentNull("source");
-        //    if (selector == null) throw Error.ArgumentNull("selector");
+        //    if (source == null) throw LinqError.ArgumentNull("source");
+        //    if (selector == null) throw LinqError.ArgumentNull("selector");
         //    return SelectIterator<TSource, TResult>(source, selector);
         //}
 
@@ -527,8 +527,8 @@ namespace System.Linq
         //}
 
         public static IEnumerable<TResult> SelectMany<TSource, TResult>(this IEnumerable<TSource> source, Func<TSource, IEnumerable<TResult>> selector) {
-            if (source == null) throw Error.ArgumentNull("source");
-            if (selector == null) throw Error.ArgumentNull("selector");
+            if (source == null) throw LinqError.ArgumentNull("source");
+            if (selector == null) throw LinqError.ArgumentNull("selector");
             return SelectManyIterator<TSource, TResult>(source, selector);
         }
 
@@ -541,8 +541,8 @@ namespace System.Linq
         }
 
         public static IEnumerable<TResult> SelectMany<TSource, TResult>(this IEnumerable<TSource> source, Func<TSource, int, IEnumerable<TResult>> selector) {
-            if (source == null) throw Error.ArgumentNull("source");
-            if (selector == null) throw Error.ArgumentNull("selector");
+            if (source == null) throw LinqError.ArgumentNull("source");
+            if (selector == null) throw LinqError.ArgumentNull("selector");
             return SelectManyIterator<TSource, TResult>(source, selector);
         }
 
@@ -557,9 +557,9 @@ namespace System.Linq
         }
         public static IEnumerable<TResult> SelectMany<TSource, TCollection, TResult>(this IEnumerable<TSource> source, Func<TSource, int, IEnumerable<TCollection>> collectionSelector, Func<TSource, TCollection, TResult> resultSelector)
         {
-            if (source == null) throw Error.ArgumentNull("source");
-            if (collectionSelector == null) throw Error.ArgumentNull("collectionSelector");
-            if (resultSelector == null) throw Error.ArgumentNull("resultSelector");
+            if (source == null) throw LinqError.ArgumentNull("source");
+            if (collectionSelector == null) throw LinqError.ArgumentNull("collectionSelector");
+            if (resultSelector == null) throw LinqError.ArgumentNull("resultSelector");
             return SelectManyIterator<TSource, TCollection, TResult>(source, collectionSelector, resultSelector);
         }
 
@@ -574,9 +574,9 @@ namespace System.Linq
         }
 
         public static IEnumerable<TResult> SelectMany<TSource, TCollection, TResult>(this IEnumerable<TSource> source, Func<TSource, IEnumerable<TCollection>> collectionSelector, Func<TSource, TCollection, TResult> resultSelector) {
-            if (source == null) throw Error.ArgumentNull("source");
-            if (collectionSelector == null) throw Error.ArgumentNull("collectionSelector");
-            if (resultSelector == null) throw Error.ArgumentNull("resultSelector");
+            if (source == null) throw LinqError.ArgumentNull("source");
+            if (collectionSelector == null) throw LinqError.ArgumentNull("collectionSelector");
+            if (resultSelector == null) throw LinqError.ArgumentNull("resultSelector");
             return SelectManyIterator<TSource, TCollection, TResult>(source, collectionSelector, resultSelector);
         }
 
@@ -589,7 +589,7 @@ namespace System.Linq
         }
 
         public static IEnumerable<TSource> Take<TSource>(this IEnumerable<TSource> source, int count) {
-            if (source == null) throw Error.ArgumentNull("source");
+            if (source == null) throw LinqError.ArgumentNull("source");
             return TakeIterator<TSource>(source, count);
         }
 
@@ -603,8 +603,8 @@ namespace System.Linq
         }
 
         public static IEnumerable<TSource> TakeWhile<TSource>(this IEnumerable<TSource> source, Func<TSource, bool> predicate) {
-            if (source == null) throw Error.ArgumentNull("source");
-            if (predicate == null) throw Error.ArgumentNull("predicate");
+            if (source == null) throw LinqError.ArgumentNull("source");
+            if (predicate == null) throw LinqError.ArgumentNull("predicate");
             return TakeWhileIterator<TSource>(source, predicate);
         }
 
@@ -616,8 +616,8 @@ namespace System.Linq
         }
 
         public static IEnumerable<TSource> TakeWhile<TSource>(this IEnumerable<TSource> source, Func<TSource, int, bool> predicate) {
-            if (source == null) throw Error.ArgumentNull("source");
-            if (predicate == null) throw Error.ArgumentNull("predicate");
+            if (source == null) throw LinqError.ArgumentNull("source");
+            if (predicate == null) throw LinqError.ArgumentNull("predicate");
             return TakeWhileIterator<TSource>(source, predicate);
         }
 
@@ -631,7 +631,7 @@ namespace System.Linq
         }
 
         public static IEnumerable<TSource> Skip<TSource>(this IEnumerable<TSource> source, int count) {
-            if (source == null) throw Error.ArgumentNull("source");
+            if (source == null) throw LinqError.ArgumentNull("source");
             return SkipIterator<TSource>(source, count);
         }
 
@@ -645,8 +645,8 @@ namespace System.Linq
         }
 
         public static IEnumerable<TSource> SkipWhile<TSource>(this IEnumerable<TSource> source, Func<TSource, bool> predicate) {
-            if (source == null) throw Error.ArgumentNull("source");
-            if (predicate == null) throw Error.ArgumentNull("predicate");
+            if (source == null) throw LinqError.ArgumentNull("source");
+            if (predicate == null) throw LinqError.ArgumentNull("predicate");
             return SkipWhileIterator<TSource>(source, predicate);
         }
 
@@ -659,8 +659,8 @@ namespace System.Linq
         }
 
         public static IEnumerable<TSource> SkipWhile<TSource>(this IEnumerable<TSource> source, Func<TSource, int, bool> predicate) {
-            if (source == null) throw Error.ArgumentNull("source");
-            if (predicate == null) throw Error.ArgumentNull("predicate");
+            if (source == null) throw LinqError.ArgumentNull("source");
+            if (predicate == null) throw LinqError.ArgumentNull("predicate");
             return SkipWhileIterator<TSource>(source, predicate);
         }
 
@@ -675,20 +675,20 @@ namespace System.Linq
         }
 
         public static IEnumerable<TResult> Join<TOuter, TInner, TKey, TResult>(this IEnumerable<TOuter> outer, IEnumerable<TInner> inner, Func<TOuter, TKey> outerKeySelector, Func<TInner, TKey> innerKeySelector, Func<TOuter, TInner, TResult> resultSelector) {
-            if (outer == null) throw Error.ArgumentNull("outer");
-            if (inner == null) throw Error.ArgumentNull("inner");
-            if (outerKeySelector == null) throw Error.ArgumentNull("outerKeySelector");
-            if (innerKeySelector == null) throw Error.ArgumentNull("innerKeySelector");
-            if (resultSelector == null) throw Error.ArgumentNull("resultSelector");
+            if (outer == null) throw LinqError.ArgumentNull("outer");
+            if (inner == null) throw LinqError.ArgumentNull("inner");
+            if (outerKeySelector == null) throw LinqError.ArgumentNull("outerKeySelector");
+            if (innerKeySelector == null) throw LinqError.ArgumentNull("innerKeySelector");
+            if (resultSelector == null) throw LinqError.ArgumentNull("resultSelector");
             return JoinIterator<TOuter, TInner, TKey, TResult>(outer, inner, outerKeySelector, innerKeySelector, resultSelector, null);
         }
 
         public static IEnumerable<TResult> Join<TOuter, TInner, TKey, TResult>(this IEnumerable<TOuter> outer, IEnumerable<TInner> inner, Func<TOuter, TKey> outerKeySelector, Func<TInner, TKey> innerKeySelector, Func<TOuter, TInner, TResult> resultSelector, IEqualityComparer<TKey> comparer) {
-            if (outer == null) throw Error.ArgumentNull("outer");
-            if (inner == null) throw Error.ArgumentNull("inner");
-            if (outerKeySelector == null) throw Error.ArgumentNull("outerKeySelector");
-            if (innerKeySelector == null) throw Error.ArgumentNull("innerKeySelector");
-            if (resultSelector == null) throw Error.ArgumentNull("resultSelector");
+            if (outer == null) throw LinqError.ArgumentNull("outer");
+            if (inner == null) throw LinqError.ArgumentNull("inner");
+            if (outerKeySelector == null) throw LinqError.ArgumentNull("outerKeySelector");
+            if (innerKeySelector == null) throw LinqError.ArgumentNull("innerKeySelector");
+            if (resultSelector == null) throw LinqError.ArgumentNull("resultSelector");
             return JoinIterator<TOuter, TInner, TKey, TResult>(outer, inner, outerKeySelector, innerKeySelector, resultSelector, comparer);
         }
 
@@ -705,20 +705,20 @@ namespace System.Linq
         }
 
         public static IEnumerable<TResult> GroupJoin<TOuter, TInner, TKey, TResult>(this IEnumerable<TOuter> outer, IEnumerable<TInner> inner, Func<TOuter, TKey> outerKeySelector, Func<TInner, TKey> innerKeySelector, Func<TOuter, IEnumerable<TInner>, TResult> resultSelector) {
-            if (outer == null) throw Error.ArgumentNull("outer");
-            if (inner == null) throw Error.ArgumentNull("inner");
-            if (outerKeySelector == null) throw Error.ArgumentNull("outerKeySelector");
-            if (innerKeySelector == null) throw Error.ArgumentNull("innerKeySelector");
-            if (resultSelector == null) throw Error.ArgumentNull("resultSelector");
+            if (outer == null) throw LinqError.ArgumentNull("outer");
+            if (inner == null) throw LinqError.ArgumentNull("inner");
+            if (outerKeySelector == null) throw LinqError.ArgumentNull("outerKeySelector");
+            if (innerKeySelector == null) throw LinqError.ArgumentNull("innerKeySelector");
+            if (resultSelector == null) throw LinqError.ArgumentNull("resultSelector");
             return GroupJoinIterator<TOuter, TInner, TKey, TResult>(outer, inner, outerKeySelector, innerKeySelector, resultSelector, null);
         }
 
         public static IEnumerable<TResult> GroupJoin<TOuter, TInner, TKey, TResult>(this IEnumerable<TOuter> outer, IEnumerable<TInner> inner, Func<TOuter, TKey> outerKeySelector, Func<TInner, TKey> innerKeySelector, Func<TOuter, IEnumerable<TInner>, TResult> resultSelector, IEqualityComparer<TKey> comparer) {
-            if (outer == null) throw Error.ArgumentNull("outer");
-            if (inner == null) throw Error.ArgumentNull("inner");
-            if (outerKeySelector == null) throw Error.ArgumentNull("outerKeySelector");
-            if (innerKeySelector == null) throw Error.ArgumentNull("innerKeySelector");
-            if (resultSelector == null) throw Error.ArgumentNull("resultSelector");
+            if (outer == null) throw LinqError.ArgumentNull("outer");
+            if (inner == null) throw LinqError.ArgumentNull("inner");
+            if (outerKeySelector == null) throw LinqError.ArgumentNull("outerKeySelector");
+            if (innerKeySelector == null) throw LinqError.ArgumentNull("innerKeySelector");
+            if (resultSelector == null) throw LinqError.ArgumentNull("resultSelector");
             return GroupJoinIterator<TOuter, TInner, TKey, TResult>(outer, inner, outerKeySelector, innerKeySelector, resultSelector, comparer);
         }
 
@@ -746,22 +746,22 @@ namespace System.Linq
         }
 
         public static IOrderedEnumerable<TSource> ThenBy<TSource, TKey>(this IOrderedEnumerable<TSource> source, Func<TSource, TKey> keySelector) {
-            if (source == null) throw Error.ArgumentNull("source");
+            if (source == null) throw LinqError.ArgumentNull("source");
             return source.CreateOrderedEnumerable<TKey>(keySelector, null, false);
         }
 
         public static IOrderedEnumerable<TSource> ThenBy<TSource, TKey>(this IOrderedEnumerable<TSource> source, Func<TSource, TKey> keySelector, IComparer<TKey> comparer) {
-            if (source == null) throw Error.ArgumentNull("source");
+            if (source == null) throw LinqError.ArgumentNull("source");
             return source.CreateOrderedEnumerable<TKey>(keySelector, comparer, false);
         }
 
         public static IOrderedEnumerable<TSource> ThenByDescending<TSource, TKey>(this IOrderedEnumerable<TSource> source, Func<TSource, TKey> keySelector) {
-            if (source == null) throw Error.ArgumentNull("source");
+            if (source == null) throw LinqError.ArgumentNull("source");
             return source.CreateOrderedEnumerable<TKey>(keySelector, null, true);
         }
 
         public static IOrderedEnumerable<TSource> ThenByDescending<TSource, TKey>(this IOrderedEnumerable<TSource> source, Func<TSource, TKey> keySelector, IComparer<TKey> comparer) {
-            if (source == null) throw Error.ArgumentNull("source");
+            if (source == null) throw LinqError.ArgumentNull("source");
             return source.CreateOrderedEnumerable<TKey>(keySelector, comparer, true);
         }
 
@@ -798,8 +798,8 @@ namespace System.Linq
         }
 
         public static IEnumerable<TSource> Concat<TSource>(this IEnumerable<TSource> first, IEnumerable<TSource> second) {
-            if (first == null) throw Error.ArgumentNull("first");
-            if (second == null) throw Error.ArgumentNull("second");
+            if (first == null) throw LinqError.ArgumentNull("first");
+            if (second == null) throw LinqError.ArgumentNull("second");
             return ConcatIterator<TSource>(first, second);
         }
 
@@ -810,7 +810,7 @@ namespace System.Linq
 
         public static IEnumerable<TSource> Append<TSource>(this IEnumerable<TSource> source, TSource element)
         {
-            if (source == null) throw Error.ArgumentNull("source");
+            if (source == null) throw LinqError.ArgumentNull("source");
             return AppendIterator<TSource>(source, element);
         }
 
@@ -822,7 +822,7 @@ namespace System.Linq
 
         public static IEnumerable<TSource> Prepend<TSource>(this IEnumerable<TSource> source, TSource element)
         {
-            if (source == null) throw Error.ArgumentNull("source");
+            if (source == null) throw LinqError.ArgumentNull("source");
             return PrependIterator<TSource>(source, element);
         }
 
@@ -833,9 +833,9 @@ namespace System.Linq
         }
 
         public static IEnumerable<TResult> Zip<TFirst, TSecond, TResult>(this IEnumerable<TFirst> first, IEnumerable<TSecond> second, Func<TFirst, TSecond, TResult> resultSelector) {
-            if (first == null) throw Error.ArgumentNull("first");
-            if (second == null) throw Error.ArgumentNull("second");
-            if (resultSelector == null) throw Error.ArgumentNull("resultSelector");
+            if (first == null) throw LinqError.ArgumentNull("first");
+            if (second == null) throw LinqError.ArgumentNull("second");
+            if (resultSelector == null) throw LinqError.ArgumentNull("resultSelector");
             return ZipIterator(first, second, resultSelector);
         }
 
@@ -848,12 +848,12 @@ namespace System.Linq
 
 
         public static IEnumerable<TSource> Distinct<TSource>(this IEnumerable<TSource> source) {
-            if (source == null) throw Error.ArgumentNull("source");
+            if (source == null) throw LinqError.ArgumentNull("source");
             return DistinctIterator<TSource>(source, null);
         }
 
         public static IEnumerable<TSource> Distinct<TSource>(this IEnumerable<TSource> source, IEqualityComparer<TSource> comparer) {
-            if (source == null) throw Error.ArgumentNull("source");
+            if (source == null) throw LinqError.ArgumentNull("source");
             return DistinctIterator<TSource>(source, comparer);
         }
 
@@ -864,15 +864,15 @@ namespace System.Linq
         }
 
         public static IEnumerable<TSource> Union<TSource>(this IEnumerable<TSource> first, IEnumerable<TSource> second) {
-            if (first == null) throw Error.ArgumentNull("first");
-            if (second == null) throw Error.ArgumentNull("second");
+            if (first == null) throw LinqError.ArgumentNull("first");
+            if (second == null) throw LinqError.ArgumentNull("second");
             return UnionIterator<TSource>(first, second, null);
         }
 
         public static IEnumerable<TSource> Union<TSource>(this IEnumerable<TSource> first, IEnumerable<TSource> second, IEqualityComparer<TSource> comparer)
         {
-            if (first == null) throw Error.ArgumentNull("first");
-            if (second == null) throw Error.ArgumentNull("second");
+            if (first == null) throw LinqError.ArgumentNull("first");
+            if (second == null) throw LinqError.ArgumentNull("second");
             return UnionIterator<TSource>(first, second, comparer);
         }
 
@@ -886,15 +886,15 @@ namespace System.Linq
         }
 
         public static IEnumerable<TSource> Intersect<TSource>(this IEnumerable<TSource> first, IEnumerable<TSource> second) {
-            if (first == null) throw Error.ArgumentNull("first");
-            if (second == null) throw Error.ArgumentNull("second");
+            if (first == null) throw LinqError.ArgumentNull("first");
+            if (second == null) throw LinqError.ArgumentNull("second");
             return IntersectIterator<TSource>(first, second, null);
         }
 
         public static IEnumerable<TSource> Intersect<TSource>(this IEnumerable<TSource> first, IEnumerable<TSource> second, IEqualityComparer<TSource> comparer)
         {
-            if (first == null) throw Error.ArgumentNull("first");
-            if (second == null) throw Error.ArgumentNull("second");
+            if (first == null) throw LinqError.ArgumentNull("first");
+            if (second == null) throw LinqError.ArgumentNull("second");
             return IntersectIterator<TSource>(first, second, comparer);
         }
 
@@ -908,15 +908,15 @@ namespace System.Linq
 
         public static IEnumerable<TSource> Except<TSource>(this IEnumerable<TSource> first, IEnumerable<TSource> second)
         {
-            if (first == null) throw Error.ArgumentNull("first");
-            if (second == null) throw Error.ArgumentNull("second");
+            if (first == null) throw LinqError.ArgumentNull("first");
+            if (second == null) throw LinqError.ArgumentNull("second");
             return ExceptIterator<TSource>(first, second, null);
         }
 
         public static IEnumerable<TSource> Except<TSource>(this IEnumerable<TSource> first, IEnumerable<TSource> second, IEqualityComparer<TSource> comparer)
         {
-            if (first == null) throw Error.ArgumentNull("first");
-            if (second == null) throw Error.ArgumentNull("second");
+            if (first == null) throw LinqError.ArgumentNull("first");
+            if (second == null) throw LinqError.ArgumentNull("second");
             return ExceptIterator<TSource>(first, second, comparer);
         }
 
@@ -928,7 +928,7 @@ namespace System.Linq
         }
 
         public static IEnumerable<TSource> Reverse<TSource>(this IEnumerable<TSource> source) {
-            if (source == null) throw Error.ArgumentNull("source");
+            if (source == null) throw LinqError.ArgumentNull("source");
             return ReverseIterator<TSource>(source);
         }
 
@@ -944,8 +944,8 @@ namespace System.Linq
         public static bool SequenceEqual<TSource>(this IEnumerable<TSource> first, IEnumerable<TSource> second, IEqualityComparer<TSource> comparer)
         {
             if (comparer == null) comparer = EqualityComparer<TSource>.Default;
-            if (first == null) throw Error.ArgumentNull("first");
-            if (second == null) throw Error.ArgumentNull("second");
+            if (first == null) throw LinqError.ArgumentNull("first");
+            if (second == null) throw LinqError.ArgumentNull("second");
             using (IEnumerator<TSource> e1 = first.GetEnumerator())
             using (IEnumerator<TSource> e2 = second.GetEnumerator())
             {
@@ -964,13 +964,22 @@ namespace System.Linq
         }
 
         public static TSource[] ToArray<TSource>(this IEnumerable<TSource> source) {
-            if (source == null) throw Error.ArgumentNull("source");
+            if (source == null) throw LinqError.ArgumentNull("source");
             return new Buffer<TSource>(source).ToArray();
         }
 
         public static List<TSource> ToList<TSource>(this IEnumerable<TSource> source) {
-            if (source == null) throw Error.ArgumentNull("source");
+            if (source == null) throw LinqError.ArgumentNull("source");
             return new List<TSource>(source);
+        }
+
+        public static HashSet<TSource> ToHashSet<TSource>(this IEnumerable<TSource> source) {
+            return source.ToHashSet(null);
+        }
+
+        public static HashSet<TSource> ToHashSet<TSource>(this IEnumerable<TSource> source, IEqualityComparer<TSource> comparer) {
+            if (source == null) throw LinqError.ArgumentNull("source");
+            return new HashSet<TSource>(source, comparer);
         }
 
         public static Dictionary<TKey, TSource> ToDictionary<TSource, TKey>(this IEnumerable<TSource> source, Func<TSource, TKey> keySelector) {
@@ -986,9 +995,9 @@ namespace System.Linq
         }
 
         public static Dictionary<TKey, TElement> ToDictionary<TSource, TKey, TElement>(this IEnumerable<TSource> source, Func<TSource, TKey> keySelector, Func<TSource, TElement> elementSelector, IEqualityComparer<TKey> comparer) {
-            if (source == null) throw Error.ArgumentNull("source");
-            if (keySelector == null) throw Error.ArgumentNull("keySelector");
-            if (elementSelector == null) throw Error.ArgumentNull("elementSelector");
+            if (source == null) throw LinqError.ArgumentNull("source");
+            if (keySelector == null) throw LinqError.ArgumentNull("keySelector");
+            if (elementSelector == null) throw LinqError.ArgumentNull("elementSelector");
             Dictionary<TKey, TElement> d = new Dictionary<TKey, TElement>(comparer);
             foreach (TSource element in source) d.Add(keySelector(element), elementSelector(element));
             return d;
@@ -1015,7 +1024,7 @@ namespace System.Linq
         }
 
         public static IEnumerable<TSource> DefaultIfEmpty<TSource>(this IEnumerable<TSource> source, TSource defaultValue) {
-            if (source == null) throw Error.ArgumentNull("source");
+            if (source == null) throw LinqError.ArgumentNull("source");
             return DefaultIfEmptyIterator<TSource>(source, defaultValue);
         }
 
@@ -1033,7 +1042,7 @@ namespace System.Linq
         }
 
         public static IEnumerable<TResult> OfType<TResult>(this IEnumerable source) {
-            if (source == null) throw Error.ArgumentNull("source");
+            if (source == null) throw LinqError.ArgumentNull("source");
             return OfTypeIterator<TResult>(source);
         }
 
@@ -1046,7 +1055,7 @@ namespace System.Linq
         public static IEnumerable<TResult> Cast<TResult>(this IEnumerable source) {
             IEnumerable<TResult> typedSource = source as IEnumerable<TResult>;
             if (typedSource != null) return typedSource;
-            if (source == null) throw Error.ArgumentNull("source");
+            if (source == null) throw LinqError.ArgumentNull("source");
             return CastIterator<TResult>(source);
         }
 
@@ -1055,7 +1064,7 @@ namespace System.Linq
         }
 
         public static TSource First<TSource>(this IEnumerable<TSource> source) {
-            if (source == null) throw Error.ArgumentNull("source");
+            if (source == null) throw LinqError.ArgumentNull("source");
             IList<TSource> list = source as IList<TSource>;
             if (list != null) {
                 if (list.Count > 0) return list[0];
@@ -1065,20 +1074,20 @@ namespace System.Linq
                     if (e.MoveNext()) return e.Current;
                 }
             }
-            throw Error.NoElements();
+            throw LinqError.NoElements();
         }
 
         public static TSource First<TSource>(this IEnumerable<TSource> source, Func<TSource, bool> predicate) {
-            if (source == null) throw Error.ArgumentNull("source");
-            if (predicate == null) throw Error.ArgumentNull("predicate");
+            if (source == null) throw LinqError.ArgumentNull("source");
+            if (predicate == null) throw LinqError.ArgumentNull("predicate");
             foreach (TSource element in source) {
                 if (predicate(element)) return element;
             }
-            throw Error.NoMatch();
+            throw LinqError.NoMatch();
         }
 
         public static TSource FirstOrDefault<TSource>(this IEnumerable<TSource> source) {
-            if (source == null) throw Error.ArgumentNull("source");
+            if (source == null) throw LinqError.ArgumentNull("source");
             IList<TSource> list = source as IList<TSource>;
             if (list != null) {
                 if (list.Count > 0) return list[0];
@@ -1092,8 +1101,8 @@ namespace System.Linq
         }
 
         public static TSource FirstOrDefault<TSource>(this IEnumerable<TSource> source, Func<TSource, bool> predicate) {
-            if (source == null) throw Error.ArgumentNull("source");
-            if (predicate == null) throw Error.ArgumentNull("predicate");
+            if (source == null) throw LinqError.ArgumentNull("source");
+            if (predicate == null) throw LinqError.ArgumentNull("predicate");
             foreach (TSource element in source) {
                 if (predicate(element)) return element;
             }
@@ -1101,7 +1110,7 @@ namespace System.Linq
         }
 
         public static TSource Last<TSource>(this IEnumerable<TSource> source) {
-            if (source == null) throw Error.ArgumentNull("source");
+            if (source == null) throw LinqError.ArgumentNull("source");
             IList<TSource> list = source as IList<TSource>;
             if (list != null) {
                 int count = list.Count;
@@ -1118,12 +1127,12 @@ namespace System.Linq
                     }
                 }
             }
-            throw Error.NoElements();
+            throw LinqError.NoElements();
         }
 
         public static TSource Last<TSource>(this IEnumerable<TSource> source, Func<TSource, bool> predicate) {
-            if (source == null) throw Error.ArgumentNull("source");
-            if (predicate == null) throw Error.ArgumentNull("predicate");
+            if (source == null) throw LinqError.ArgumentNull("source");
+            if (predicate == null) throw LinqError.ArgumentNull("predicate");
             TSource result = default(TSource);
             bool found = false;
             foreach (TSource element in source) {
@@ -1133,11 +1142,11 @@ namespace System.Linq
                 }
             }
             if (found) return result;
-            throw Error.NoMatch();
+            throw LinqError.NoMatch();
         }
 
         public static TSource LastOrDefault<TSource>(this IEnumerable<TSource> source) {
-            if (source == null) throw Error.ArgumentNull("source");
+            if (source == null) throw LinqError.ArgumentNull("source");
             IList<TSource> list = source as IList<TSource>;
             if (list != null) {
                 int count = list.Count;
@@ -1158,8 +1167,8 @@ namespace System.Linq
         }
 
         public static TSource LastOrDefault<TSource>(this IEnumerable<TSource> source, Func<TSource, bool> predicate) {
-            if (source == null) throw Error.ArgumentNull("source");
-            if (predicate == null) throw Error.ArgumentNull("predicate");
+            if (source == null) throw LinqError.ArgumentNull("source");
+            if (predicate == null) throw LinqError.ArgumentNull("predicate");
             TSource result = default(TSource);
             foreach (TSource element in source) {
                 if (predicate(element)) {
@@ -1170,27 +1179,27 @@ namespace System.Linq
         }
 
         public static TSource Single<TSource>(this IEnumerable<TSource> source) {
-            if (source == null) throw Error.ArgumentNull("source");
+            if (source == null) throw LinqError.ArgumentNull("source");
             IList<TSource> list = source as IList<TSource>;
             if (list != null) {
                 switch (list.Count) {
-                    case 0: throw Error.NoElements();
+                    case 0: throw LinqError.NoElements();
                     case 1: return list[0];
                 }
             }
             else {
                 using (IEnumerator<TSource> e = source.GetEnumerator()) {
-                    if (!e.MoveNext()) throw Error.NoElements();
+                    if (!e.MoveNext()) throw LinqError.NoElements();
                     TSource result = e.Current;
                     if (!e.MoveNext()) return result;
                 }
             }
-            throw Error.MoreThanOneElement();
+            throw LinqError.MoreThanOneElement();
         }
 
         public static TSource Single<TSource>(this IEnumerable<TSource> source, Func<TSource, bool> predicate) {
-            if (source == null) throw Error.ArgumentNull("source");
-            if (predicate == null) throw Error.ArgumentNull("predicate");
+            if (source == null) throw LinqError.ArgumentNull("source");
+            if (predicate == null) throw LinqError.ArgumentNull("predicate");
             TSource result = default(TSource);
             long count = 0;
             foreach (TSource element in source) {
@@ -1200,14 +1209,14 @@ namespace System.Linq
                 }
             }
             switch (count) {
-                case 0: throw Error.NoMatch();
+                case 0: throw LinqError.NoMatch();
                 case 1: return result;
             }
-            throw Error.MoreThanOneMatch();
+            throw LinqError.MoreThanOneMatch();
         }
 
         public static TSource SingleOrDefault<TSource>(this IEnumerable<TSource> source) {
-            if (source == null) throw Error.ArgumentNull("source");
+            if (source == null) throw LinqError.ArgumentNull("source");
             IList<TSource> list = source as IList<TSource>;
             if (list != null) {
                 switch (list.Count) {
@@ -1222,12 +1231,12 @@ namespace System.Linq
                     if (!e.MoveNext()) return result;
                 }
             }
-            throw Error.MoreThanOneElement();
+            throw LinqError.MoreThanOneElement();
         }
 
         public static TSource SingleOrDefault<TSource>(this IEnumerable<TSource> source, Func<TSource, bool> predicate) {
-            if (source == null) throw Error.ArgumentNull("source");
-            if (predicate == null) throw Error.ArgumentNull("predicate");
+            if (source == null) throw LinqError.ArgumentNull("source");
+            if (predicate == null) throw LinqError.ArgumentNull("predicate");
             TSource result = default(TSource);
             long count = 0;
             foreach (TSource element in source) {
@@ -1240,17 +1249,17 @@ namespace System.Linq
                 case 0: return default(TSource);
                 case 1: return result;
             }
-            throw Error.MoreThanOneMatch();
+            throw LinqError.MoreThanOneMatch();
         }
 
         public static TSource ElementAt<TSource>(this IEnumerable<TSource> source, int index) {
-            if (source == null) throw Error.ArgumentNull("source");
+            if (source == null) throw LinqError.ArgumentNull("source");
             IList<TSource> list = source as IList<TSource>;
             if (list != null) return list[index];
-            if (index < 0) throw Error.ArgumentOutOfRange("index");
+            if (index < 0) throw LinqError.ArgumentOutOfRange("index");
             using (IEnumerator<TSource> e = source.GetEnumerator()) {
                 while (true) {
-                    if (!e.MoveNext()) throw Error.ArgumentOutOfRange("index");
+                    if (!e.MoveNext()) throw LinqError.ArgumentOutOfRange("index");
                     if (index == 0) return e.Current;
                     index--;
                 }
@@ -1258,7 +1267,7 @@ namespace System.Linq
         }
 
         public static TSource ElementAtOrDefault<TSource>(this IEnumerable<TSource> source, int index) {
-            if (source == null) throw Error.ArgumentNull("source");
+            if (source == null) throw LinqError.ArgumentNull("source");
             if (index >= 0) {
                 IList<TSource> list = source as IList<TSource>;
                 if (list != null) {
@@ -1279,7 +1288,7 @@ namespace System.Linq
 
         public static IEnumerable<int> Range(int start, int count) {
             long max = ((long)start) + count - 1;
-            if (count < 0 || max > Int32.MaxValue) throw Error.ArgumentOutOfRange("count");
+            if (count < 0 || max > Int32.MaxValue) throw LinqError.ArgumentOutOfRange("count");
             return RangeIterator(start, count);
         }
 
@@ -1288,7 +1297,7 @@ namespace System.Linq
         }
 
         public static IEnumerable<TResult> Repeat<TResult>(TResult element, int count) {
-            if (count < 0) throw Error.ArgumentOutOfRange("count");
+            if (count < 0) throw LinqError.ArgumentOutOfRange("count");
             return RepeatIterator<TResult>(element, count);
         }
 
@@ -1301,7 +1310,7 @@ namespace System.Linq
         }
 
         public static bool Any<TSource>(this IEnumerable<TSource> source) {
-            if (source == null) throw Error.ArgumentNull("source");
+            if (source == null) throw LinqError.ArgumentNull("source");
             using (IEnumerator<TSource> e = source.GetEnumerator()) {
                 if (e.MoveNext()) return true;
             }
@@ -1309,8 +1318,8 @@ namespace System.Linq
         }
 
         public static bool Any<TSource>(this IEnumerable<TSource> source, Func<TSource, bool> predicate) {
-            if (source == null) throw Error.ArgumentNull("source");
-            if (predicate == null) throw Error.ArgumentNull("predicate");
+            if (source == null) throw LinqError.ArgumentNull("source");
+            if (predicate == null) throw LinqError.ArgumentNull("predicate");
             foreach (TSource element in source) {
                 if (predicate(element)) return true;
             }
@@ -1318,8 +1327,8 @@ namespace System.Linq
         }
 
         public static bool All<TSource>(this IEnumerable<TSource> source, Func<TSource, bool> predicate) {
-            if (source == null) throw Error.ArgumentNull("source");
-            if (predicate == null) throw Error.ArgumentNull("predicate");
+            if (source == null) throw LinqError.ArgumentNull("source");
+            if (predicate == null) throw LinqError.ArgumentNull("predicate");
             foreach (TSource element in source) {
                 if (!predicate(element)) return false;
             }
@@ -1327,7 +1336,7 @@ namespace System.Linq
         }
 
         public static int Count<TSource>(this IEnumerable<TSource> source) {
-            if (source == null) throw Error.ArgumentNull("source");
+            if (source == null) throw LinqError.ArgumentNull("source");
             ICollection<TSource> collectionoft = source as ICollection<TSource>;
             if (collectionoft != null) return collectionoft.Count;
             ICollection collection = source as ICollection;
@@ -1342,8 +1351,8 @@ namespace System.Linq
         }
 
         public static int Count<TSource>(this IEnumerable<TSource> source, Func<TSource, bool> predicate) {
-            if (source == null) throw Error.ArgumentNull("source");
-            if (predicate == null) throw Error.ArgumentNull("predicate");
+            if (source == null) throw LinqError.ArgumentNull("source");
+            if (predicate == null) throw LinqError.ArgumentNull("predicate");
             int count = 0;
             foreach (TSource element in source) {
                 checked {
@@ -1354,7 +1363,7 @@ namespace System.Linq
         }
 
         public static long LongCount<TSource>(this IEnumerable<TSource> source) {
-            if (source == null) throw Error.ArgumentNull("source");
+            if (source == null) throw LinqError.ArgumentNull("source");
             long count = 0;
             using (IEnumerator<TSource> e = source.GetEnumerator()) {
                 checked {
@@ -1365,8 +1374,8 @@ namespace System.Linq
         }
 
         public static long LongCount<TSource>(this IEnumerable<TSource> source, Func<TSource, bool> predicate) {
-            if (source == null) throw Error.ArgumentNull("source");
-            if (predicate == null) throw Error.ArgumentNull("predicate");
+            if (source == null) throw LinqError.ArgumentNull("source");
+            if (predicate == null) throw LinqError.ArgumentNull("predicate");
             long count = 0;
             foreach (TSource element in source) {
                 checked {
@@ -1385,7 +1394,7 @@ namespace System.Linq
         public static bool Contains<TSource>(this IEnumerable<TSource> source, TSource value, IEqualityComparer<TSource> comparer)
         {
             if (comparer == null) comparer = EqualityComparer<TSource>.Default;
-            if (source == null) throw Error.ArgumentNull("source");
+            if (source == null) throw LinqError.ArgumentNull("source");
             foreach (TSource element in source)
                 if (comparer.Equals(element, value)) return true;
             return false;
@@ -1393,10 +1402,10 @@ namespace System.Linq
 
         public static TSource Aggregate<TSource>(this IEnumerable<TSource> source, Func<TSource, TSource, TSource> func)
         {
-            if (source == null) throw Error.ArgumentNull("source");
-            if (func == null) throw Error.ArgumentNull("func");
+            if (source == null) throw LinqError.ArgumentNull("source");
+            if (func == null) throw LinqError.ArgumentNull("func");
             using (IEnumerator<TSource> e = source.GetEnumerator()) {
-                if (!e.MoveNext()) throw Error.NoElements();
+                if (!e.MoveNext()) throw LinqError.NoElements();
                 TSource result = e.Current;
                 while (e.MoveNext()) result = func(result, e.Current);
                 return result;
@@ -1404,24 +1413,24 @@ namespace System.Linq
         }
 
         public static TAccumulate Aggregate<TSource, TAccumulate>(this IEnumerable<TSource> source, TAccumulate seed, Func<TAccumulate, TSource, TAccumulate> func) {
-            if (source == null) throw Error.ArgumentNull("source");
-            if (func == null) throw Error.ArgumentNull("func");
+            if (source == null) throw LinqError.ArgumentNull("source");
+            if (func == null) throw LinqError.ArgumentNull("func");
             TAccumulate result = seed;
             foreach (TSource element in source) result = func(result, element);
             return result;
         }
 
         public static TResult Aggregate<TSource, TAccumulate, TResult>(this IEnumerable<TSource> source, TAccumulate seed, Func<TAccumulate, TSource, TAccumulate> func, Func<TAccumulate, TResult> resultSelector) {
-            if (source == null) throw Error.ArgumentNull("source");
-            if (func == null) throw Error.ArgumentNull("func");
-            if (resultSelector == null) throw Error.ArgumentNull("resultSelector");
+            if (source == null) throw LinqError.ArgumentNull("source");
+            if (func == null) throw LinqError.ArgumentNull("func");
+            if (resultSelector == null) throw LinqError.ArgumentNull("resultSelector");
             TAccumulate result = seed;
             foreach (TSource element in source) result = func(result, element);
             return resultSelector(result);
         }
 
         public static int Sum(this IEnumerable<int> source) {
-            if (source == null) throw Error.ArgumentNull("source");
+            if (source == null) throw LinqError.ArgumentNull("source");
             int sum = 0;
             checked {
                 foreach (int v in source) sum += v;
@@ -1430,7 +1439,7 @@ namespace System.Linq
         }
 
         public static int? Sum(this IEnumerable<int?> source) {
-            if (source == null) throw Error.ArgumentNull("source");
+            if (source == null) throw LinqError.ArgumentNull("source");
             int sum = 0;
             checked {
                 foreach (int? v in source) {
@@ -1441,7 +1450,7 @@ namespace System.Linq
         }
 
         public static long Sum(this IEnumerable<long> source) {
-            if (source == null) throw Error.ArgumentNull("source");
+            if (source == null) throw LinqError.ArgumentNull("source");
             long sum = 0;
             checked {
                 foreach (long v in source) sum += v;
@@ -1450,7 +1459,7 @@ namespace System.Linq
         }
 
         public static long? Sum(this IEnumerable<long?> source) {
-            if (source == null) throw Error.ArgumentNull("source");
+            if (source == null) throw LinqError.ArgumentNull("source");
             long sum = 0;
             checked {
                 foreach (long? v in source) {
@@ -1461,14 +1470,14 @@ namespace System.Linq
         }
 
         public static float Sum(this IEnumerable<float> source) {
-            if (source == null) throw Error.ArgumentNull("source");
+            if (source == null) throw LinqError.ArgumentNull("source");
             double sum = 0;
             foreach (float v in source) sum += v;
             return (float)sum;
         }
 
         public static float? Sum(this IEnumerable<float?> source) {
-            if (source == null) throw Error.ArgumentNull("source");
+            if (source == null) throw LinqError.ArgumentNull("source");
             double sum = 0;
             foreach (float? v in source) {
                 if (v != null) sum += v.GetValueOrDefault();
@@ -1477,14 +1486,14 @@ namespace System.Linq
         }
 
         public static double Sum(this IEnumerable<double> source) {
-            if (source == null) throw Error.ArgumentNull("source");
+            if (source == null) throw LinqError.ArgumentNull("source");
             double sum = 0;
             foreach (double v in source) sum += v;
             return sum;
         }
 
         public static double? Sum(this IEnumerable<double?> source) {
-            if (source == null) throw Error.ArgumentNull("source");
+            if (source == null) throw LinqError.ArgumentNull("source");
             double sum = 0;
             foreach (double? v in source) {
                 if (v != null) sum += v.GetValueOrDefault();
@@ -1493,14 +1502,14 @@ namespace System.Linq
         }
 
         public static decimal Sum(this IEnumerable<decimal> source) {
-            if (source == null) throw Error.ArgumentNull("source");
+            if (source == null) throw LinqError.ArgumentNull("source");
             decimal sum = 0;
             foreach (decimal v in source) sum += v;
             return sum;
         }
 
         public static decimal? Sum(this IEnumerable<decimal?> source) {
-            if (source == null) throw Error.ArgumentNull("source");
+            if (source == null) throw LinqError.ArgumentNull("source");
             decimal sum = 0;
             foreach (decimal? v in source) {
                 if (v != null) sum += v.GetValueOrDefault();
@@ -1549,7 +1558,7 @@ namespace System.Linq
         }
 
         public static int Min(this IEnumerable<int> source) {
-            if (source == null) throw Error.ArgumentNull("source");
+            if (source == null) throw LinqError.ArgumentNull("source");
             int value = 0;
             bool hasValue = false;
             foreach (int x in source) {
@@ -1562,11 +1571,11 @@ namespace System.Linq
                 }
             }
             if (hasValue) return value;
-            throw Error.NoElements();
+            throw LinqError.NoElements();
         }
 
         public static int? Min(this IEnumerable<int?> source) {
-            if (source == null) throw Error.ArgumentNull("source");
+            if (source == null) throw LinqError.ArgumentNull("source");
             int? value = null;
             foreach (int? x in source) {
                 if (value == null || x < value)
@@ -1576,7 +1585,7 @@ namespace System.Linq
         }
 
         public static long Min(this IEnumerable<long> source) {
-            if (source == null) throw Error.ArgumentNull("source");
+            if (source == null) throw LinqError.ArgumentNull("source");
             long value = 0;
             bool hasValue = false;
             foreach (long x in source) {
@@ -1589,11 +1598,11 @@ namespace System.Linq
                 }
             }
             if (hasValue) return value;
-            throw Error.NoElements();
+            throw LinqError.NoElements();
         }
 
         public static long? Min(this IEnumerable<long?> source) {
-            if (source == null) throw Error.ArgumentNull("source");
+            if (source == null) throw LinqError.ArgumentNull("source");
             long? value = null;
             foreach (long? x in source) {
                 if (value == null || x < value) value = x;
@@ -1602,7 +1611,7 @@ namespace System.Linq
         }
 
         public static float Min(this IEnumerable<float> source) {
-            if (source == null) throw Error.ArgumentNull("source");
+            if (source == null) throw LinqError.ArgumentNull("source");
             float value = 0;
             bool hasValue = false;
             foreach (float x in source) {
@@ -1621,11 +1630,11 @@ namespace System.Linq
                 }
             }
             if (hasValue) return value;
-            throw Error.NoElements();
+            throw LinqError.NoElements();
         }
 
         public static float? Min(this IEnumerable<float?> source) {
-            if (source == null) throw Error.ArgumentNull("source");
+            if (source == null) throw LinqError.ArgumentNull("source");
             float? value = null;
             foreach (float? x in source) {
                 if (x == null) continue;
@@ -1635,7 +1644,7 @@ namespace System.Linq
         }
 
         public static double Min(this IEnumerable<double> source) {
-            if (source == null) throw Error.ArgumentNull("source");
+            if (source == null) throw LinqError.ArgumentNull("source");
             double value = 0;
             bool hasValue = false;
             foreach (double x in source) {
@@ -1648,11 +1657,11 @@ namespace System.Linq
                 }
             }
             if (hasValue) return value;
-            throw Error.NoElements();
+            throw LinqError.NoElements();
         }
 
         public static double? Min(this IEnumerable<double?> source) {
-            if (source == null) throw Error.ArgumentNull("source");
+            if (source == null) throw LinqError.ArgumentNull("source");
             double? value = null;
             foreach (double? x in source) {
                 if (x == null) continue;
@@ -1662,7 +1671,7 @@ namespace System.Linq
         }
 
         public static decimal Min(this IEnumerable<decimal> source) {
-            if (source == null) throw Error.ArgumentNull("source");
+            if (source == null) throw LinqError.ArgumentNull("source");
             decimal value = 0;
             bool hasValue = false;
             foreach (decimal x in source) {
@@ -1675,11 +1684,11 @@ namespace System.Linq
                 }
             }
             if (hasValue) return value;
-            throw Error.NoElements();
+            throw LinqError.NoElements();
         }
 
         public static decimal? Min(this IEnumerable<decimal?> source) {
-            if (source == null) throw Error.ArgumentNull("source");
+            if (source == null) throw LinqError.ArgumentNull("source");
             decimal? value = null;
             foreach (decimal? x in source) {
                 if (value == null || x < value) value = x;
@@ -1688,7 +1697,7 @@ namespace System.Linq
         }
 
         public static TSource Min<TSource>(this IEnumerable<TSource> source) {
-            if (source == null) throw Error.ArgumentNull("source");
+            if (source == null) throw LinqError.ArgumentNull("source");
             Comparer<TSource> comparer = Comparer<TSource>.Default;
             TSource value = default(TSource);
             if (value == null) {
@@ -1711,7 +1720,7 @@ namespace System.Linq
                     }
                 }
                 if (hasValue) return value;
-                throw Error.NoElements();
+                throw LinqError.NoElements();
             }
         }
 
@@ -1760,7 +1769,7 @@ namespace System.Linq
         }
 
         public static int Max(this IEnumerable<int> source) {
-            if (source == null) throw Error.ArgumentNull("source");
+            if (source == null) throw LinqError.ArgumentNull("source");
             int value = 0;
             bool hasValue = false;
             foreach (int x in source) {
@@ -1773,11 +1782,11 @@ namespace System.Linq
                 }
             }
             if (hasValue) return value;
-            throw Error.NoElements();
+            throw LinqError.NoElements();
         }
 
         public static int? Max(this IEnumerable<int?> source) {
-            if (source == null) throw Error.ArgumentNull("source");
+            if (source == null) throw LinqError.ArgumentNull("source");
             int? value = null;
             foreach (int? x in source) {
                 if (value == null || x > value) value = x;
@@ -1786,7 +1795,7 @@ namespace System.Linq
         }
 
         public static long Max(this IEnumerable<long> source) {
-            if (source == null) throw Error.ArgumentNull("source");
+            if (source == null) throw LinqError.ArgumentNull("source");
             long value = 0;
             bool hasValue = false;
             foreach (long x in source) {
@@ -1799,11 +1808,11 @@ namespace System.Linq
                 }
             }
             if (hasValue) return value;
-            throw Error.NoElements();
+            throw LinqError.NoElements();
         }
 
         public static long? Max(this IEnumerable<long?> source) {
-            if (source == null) throw Error.ArgumentNull("source");
+            if (source == null) throw LinqError.ArgumentNull("source");
             long? value = null;
             foreach (long? x in source) {
                 if (value == null || x > value) value = x;
@@ -1812,7 +1821,7 @@ namespace System.Linq
         }
 
         public static double Max(this IEnumerable<double> source) {
-            if (source == null) throw Error.ArgumentNull("source");
+            if (source == null) throw LinqError.ArgumentNull("source");
             double value = 0;
             bool hasValue = false;
             foreach (double x in source) {
@@ -1825,11 +1834,11 @@ namespace System.Linq
                 }
             }
             if (hasValue) return value;
-            throw Error.NoElements();
+            throw LinqError.NoElements();
         }
 
         public static double? Max(this IEnumerable<double?> source) {
-            if (source == null) throw Error.ArgumentNull("source");
+            if (source == null) throw LinqError.ArgumentNull("source");
             double? value = null;
             foreach (double? x in source) {
                 if (x == null) continue;
@@ -1839,7 +1848,7 @@ namespace System.Linq
         }
 
         public static float Max(this IEnumerable<float> source) {
-            if (source == null) throw Error.ArgumentNull("source");
+            if (source == null) throw LinqError.ArgumentNull("source");
             float value = 0;
             bool hasValue = false;
             foreach (float x in source) {
@@ -1852,11 +1861,11 @@ namespace System.Linq
                 }
             }
             if (hasValue) return value;
-            throw Error.NoElements();
+            throw LinqError.NoElements();
         }
 
         public static float? Max(this IEnumerable<float?> source) {
-            if (source == null) throw Error.ArgumentNull("source");
+            if (source == null) throw LinqError.ArgumentNull("source");
             float? value = null;
             foreach (float? x in source) {
                 if (x == null) continue;
@@ -1866,7 +1875,7 @@ namespace System.Linq
         }
 
         public static decimal Max(this IEnumerable<decimal> source) {
-            if (source == null) throw Error.ArgumentNull("source");
+            if (source == null) throw LinqError.ArgumentNull("source");
             decimal value = 0;
             bool hasValue = false;
             foreach (decimal x in source) {
@@ -1879,11 +1888,11 @@ namespace System.Linq
                 }
             }
             if (hasValue) return value;
-            throw Error.NoElements();
+            throw LinqError.NoElements();
         }
 
         public static decimal? Max(this IEnumerable<decimal?> source) {
-            if (source == null) throw Error.ArgumentNull("source");
+            if (source == null) throw LinqError.ArgumentNull("source");
             decimal? value = null;
             foreach (decimal? x in source) {
                 if (value == null || x > value) value = x;
@@ -1892,7 +1901,7 @@ namespace System.Linq
         }
 
         public static TSource Max<TSource>(this IEnumerable<TSource> source) {
-            if (source == null) throw Error.ArgumentNull("source");
+            if (source == null) throw LinqError.ArgumentNull("source");
             Comparer<TSource> comparer = Comparer<TSource>.Default;
             TSource value = default(TSource);
             if (value == null) {
@@ -1915,7 +1924,7 @@ namespace System.Linq
                     }
                 }
                 if (hasValue) return value;
-                throw Error.NoElements();
+                throw LinqError.NoElements();
             }
         }
 
@@ -1964,7 +1973,7 @@ namespace System.Linq
         }
 
         public static double Average(this IEnumerable<int> source) {
-            if (source == null) throw Error.ArgumentNull("source");
+            if (source == null) throw LinqError.ArgumentNull("source");
             long sum = 0;
             long count = 0;
             checked {
@@ -1974,11 +1983,11 @@ namespace System.Linq
                 }
             }
             if (count > 0) return (double)sum / count;
-            throw Error.NoElements();
+            throw LinqError.NoElements();
         }
 
         public static double? Average(this IEnumerable<int?> source) {
-            if (source == null) throw Error.ArgumentNull("source");
+            if (source == null) throw LinqError.ArgumentNull("source");
             long sum = 0;
             long count = 0;
             checked {
@@ -1994,7 +2003,7 @@ namespace System.Linq
         }
 
         public static double Average(this IEnumerable<long> source) {
-            if (source == null) throw Error.ArgumentNull("source");
+            if (source == null) throw LinqError.ArgumentNull("source");
             long sum = 0;
             long count = 0;
             checked {
@@ -2004,11 +2013,11 @@ namespace System.Linq
                 }
             }
             if (count > 0) return (double)sum / count;
-            throw Error.NoElements();
+            throw LinqError.NoElements();
         }
 
         public static double? Average(this IEnumerable<long?> source) {
-            if (source == null) throw Error.ArgumentNull("source");
+            if (source == null) throw LinqError.ArgumentNull("source");
             long sum = 0;
             long count = 0;
             checked {
@@ -2024,7 +2033,7 @@ namespace System.Linq
         }
 
         public static float Average(this IEnumerable<float> source) {
-            if (source == null) throw Error.ArgumentNull("source");
+            if (source == null) throw LinqError.ArgumentNull("source");
             double sum = 0;
             long count = 0;
             checked {
@@ -2034,11 +2043,11 @@ namespace System.Linq
                 }
             }
             if (count > 0) return (float)(sum / count);
-            throw Error.NoElements();
+            throw LinqError.NoElements();
         }
 
         public static float? Average(this IEnumerable<float?> source) {
-            if (source == null) throw Error.ArgumentNull("source");
+            if (source == null) throw LinqError.ArgumentNull("source");
             double sum = 0;
             long count = 0;
             checked {
@@ -2054,7 +2063,7 @@ namespace System.Linq
         }
 
         public static double Average(this IEnumerable<double> source) {
-            if (source == null) throw Error.ArgumentNull("source");
+            if (source == null) throw LinqError.ArgumentNull("source");
             double sum = 0;
             long count = 0;
             checked {
@@ -2064,11 +2073,11 @@ namespace System.Linq
                 }
             }
             if (count > 0) return sum / count;
-            throw Error.NoElements();
+            throw LinqError.NoElements();
         }
 
         public static double? Average(this IEnumerable<double?> source) {
-            if (source == null) throw Error.ArgumentNull("source");
+            if (source == null) throw LinqError.ArgumentNull("source");
             double sum = 0;
             long count = 0;
             checked {
@@ -2084,7 +2093,7 @@ namespace System.Linq
         }
 
         public static decimal Average(this IEnumerable<decimal> source) {
-            if (source == null) throw Error.ArgumentNull("source");
+            if (source == null) throw LinqError.ArgumentNull("source");
             decimal sum = 0;
             long count = 0;
             checked {
@@ -2094,11 +2103,11 @@ namespace System.Linq
                 }
             }
             if (count > 0) return sum / count;
-            throw Error.NoElements();
+            throw LinqError.NoElements();
         }
 
         public static decimal? Average(this IEnumerable<decimal?> source) {
-            if (source == null) throw Error.ArgumentNull("source");
+            if (source == null) throw LinqError.ArgumentNull("source");
             decimal sum = 0;
             long count = 0;
             checked {
@@ -2198,9 +2207,9 @@ namespace System.Linq
         int count;
 
         internal static Lookup<TKey, TElement> Create<TSource>(IEnumerable<TSource> source, Func<TSource, TKey> keySelector, Func<TSource, TElement> elementSelector, IEqualityComparer<TKey> comparer) {
-            if (source == null) throw Error.ArgumentNull("source");
-            if (keySelector == null) throw Error.ArgumentNull("keySelector");
-            if (elementSelector == null) throw Error.ArgumentNull("elementSelector");
+            if (source == null) throw LinqError.ArgumentNull("source");
+            if (keySelector == null) throw LinqError.ArgumentNull("keySelector");
+            if (elementSelector == null) throw LinqError.ArgumentNull("elementSelector");
             Lookup<TKey, TElement> lookup = new Lookup<TKey, TElement>(comparer);
             foreach (TSource item in source) {
                 lookup.GetGrouping(keySelector(item), true).Add(elementSelector(item));
@@ -2348,11 +2357,11 @@ namespace System.Linq
             }
 
             void ICollection<TElement>.Add(TElement item) {
-                throw Error.NotSupported();
+                throw LinqError.NotSupported();
             }
 
             void ICollection<TElement>.Clear() {
-                throw Error.NotSupported();
+                throw LinqError.NotSupported();
             }
 
             bool ICollection<TElement>.Contains(TElement item) {
@@ -2364,7 +2373,7 @@ namespace System.Linq
             }
 
             bool ICollection<TElement>.Remove(TElement item) {
-                throw Error.NotSupported();
+                throw LinqError.NotSupported();
             }
 
             int IList<TElement>.IndexOf(TElement item) {
@@ -2372,20 +2381,20 @@ namespace System.Linq
             }
 
             void IList<TElement>.Insert(int index, TElement item) {
-                throw Error.NotSupported();
+                throw LinqError.NotSupported();
             }
 
             void IList<TElement>.RemoveAt(int index) {
-                throw Error.NotSupported();
+                throw LinqError.NotSupported();
             }
 
             TElement IList<TElement>.this[int index] {
                 get {
-                    if (index < 0 || index >= count) throw Error.ArgumentOutOfRange("index");
+                    if (index < 0 || index >= count) throw LinqError.ArgumentOutOfRange("index");
                     return elements[index];
                 }
                 set {
-                    throw Error.NotSupported();
+                    throw LinqError.NotSupported();
                 }
             }
         }
@@ -2504,10 +2513,10 @@ namespace System.Linq
         Func<TKey, IEnumerable<TElement>, TResult> resultSelector;
 
         public GroupedEnumerable(IEnumerable<TSource> source, Func<TSource, TKey> keySelector, Func<TSource, TElement> elementSelector, Func<TKey, IEnumerable<TElement>, TResult> resultSelector, IEqualityComparer<TKey> comparer){
-            if (source == null) throw Error.ArgumentNull("source");
-            if (keySelector == null) throw Error.ArgumentNull("keySelector");
-            if (elementSelector == null) throw Error.ArgumentNull("elementSelector");
-            if (resultSelector == null) throw Error.ArgumentNull("resultSelector");
+            if (source == null) throw LinqError.ArgumentNull("source");
+            if (keySelector == null) throw LinqError.ArgumentNull("keySelector");
+            if (elementSelector == null) throw LinqError.ArgumentNull("elementSelector");
+            if (resultSelector == null) throw LinqError.ArgumentNull("resultSelector");
             this.source = source;
             this.keySelector = keySelector;
             this.elementSelector = elementSelector;
@@ -2533,9 +2542,9 @@ namespace System.Linq
         IEqualityComparer<TKey> comparer;
 
         public GroupedEnumerable(IEnumerable<TSource> source, Func<TSource, TKey> keySelector, Func<TSource, TElement> elementSelector, IEqualityComparer<TKey> comparer) {
-            if (source == null) throw Error.ArgumentNull("source");
-            if (keySelector == null) throw Error.ArgumentNull("keySelector");
-            if (elementSelector == null) throw Error.ArgumentNull("elementSelector");
+            if (source == null) throw LinqError.ArgumentNull("source");
+            if (keySelector == null) throw LinqError.ArgumentNull("keySelector");
+            if (elementSelector == null) throw LinqError.ArgumentNull("elementSelector");
             this.source = source;
             this.keySelector = keySelector;
             this.elementSelector = elementSelector;
@@ -2586,8 +2595,8 @@ namespace System.Linq
         internal bool descending;
 
         internal OrderedEnumerable(IEnumerable<TElement> source, Func<TElement, TKey> keySelector, IComparer<TKey> comparer, bool descending) {
-            if (source == null) throw Error.ArgumentNull("source");
-            if (keySelector == null) throw Error.ArgumentNull("keySelector");
+            if (source == null) throw LinqError.ArgumentNull("source");
+            if (keySelector == null) throw LinqError.ArgumentNull("keySelector");
             this.source = source;
             this.parent = null;
             this.keySelector = keySelector;
@@ -2776,7 +2785,7 @@ namespace System.Linq
         {
             get
             {
-                return Strings.EmptyEnumerable;
+                return "Enumeration yielded no results";
             }
         }
     }

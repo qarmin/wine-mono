@@ -63,8 +63,8 @@ namespace System.Configuration {
 				if (!Path.IsPathRooted (exePath))
 					exePath = Path.GetFullPath (exePath);
 				if (!File.Exists (exePath)) {
-					Exception cause = new ArgumentException ("The specified path does not exist.", "exePath");
-					throw new ConfigurationErrorsException ("Error Initializing the configuration system:", cause);
+					Exception cause = new ArgumentException (SR.GetString (SR.Parameter_Invalid, "exePath"), "exePath");
+					throw new ConfigurationErrorsException (SR.GetString (SR.Config_error_loading_XML_file) + ": " + cause.Message, cause);
 				}
 			}
 
@@ -130,6 +130,9 @@ namespace System.Configuration {
 
 		public static object GetSection (string sectionName)
 		{
+			if (sectionName == null)
+				return null;
+
 			object o = ConfigurationSystem.GetSection (sectionName);
 			if (o is ConfigurationSection)
 				return ((ConfigurationSection) o).GetRuntimeObject ();

@@ -196,11 +196,10 @@ namespace System.Diagnostics {
                 //  * Desktop - Populates with current Environment (rather than that of the process)
                                 
                 if (environmentVariables == null) {
-#if PLATFORM_UNIX
-                    environmentVariables = new CaseSensitiveStringDictionary();
-#else
-                    environmentVariables = new StringDictionaryWithComparer ();
-#endif // PLATFORM_UNIX
+                    if (System.Environment.OSVersion.Platform == PlatformID.Win32NT)
+                        environmentVariables = new StringDictionaryWithComparer ();
+                    else
+                        environmentVariables = new CaseSensitiveStringDictionary();
                     
                     // if not in design mode, initialize the child environment block with all the parent variables
                     if (!(this.weakParentProcess != null &&

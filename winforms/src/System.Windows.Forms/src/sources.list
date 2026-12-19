@@ -32,13 +32,6 @@ SR.cs
 SR.resources.cs
 SRCategoryAttribute.cs
 SRDescriptionAttribute.cs
-System/Drawing/Design/IPropertyValueUIService.cs
-System/Drawing/Design/PaintValueEventArgs.cs
-System/Drawing/Design/PropertyValueUIHandler.cs
-System/Drawing/Design/PropertyValueUIItem.cs
-System/Drawing/Design/PropertyValueUIItemInvokeHandler.cs
-System/Drawing/Design/UITypeEditor.cs
-System/Drawing/Design/UITypeEditorEditStyle.cs
 System/Resources/IAliasResolver.cs
 System/Resources/ResXDataNode.cs
 System/Resources/ResXFileRef.cs

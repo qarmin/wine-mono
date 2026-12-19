@@ -111,7 +111,9 @@ namespace Mono
 						return X509ContentType.Cert;
 
 					// INTEGER / SEQUENCE / SEQUENCE
-					if (data.Count == 3 && data[0].Tag == 0x02 && data[1].Tag == 0x30 && data[2].Tag == 0x30)
+					// (the MAC is optional)
+					if ((data.Count == 3 && data[0].Tag == 0x02 && data[1].Tag == 0x30 && data[2].Tag == 0x30) ||
+					    (data.Count == 2 && data[0].Tag == 0x02 && data[1].Tag == 0x30))
 						return X509ContentType.Pkcs12; // note: Pfx == Pkcs12
 
 					// check for PKCS#7 (count unknown but greater than 0)

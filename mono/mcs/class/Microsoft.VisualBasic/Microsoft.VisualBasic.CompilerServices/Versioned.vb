@@ -39,20 +39,50 @@ Namespace Microsoft.VisualBasic.CompilerServices
         Private Sub New()
             'Nobody should see constructor
         End Sub
-        <MonoLimitation("CallType.Let options is not supported.")> _
         Public Shared Function CallByName(ByVal Instance As Object, ByVal MethodName As String, ByVal UseCallType As CallType, ByVal ParamArray Arguments As Object()) As Object
+            If Instance Is Nothing Then
+                Throw New NullReferenceException("Object variable or With block variable not set.")
+            End If
+            Dim callArguments As Object() = Arguments
+            If callArguments IsNot Nothing Then callArguments = DirectCast(callArguments.Clone(), Object())
             Select Case UseCallType
-                Case CallType.Get
-                    Return LateBinding.LateGet(Instance, Instance.GetType(), MethodName, Arguments, Nothing, Nothing)
-                Case CallType.Let
-                    Throw New NotImplementedException("Microsoft.VisualBasic.Versioned.CallByName Case CallType.Let")
-                Case CallType.Method
-                    LateBinding.LateCall(Instance, Instance.GetType(), MethodName, Arguments, Nothing, Nothing)
-                Case CallType.Set
-                    LateBinding.LateSet(Instance, Instance.GetType(), MethodName, Arguments, Nothing)
+                Case CallType.Get, CallType.Method
+                    Return LateBinding.LateGet(Instance, Instance.GetType(), MethodName, callArguments, Nothing, Nothing)
+                Case CallType.Let, CallType.Set
+                    LateBinding.LateSet(Instance, Instance.GetType(), MethodName, callArguments, Nothing)
             End Select
             Return Nothing
         End Function
+        <System.Runtime.InteropServices.ComImport(), System.Runtime.InteropServices.Guid("00020400-0000-0000-C000-000000000046"), System.Runtime.InteropServices.InterfaceType(System.Runtime.InteropServices.ComInterfaceType.InterfaceIsIUnknown)> _
+        Private Interface IDispatchTypeInfo
+            <System.Runtime.InteropServices.PreserveSig()> _
+            Function GetTypeInfoCount(ByRef Count As Integer) As Integer
+            <System.Runtime.InteropServices.PreserveSig()> _
+            Function GetTypeInfo(ByVal Index As Integer, ByVal Lcid As Integer, ByRef Info As IntPtr) As Integer
+        End Interface
+
+        Friend Shared Function ComInterfaceName(ByVal ComObject As Object) As String
+            Try
+                Dim dispatch As IDispatchTypeInfo = TryCast(ComObject, IDispatchTypeInfo)
+                If dispatch Is Nothing Then Return Nothing
+                Dim count As Integer = 0
+                If dispatch.GetTypeInfoCount(count) < 0 OrElse count = 0 Then Return Nothing
+                Dim infoPointer As IntPtr = IntPtr.Zero
+                If dispatch.GetTypeInfo(0, 0, infoPointer) < 0 OrElse infoPointer = IntPtr.Zero Then Return Nothing
+                Dim info As System.Runtime.InteropServices.ComTypes.ITypeInfo
+                Try
+                    info = DirectCast(System.Runtime.InteropServices.Marshal.GetObjectForIUnknown(infoPointer), System.Runtime.InteropServices.ComTypes.ITypeInfo)
+                Finally
+                    System.Runtime.InteropServices.Marshal.Release(infoPointer)
+                End Try
+                Dim name As String = Nothing, doc As String = Nothing, context As Integer, helpFile As String = Nothing
+                info.GetDocumentation(-1, name, doc, context, helpFile)
+                Return name
+            Catch ex As Exception
+                Return Nothing
+            End Try
+        End Function
+
         Public Shared Function IsNumeric(ByVal Expression As Object) As Boolean
 
             If Expression Is Nothing Then Return False
@@ -116,6 +146,10 @@ Namespace Microsoft.VisualBasic.CompilerServices
 
             If Expression Is Nothing Then Return "Nothing"
             If TypeOf Expression Is DBNull Then Return "DBNull"
+            If System.Runtime.InteropServices.Marshal.IsComObject(Expression) Then
+                Dim interfaceName As String = ComInterfaceName(Expression)
+                If interfaceName IsNot Nothing Then Return interfaceName
+            End If
 
             If Expression.GetType.IsArray Then
                 ArrCh = "()"

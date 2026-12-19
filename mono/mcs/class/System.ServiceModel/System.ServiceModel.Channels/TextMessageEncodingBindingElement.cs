@@ -55,8 +55,19 @@ namespace System.ServiceModel.Channels
 			MessageVersion messageVersion,
 			Encoding writeEncoding)
 		{
+			if (messageVersion == null)
+				throw new ArgumentNullException ("version");
 			version = messageVersion;
-			encoding = writeEncoding;
+			WriteEncoding = writeEncoding;
+		}
+
+		static Encoding CheckEncoding (Encoding value)
+		{
+			if (value == null)
+				throw new ArgumentNullException ("encoding");
+			if (value.CodePage != 65001 && value.CodePage != 1200 && value.CodePage != 1201)
+				throw new ArgumentException (String.Format ("The text encoding '{0}' used in the text message format is not supported.", value.HeaderName), "encoding");
+			return value;
 		}
 
 		private TextMessageEncodingBindingElement (
@@ -93,7 +104,7 @@ namespace System.ServiceModel.Channels
 
 		public Encoding WriteEncoding {
 			get { return encoding; }
-			set { encoding = value; }
+			set { encoding = CheckEncoding (value); }
 		}
 
 		public override IChannelFactory<TChannel> BuildChannelFactory<TChannel> (

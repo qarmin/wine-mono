@@ -293,7 +293,7 @@ namespace System.Windows.Forms
                 {
                     if (value < 0 || value >= Parent.ItemCount)
                     {
-                        throw new ArgumentOutOfRangeException(nameof(value), string.Format(SR.InvalidArgument, nameof(Index), value));
+                        throw new ArgumentOutOfRangeException(nameof(Index), string.Format(SR.InvalidArgument, nameof(Index), value));
                     }
 
                     if (value != oldIndex)

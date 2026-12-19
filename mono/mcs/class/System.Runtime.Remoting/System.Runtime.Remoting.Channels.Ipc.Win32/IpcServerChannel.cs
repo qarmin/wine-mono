@@ -40,8 +40,10 @@ namespace System.Runtime.Remoting.Channels.Ipc.Win32
     internal class IpcServerChannel : IChannelReceiver, IChannel
     {
         readonly string portName;
-        readonly string channelName = IpcChannelHelper.Scheme;
-        readonly int channelPriority = 1;
+        internal const string DefaultName = "ipc server";
+        internal const int DefaultPriority = 20;
+        readonly string channelName = DefaultName;
+        readonly int channelPriority = DefaultPriority;
         readonly IServerChannelSinkProvider serverProvider;
         readonly IpcServerChannelSink sink;
         readonly ChannelDataStore dataStore;

@@ -60,6 +60,12 @@ namespace System.ServiceModel.MonoInternal
 	class ClientRuntimeChannel
 		: CommunicationObject, IClientChannel, IInternalContextChannel
 	{
+		const string FrameworkChannelTypeName = "System.ServiceModel.Channels.ServiceChannel";
+
+		internal override string DisposedObjectName {
+			get { return FrameworkChannelTypeName; }
+		}
+
 		ClientRuntime runtime;
 		EndpointAddress remote_address;
 		ContractDescription contract;
@@ -495,8 +501,14 @@ namespace System.ServiceModel.MonoInternal
 				DisplayInitializationUI ();
 			OperationDescription od = SelectOperation (method, operationName, parameters);
 
-			if (State != CommunicationState.Opened)
-				Open ();
+			if (State != CommunicationState.Opened) {
+				lock (correlation_lock) {
+					if (State == CommunicationState.Created)
+						Open ();
+				}
+				if (State != CommunicationState.Opened)
+					Open ();
+			}
 
 			if (!od.IsOneWay)
 				return Request (od, isAsync, ref parameters, context);
@@ -587,14 +599,18 @@ namespace System.ServiceModel.MonoInternal
 				return RequestCorrelated (msg, timeout, OutputChannel);
 		}
 
+		readonly object correlation_lock = new object ();
+
 		internal virtual Message RequestCorrelated (Message msg, TimeSpan timeout, IOutputChannel channel)
 		{
 			// FIXME: implement ConcurrencyMode check:
 			// if it is .Single && this instance for a callback channel && the operation is invoked inside service operation, then error.
 
-			DateTime startTime = DateTime.UtcNow;
-			OutputChannel.Send (msg, timeout);
-			return ((IDuplexChannel) channel).Receive (timeout - (DateTime.UtcNow - startTime));
+			lock (correlation_lock) {
+				DateTime startTime = DateTime.UtcNow;
+				OutputChannel.Send (msg, timeout);
+				return ((IDuplexChannel) channel).Receive (timeout - (DateTime.UtcNow - startTime));
+			}
 		}
 
 		internal IAsyncResult BeginRequest (Message msg, TimeSpan timeout, AsyncCallback callback, object state)

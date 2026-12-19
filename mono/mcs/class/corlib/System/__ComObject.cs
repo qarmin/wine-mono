@@ -74,7 +74,7 @@ namespace System
 
 		~__ComObject ()
 		{	
-			if (hash_table != IntPtr.Zero) {
+			if (hash_table != IntPtr.Zero || iunknown != IntPtr.Zero) {
 				if (synchronization_context != null) {
 					try {
 						synchronization_context.Post ((state) => ReleaseInterfaces (), this);

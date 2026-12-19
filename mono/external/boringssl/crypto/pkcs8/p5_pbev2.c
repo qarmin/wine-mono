@@ -341,10 +341,18 @@ static int PKCS5_v2_PBKDF2_keyivgen(EVP_CIPHER_CTX *ctx,
     goto err;
   }
 
-  if (pbkdf2param->prf != NULL &&
-      OBJ_obj2nid(pbkdf2param->prf->algorithm) != NID_hmacWithSHA1) {
-    OPENSSL_PUT_ERROR(PKCS8, PKCS8_R_UNSUPPORTED_PRF);
-    goto err;
+  const EVP_MD *prf_md = EVP_sha1();
+  if (pbkdf2param->prf != NULL) {
+    switch (OBJ_obj2nid(pbkdf2param->prf->algorithm)) {
+      case NID_hmacWithSHA1: prf_md = EVP_sha1(); break;
+      case NID_hmacWithSHA224: prf_md = EVP_sha224(); break;
+      case NID_hmacWithSHA256: prf_md = EVP_sha256(); break;
+      case NID_hmacWithSHA384: prf_md = EVP_sha384(); break;
+      case NID_hmacWithSHA512: prf_md = EVP_sha512(); break;
+      default:
+        OPENSSL_PUT_ERROR(PKCS8, PKCS8_R_UNSUPPORTED_PRF);
+        goto err;
+    }
   }
 
   if (pbkdf2param->salt->type != V_ASN1_OCTET_STRING) {
@@ -374,10 +382,10 @@ static int PKCS5_v2_PBKDF2_keyivgen(EVP_CIPHER_CTX *ctx,
     goto err;
   }
 
-  if (!PKCS5_PBKDF2_HMAC_SHA1((const char *) pass_raw, pass_raw_len,
-                              pbkdf2param->salt->value.octet_string->data,
-                              pbkdf2param->salt->value.octet_string->length,
-                              iterations, key_len, key)) {
+  if (!PKCS5_PBKDF2_HMAC((const char *) pass_raw, pass_raw_len,
+                         pbkdf2param->salt->value.octet_string->data,
+                         pbkdf2param->salt->value.octet_string->length,
+                         iterations, prf_md, key_len, key)) {
     goto err;
   }
 

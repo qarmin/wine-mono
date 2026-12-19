@@ -96,26 +96,36 @@ Namespace Microsoft.VisualBasic
                 Return False
             End If
         End Function
-        Public Shared Function IsNumeric(ByVal Expression As Object) As Boolean
+        Private Const NumericStyles As Globalization.NumberStyles = Globalization.NumberStyles.Float Or Globalization.NumberStyles.AllowThousands Or Globalization.NumberStyles.AllowParentheses Or Globalization.NumberStyles.AllowTrailingSign
 
+        Private Shared Function IsNumericText(ByVal text As String) As Boolean
+            Dim bits As ULong
+            Try
+                If NumericConv.TryHexOctal(text, bits) Then Return True
+            Catch ex As FormatException
+                Return False
+            Catch ex As OverflowException
+                Return False
+            End Try
+            Return Double.TryParse(text, NumericStyles, Nothing, 0)
+        End Function
+
+        Public Shared Function IsNumeric(ByVal Expression As Object) As Boolean
             If Expression Is Nothing Then Return False
+            If TypeOf Expression Is Char() Then Throw New NullReferenceException()
 
             Select Case Type.GetTypeCode(Expression.GetType)
                 Case TypeCode.Byte, TypeCode.Int16, TypeCode.Int32, TypeCode.Int64, TypeCode.Double, TypeCode.Single, TypeCode.Decimal, TypeCode.Boolean
                     Return True
                 Case TypeCode.UInt16, TypeCode.UInt32, TypeCode.UInt64, TypeCode.SByte
-                    Return False
-                Case TypeCode.DateTime
-                    Return False
+                    Return True
                 Case TypeCode.String
-                    Return Double.TryParse(DirectCast(Expression, String), Globalization.NumberStyles.Float Or Globalization.NumberStyles.AllowThousands, Nothing, 0)
+                    Return IsNumericText(DirectCast(Expression, String))
                 Case TypeCode.Char
-                    Return Double.TryParse(DirectCast(Expression, Char).ToString(), Globalization.NumberStyles.Float Or Globalization.NumberStyles.AllowThousands, Nothing, 0)
+                    Return IsNumericText(DirectCast(Expression, Char).ToString())
                 Case Else
                     Return False
             End Select
-
-            Return False
         End Function
         Public Shared Function IsReference(ByVal Expression As Object) As Boolean
             If TypeOf Expression Is ValueType Then
@@ -124,46 +134,34 @@ Namespace Microsoft.VisualBasic
                 Return True
             End If
         End Function
+        Private Shared Function CheckedRank(ByVal Array As System.Array, ByVal Rank As Integer) As Integer
+            If Array Is Nothing Then Throw New ArgumentNullException(Utils.GetResourceString("Argument_InvalidNullValue1", "Array"))
+            If Rank < 1 OrElse Rank > Array.Rank Then Throw New RankException(Utils.GetResourceString("Argument_InvalidRank1", "Rank"))
+            Return Rank - 1
+        End Function
+
         Public Shared Function LBound(ByVal Array As System.Array, Optional ByVal Rank As Integer = 1) As Integer
             ' VB rank start at 1, but System.Array.Rank starts at 0
-            Dim RealRank As Integer
-            RealRank = Rank - 1
-            If Array Is Nothing Then Throw New System.ArgumentException("Argument 'Array' is not a valid value")
-
-            Return Array.GetLowerBound(RealRank)
+            Return Array.GetLowerBound(CheckedRank(Array, Rank))
         End Function
         Public Shared Function QBColor(ByVal Color As Integer) As Integer
-            If (Color < 0 Or Color > 15) Then Throw New System.ArgumentException("Argument 'Color' is not a valid value")
+            If (Color < 0 Or Color > 15) Then Throw New System.ArgumentException(Utils.GetResourceString("Argument_InvalidValue1", "Color"))
             Dim tmp_arr() As Integer = {0, 8388608, 32768, 8421376, 128, 8388736, 32896, _
                                         12632256, 8421504, 16711680, 65280, 16776960, 255, _
                                         16711935, 65535, 16777215}
             Return tmp_arr(Color)
 
         End Function
+        Private Const MaxColorComponent As Integer = 255
+        Private Const GreenShift As Integer = 8
+        Private Const BlueShift As Integer = 16
+
         Public Shared Function RGB(ByVal Red As Integer, ByVal Green As Integer, ByVal Blue As Integer) As Integer
-            Dim tempStr As String = ""
-            Dim res As Integer
+            If (Red < 0) Then Throw New System.ArgumentException(Utils.GetResourceString("Argument_InvalidValue1", "Red"))
+            If (Green < 0) Then Throw New System.ArgumentException(Utils.GetResourceString("Argument_InvalidValue1", "Green"))
+            If (Blue < 0) Then Throw New System.ArgumentException(Utils.GetResourceString("Argument_InvalidValue1", "Blue"))
 
-            If (Red < 0) Then Throw New System.ArgumentException("Argument 'Red' is not a valid value")
-            If (Green < 0) Then Throw New System.ArgumentException("Argument 'Green' is not a valid value")
-            If (Blue < 0) Then Throw New System.ArgumentException("Argument 'Blue' is not a valid value")
-
-            If (Red > 255) Then Red = 255
-            If (Green > 255) Then Green = 255
-            If (Blue > 255) Then Blue = 255
-
-            Dim strRed, strGreen, strBlue As String
-            strRed = Conversion.Hex(Red)
-            strGreen = Conversion.Hex(Green)
-            strBlue = Conversion.Hex(Blue)
-
-            If strRed.Length = 1 Then tempStr = tempStr + "0" + strRed Else tempStr = tempStr + strRed
-            If strGreen.Length = 1 Then tempStr = tempStr + "0" + strGreen Else tempStr = tempStr + strGreen
-            If strBlue.Length = 1 Then tempStr = tempStr + "0" + strBlue Else tempStr = tempStr + strBlue
-
-            res = Convert.ToInt32(Conversion.Val("&H" + tempStr))
-
-            Return res
+            Return Math.Min(Red, MaxColorComponent) Or (Math.Min(Green, MaxColorComponent) << GreenShift) Or (Math.Min(Blue, MaxColorComponent) << BlueShift)
         End Function
         Public Shared Function SystemTypeName(ByVal VbName As String) As String
             Dim lower As String = VbName.ToLower()
@@ -240,73 +238,30 @@ Namespace Microsoft.VisualBasic
             End Select
         End Function
 
+        Private Shared Function RuntimeTypeName(ByVal varType As Type) As String
+            If varType.IsArray Then
+                Return RuntimeTypeName(varType.GetElementType()) + "(" + New String(","c, varType.GetArrayRank() - 1) + ")"
+            End If
+            Select Case Type.GetTypeCode(varType)
+                Case TypeCode.SByte, TypeCode.UInt16, TypeCode.UInt32, TypeCode.UInt64
+                    Return varType.Name
+            End Select
+            If varType.IsEnum Then Return varType.Name
+            Return Utils.VBFriendlyName(varType)
+        End Function
+
         Public Shared Function TypeName(ByVal VarName As Object) As String
-
-            Dim TmpObjType1, TmpObjType2, tmpstr As String
-            Dim RetObjType As String
-            Dim ArrCh As String
-
             If VarName Is Nothing Then Return "Nothing"
-            If TypeOf VarName Is DBNull Then Return "DBNull"
-
-            TmpObjType1 = VarName.GetType().Name.ToLower
-
-            If VarName.GetType.IsArray Then
-                Dim lastch As Integer = TmpObjType1.LastIndexOf("]") - 1
-                Dim firstch As Integer = TmpObjType1.IndexOf("[") - 1
-                TmpObjType2 = TmpObjType1.Remove(firstch + 1, (lastch - firstch + 1))
-            Else
-                TmpObjType2 = TmpObjType1
+            If System.Runtime.InteropServices.Marshal.IsComObject(VarName) Then
+                Dim interfaceName As String = Microsoft.VisualBasic.CompilerServices.Versioned.ComInterfaceName(VarName)
+                If interfaceName IsNot Nothing Then Return interfaceName
             End If
-            If String.Equals(TmpObjType2, "string") Then
-                RetObjType = "String"
-            ElseIf String.Equals(TmpObjType2, "int32") Then
-                RetObjType = "Integer"
-            ElseIf String.Equals(TmpObjType2, "int16") Then
-                RetObjType = "Short"
-            ElseIf String.Equals(TmpObjType2, "int64") Then
-                RetObjType = "Long"
-            ElseIf String.Equals(TmpObjType2, "byte") Then
-                RetObjType = "Byte"
-            ElseIf String.Equals(TmpObjType2, "boolean") Then
-                RetObjType = "Boolean"
-            ElseIf String.Equals(TmpObjType2, "char") Then
-                RetObjType = "Char"
-            ElseIf String.Equals(TmpObjType2, "datetime") Then
-                RetObjType = "Date"
-            ElseIf String.Equals(TmpObjType2, "single") Then
-                RetObjType = "Single"
-            ElseIf String.Equals(TmpObjType2, "object") Then
-                RetObjType = "Object"
-            ElseIf String.Equals(TmpObjType2, "decimal") Then
-                RetObjType = "Decimal"
-            ElseIf String.Equals(TmpObjType2, "double") Then
-                RetObjType = "Double"
-            Else
-                RetObjType = TmpObjType1
-            End If
-
-            If VarName.GetType.IsArray Then
-                ArrCh = "()"
-
-                tmpstr = RetObjType.Replace(")", "]")
-                tmpstr = RetObjType.Replace("(", "[")
-                RetObjType = tmpstr
-            Else
-                ArrCh = ""
-            End If
-
-            Return (RetObjType + ArrCh)
-
+            Return RuntimeTypeName(VarName.GetType())
         End Function
         Public Shared Function UBound(ByVal Array As System.Array, Optional ByVal Rank As Integer = 1) As Integer
 
             ' VB rank start at 1, but System.Array.Rank starts at 0
-            Dim RealRank As Integer
-            RealRank = Rank - 1
-            If Array Is Nothing Then Throw New System.ArgumentException("Argument 'Array' is not a valid value")
-
-            Return Array.GetUpperBound(RealRank)
+            Return Array.GetUpperBound(CheckedRank(Array, Rank))
         End Function
         Public Shared Function VarType(ByVal VarName As Object) As Microsoft.VisualBasic.VariantType
 

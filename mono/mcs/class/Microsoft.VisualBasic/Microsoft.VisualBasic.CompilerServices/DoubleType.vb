@@ -42,29 +42,11 @@ Namespace Microsoft.VisualBasic.CompilerServices
 
         ' FromObject(Value) -> FromObject(Value, Nothing)
         Public Shared Function FromObject(ByVal Value As Object) As Double
-            'implicit casting of Nothing returns 0
-            If Value Is Nothing Then
-                Return 0
-            End If
-
-            Return DoubleType.FromObject(Value, Nothing)
-
+            Return FromObject(Value, Nothing)
         End Function
+
         Public Shared Function FromObject(ByVal Value As Object, ByVal NumberFormat As System.Globalization.NumberFormatInfo) As Double
-            'implicit casting of Nothing returns 0
-            If Value Is Nothing Then
-                Return 0
-            End If
-            If TypeOf Value Is Boolean Then
-                Return ((-1D) * (Convert.ToDouble(Value)))
-            End If
-
-            If TypeOf Value Is String Then
-                Return FromString(DirectCast(Value, String), NumberFormat)
-            End If
-
-            Return Convert.ToDouble(Value)
-
+            Return NumericConv.FloatingFromObject(Value, "Double", NumberFormat)
         End Function
 
         Public Shared Function FromString(ByVal Value As String) As Double
@@ -72,12 +54,7 @@ Namespace Microsoft.VisualBasic.CompilerServices
         End Function
 
         Public Shared Function FromString(ByVal Value As String, ByVal NumberFormat As System.Globalization.NumberFormatInfo) As Double
-            Try
-                If NumberFormat Is Nothing Then NumberFormat = Threading.Thread.CurrentThread.CurrentCulture.NumberFormat
-                Return DoubleType.Parse(Value, NumberFormat)
-            Catch ex As Exception
-                Throw New InvalidCastException(String.Format(Utils.GetResourceString("CastFromStringToType"), Value, "Double"), ex)
-            End Try
+            Return NumericConv.DoubleFromString(Value, "Double", NumberFormat)
         End Function
 
         Public Shared Function Parse(ByVal Value As String) As Double
@@ -85,18 +62,7 @@ Namespace Microsoft.VisualBasic.CompilerServices
         End Function
 
         Public Shared Function Parse(ByVal Value As String, ByVal NumberFormat As System.Globalization.NumberFormatInfo) As Double
-            'implicit casting of Nothing to Double returns 0
-            If (Value Is Nothing) Then
-                Return 0
-            End If
-
-            Value = Value.TrimStart()
-
-            If Value.StartsWith("&H", StringComparison.CurrentCultureIgnoreCase) Then
-                Return Int64.Parse(Value.Substring(2), NumberStyles.AllowHexSpecifier)
-            End If
-
-            Return Double.Parse(Value, NumberFormat)
+            Return NumericConv.ParseDouble(Value, NumberFormat)
         End Function
 
         Friend Shared Function TryParse(ByVal value As String, <OutAttribute()> ByRef result As Double) As Boolean

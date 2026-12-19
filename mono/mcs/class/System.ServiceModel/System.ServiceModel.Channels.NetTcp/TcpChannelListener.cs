@@ -203,12 +203,17 @@ namespace System.ServiceModel.Channels.NetTcp
 				}
 			} catch (ObjectDisposedException) {
 				/* If an accept fails, just ignore it. Maybe the remote peer disconnected already */
+			} catch (InvalidOperationException) {
+				/* The listener was stopped */
+			} catch (System.Net.Sockets.SocketException) {
 			} finally {
 				if (State == CommunicationState.Opened) {
 					try {
 						listener.BeginAcceptTcpClient (TcpListenerAcceptedClient, listener);
 					} catch (ObjectDisposedException) {
 						/* If this fails, we must have disposed the listener */
+					} catch (InvalidOperationException) {
+					} catch (System.Net.Sockets.SocketException) {
 					}
 				}
 			}

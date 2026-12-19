@@ -196,6 +196,8 @@ namespace System.Runtime.Remoting
 		[System.Runtime.InteropServices.ComVisible (true)]
 		public static object Connect (Type classToProxy, string url)
 		{
+			if (classToProxy != null && !classToProxy.IsMarshalByRef && !classToProxy.IsInterface)
+				throw new RemotingException ("Trying to create a proxy to an unbound type.");
 			ObjRef objRef = new ObjRef (classToProxy, url, null);
 			return GetRemoteObject (objRef, classToProxy);
 		}
@@ -203,6 +205,8 @@ namespace System.Runtime.Remoting
 		[System.Runtime.InteropServices.ComVisible (true)]
 		public static object Connect (Type classToProxy, string url, object data)
 		{
+			if (classToProxy != null && !classToProxy.IsMarshalByRef && !classToProxy.IsInterface)
+				throw new RemotingException ("Trying to create a proxy to an unbound type.");
 			ObjRef objRef = new ObjRef (classToProxy, url, data);
 			return GetRemoteObject (objRef, classToProxy);
 		}
@@ -441,6 +445,8 @@ namespace System.Runtime.Remoting
 
 		public static ObjRef GetObjRefForProxy(MarshalByRefObject obj)
 		{
+			if (!IsTransparentProxy (obj))
+				throw new RemotingException ("The proxy is of an unsupported type.");
 			Identity ident = GetObjectIdentity(obj);
 			if (ident == null) return null;
 			else return ident.CreateObjRef(null);
@@ -692,7 +698,7 @@ namespace System.Runtime.Remoting
 			{
 				if (url != null) 
 				{
-					string msg = String.Format ("Cannot create channel sink to connect to URL {0}. An appropriate channel has probably not been registered.", url); 
+					string msg = String.Format ("Cannot create channel sink to connect to URL '{0}'. An appropriate channel has probably not been registered.", url); 
 					throw new RemotingException (msg);
 				}
 				else 

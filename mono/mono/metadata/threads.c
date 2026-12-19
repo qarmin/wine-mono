@@ -38,6 +38,7 @@
 #include <mono/utils/mono-membar.h>
 #include <mono/utils/mono-time.h>
 #include <mono/utils/mono-threads.h>
+#include <mono/utils/mono-logger-internals.h>
 #include <mono/utils/mono-threads-coop.h>
 #include <mono/utils/mono-tls.h>
 #include <mono/utils/atomic.h>
@@ -994,8 +995,13 @@ mono_thread_detach_internal (MonoInternalThread *thread)
 
 	LOCK_THREAD (thread);
 
-	thread->state |= ThreadState_Stopped;
-	thread->state &= ~ThreadState_Background;
+	if (thread->flags & MONO_THREAD_FLAG_ABORT_DELIVERED) {
+		thread->state |= ThreadState_Aborted;
+		thread->state &= ~(ThreadState_AbortRequested | ThreadState_Background);
+	} else {
+		thread->state |= ThreadState_Stopped;
+		thread->state &= ~ThreadState_Background;
+	}
 
 	UNLOCK_THREAD (thread);
 
@@ -1822,11 +1828,12 @@ ves_icall_System_Threading_Thread_Thread_internal (MonoThreadObjectHandle thread
 
 	if ((internal->state & ThreadState_Unstarted) == 0) {
 		UNLOCK_THREAD (internal);
-		mono_error_set_exception_thread_state (error, "Thread has already been started.");
+		mono_error_set_exception_thread_state (error, "Thread is running or terminated; it cannot restart.");
 		return FALSE;
 	}
 
-	if ((internal->state & ThreadState_Aborted) != 0) {
+	if ((internal->state & (ThreadState_Aborted | ThreadState_AbortRequested)) != 0) {
+		internal->state = ThreadState_Aborted;
 		UNLOCK_THREAD (internal);
 		return TRUE;
 	}
@@ -2058,7 +2065,7 @@ mono_thread_set_name (MonoInternalThread *this_obj,
 		UNLOCK_THREAD (this_obj);
 		
 		if (error)
-			mono_error_set_invalid_operation (error, "%s", "Thread.Name can only be set once.");
+			mono_error_set_invalid_operation (error, "%s", "This property has already been set and cannot be modified.");
 
 		if (!constant)
 			g_free ((char*)name8);
@@ -2135,6 +2142,11 @@ void
 ves_icall_System_Threading_Thread_SetPriority (MonoThreadObjectHandle this_obj, int priority, MonoError *error)
 {
 	MonoInternalThread *internal = thread_handle_to_internal_ptr (this_obj);
+
+	if (priority < 0 || priority > 4) {
+		mono_error_set_argument_out_of_range (error, NULL, "Value of flags is invalid.");
+		return;
+	}
 
 	LOCK_THREAD (internal);
 	internal->priority = priority;
@@ -2794,7 +2806,7 @@ request_thread_abort (MonoInternalThread *thread, MonoObjectHandle *state, gbool
 	}
 
 	if ((thread->state & ThreadState_Unstarted) != 0) {
-		thread->state |= ThreadState_Aborted;
+		thread->state |= ThreadState_AbortRequested;
 		UNLOCK_THREAD (thread);
 		return FALSE;
 	}
@@ -3965,7 +3977,7 @@ gboolean mono_thread_suspend_all_other_threads (void)
 		mono_thread_info_sleep (50, NULL);
 
 	if (is_still_suspending()) {
-		g_warning("Some threads failed to suspend before timeout reached. Continuing with shutdown.");
+		mono_trace (G_LOG_LEVEL_DEBUG, MONO_TRACE_GC, "Some threads failed to suspend before timeout reached. Continuing with shutdown.");
 		return FALSE;
 	}
 
@@ -5096,6 +5108,7 @@ mono_thread_execute_interruption (MonoExceptionHandle *pexc)
 			ERROR_DECL (error);
 			exc = mono_exception_new_thread_abort (error);
 			mono_error_assert_ok (error); // FIXME
+			MONO_HANDLE_SETVAL (thread, flags, gsize, MONO_HANDLE_GETVAL (thread, flags) | MONO_THREAD_FLAG_ABORT_DELIVERED);
 			// thread->abort_exc = exc;
 			MONO_HANDLE_SET (thread, abort_exc, exc);
 		}

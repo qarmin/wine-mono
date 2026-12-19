@@ -43,7 +43,9 @@ namespace System.ServiceModel.Channels
 	{
 		internal const int DefaultPort = 808;
 
-		int listen_backlog = 10;
+		internal static readonly int DefaultConnectionLimit = 12 * Environment.ProcessorCount;
+
+		int listen_backlog = DefaultConnectionLimit;
 		bool port_sharing_enabled = false;
 		bool teredo_enabled = false;
 		TcpConnectionPoolSettings pool = new TcpConnectionPoolSettings ();

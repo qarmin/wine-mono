@@ -54,12 +54,14 @@ namespace System.Configuration {
 	{		
 		Configuration parent;
 		Hashtable elementData = new Hashtable ();
+		Hashtable sectionLineOffsets = new Hashtable ();
 		string streamName;
 		ConfigurationSectionGroup rootSectionGroup;
 		ConfigurationLocationCollection locations;
 		SectionGroupInfo rootGroup;
 		IConfigSystem system;
 		bool hasFile;
+		bool loadedFile;
 		string rootNamespace;
 		
 		string configPath;
@@ -94,6 +96,7 @@ namespace System.Configuration {
 			}
 			
 			Init (system, configPath, parent);
+			hasFile = loadedFile;
 		}
 		
 		internal Configuration FindLocationConfiguration (string relativePath, Configuration defaultConfiguration)
@@ -134,8 +137,7 @@ namespace System.Configuration {
 			}
 			
 			try {
-				if (streamName != null)
-					Load ();
+				loadedFile = streamName != null && Load ();
 			} catch (XmlException ex) {
 				throw new ConfigurationErrorsException (ex.Message, ex, streamName, ex.LineNumber);
 			}
@@ -298,6 +300,7 @@ namespace System.Configuration {
 				sec.SectionInformation.SetParentSection (parentSection);
 			}
 			sec.SectionInformation.ConfigFilePath = FilePath;
+			sec.SectionInformation.SetDeclared (config.StreamName == FileName);
 
 			sec.ConfigContext = system.Host.CreateDeprecatedConfigContext(configPath);
 			
@@ -306,12 +309,13 @@ namespace System.Configuration {
 			sec.Reset (parentSection);
 
 			if (xml != null) {
-				XmlTextReader r = new ConfigXmlTextReader (new StringReader (xml), FilePath);
+				object lineOffset = sectionLineOffsets [config];
+				XmlTextReader r = new ConfigXmlTextReader (new StringReader (xml), FilePath, lineOffset != null ? (int) lineOffset : 0);
 				sec.DeserializeSection (r);
 				r.Close ();
 
 				if (!String.IsNullOrEmpty (sec.SectionInformation.ConfigSource) && !String.IsNullOrEmpty (FilePath))
-					sec.DeserializeConfigSource (Path.GetDirectoryName (FilePath));
+					sec.DeserializeConfigSource (Path.GetDirectoryName (FilePath), FilePath, lineOffset != null ? (int) lineOffset + 1 : 1);
 			}
 			
 			elementData [config] = sec;
@@ -333,9 +337,11 @@ namespace System.Configuration {
 			elementData [config] = sec;
 		}
 		
-		internal void SetSectionXml (SectionInfo config, string data)
+		internal void SetSectionXml (SectionInfo config, string data, int line)
 		{
 			elementData [config] = data;
+			if (line > 1)
+				sectionLineOffsets [config] = line - 1;
 		}
 		
 		internal string GetSectionXml (SectionInfo config)
@@ -544,7 +550,7 @@ namespace System.Configuration {
 			reader.MoveToContent ();
 
 			if (reader.NodeType != XmlNodeType.Element || reader.Name != "configuration")
-				ThrowException ("Configuration file does not have a valid root element", reader);
+				ThrowException (SR.GetString (SR.Config_file_doesnt_have_root_configuration, Path.GetFileName (fileName)), reader);
 
 			if (reader.HasAttributes) {
 				while (reader.MoveToNextAttribute ()) {

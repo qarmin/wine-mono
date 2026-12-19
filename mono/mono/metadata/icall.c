@@ -319,8 +319,8 @@ array_set_value_impl (MonoArrayHandle arr_handle, MonoObjectHandle value_handle,
 		goto leave;
 	}
 
-#define WIDENING_MSG "not a widening conversion"
-#define WIDENING_ARG "value"
+#define WIDENING_MSG "Cannot widen from source type to target type either because the source type is a not a primitive type or the conversion cannot be accomplished."
+#define WIDENING_ARG NULL
 
 #define NO_WIDENING_CONVERSION G_STMT_START{				\
 		mono_error_set_argument (error, WIDENING_ARG, WIDENING_MSG); \
@@ -335,8 +335,7 @@ array_set_value_impl (MonoArrayHandle arr_handle, MonoObjectHandle value_handle,
 	}G_STMT_END
 
 #define INVALID_CAST G_STMT_START{					\
-		mono_get_runtime_callbacks ()->set_cast_details (vc, ec); \
-		mono_error_set_invalid_cast (error);			\
+		mono_error_set_generic_error (error, "System", "InvalidCastException", "Object cannot be stored in an array of this type."); \
 		break;							\
 	}G_STMT_END
 
@@ -713,7 +712,7 @@ ves_icall_System_Array_CreateInstanceImpl (MonoReflectionTypeHandle type, MonoAr
 		gint32 length = 0;
 		MONO_HANDLE_ARRAY_GETVAL (length, lengths, gint32, i);
 		if (length < 0) {
-			mono_error_set_argument_out_of_range (error, NULL, "MonoArgumentException:NULL");
+			mono_error_set_argument_out_of_range (error, "length", "Non-negative number required.");
 			return NULL_HANDLE_ARRAY;
 		}
 	}
@@ -1079,7 +1078,17 @@ ves_icall_System_Runtime_CompilerServices_RuntimeHelpers_RunModuleConstructor (M
 MonoBoolean
 ves_icall_System_Runtime_CompilerServices_RuntimeHelpers_SufficientExecutionStack (void)
 {
-#if defined(TARGET_WIN32) || defined(HOST_WIN32)
+#if defined(HOST_WIN32)
+	/* The .NET Framework requires 64 KB of stack on 32-bit processes (128 KB on 64-bit). */
+	const size_t min_stack_remaining = SIZEOF_VOID_P == 4 ? 64 * 1024 : 128 * 1024;
+	MEMORY_BASIC_INFORMATION mbi;
+	guint8 *current = (guint8 *)&mbi;
+
+	if (VirtualQuery (current, &mbi, sizeof (mbi)) && mbi.AllocationBase) {
+		if ((size_t)(current - (guint8 *)mbi.AllocationBase) < min_stack_remaining)
+			return FALSE;
+	}
+#elif defined(TARGET_WIN32)
 	// It does not work on win32
 #elif defined(TARGET_ANDROID) || defined(__linux__)
 	// No need for now
@@ -1208,6 +1217,27 @@ ves_icall_System_ValueType_Equals (MonoObjectHandle this_obj, MonoObjectHandle t
 
 	if (m_class_is_enumtype (klass) && mono_class_enum_basetype_internal (klass) && mono_class_enum_basetype_internal (klass)->type == MONO_TYPE_I4)
 		return *(gint32*)mono_handle_get_data_unsafe (this_obj) == *(gint32*)mono_handle_get_data_unsafe (that);
+
+	/* Like the CLR: tightly packed structs without references are compared bitwise (so NaN equals NaN and 0.0 differs from -0.0). */
+	if (!m_class_has_references (klass) && !m_class_is_enumtype (klass)) {
+		gint32 value_size = mono_class_value_size (klass, NULL);
+		gint32 fields_size = 0;
+		gboolean tight = TRUE;
+		gpointer size_iter = NULL;
+		MonoClassField *f;
+		while ((f = mono_class_get_fields_internal (klass, &size_iter))) {
+			int align;
+			if (f->type->attrs & FIELD_ATTRIBUTE_STATIC)
+				continue;
+			if (mono_field_is_deleted (f))
+				continue;
+			fields_size += mono_type_size (f->type, &align);
+		}
+		if (fields_size != value_size)
+			tight = FALSE;
+		if (tight && value_size > 0)
+			return memcmp (mono_handle_get_data_unsafe (this_obj), mono_handle_get_data_unsafe (that), value_size) == 0;
+	}
 
 	/*
 	 * Do the comparison for fields of primitive type and return a result if
@@ -1617,7 +1647,7 @@ ves_icall_System_RuntimeTypeHandle_internal_from_name (MonoStringHandle name,
 
 	if (MONO_HANDLE_IS_NULL (type)) {
 		if (throwOnError) {
-			char *tname = info.name_space ? g_strdup_printf ("%s.%s", info.name_space, info.name) : g_strdup (info.name);
+			char *tname = (info.name_space && info.name_space [0]) ? g_strdup_printf ("%s.%s", info.name_space, info.name) : g_strdup (info.name);
 			char *aname;
 			if (info.assembly.name)
 				aname = mono_stringify_assembly_name (&info.assembly);
@@ -1625,7 +1655,10 @@ ves_icall_System_RuntimeTypeHandle_internal_from_name (MonoStringHandle name,
 				aname = mono_stringify_assembly_name (mono_assembly_get_name_internal (caller_assembly));
 			else
 				aname = g_strdup ("");
-			mono_error_set_type_load_name (error, tname, aname, "");
+			if (info.assembly.name && !mono_assembly_loaded_internal (mono_domain_default_alc (mono_domain_get ()), &info.assembly, FALSE))
+				mono_error_set_simple_file_not_found (error, aname, FALSE);
+			else
+				mono_error_set_type_load_name (error, tname, aname, "");
 		}
 		goto leave;
 	}
@@ -2579,8 +2612,17 @@ ves_icall_RuntimeEventInfo_get_event_info (MonoReflectionMonoEventHandle ref_eve
 #endif
 }
 
+static gboolean
+g_ptr_array_find_class (GPtrArray *a, MonoClass *k)
+{
+	for (guint j = 0; j < a->len; j++)
+		if (g_ptr_array_index (a, j) == k)
+			return TRUE;
+	return FALSE;
+}
+
 static void
-collect_interfaces (MonoClass *klass, GHashTable *ifaces, MonoError *error)
+collect_interfaces (MonoClass *klass, GPtrArray *ifaces, MonoError *error)
 {
 	int i;
 	MonoClass *ic;
@@ -2592,7 +2634,9 @@ collect_interfaces (MonoClass *klass, GHashTable *ifaces, MonoError *error)
 	MonoClass **klass_interfaces = m_class_get_interfaces (klass);
 	for (i = 0; i < klass_interface_count; i++) {
 		ic = klass_interfaces [i];
-		g_hash_table_insert (ifaces, ic, ic);
+		/* declaration order, each interface followed by the interfaces it inherits (the Framework order) */
+		if (!g_ptr_array_find_class (ifaces, ic))
+			g_ptr_array_add (ifaces, ic);
 
 		collect_interfaces (ic, ifaces, error);
 		return_if_nok (error);
@@ -2608,11 +2652,9 @@ typedef struct {
 } FillIfaceArrayData;
 
 static void
-fill_iface_array (gpointer key, gpointer value, gpointer user_data)
+fill_iface_array (MonoClass *ic, FillIfaceArrayData *data)
 {
 	HANDLE_FUNCTION_ENTER ();
-	FillIfaceArrayData *data = (FillIfaceArrayData *)user_data;
-	MonoClass *ic = (MonoClass *)key;
 	MonoType *ret = m_class_get_byval_arg (ic), *inflated = NULL;
 	MonoError *error = data->error;
 
@@ -2636,21 +2678,13 @@ leave:
 	HANDLE_FUNCTION_RETURN ();
 }
 
-static guint
-get_interfaces_hash (gconstpointer v1)
-{
-	MonoClass *k = (MonoClass*)v1;
-
-	return m_class_get_type_token (k);
-}
-
 MonoArrayHandle
 ves_icall_RuntimeType_GetInterfaces (MonoReflectionTypeHandle ref_type, MonoError *error)
 {
 	MonoType *type = MONO_HANDLE_GETVAL (ref_type, type);
 	MonoClass *klass = mono_class_from_mono_type_internal (type);
 
-	GHashTable *iface_hash = g_hash_table_new (get_interfaces_hash, NULL);
+	GPtrArray *iface_hash = g_ptr_array_new ();
 
 	MonoGenericContext *context = NULL;
 	if (mono_class_is_ginst (klass) && mono_class_get_generic_class (klass)->context.class_inst->is_open) {
@@ -2658,20 +2692,32 @@ ves_icall_RuntimeType_GetInterfaces (MonoReflectionTypeHandle ref_type, MonoErro
 		klass = mono_class_get_generic_class (klass)->container_class;
 	}
 
-	for (MonoClass *parent = klass; parent; parent = m_class_get_parent (parent)) {
+	/* base class interfaces first, like the interface map of the Framework */
+	GPtrArray *chain = g_ptr_array_new ();
+	for (MonoClass *parent = klass; parent; parent = m_class_get_parent (parent))
+		g_ptr_array_add (chain, parent);
+	for (int ci = (int)chain->len - 1; ci >= 0; ci--) {
+		MonoClass *parent = (MonoClass *)g_ptr_array_index (chain, ci);
 		mono_class_setup_interfaces (parent, error);
-		goto_if_nok (error, fail);
+		if (!is_ok (error)) {
+			g_ptr_array_free (chain, TRUE);
+			goto fail;
+		}
 		collect_interfaces (parent, iface_hash, error);
-		goto_if_nok (error, fail);
+		if (!is_ok (error)) {
+			g_ptr_array_free (chain, TRUE);
+			goto fail;
+		}
 	}
+	g_ptr_array_free (chain, TRUE);
 
 	MonoDomain *domain;
 	domain = MONO_HANDLE_DOMAIN (ref_type);
 
 	int len;
-	len = g_hash_table_size (iface_hash);
+	len = iface_hash->len;
 	if (len == 0) {
-		g_hash_table_destroy (iface_hash);
+		g_ptr_array_free (iface_hash, TRUE);
 		if (!domain->empty_types) {
 			domain->empty_types = mono_array_new_cached (domain, mono_defaults.runtimetype_class, 0, error);
 			goto_if_nok (error, fail);
@@ -2687,15 +2733,18 @@ ves_icall_RuntimeType_GetInterfaces (MonoReflectionTypeHandle ref_type, MonoErro
 	data.domain = domain;
 	data.next_idx = 0;
 
-	g_hash_table_foreach (iface_hash, fill_iface_array, &data);
+	for (guint ii = 0; ii < iface_hash->len; ii++) {
+		fill_iface_array ((MonoClass *)g_ptr_array_index (iface_hash, ii), &data);
+		goto_if_nok (error, fail);
+	}
 
 	goto_if_nok (error, fail);
 
-	g_hash_table_destroy (iface_hash);
+	g_ptr_array_free (iface_hash, TRUE);
 	return data.iface_array;
 
 fail:
-	g_hash_table_destroy (iface_hash);
+	g_ptr_array_free (iface_hash, TRUE);
 	return NULL_HANDLE_ARRAY;
 }
 
@@ -2991,20 +3040,23 @@ ves_icall_RuntimeType_get_Name (MonoReflectionTypeHandle reftype, MonoError *err
 	MonoDomain *domain = mono_domain_get ();
 	MonoType *type = MONO_HANDLE_RAW(reftype)->type; 
 	MonoClass *klass = mono_class_from_mono_type_internal (type);
-	// FIXME: this should be escaped in some scenarios with mono_identifier_escape_type_name_chars
-	// Determining exactly when to do so is fairly difficult, so for now we don't bother to avoid regressions
 	const char *klass_name = m_class_get_name (klass);
+	/* The Framework escapes the characters ,+&*[]\ of a simple type name (obfuscated assemblies; ResourceManager(Type) looks up "<Name>.resources") */
+	gboolean composite = type->type == MONO_TYPE_SZARRAY || type->type == MONO_TYPE_ARRAY || type->type == MONO_TYPE_PTR || type->type == MONO_TYPE_FNPTR;
+	char *escaped = composite ? NULL : mono_identifier_escape_type_name_chars (klass_name);
+	if (escaped)
+		klass_name = escaped;
 
+	MonoStringHandle res;
 	if (type->byref) {
 		char *n = g_strdup_printf ("%s&", klass_name);
-		MonoStringHandle res = mono_string_new_handle (domain, n, error);
-
+		res = mono_string_new_handle (domain, n, error);
 		g_free (n);
-
-		return res;
 	} else {
-		return mono_string_new_handle (domain, klass_name, error);
+		res = mono_string_new_handle (domain, klass_name, error);
 	}
+	g_free (escaped);
+	return res;
 }
 
 MonoStringHandle
@@ -4272,10 +4324,14 @@ handle_parent:
 
 	MonoClassField *field;
 	gpointer iter;
+	/* the CLR lays out instance fields before static fields, and GetFields follows that order */
+	for (int pass = 0; pass < 2; pass++) {
 	iter = NULL;
 	while ((field = mono_class_get_fields_lazy (klass, &iter))) {
 		guint32 flags = mono_field_get_flags (field);
 		int match = 0;
+		if (((flags & FIELD_ATTRIBUTE_STATIC) != 0) != (pass == 1))
+			continue;
 		if (mono_field_is_deleted_with_flags (field, flags))
 			continue;
 		if ((flags & FIELD_ATTRIBUTE_FIELD_ACCESS_MASK) == FIELD_ATTRIBUTE_PUBLIC) {
@@ -4305,6 +4361,7 @@ handle_parent:
 				continue;
 
 		g_ptr_array_add (ptr_array, field);
+	}
 	}
 	if (!(bflags & BFLAGS_DeclaredOnly) && (klass = m_class_get_parent (klass)))
 		goto handle_parent;
@@ -4956,6 +5013,11 @@ ves_icall_System_Reflection_Assembly_InternalGetType (MonoReflectionAssemblyHand
 	return mono_type_get_object_handle (MONO_HANDLE_DOMAIN (assembly_h), type, error);
 fail:
 	g_assert (!is_ok (error));
+	/* A missing dependency of the type (base class, interface) is not reported when throwOnError is false, as on the Framework */
+	if (!throwOnError) {
+		mono_error_cleanup (error);
+		error_init (error);
+	}
 	return MONO_HANDLE_CAST (MonoReflectionType, NULL_HANDLE);
 }
 
@@ -5031,7 +5093,7 @@ ves_icall_System_Reflection_RuntimeAssembly_get_global_assembly_cache (MonoRefle
 {
 	MonoAssembly *mass = MONO_HANDLE_GETVAL (assembly,assembly);
 
-	return mass->in_gac;
+	return mass->in_gac || mass->image == mono_defaults.corlib;
 }
 
 MonoReflectionAssemblyHandle
@@ -8076,6 +8138,10 @@ ves_icall_System_Runtime_InteropServices_Marshal_Prelink (MonoReflectionMethodHa
 {
 	error_init (error);
 
+	if (MONO_HANDLE_IS_NULL (method)) {
+		mono_error_set_argument_null (error, "m", "");
+		return;
+	}
 	prelink_method (MONO_HANDLE_GETVAL (method, method), error);
 }
 
@@ -8086,6 +8152,10 @@ void
 ves_icall_System_Runtime_InteropServices_Marshal_PrelinkAll (MonoReflectionTypeHandle type, MonoError *error)
 {
 	error_init (error);
+	if (MONO_HANDLE_IS_NULL (type)) {
+		mono_error_set_argument_null (error, "c", "");
+		return;
+	}
 	MonoClass *klass = mono_class_from_mono_type_internal (MONO_HANDLE_GETVAL (type, type));
 	MonoMethod* m;
 	gpointer iter = NULL;
@@ -8140,6 +8210,37 @@ void
 ves_icall_System_Runtime_RuntimeImports_ecvt_s(char *buffer, size_t sizeInBytes, double value, int count, int* dec, int* sign)
 {
 #if defined(TARGET_WIN32) || defined(HOST_WIN32)
+	gint64 digits18;
+	gint32 scale;
+	if (value != 0 && count > 0 && (size_t)count < sizeInBytes && mono_double_to_digits18 (fabs (value), &digits18, &scale)) {
+		char tmp [18];
+		int i, first = 0, available = 18;
+		for (i = 17; i >= 0; i--) {
+			tmp [i] = '0' + (char)(digits18 % 10);
+			digits18 /= 10;
+		}
+		if (tmp [0] == '0') {
+			first = 1;
+			available = 17;
+			scale--;
+		}
+		for (i = 0; i < count; i++)
+			buffer [i] = i < available ? tmp [first + i] : '0';
+		buffer [count] = 0;
+		if (count < available && tmp [first + count] >= '5') {
+			for (i = count - 1; i >= 0 && buffer [i] == '9'; i--)
+				buffer [i] = '0';
+			if (i < 0) {
+				buffer [0] = '1';
+				scale++;
+			} else {
+				buffer [i]++;
+			}
+		}
+		*dec = scale;
+		*sign = signbit (value) ? 1 : 0;
+		return;
+	}
 	_ecvt_s(buffer, sizeInBytes, value, count, dec, sign);
 #endif
 }

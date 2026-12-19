@@ -1042,6 +1042,9 @@ mono_metadata_parse_method_signature_full   (MonoImage             *image,
 					     const char            **rptr,
 					     MonoError *error);
 
+gboolean
+mono_metadata_set_lenient_class_parse (gboolean enable);
+
 MONO_API MonoMethodHeader *
 mono_metadata_parse_mh_full                 (MonoImage             *image,
 					     MonoGenericContainer  *container,

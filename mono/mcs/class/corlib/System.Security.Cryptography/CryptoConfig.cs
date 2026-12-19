@@ -545,8 +545,34 @@ public partial class CryptoConfig {
 		}
 			
 		string result = null;
-		oids.TryGetValue (name, out result);
+		if (!oids.TryGetValue (name, out result))
+			result = FindOidByFriendlyName (name);
 		return result;
+	}
+
+	// the Framework falls back to the CAPI OID table (sha1RSA, RSA, AES256, ...)
+	[StructLayout (LayoutKind.Sequential)]
+	struct CRYPT_OID_INFO_HEAD {
+		public uint cbSize;
+		public IntPtr pszOID;
+	}
+
+	[DllImport ("crypt32.dll", CharSet = CharSet.Unicode)]
+	static extern IntPtr CryptFindOIDInfo (uint dwKeyType, string pvKey, uint dwGroupId);
+
+	static string FindOidByFriendlyName (string name)
+	{
+		if (Path.DirectorySeparatorChar != '\\')
+			return null;
+		try {
+			IntPtr p = CryptFindOIDInfo (2 /* CRYPT_OID_INFO_NAME_KEY */, name, 0);
+			if (p == IntPtr.Zero)
+				return null;
+			var head = (CRYPT_OID_INFO_HEAD) Marshal.PtrToStructure (p, typeof (CRYPT_OID_INFO_HEAD));
+			return Marshal.PtrToStringAnsi (head.pszOID);
+		} catch (Exception) {
+			return null;
+		}
 	}
 
 	public static void AddOID (string oid, params string[] names)
@@ -556,10 +582,14 @@ public partial class CryptoConfig {
 		if (names  == null)
 				throw new ArgumentNullException ("names");
 			
+		lock (lockObject) {
+			if (oids == null)
+				Initialize ();
+		}
 		foreach (string name in names) {
 				if (String.IsNullOrWhiteSpace (name))
 					throw new ArithmeticException ("names");
-				oids [oid] = name;
+				oids [name] = oid;
 		}
 	}
 

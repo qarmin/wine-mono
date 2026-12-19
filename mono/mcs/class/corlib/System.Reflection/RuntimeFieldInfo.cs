@@ -234,7 +234,7 @@ namespace System.Reflection {
 		{
 			if (!IsStatic) {
 				if (obj == null)
-					throw new TargetException ("Non-static field requires a target");
+					throw new TargetException ("Non-static field requires a target.");
 				if (!DeclaringType.IsAssignableFrom (obj.GetType ()))
 					throw new ArgumentException (string.Format (
 						"Field {0} defined on type {1} is not a field on the target object which is of type {2}.",
@@ -258,7 +258,7 @@ namespace System.Reflection {
 		{
 			if (!IsStatic) {
 				if (obj == null)
-					throw new TargetException ("Non-static field requires a target");
+					throw new TargetException ("Non-static field requires a target.");
 				if (!DeclaringType.IsAssignableFrom (obj.GetType ()))
 					throw new ArgumentException (string.Format (
 						"Field {0} defined on type {1} is not a field on the target object which is of type {2}.",
@@ -266,7 +266,7 @@ namespace System.Reflection {
 					 	"obj");
 			}
 			if (IsLiteral)
-				throw new FieldAccessException ("Cannot set a constant field");
+				throw new FieldAccessException ("Cannot set a constant field.");
 			if (binder == null)
 				binder = Type.DefaultBinder;
 			CheckGeneric ();

@@ -686,7 +686,10 @@ cominterop_get_interface_checked (MonoComObjectHandle obj, MonoClass* ic, MonoEr
 	guint8 iid [16];
 	gboolean const found = cominterop_class_guid (ic, iid);
 	g_assert (found);
-	g_assert (MONO_HANDLE_GETVAL (obj, iunknown));
+	if (!MONO_HANDLE_GETVAL (obj, iunknown)) {
+		mono_error_set_generic_error (error, "System.Runtime.InteropServices", "InvalidComObjectException", "COM object that has been separated from its underlying RCW cannot be used.");
+		return NULL;
+	}
 	int const hr = mono_IUnknown_QueryInterface (MONO_HANDLE_GETVAL (obj, iunknown), iid, &itf);
 	if (hr < 0) {
 		g_assert (!itf);
@@ -2175,6 +2178,7 @@ ves_icall_System_Runtime_InteropServices_Marshal_IsComObject (MonoObjectHandle o
 {
 #ifndef DISABLE_COM
 	MonoRealProxyHandle real_proxy;
+	MONO_CHECK_ARG_NULL_HANDLE_NAMED (object, "o", FALSE);
 	return (MonoBoolean)cominterop_object_is_rcw_handle (object, &real_proxy);
 #else
 	g_assert_not_reached ();
@@ -2265,18 +2269,20 @@ void
 mono_System_ComObject_ReleaseInterfaces (MonoComObjectHandle obj)
 {
 	g_assert (!MONO_HANDLE_IS_NULL (obj));
-	if (!MONO_HANDLE_GETVAL (obj, itf_hash))
+	if (!MONO_HANDLE_GETVAL (obj, iunknown))
 		return;
 
 	mono_cominterop_lock ();
-	MonoGCHandle gchandle = (MonoGCHandle)g_hash_table_lookup (rcw_hash, MONO_HANDLE_GETVAL (obj, iunknown));
+	MonoGCHandle gchandle = rcw_hash ? (MonoGCHandle)g_hash_table_lookup (rcw_hash, MONO_HANDLE_GETVAL (obj, iunknown)) : NULL;
 	if (gchandle) {
 		mono_gchandle_free_internal (gchandle);
 		g_hash_table_remove (rcw_hash, MONO_HANDLE_GETVAL (obj, iunknown));
 	}
 
-	g_hash_table_foreach_remove (MONO_HANDLE_GETVAL (obj, itf_hash), cominterop_rcw_interface_finalizer, NULL);
-	g_hash_table_destroy (MONO_HANDLE_GETVAL (obj, itf_hash));
+	if (MONO_HANDLE_GETVAL (obj, itf_hash)) {
+		g_hash_table_foreach_remove (MONO_HANDLE_GETVAL (obj, itf_hash), cominterop_rcw_interface_finalizer, NULL);
+		g_hash_table_destroy (MONO_HANDLE_GETVAL (obj, itf_hash));
+	}
 	mono_IUnknown_Release (MONO_HANDLE_GETVAL (obj, iunknown));
 	MONO_HANDLE_SETVAL (obj, iunknown, MonoIUnknown*, NULL);
 	MONO_HANDLE_SETVAL (obj, itf_hash, GHashTable*, NULL);

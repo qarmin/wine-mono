@@ -291,9 +291,11 @@ namespace System.Net
 			if (content_encoding == "gzip" && (Request.AutomaticDecompression & DecompressionMethods.GZip) != 0) {
 				innerStream = ContentDecodeStream.Create (Operation, innerStream, ContentDecodeStream.Mode.GZip);
 				Headers.Remove (HttpRequestHeader.ContentEncoding);
+				Headers.RemoveInternal ("Content-Length");
 			} else if (content_encoding == "deflate" && (Request.AutomaticDecompression & DecompressionMethods.Deflate) != 0) {
 				innerStream = ContentDecodeStream.Create (Operation, innerStream, ContentDecodeStream.Mode.Deflate);
 				Headers.Remove (HttpRequestHeader.ContentEncoding);
+				Headers.RemoveInternal ("Content-Length");
 			}
 
 			WebConnection.Debug ($"{ME} INIT #1: - {ExpectContent} {closed} {nextReadCalled}");

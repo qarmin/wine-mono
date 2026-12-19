@@ -38,7 +38,7 @@ namespace System.ServiceModel.Channels
 		: MessageEncodingBindingElement,
 		  IWsdlExportExtension, IPolicyExportExtension
 	{
-		int max_session_size;
+		int max_session_size = 2048;
 		// FIXME: they might be configurable.
 		int max_read_pool_size = 64;
 		int max_write_pool_size = 16;
@@ -53,13 +53,20 @@ namespace System.ServiceModel.Channels
 		private BinaryMessageEncodingBindingElement (
 			BinaryMessageEncodingBindingElement other)
 		{
-			throw new NotImplementedException ();
+			max_session_size = other.max_session_size;
+			max_read_pool_size = other.max_read_pool_size;
+			max_write_pool_size = other.max_write_pool_size;
+			version = other.version;
+			quotas = new XmlDictionaryReaderQuotas ();
+			other.quotas.CopyTo (quotas);
 		}
 
 		public override MessageVersion MessageVersion {
 			get { return version; }
 			set {
-				if (!version.Envelope.Equals (EnvelopeVersion.Soap12))
+				if (value == null)
+					throw new ArgumentNullException ("value");
+				if (!value.Envelope.Equals (EnvelopeVersion.Soap12))
 					throw new InvalidOperationException ("Binary message encoding binding element only supports SOAP 1.2.");
 				version = value;
 			}

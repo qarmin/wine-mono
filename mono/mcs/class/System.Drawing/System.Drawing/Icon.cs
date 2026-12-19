@@ -402,10 +402,12 @@ namespace System.Drawing
 		[MonoLimitation ("The same icon, SystemIcons.WinLogo, is returned for all file types.")]
 		public static Icon ExtractAssociatedIcon (string filePath)
 		{
-			if (String.IsNullOrEmpty (filePath))
-				throw new ArgumentException (Locale.GetText ("Null or empty path."), "filePath");
+			if (filePath == null)
+				throw new ArgumentException ("Value of 'null' is not valid for 'filePath'.");
+			if (filePath.Length == 0)
+				throw new ArgumentException ("The path is not of a legal form.");
 			if (!File.Exists (filePath))
-				throw new FileNotFoundException (Locale.GetText ("Couldn't find specified file."), filePath);
+				throw new FileNotFoundException (filePath);
 
 			return SystemIcons.WinLogo;
 		}	
@@ -441,7 +443,7 @@ namespace System.Drawing
 		public static Icon FromHandle (IntPtr handle)
 		{
 			if (handle == IntPtr.Zero)
-				throw new ArgumentException ("handle");
+				throw new ArgumentException ("Win32 handle that was passed to Icon is not valid or is the wrong type.");
 
 			return new Icon (handle);
 		}
@@ -831,19 +833,21 @@ namespace System.Drawing
 		private void InitFromStreamWithSize (Stream stream, int width, int height)
 		{
 			//read the icon header
-			if (stream == null || stream.Length == 0)
-				throw new System.ArgumentException ("The argument 'stream' must be a picture that can be used as a Icon", "stream");
+			if (stream == null)
+				throw new System.ArgumentException ("Value of 'null' is not valid for 'stream'.");
+			if (stream.Length == 0)
+				throw new System.ArgumentException ("Argument 'picture' must be a picture that can be used as a Icon.");
 			
 			BinaryReader reader = new BinaryReader (stream);
 
 			//iconDir = new IconDir ();
 			iconDir.idReserved = reader.ReadUInt16();
 			if (iconDir.idReserved != 0) //must be 0
-				throw new System.ArgumentException ("Invalid Argument", "stream");
+				throw new System.ArgumentException ("Argument 'picture' must be a picture that can be used as a Icon.");
 			
 			iconDir.idType = reader.ReadUInt16();
 			if (iconDir.idType != 1) //must be 1
-				throw new System.ArgumentException ("Invalid Argument", "stream");
+				throw new System.ArgumentException ("Argument 'picture' must be a picture that can be used as a Icon.");
 
 			ushort dirEntryCount = reader.ReadUInt16();
 

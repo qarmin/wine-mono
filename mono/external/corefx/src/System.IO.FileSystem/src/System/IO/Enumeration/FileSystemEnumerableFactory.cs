@@ -16,6 +16,13 @@ namespace System.IO.Enumeration
 
         internal static void NormalizeInputs(ref string directory, ref string expression, EnumerationOptions options)
         {
+            // like the Framework: ".." only inside a name, never as a path component
+            for (int dd = expression.IndexOf("..", StringComparison.Ordinal); dd != -1; dd = expression.IndexOf("..", dd + 2, StringComparison.Ordinal))
+            {
+                if (dd + 2 == expression.Length || expression[dd + 2] == Path.DirectorySeparatorChar || expression[dd + 2] == Path.AltDirectorySeparatorChar)
+                    throw new ArgumentException(SR.Arg_InvalidSearchPattern);
+            }
+
             if (Path.IsPathRooted(expression))
                 throw new ArgumentException(SR.Arg_Path2IsRooted, nameof(expression));
 
@@ -77,10 +84,37 @@ namespace System.IO.Enumeration
                 case MatchType.Simple:
                     return FileSystemName.MatchesSimpleExpression(expression, name, ignoreCase);
                 case MatchType.Win32:
-                    return FileSystemName.MatchesWin32Expression(expression, name, ignoreCase);
+                    return FileSystemName.MatchesWin32Expression(expression, name, ignoreCase)
+                        || MatchesTruncatedShortName(expression, name, ignoreCase);
                 default:
                     throw new ArgumentOutOfRangeException(nameof(options));
             }
+        }
+
+        private const int ShortNameExtensionLength = 3;
+        private const int ShortNameBaseLength = 6;
+        private const string ShortNameSuffix = "~1";
+        private const string Win32WildcardChars = "*?<>\"";
+
+        // The .NET Framework matched against the 8.3 name too, so "*.xls" also returned "book.xlsx"
+        private static bool MatchesTruncatedShortName(string expression, ReadOnlySpan<char> name, bool ignoreCase)
+        {
+            int expressionDot = expression.LastIndexOf('.');
+            int nameDot = name.LastIndexOf('.');
+            if (expressionDot < 0 || nameDot < 0 || expression.Length - expressionDot - 1 != ShortNameExtensionLength)
+                return false;
+
+            ReadOnlySpan<char> expressionExtension = expression.AsSpan(expressionDot + 1);
+            ReadOnlySpan<char> nameExtension = name.Slice(nameDot + 1);
+            if (expressionExtension.IndexOfAny(Win32WildcardChars.AsSpan()) >= 0 || nameExtension.Length <= ShortNameExtensionLength)
+                return false;
+
+            if (!nameExtension.Slice(0, ShortNameExtensionLength).Equals(expressionExtension, ignoreCase ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal))
+                return false;
+
+            string expressionBase = expression.Substring(0, expressionDot);
+            string shortBase = name.Slice(0, Math.Min(nameDot, ShortNameBaseLength)).ToString() + ShortNameSuffix;
+            return expressionBase == "<" || FileSystemName.MatchesWin32Expression(expressionBase, shortBase, ignoreCase);
         }
 
         internal static IEnumerable<string> UserFiles(string directory,

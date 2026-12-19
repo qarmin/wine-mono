@@ -123,6 +123,8 @@ namespace System.Net.Http
 				return cookieContainer ?? (cookieContainer = new CookieContainer ());
 			}
 			set {
+				if (value == null)
+					throw new ArgumentNullException (nameof (value));
 				EnsureModifiability ();
 				cookieContainer = value;
 			}
@@ -143,9 +145,9 @@ namespace System.Net.Http
 				return maxAutomaticRedirections;
 			}
 			set {
-				EnsureModifiability ();
 				if (value <= 0)
-					throw new ArgumentOutOfRangeException ();
+					throw new ArgumentOutOfRangeException (nameof (value));
+				EnsureModifiability ();
 
 				maxAutomaticRedirections = value;
 			}
@@ -156,9 +158,9 @@ namespace System.Net.Http
 				return maxRequestContentBufferSize;
 			}
 			set {
-				EnsureModifiability ();
 				if (value < 0)
-					throw new ArgumentOutOfRangeException ();
+					throw new ArgumentOutOfRangeException (nameof (value));
+				EnsureModifiability ();
 
 				maxRequestContentBufferSize = value;
 			}

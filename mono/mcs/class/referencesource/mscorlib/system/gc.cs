@@ -252,7 +252,7 @@ namespace System {
         [System.Security.SecuritySafeCritical]  // auto-generated
         public static void Collect() {
 #if MONO
-            InternalCollect (MaxGeneration);
+            InternalCollect (GetMaxGeneration ());
 #else
             //-1 says to GC all generations.
             _Collect(-1, (int)InternalGCCollectionMode.Blocking);
@@ -281,7 +281,7 @@ namespace System {
 
             if ((mode < GCCollectionMode.Default) || (mode > GCCollectionMode.Optimized))
             {
-                throw new ArgumentOutOfRangeException("mode", Environment.GetResourceString("ArgumentOutOfRange_Enum"));
+                throw new ArgumentOutOfRangeException(Environment.GetResourceString("ArgumentOutOfRange_Enum"));
             }
 
             Contract.EndContractBlock();
@@ -400,9 +400,12 @@ namespace System {
     
         // Returns the maximum GC generation.  Currently assumes only 1 heap.
         //
+        // sgen has two generations; the Framework reports three and clamps the requested one
+        private const int FrameworkMaxGeneration = 2;
+
         public static int MaxGeneration {
             [System.Security.SecuritySafeCritical]  // auto-generated
-            get { return GetMaxGeneration(); }
+            get { return FrameworkMaxGeneration; }
         }
 
 #if MONO
@@ -603,6 +606,10 @@ namespace System {
             AlreadyInProgress = 3
         }
 
+#if MONO
+        static int monoNoGCRegion;
+#endif
+
         enum EndNoGCRegionStatus
         {
             Succeeded = 0,
@@ -615,7 +622,13 @@ namespace System {
         static bool StartNoGCRegionWorker(long totalSize, bool hasLohSize, long lohSize, bool disallowFullBlockingGC)
         {
 #if MONO
-            throw new NotImplementedException ();
+            if (totalSize <= 0 || totalSize > 0x10000000 || (hasLohSize && (lohSize < 0 || lohSize > totalSize)))
+                throw new ArgumentOutOfRangeException("totalSize", 
+                    "totalSize is too large. For more information about setting the maximum size, see \"Latency Modes\" in http://go.microsoft.com/fwlink/?LinkId=522706");
+            if (System.Threading.Interlocked.CompareExchange(ref monoNoGCRegion, 1, 0) != 0)
+                throw new InvalidOperationException("The NoGCRegion mode was already in progress");
+            Collect ();
+            return true;
 #else
             StartNoGCRegionStatus status = (StartNoGCRegionStatus)_StartNoGCRegion(totalSize, hasLohSize, lohSize, disallowFullBlockingGC);
             if (status == StartNoGCRegionStatus.AmountTooLarge)
@@ -657,7 +670,9 @@ namespace System {
         static EndNoGCRegionStatus EndNoGCRegionWorker()
         {
 #if MONO
-            throw new NotImplementedException ();
+            if (System.Threading.Interlocked.CompareExchange(ref monoNoGCRegion, 0, 1) != 1)
+                throw new InvalidOperationException("NoGCRegion mode must be set");
+            return EndNoGCRegionStatus.Succeeded;
 #else
             EndNoGCRegionStatus status = (EndNoGCRegionStatus)_EndNoGCRegion();
             if (status == EndNoGCRegionStatus.NotInProgress)

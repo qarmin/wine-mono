@@ -416,7 +416,7 @@ namespace System.Reflection {
 		{
 			MethodInfo method = GetSetMethod (true);
 			if (method == null)
-				throw new ArgumentException ("Set Method not found for '" + Name + "'");
+				throw new ArgumentException ("Property set method not found.");
 			
 			object [] parms;
 			if (index == null || index.Length == 0) 

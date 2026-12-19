@@ -157,7 +157,7 @@ public abstract class Image : MarshalByRefObject, IDisposable , ICloneable, ISer
 	internal static Image LoadFromStream (Stream stream, bool keepAlive)
 	{
 		if (stream == null)
-			throw new ArgumentNullException ("stream");
+			throw new ArgumentException ("Value of 'null' is not valid for 'stream'.");
 
 		Image img = CreateFromHandle (InitFromStream (stream));
 
@@ -266,7 +266,7 @@ public abstract class Image : MarshalByRefObject, IDisposable , ICloneable, ISer
 	internal static IntPtr InitFromStream (Stream stream)
 	{
 		if (stream == null)
-			throw new ArgumentException ("stream");
+			throw new ArgumentException ("Value of 'null' is not valid for 'stream'.");
 
 		IntPtr imagePtr;
 		Status st;
@@ -304,7 +304,8 @@ public abstract class Image : MarshalByRefObject, IDisposable , ICloneable, ISer
 			st = GDIPlus.GdipLoadImageFromStream (new ComIStreamWrapper (stream), out imagePtr);
 		}
 
-		return st == Status.Ok ? imagePtr : IntPtr.Zero;
+		GDIPlus.CheckStatus (st);
+		return imagePtr;
 	}
 
 	// non-static	
@@ -470,7 +471,7 @@ public abstract class Image : MarshalByRefObject, IDisposable , ICloneable, ISer
 		ImageCodecInfo encoder = findEncoderForFormat (format);
 
 		if (encoder == null)
-			throw new ArgumentException ("No codec available for format:" + format.Guid);
+			throw new ArgumentNullException ("encoder");
 
 		Save (stream, encoder, null);
 	}
@@ -479,6 +480,10 @@ public abstract class Image : MarshalByRefObject, IDisposable , ICloneable, ISer
 	{
 		Status st;
 		IntPtr nativeEncoderParams;
+		if (stream == null)
+			throw new ArgumentNullException ("stream");
+		if (encoder == null)
+			throw new ArgumentNullException ("encoder");
 		Guid guid = encoder.Clsid;
 
 		if (encoderParams == null)

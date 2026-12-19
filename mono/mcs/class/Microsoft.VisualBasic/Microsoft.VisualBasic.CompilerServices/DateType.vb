@@ -64,17 +64,10 @@ Namespace Microsoft.VisualBasic.CompilerServices
         End Function
 
         Public Shared Function FromString(ByVal Value As String) As DateTime
-
-#If TRACE Then
-            Console.WriteLine("TRACE:DateType.FromString:input:" + Value)
-            Console.WriteLine("TRACE:DateType.FromString:output:" + DateTime.Parse(Value).ToString())
-#End If
-            Try
-                Return DateTime.Parse(Value)
-            Catch ex As FormatException
-                Throw New InvalidCastException(String.Format(Utils.GetResourceString("CastFromStringToType"), Value, "Date"))
-            End Try
+            Dim result As DateTime
+            If Value Is Nothing Then Value = ""
+            If DateTime.TryParse(Value, Threading.Thread.CurrentThread.CurrentCulture, System.Globalization.DateTimeStyles.NoCurrentDateDefault, result) Then Return result
+            Throw NumericConv.StringCastError(Value, "Date", Nothing)
         End Function
     End Class
 End Namespace
-

@@ -192,23 +192,19 @@ Namespace Microsoft.VisualBasic
         Public Shared Function Filter(ByVal Source() As Object, ByVal Match As String, Optional ByVal Include As Boolean = True, _
                         <OptionCompare()> Optional ByVal Compare As CompareMethod = CompareMethod.Binary) As String()
             Dim Temp(Source.Length - 1) As String
-
-            If Compare = CompareMethod.Text Then
-                Match = Match.ToLower
+            If Match Is Nothing OrElse Match.Length = 0 Then
+                Return Nothing
             End If
+            Dim options As CompareOptions = If(Compare = CompareMethod.Text, TextCompareOptions, CompareOptions.Ordinal)
 
             Dim j As Integer = 0
             For i As Integer = 0 To Source.Length - 1
-                Dim s As String = Conversions.ToString(Source(i))
+                Dim s As String = If(Source(i) Is Nothing, "", Conversions.ToString(Source(i)))
 
-                If Compare = CompareMethod.Text Then
-                    s = s.ToLower
-                End If
-
-                Dim comparisonResult As Boolean = (s.IndexOf(Match) >= 0)
+                Dim comparisonResult As Boolean = (CultureInfo.CurrentCulture.CompareInfo.IndexOf(s, Match, options) >= 0)
 
                 If comparisonResult = Include Then
-                    Temp(j) = Conversions.ToString(Source(i))
+                    Temp(j) = s
                     j = j + 1
                 End If
             Next
@@ -235,22 +231,22 @@ Namespace Microsoft.VisualBasic
                 Style = String.Empty
             End If
 
-            Select Case (Type.GetTypeCode(Expression.GetType()))
-                'Case TypeCode.Boolean
-
+            Dim convertible As IConvertible = DirectCast(Expression, IConvertible)
+            Select Case convertible.GetTypeCode()
+                Case TypeCode.Boolean
+                    If Style.Length = 0 Then Return convertible.ToString(Nothing)
+                    Return FormatNumeric(If(convertible.ToBoolean(Nothing), -1, 0), Style)
                 Case TypeCode.Byte, TypeCode.Decimal, TypeCode.Double, TypeCode.Int16, _
                     TypeCode.Int32, TypeCode.Int64, TypeCode.SByte, TypeCode.Single, _
                     TypeCode.UInt16, TypeCode.UInt32, TypeCode.UInt64
                     Return FormatNumeric(Expression, Style)
-                    'Case TypeCode.Char
                 Case TypeCode.DateTime
                     Return FormatDateTime(Expression, Style)
-                    'Case TypeCode.DBNull
-                    'Case TypeCode.String
-                    'Case Else
+                Case TypeCode.String
+                    Return If(Style.Length = 0, DirectCast(Expression, String), Style)
+                Case Else
+                    Throw New ArgumentException("Argument 'Expression' is not a valid value.")
             End Select
-
-            Return String.Empty
 
         End Function
 
@@ -307,84 +303,89 @@ Namespace Microsoft.VisualBasic
 
         End Function
 
+        Private Enum NumericStyle
+            Number
+            Currency
+            Percent
+        End Enum
+
+        Private Const MaxDigitsAfterDecimal As Integer = 99
+        Private Const UseCultureDigits As Integer = -1
+        Private Const NoGrouping As Integer = 0
+
+        Private Shared Function FormatStyled(ByVal Expression As Object, ByVal NumDigitsAfterDecimal As Integer, _
+                                            ByVal IncludeLeadingDigit As TriState, ByVal UseParensForNegativeNumbers As TriState, _
+                                            ByVal GroupDigits As TriState, ByVal style As NumericStyle) As String
+            If NumDigitsAfterDecimal > MaxDigitsAfterDecimal OrElse NumDigitsAfterDecimal < UseCultureDigits Then
+                Throw New ArgumentException("Argument 'NumDigitsAfterDecimal' must be within the range 0 to 99.")
+            End If
+            If Expression Is Nothing Then Return ""
+
+            Dim value As Object
+            If TypeOf Expression Is String Then
+                value = Conversions.ToDouble(DirectCast(Expression, String))
+            ElseIf TypeOf Expression Is Decimal Then
+                value = Expression
+            Else
+                value = Conversions.ToDouble(Expression)
+            End If
+
+            Dim info As NumberFormatInfo = DirectCast(CultureInfo.CurrentCulture.NumberFormat.Clone(), NumberFormatInfo)
+            Dim digits As Integer = NumDigitsAfterDecimal
+            Dim formatCode As String
+            Select Case style
+                Case NumericStyle.Currency
+                    formatCode = "C"
+                    If digits = UseCultureDigits Then digits = info.CurrencyDecimalDigits
+                    If GroupDigits = TriState.False Then info.CurrencyGroupSizes = New Integer() {NoGrouping}
+                    If UseParensForNegativeNumbers = TriState.True Then
+                        info.CurrencyNegativePattern = 0
+                    ElseIf UseParensForNegativeNumbers = TriState.False AndAlso info.CurrencyNegativePattern = 0 Then
+                        info.CurrencyNegativePattern = 1
+                    End If
+                Case Else
+                    formatCode = "N"
+                    If digits = UseCultureDigits Then digits = info.NumberDecimalDigits
+                    If GroupDigits = TriState.False Then info.NumberGroupSizes = New Integer() {NoGrouping}
+                    If UseParensForNegativeNumbers = TriState.True Then
+                        info.NumberNegativePattern = 0
+                    ElseIf UseParensForNegativeNumbers = TriState.False AndAlso info.NumberNegativePattern = 0 Then
+                        info.NumberNegativePattern = 1
+                    End If
+            End Select
+
+            If style = NumericStyle.Percent Then
+                If TypeOf value Is Decimal Then value = DirectCast(value, Decimal) * 100D Else value = DirectCast(value, Double) * 100.0R
+            End If
+            Dim text As String = DirectCast(value, IFormattable).ToString(formatCode + digits.ToString(CultureInfo.InvariantCulture), info)
+            If IncludeLeadingDigit = TriState.False AndAlso Math.Abs(Convert.ToDouble(value)) < 1.0 Then
+                text = RemoveLeadingZero(text, style, info)
+            End If
+            If style = NumericStyle.Percent Then
+                If text.EndsWith(")") Then
+                    text = text.Substring(0, text.Length - 1) + info.PercentSymbol + ")"
+                Else
+                    text += info.PercentSymbol
+                End If
+            End If
+            Return text
+        End Function
+
+        Private Shared Function RemoveLeadingZero(ByVal text As String, ByVal style As NumericStyle, ByVal info As NumberFormatInfo) As String
+            Dim separator As String = If(style = NumericStyle.Currency, info.CurrencyDecimalSeparator, info.NumberDecimalSeparator)
+            Dim at As Integer = text.IndexOf("0" + separator)
+            If at >= 0 AndAlso (at = 0 OrElse Not Char.IsDigit(text(at - 1))) Then
+                Return text.Remove(at, 1)
+            End If
+            Return text
+        End Function
+
         Public Shared Function FormatCurrency(ByVal Expression As Object, Optional ByVal NumDigitsAfterDecimal As Integer = -1, _
                                             Optional ByVal IncludeLeadingDigit As TriState = TriState.UseDefault, _
                                             Optional ByVal UseParensForNegativeNumbers As TriState = TriState.UseDefault, _
                                             Optional ByVal GroupDigits As TriState = TriState.UseDefault) As String
-
-            If (NumDigitsAfterDecimal > 99) Then
-                Throw New ArgumentException(" Argument 'NumDigitsAfterDecimal' must be within the range 0 to 99.")
-            End If
-
-            Try
-                If TypeOf Expression Is String Then
-                    Dim tmpstr1 As String
-                    Dim tmpstr2 As String = Conversions.ToString(Expression)
-                    If ((tmpstr2.StartsWith("(")) And (tmpstr2.EndsWith(")"))) Then
-                        tmpstr1 = tmpstr2.Substring(1, tmpstr2.Length - 1)
-                        tmpstr2 = tmpstr1.Substring(0, tmpstr1.Length - 2)
-
-                        Dim obj As CultureInfo = System.Globalization.CultureInfo.CurrentCulture()
-                        Dim currSym As String = obj.NumberFormat.CurrencySymbol()
-                        Dim ch1 As Char = tmpstr2.Chars(0)
-
-                        If Not Char.IsDigit(ch1) Then
-                            tmpstr2.TrimStart(currSym.Chars(0))
-                        End If
-                    End If
-                    Convert.ToDouble(tmpstr2)
-                End If
-            Catch ex As Exception
-                Throw New InvalidCastException(" Cast from String to type 'Double' is not valid.")
-            End Try
-
-            If Not ((TypeOf Expression Is Short) Or (TypeOf Expression Is Integer) Or (TypeOf Expression Is Long) _
-                Or (TypeOf Expression Is Decimal) Or (TypeOf Expression Is Single) Or (TypeOf Expression Is Double) _
-                Or (TypeOf Expression Is Byte)) Then
-                Throw New InvalidCastException(" Cast to type 'Currency' is not valid.")
-            End If
-
-
-            If NumDigitsAfterDecimal = -1 And IncludeLeadingDigit = TriState.UseDefault _
-                And UseParensForNegativeNumbers = TriState.UseDefault And GroupDigits = TriState.UseDefault Then
-                Return String.Format("{0:C}", Expression)
-            End If
-
-            ' FIXME
-            If UseParensForNegativeNumbers = TriState.UseDefault Then
-                UseParensForNegativeNumbers = TriState.True
-            End If
-
-            Dim sb As StringBuilder = New StringBuilder
-
-            sb.Append("{"c).Append("0"c).Append(":"c)
-
-            FormatCurrency(sb, Expression, NumDigitsAfterDecimal, IncludeLeadingDigit, UseParensForNegativeNumbers, GroupDigits)
-
-            If (UseParensForNegativeNumbers = TriState.True) Then
-                sb.Append(";"c).Append("("c)
-                FormatCurrency(sb, Expression, NumDigitsAfterDecimal, IncludeLeadingDigit, UseParensForNegativeNumbers, GroupDigits)
-                sb.Append(")"c)
-            End If
-
-            sb.Append("}"c)
-
-            Return String.Format(sb.ToString, Expression)
-
+            Return FormatStyled(Expression, NumDigitsAfterDecimal, IncludeLeadingDigit, UseParensForNegativeNumbers, GroupDigits, NumericStyle.Currency)
         End Function
-
-        Private Shared Sub FormatCurrency(ByVal sb As StringBuilder, ByVal Expression As Object, ByVal NumDigitsAfterDecimal As Integer, _
-                                            ByVal IncludeLeadingDigit As TriState, ByVal UseParensForNegativeNumbers As TriState, _
-                                            ByVal GroupDigits As TriState)
-
-            'FIXME : use NumberFormatInfo.CurrencyNegativePattern and NumberFormatInfo.CurrencyPositivePattern
-
-            Dim currencyChar As String = System.Globalization.CultureInfo.CurrentCulture.NumberFormat.CurrencySymbol
-            sb.Append(currencyChar)
-            FormatNumber(sb, Expression, NumDigitsAfterDecimal, IncludeLeadingDigit, UseParensForNegativeNumbers, GroupDigits)
-            
-        End Sub
-
         Public Shared Function FormatDateTime(ByVal Expression As DateTime, Optional ByVal NamedFormat As DateFormat = DateFormat.GeneralDate) As String
 
             Dim format As String
@@ -419,154 +420,15 @@ Namespace Microsoft.VisualBasic
                                 Optional ByVal IncludeLeadingDigit As TriState = TriState.UseDefault, _
                                 Optional ByVal UseParensForNegativeNumbers As TriState = TriState.UseDefault, _
                                 Optional ByVal GroupDigits As TriState = TriState.UseDefault) As String
-
-            If (NumDigitsAfterDecimal > 99) Then
-                Throw New ArgumentException("Argument 'NumDigitsAfterDecimal' must be within the range 0 to 99")
-            End If
-
-            Try
-                If TypeOf Expression Is String Then
-                    Dim tmpstr2 As String = Conversions.ToString(Expression)
-                    Convert.ToDouble(tmpstr2)
-                End If
-
-            Catch ex As Exception
-                Throw New InvalidCastException(" Cast from String to type 'Double' is not valid.")
-            End Try
-
-            If Not ((TypeOf Expression Is Short) Or (TypeOf Expression Is Integer) Or (TypeOf Expression Is Long) _
-                Or (TypeOf Expression Is Decimal) Or (TypeOf Expression Is Single) Or (TypeOf Expression Is Double) _
-                Or (TypeOf Expression Is Byte)) Then
-                Throw New InvalidCastException(" Cast to type 'Currency' is not valid.")
-            End If
-
-
-            ' FIXME : what affects default values
-            If UseParensForNegativeNumbers = TriState.UseDefault Then
-                UseParensForNegativeNumbers = TriState.False
-            End If
-
-            If GroupDigits = TriState.UseDefault Then
-                GroupDigits = TriState.True
-            End If
-
-            If IncludeLeadingDigit = TriState.UseDefault Then
-                IncludeLeadingDigit = TriState.True
-            End If
-
-            Dim sb As StringBuilder = New StringBuilder
-
-            sb.Append("{"c).Append("0"c).Append(":"c)
-
-            FormatNumber(sb, Expression, NumDigitsAfterDecimal, IncludeLeadingDigit, UseParensForNegativeNumbers, GroupDigits)
-
-            If (UseParensForNegativeNumbers = TriState.True) Then
-                sb.Append(";"c).Append("("c)
-                FormatNumber(sb, Expression, NumDigitsAfterDecimal, IncludeLeadingDigit, UseParensForNegativeNumbers, GroupDigits)
-                sb.Append(")"c)
-            End If
-
-            sb.Append("}"c)
-
-            Return String.Format(sb.ToString, Expression)
-
+            Return FormatStyled(Expression, NumDigitsAfterDecimal, IncludeLeadingDigit, UseParensForNegativeNumbers, GroupDigits, NumericStyle.Number)
         End Function
-
-        Private Shared Sub FormatNumber(ByVal sb As StringBuilder, ByVal Expression As Object, _
-                                Optional ByVal NumDigitsAfterDecimal As Integer = -1, _
-                                Optional ByVal IncludeLeadingDigit As TriState = TriState.UseDefault, _
-                                Optional ByVal UseParensForNegativeNumbers As TriState = TriState.UseDefault, _
-                                Optional ByVal GroupDigits As TriState = TriState.UseDefault)
-
-            'FIXME : perform more elegant type checking
-            'Expression = DirectCast(Expression, Double)
-
-            If (GroupDigits = TriState.True) Then
-                sb.Append("#"c).Append(","c).Append("#"c).Append("#"c).Append("#"c)
-            End If
-
-            If (IncludeLeadingDigit = TriState.True) Then
-                sb.Append("0"c)
-            End If
-
-            sb.Append("."c)
-            If NumDigitsAfterDecimal = -1 Then
-                sb.Append("0"c).Append("0"c)
-            Else
-                For i As Integer = 1 To NumDigitsAfterDecimal
-                    sb.Append("0"c)
-                Next
-            End If
-        End Sub
 
         Public Shared Function FormatPercent(ByVal Expression As Object, Optional ByVal NumDigitsAfterDecimal As Integer = -1, _
                                             Optional ByVal IncludeLeadingDigit As TriState = TriState.UseDefault, _
                                             Optional ByVal UseParensForNegativeNumbers As TriState = TriState.UseDefault, _
                                             Optional ByVal GroupDigits As TriState = TriState.UseDefault) As String
-
-            'FIXME : should throw IllegalCastException
-            'Expression = CDbl(Expression)
-            If (NumDigitsAfterDecimal < -1) Then
-                Throw New ArgumentException("Argument 'NumDigitsAfterDecimal' is Invalid")
-            End If
-
-            Try
-                If TypeOf Expression Is String Then
-                    Dim tmpstr2 As String = Conversions.ToString(Expression)
-                    Convert.ToDouble(tmpstr2)
-                End If
-
-            Catch ex As Exception
-                Throw New InvalidCastException(" Cast from String to type 'Double' is not valid.")
-            End Try
-
-            If Not ((TypeOf Expression Is Short) Or (TypeOf Expression Is Integer) Or (TypeOf Expression Is Long) _
-                Or (TypeOf Expression Is Decimal) Or (TypeOf Expression Is Single) Or (TypeOf Expression Is Double) _
-                Or (TypeOf Expression Is Byte)) Then
-                Throw New InvalidCastException(" Cast to type 'Currency' is not valid.")
-            End If
-            ' FIXME : what affects default values
-            If UseParensForNegativeNumbers = TriState.UseDefault Then
-                UseParensForNegativeNumbers = TriState.False
-            End If
-
-            If GroupDigits = TriState.UseDefault Then
-                GroupDigits = TriState.True
-            End If
-
-            If IncludeLeadingDigit = TriState.UseDefault Then
-                IncludeLeadingDigit = TriState.True
-            End If
-
-            Dim sb As StringBuilder = New StringBuilder
-
-            sb.Append("{"c).Append("0"c).Append(":"c)
-
-            FormatPercent(sb, Expression, NumDigitsAfterDecimal, IncludeLeadingDigit, UseParensForNegativeNumbers, GroupDigits)
-
-            If (UseParensForNegativeNumbers = TriState.True) Then
-                sb.Append(";"c).Append("("c)
-                FormatPercent(sb, Expression, NumDigitsAfterDecimal, IncludeLeadingDigit, UseParensForNegativeNumbers, GroupDigits)
-                sb.Append(")"c)
-            End If
-
-            sb.Append("}"c)
-
-            Return String.Format(sb.ToString, Expression)
-
+            Return FormatStyled(Expression, NumDigitsAfterDecimal, IncludeLeadingDigit, UseParensForNegativeNumbers, GroupDigits, NumericStyle.Percent)
         End Function
-
-        Private Shared Sub FormatPercent(ByVal sb As StringBuilder, ByVal Expression As Object, ByVal NumDigitsAfterDecimal As Integer, _
-                                            ByVal IncludeLeadingDigit As TriState, ByVal UseParensForNegativeNumbers As TriState, _
-                                            ByVal GroupDigits As TriState)
-
-            'FIXME : use NumberFormatInfo.PercentNegativePattern and NumberFormatInfo.PercentPositivePattern
-
-            Dim percentChar As String = System.Globalization.CultureInfo.CurrentCulture.NumberFormat.PercentSymbol
-            FormatNumber(sb, Expression, NumDigitsAfterDecimal, IncludeLeadingDigit, UseParensForNegativeNumbers, GroupDigits)
-            sb.Append(percentChar)
-
-        End Sub
 
         Public Shared Function GetChar(ByVal str As String, ByVal Index As Integer) As Char
             If str Is Nothing Then
@@ -590,7 +452,7 @@ Namespace Microsoft.VisualBasic
                                 <OptionCompare()> Optional ByVal Compare As Microsoft.VisualBasic.CompareMethod = 0) As Integer
 
             If Start < 1 Then
-                Throw New ArgumentException("Argument 'Start' must be greater or equal to zero.")
+                Throw New ArgumentException("Argument 'Start' must be greater than zero.")
             End If
 
             If String1 Is Nothing Then
@@ -600,25 +462,16 @@ Namespace Microsoft.VisualBasic
                 Return 0
             End If
 
-            If String2 Is Nothing Then
-                Return Start
-            End If
-            If String2.Length = 0 Then
-                Return Start
-            End If
-
             If Start > String1.Length Then
                 Return 0
             End If
 
-            If Compare = CompareMethod.Text Then
-                String1 = String1.ToLower()
-                String2 = String2.ToLower()
+            If String2 Is Nothing OrElse String2.Length = 0 Then
+                Return Start
             End If
 
-            Dim i As Integer = String1.IndexOf(String2, Start - 1)
-
-            Return i + 1
+            Dim options As CompareOptions = If(Compare = CompareMethod.Text, TextCompareOptions, CompareOptions.Ordinal)
+            Return CultureInfo.CurrentCulture.CompareInfo.IndexOf(String1, String2, Start - 1, options) + 1
 
         End Function
 
@@ -641,13 +494,6 @@ Namespace Microsoft.VisualBasic
                 Return 0
             End If
 
-            If StringMatch Is Nothing Then
-                Return Start
-            End If
-            If StringMatch.Length = 0 Then
-                Return Start
-            End If
-
             If Start > StringCheck.Length Then
                 Return 0
             End If
@@ -656,14 +502,12 @@ Namespace Microsoft.VisualBasic
                 Start = StringCheck.Length
             End If
 
-            If Compare = CompareMethod.Text Then
-                StringMatch = StringMatch.ToLower()
-                StringCheck = StringCheck.ToLower()
+            If StringMatch Is Nothing OrElse StringMatch.Length = 0 Then
+                Return Start
             End If
 
-            Dim i As Integer = StringCheck.LastIndexOf(StringMatch, Start - 1, Start)
-
-            Return i + 1
+            Dim options As CompareOptions = If(Compare = CompareMethod.Text, TextCompareOptions, CompareOptions.Ordinal)
+            Return CultureInfo.CurrentCulture.CompareInfo.LastIndexOf(StringCheck, StringMatch, Start - 1, Start, options) + 1
 
         End Function
 
@@ -672,7 +516,7 @@ Namespace Microsoft.VisualBasic
             Dim sb As StringBuilder = New StringBuilder
 
             If (SourceArray Is Nothing) Then
-                Return Nothing
+                Throw New ArgumentNullException(Utils.GetResourceString("Argument_InvalidNullValue1", "Array"))
             End If
             If (SourceArray.Length = 0) Then
                 Return Nothing
@@ -701,6 +545,7 @@ Namespace Microsoft.VisualBasic
         End Function
 
         Public Shared Function Join(ByVal SourceArray() As String, Optional ByVal Delimiter As String = " ") As String
+            If SourceArray Is Nothing Then Return Nothing
             Dim oarr() As Object
             oarr = SourceArray
             Return Join(oarr, Delimiter)
@@ -786,6 +631,16 @@ Namespace Microsoft.VisualBasic
             Return GetSize(Expression)
         End Function
 
+        Private Shared Function GetStructureSize(ByVal Expression As Object) As Integer
+            Dim expressionType As Type = Expression.GetType()
+            If Not expressionType.IsValueType Then Throw New InvalidCastException(Utils.GetResourceString("ERR13"))
+            Dim size As Integer = 0
+            For Each field As System.Reflection.FieldInfo In expressionType.GetFields(System.Reflection.BindingFlags.Public Or System.Reflection.BindingFlags.Instance)
+                size += GetSize(field.GetValue(Expression))
+            Next
+            Return size
+        End Function
+
         Private Shared Function GetSize(ByVal Expression As Object) As Integer
             If Expression Is Nothing Then
                 Return 0
@@ -817,7 +672,7 @@ Namespace Microsoft.VisualBasic
                 Case TypeCode.Int64
                     Return 8
                 Case TypeCode.Object
-                    Throw New InvalidCastException
+                    Return GetStructureSize(Expression)
                 Case TypeCode.SByte
                     Return 1
                 Case TypeCode.Single
@@ -860,11 +715,11 @@ Namespace Microsoft.VisualBasic
         Public Shared Function Mid(ByVal str As String, ByVal Start As Integer, ByVal Length As Integer) As String
 
             If Start <= 0 Then
-                Throw New ArgumentException("Argument 'Start' is not a valid value.")
+                Throw New ArgumentException("Argument 'Start' must be greater than zero.")
             End If
 
             If Length < 0 Then
-                Throw New ArgumentException("Argument 'Length' is not a valid value.")
+                Throw New ArgumentException("Argument 'Length' must be greater or equal to zero.")
             End If
 
             If str Is Nothing OrElse str.Length = 0 OrElse Length = 0 Then
@@ -955,7 +810,7 @@ Namespace Microsoft.VisualBasic
         Public Shared Function Right(ByVal str As String, ByVal Length As Integer) As String
 
             If Length < 0 Then
-                Throw New ArgumentException("Argument 'Length' must be greater or equal to zero")
+                Throw New ArgumentException("Argument 'Length' must be greater or equal to zero.")
             End If
 
             If str Is Nothing OrElse str.Length = 0 Then
@@ -1088,10 +943,12 @@ Namespace Microsoft.VisualBasic
 
         End Function
 
+        Friend Const TextCompareOptions As CompareOptions = CompareOptions.IgnoreCase Or CompareOptions.IgnoreKanaType Or CompareOptions.IgnoreWidth
+
         Friend Shared Function String_Compare(ByVal strA As String, ByVal strB As String, ByVal ignoreCase As Boolean) As Integer
             Dim options As CompareOptions = 0
             If ignoreCase Then
-                options = options Or CompareOptions.IgnoreCase
+                options = TextCompareOptions
             End If
             Return String.Compare(strA, strB, CultureInfo.CurrentCulture, options)
         End Function
@@ -1099,7 +956,7 @@ Namespace Microsoft.VisualBasic
         Friend Shared Function String_Compare(ByVal strA As String, ByVal indexA As Integer, ByVal strB As String, ByVal indexB As Integer, ByVal length As Integer, ByVal ignoreCase As Boolean) As Integer
             Dim options As CompareOptions = 0
             If ignoreCase Then
-                options = options Or CompareOptions.IgnoreCase
+                options = TextCompareOptions
             End If
             Return String.Compare(strA, indexA, strB, indexB, length, CultureInfo.CurrentCulture, options)
         End Function
@@ -1137,40 +994,7 @@ Namespace Microsoft.VisualBasic
                                         ByVal Conversion As VbStrConv, _
                                         Optional ByVal LocaleID As Integer = 0) As String
 
-            If str Is Nothing Then
-                Throw New ArgumentNullException("Value can not be null.")
-            End If
-
-            Select Case Conversion
-                Case VbStrConv.None
-                    Return str
-                Case VbStrConv.Uppercase
-                    Return str.ToUpper()
-                Case VbStrConv.Lowercase
-                    Return str.ToLower()
-                Case VbStrConv.ProperCase
-                    Dim carr() As Char = str.ToCharArray()
-                    Dim inWord As Boolean = False
-                    For i As Integer = 0 To carr.Length - 1
-                        If (Char.IsLetter(carr(i)) Or carr(i) = "'"c Or Char.IsDigit(carr(i))) Then
-
-                            If Not inWord Then
-                                carr(i) = Char.ToUpper(carr(i))
-                            Else
-                                carr(i) = Char.ToLower(carr(i))
-                            End If
-                            inWord = True
-                        Else
-                            inWord = False
-                        End If
-                    Next
-                    Return New String(carr)
-                Case VbStrConv.LinguisticCasing
-                    Throw New ArgumentException("'StrConv.LinguisticCasing' requires 'StrConv.LowerCase' or 'StrConv.UpperCase'.")
-            End Select
-
-            Throw New NotSupportedException(String.Format("Conversion {0} is not supported yet", Conversion))
-
+            Return StringConversion.Convert(str, Conversion, LocaleID)
         End Function
 #End If
 
@@ -1200,6 +1024,7 @@ Namespace Microsoft.VisualBasic
         End Function
 
         Public Shared Function StrDup(ByVal Number As Integer, ByVal Character As Object) As Object
+            If Character Is Nothing Then Throw New ArgumentNullException(Utils.GetResourceString("Argument_InvalidNullValue1", "Character"))
             Dim c As Char = "c"c
             Try
                 c = DirectCast(Character, Char)
@@ -1225,6 +1050,14 @@ Namespace Microsoft.VisualBasic
 
             Dim carr() As Char = Expression.ToCharArray()
             Array.Reverse(carr)
+            For i As Integer = 0 To carr.Length - 2
+                If Char.IsLowSurrogate(carr(i)) AndAlso Char.IsHighSurrogate(carr(i + 1)) Then
+                    Dim low As Char = carr(i)
+                    carr(i) = carr(i + 1)
+                    carr(i + 1) = low
+                    i += 1
+                End If
+            Next
             Return New String(carr)
         End Function
 

@@ -456,8 +456,7 @@ namespace System.Security.Permissions {
 			}
 			// LAMESPEC: docs don't say it must be a rooted path, but the MS implementation enforces it, so we will too.
 			if (!Path.IsPathRooted (path)) {
-				string msg = Locale.GetText ("Absolute path information is required.");
-				throw new ArgumentException (msg, "path");
+				throw new ArgumentException (Locale.GetText ("Absolute path information is required."));
 			}
 		}
 

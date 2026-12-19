@@ -17,7 +17,7 @@ static class ResDump
     static void Main()
     {
         var w = new StreamWriter("resdump.txt", false, new UTF8Encoding(false));
-        string[] names = { "mscorlib", "System", "System.Core", "System.Xml", "System.Data", "System.Runtime.Serialization", "System.Web", "System.Configuration", "System.Drawing", "System.Windows.Forms", "System.Xml.Linq", "System.Numerics", "System.Net.Http", "System.IO.Compression", "System.ServiceModel", "System.Transactions", "System.Data.SqlXml", "System.Security", "System.Management", "System.Runtime.Remoting", "System.Data.Linq", "System.ComponentModel.DataAnnotations", "System.Web.Services", "System.Web.Extensions", "System.EnterpriseServices" };
+        string[] names = { "Microsoft.CSharp", "mscorlib", "System", "System.Core", "System.Xml", "System.Data", "System.Runtime.Serialization", "System.Web", "System.Configuration", "System.Drawing", "System.Windows.Forms", "System.Xml.Linq", "System.Numerics", "System.Net.Http", "System.IO.Compression", "System.ServiceModel", "System.Transactions", "System.Data.SqlXml", "System.Security", "System.Management", "System.Runtime.Remoting", "System.Data.Linq", "System.ComponentModel.DataAnnotations", "System.Web.Services", "System.Web.Extensions", "System.EnterpriseServices" };
         foreach (var n in names)
         {
             Assembly a;

@@ -290,10 +290,14 @@ namespace System.ServiceModel.Channels
 				Opening (this, new EventArgs ());
 		}
 
+		internal virtual string DisposedObjectName {
+			get { return GetCommunicationObjectType ().FullName; }
+		}
+
 		protected void ThrowIfDisposed ()
 		{
 			if (IsDisposed)
-				throw new ObjectDisposedException (String.Format ("This communication object {0} is already disposed.", GetCommunicationObjectType ()));
+				throw new ObjectDisposedException (DisposedObjectName);
 		}
 
 		protected void ThrowIfDisposedOrNotOpen ()
@@ -314,7 +318,7 @@ namespace System.ServiceModel.Channels
 				throw new CommunicationObjectFaultedException ();
 			case CommunicationState.Opening:
 			case CommunicationState.Opened:
-				throw new InvalidOperationException (String.Format ("The communication object {0} is not at created state but at {1} state.", GetType (), State));
+				throw new InvalidOperationException (String.Format ("The communication object, {0}, cannot be modified while it is in the {1} state.", GetCommunicationObjectType (), State));
 			}
 		}
 

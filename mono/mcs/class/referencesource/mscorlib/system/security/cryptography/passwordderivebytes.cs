@@ -220,7 +220,7 @@ namespace System.Security.Cryptography {
             if (keySize < 0)
                 throw new CryptographicException(Environment.GetResourceString("Cryptography_InvalidKeySize"));
 #if MONO
-            throw new NotSupportedException ("CspParameters are not supported by Mono");
+            return MonoCryptDeriveKey (_password, algname, alghashname, keySize, rgbIV);
 #else
             int algidhash = X509Utils.NameOrOidToAlgId(alghashname, OidGroup.HashAlgorithm);
             if (algidhash == 0) 
@@ -240,6 +240,61 @@ namespace System.Security.Cryptography {
             return key;
 #endif
         }
+
+#if MONO
+        // CAPI CryptDeriveKey on the hash of the password (the salt and iteration count are ignored, like the Framework)
+        internal static byte[] MonoCryptDeriveKey (byte[] password, string algname, string alghashname, int keySize, byte[] rgbIV)
+        {
+            HashAlgorithm hash = CryptoConfig.CreateFromName (alghashname ?? "SHA1") as HashAlgorithm;
+            if (hash == null)
+                throw new CryptographicException ("Object identifier (OID) is unknown.");
+            if (algname == null)
+                throw new CryptographicException ("Invalid algorithm specified.\r\n");
+            int defaultBits, minBits, maxBits;
+            bool parity = false;
+            switch (algname.ToUpperInvariant ()) {
+            case "DES": defaultBits = minBits = maxBits = 64; parity = true; break;
+            case "3DES": case "TRIPLEDES": defaultBits = minBits = maxBits = 192; parity = true; break;
+            case "RC2": defaultBits = maxBits = 128; minBits = 40; break;
+            case "RC4":
+                if (keySize != 0 && (keySize < 40 || keySize > 128))
+                    throw new CryptographicException ("Invalid flags specified.\r\n");
+                throw new CryptographicException ("The Initialization vector should have the same length as the algorithm block size in bytes.");
+            default:
+                throw new CryptographicException ("Object identifier (OID) is unknown.");
+            }
+            if (rgbIV == null)
+                throw new CryptographicException(Environment.GetResourceString("Cryptography_PasswordDerivedBytes_InvalidIV"));
+            if (keySize != 0 && (keySize < minBits || keySize > maxBits))
+                throw new CryptographicException ("Invalid flags specified.\r\n");
+
+            int cb = (keySize == 0 ? defaultBits : keySize) / 8;
+            byte[] h = hash.ComputeHash (password);
+            byte[] key = new byte [cb];
+            if (cb <= h.Length) {
+                Buffer.BlockCopy (h, 0, key, 0, cb);
+            } else {
+                byte[] buf1 = new byte [64], buf2 = new byte [64];
+                for (int i = 0; i < 64; i++) {
+                    buf1 [i] = (byte) (0x36 ^ (i < h.Length ? h [i] : 0));
+                    buf2 [i] = (byte) (0x5C ^ (i < h.Length ? h [i] : 0));
+                }
+                byte[] d1 = hash.ComputeHash (buf1), d2 = hash.ComputeHash (buf2);
+                byte[] all = new byte [d1.Length + d2.Length];
+                Buffer.BlockCopy (d1, 0, all, 0, d1.Length);
+                Buffer.BlockCopy (d2, 0, all, d1.Length, d2.Length);
+                Buffer.BlockCopy (all, 0, key, 0, Math.Min (cb, all.Length));
+            }
+            if (parity) {
+                for (int i = 0; i < key.Length; i++) {
+                    int b = key [i] & 0xFE, bits = 0;
+                    for (int j = 1; j < 8; j++) bits += (b >> j) & 1;
+                    key [i] = (byte) (b | ((bits & 1) == 0 ? 1 : 0));
+                }
+            }
+            return key;
+        }
+#endif
 
         //
         // private methods

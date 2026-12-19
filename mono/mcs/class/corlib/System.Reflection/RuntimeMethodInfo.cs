@@ -324,6 +324,9 @@ namespace System.Reflection {
 		[DebuggerStepThrough]
 		public override Object Invoke (Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture) 
 		{
+			if (ContainsGenericParameters)
+				throw new InvalidOperationException ("Late bound operations cannot be performed on types or methods for which ContainsGenericParameters is true.");
+
 			if (!IsStatic) {
 				if (!DeclaringType.IsInstanceOfType (obj)) {
 					if (obj == null)
@@ -340,9 +343,6 @@ namespace System.Reflection {
 			ParameterInfo[] pinfo = GetParametersInternal ();
 			ConvertValues (binder, parameters, pinfo, culture, invokeAttr);
 
-			if (ContainsGenericParameters)
-				throw new InvalidOperationException ("Late bound operations cannot be performed on types or methods for which ContainsGenericParameters is true.");
-
 			Exception exc;
 			object o = null;
 
@@ -355,8 +355,6 @@ namespace System.Reflection {
 				} catch (MethodAccessException) {
 					throw;
 #endif
-				} catch (OverflowException) {
-					throw;
 				} catch (Exception e) {
 					throw new TargetInvocationException (e);
 				}
@@ -466,11 +464,11 @@ namespace System.Reflection {
 			object[] attrs = new object [count];
 			count = 0;
 
-			if ((info.iattrs & MethodImplAttributes.PreserveSig) != 0)
-				attrs [count ++] = new PreserveSigAttribute ();
 			if ((info.attrs & MethodAttributes.PinvokeImpl) != 0) {
 				attrs [count ++] = DllImportAttribute.GetCustomAttribute (this);
 			}
+			if ((info.iattrs & MethodImplAttributes.PreserveSig) != 0)
+				attrs [count ++] = new PreserveSigAttribute ();
 
 			return attrs;
 		}
@@ -492,10 +490,10 @@ namespace System.Reflection {
 			CustomAttributeData[] attrsData = new CustomAttributeData [count];
 			count = 0;
 
-			if ((info.iattrs & MethodImplAttributes.PreserveSig) != 0)
-				attrsData [count++] = new CustomAttributeData ((typeof (PreserveSigAttribute)).GetConstructor (Type.EmptyTypes));
 			if ((info.attrs & MethodAttributes.PinvokeImpl) != 0)
 				attrsData [count++] = GetDllImportAttributeData ();
+			if ((info.iattrs & MethodImplAttributes.PreserveSig) != 0)
+				attrsData [count++] = new CustomAttributeData ((typeof (PreserveSigAttribute)).GetConstructor (Type.EmptyTypes));
 
 			return attrsData;
 		}
@@ -590,11 +588,11 @@ namespace System.Reflection {
 				throw new ArgumentNullException ("methodInstantiation");
 
 			if (!IsGenericMethodDefinition)
-				throw new InvalidOperationException ("not a generic method definition");
+				throw new InvalidOperationException (this + " is not a GenericMethodDefinition. MakeGenericMethod may only be called on a method for which MethodBase.IsGenericMethodDefinition is true.");
 
 			/*FIXME add GetGenericArgumentsLength() internal vcall to speed this up*/
 			if (GetGenericArguments ().Length != methodInstantiation.Length)
-				throw new ArgumentException ("Incorrect length");
+				throw new ArgumentException (String.Format ("The type or method has {0} generic parameter(s), but {1} generic argument(s) were provided. A generic argument must be provided for each generic parameter.", GetGenericArguments ().Length, methodInstantiation.Length));
 
 			bool hasUserType = false;
 			foreach (Type type in methodInstantiation) {
@@ -806,7 +804,7 @@ namespace System.Reflection {
 				throw new MemberAccessException ("Cannot create an instance of " + DeclaringType + " because Type.ContainsGenericParameters is true.");
 
 			if ((invokeAttr & BindingFlags.CreateInstance) != 0 && DeclaringType.IsAbstract) {
-				throw new MemberAccessException (String.Format ("Cannot create an instance of {0} because it is an abstract class", DeclaringType));
+				throw new MemberAccessException (String.Format ("Cannot create an instance of {0} because it is an abstract class.", DeclaringType));
 			}
 
 			return InternalInvoke (obj, parameters, (invokeAttr & BindingFlags.DoNotWrapExceptions) == 0);

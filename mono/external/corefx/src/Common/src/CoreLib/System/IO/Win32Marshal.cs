@@ -40,8 +40,9 @@ namespace System.IO
                         goto default;
                     return new IOException(SR.Format(SR.IO_AlreadyExists_Name, path), MakeHRFromErrorCode(errorCode));
                 case Interop.Errors.ERROR_FILENAME_EXCED_RANGE:
-                    return new PathTooLongException(
-                        string.IsNullOrEmpty(path) ? SR.IO_PathTooLong : SR.Format(SR.IO_PathTooLong_Path, path));
+                    return new PathTooLongException(SR.IO_PathTooLong);
+                case 15: // ERROR_INVALID_DRIVE
+                    return new DriveNotFoundException(SR.Format(SR.IO_DriveNotFound_Drive, path));
                 case Interop.Errors.ERROR_SHARING_VIOLATION:
                     return new IOException(
                         string.IsNullOrEmpty(path) ? SR.IO_SharingViolation_NoFileName : SR.Format(SR.IO_SharingViolation_File, path),
@@ -54,9 +55,8 @@ namespace System.IO
                     return new OperationCanceledException();
                 case Interop.Errors.ERROR_INVALID_PARAMETER:
                 default:
-                    return new IOException(
-                        string.IsNullOrEmpty(path) ? GetMessage(errorCode) : $"{GetMessage(errorCode)} : '{path}'",
-                        MakeHRFromErrorCode(errorCode));
+                    // like the Framework: the system message only, with its trailing CR LF
+                    return new IOException(GetMessage(errorCode), MakeHRFromErrorCode(errorCode));
             }
         }
 
@@ -90,6 +90,6 @@ namespace System.IO
         /// <summary>
         /// Returns a string message for the specified Win32 error code.
         /// </summary>
-        internal static string GetMessage(int errorCode) => Interop.Kernel32.GetMessage(errorCode);
+        internal static string GetMessage(int errorCode) => MonoIO.FormatWin32Message(errorCode);
     }
 }

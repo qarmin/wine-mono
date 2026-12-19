@@ -295,10 +295,8 @@ try_invoke_perform_wait_callback (MonoObject** exc, MonoError *error)
 static void
 mono_threadpool_set_thread_name (MonoInternalThread *thread)
 {
-	mono_thread_set_name_constant_ignore_error (
-		thread,
-		"Thread Pool Worker",
-		MonoSetThreadNameFlag_Reset | MonoSetThreadNameFlag_RepeatedlyButOptimized);
+	/* The Framework leaves thread pool threads unnamed */
+	mono_thread_set_name (thread, NULL, 0, NULL, MonoSetThreadNameFlag_Reset | MonoSetThreadNameFlag_RepeatedlyButOptimized, NULL);
 }
 
 static void
@@ -496,7 +494,7 @@ mono_threadpool_end_invoke (MonoAsyncResult *ares, MonoArray **out_args, MonoObj
 	mono_monitor_enter_internal ((MonoObject*) ares);
 
 	if (ares->endinvoke_called) {
-		mono_error_set_invalid_operation(error, "Delegate EndInvoke method called more than once");
+		mono_error_set_invalid_operation(error, "EndInvoke can only be called once for each asynchronous operation.");
 		mono_monitor_exit_internal ((MonoObject*) ares);
 		return NULL;
 	}

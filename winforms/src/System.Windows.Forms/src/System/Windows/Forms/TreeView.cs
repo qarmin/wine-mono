@@ -710,10 +710,10 @@ namespace System.Windows.Forms {
             set {
                 if (indent != value) {
                     if (value < 0) {
-                        throw new ArgumentOutOfRangeException(nameof(value), value, string.Format(SR.InvalidLowBoundArgumentEx, nameof(Indent), value, 0));
+                        throw new ArgumentOutOfRangeException(nameof(Indent), string.Format(SR.InvalidLowBoundArgumentEx, nameof(Indent), value, 0));
                     }
                     if (value > MaxIndent) {
-                        throw new ArgumentOutOfRangeException(nameof(value), value, string.Format(SR.InvalidHighBoundArgumentEx, nameof(Indent), value, MaxIndent));
+                        throw new ArgumentOutOfRangeException(nameof(Indent), string.Format(SR.InvalidHighBoundArgumentEx, nameof(Indent), value, MaxIndent));
                     }
                     indent = value;
                     if (IsHandleCreated) {
@@ -751,10 +751,10 @@ namespace System.Windows.Forms {
             set {
                 if (itemHeight != value) {
                     if (value < 1) {
-                        throw new ArgumentOutOfRangeException(nameof(value), value, string.Format(SR.InvalidLowBoundArgumentEx, nameof(ItemHeight), value, 1));
+                        throw new ArgumentOutOfRangeException(nameof(ItemHeight), string.Format(SR.InvalidLowBoundArgumentEx, nameof(ItemHeight), value, 1));
                     }
                     if (value >= short.MaxValue) {
-                        throw new ArgumentOutOfRangeException(nameof(value), value, string.Format(SR.InvalidHighBoundArgument, nameof(ItemHeight), value, short.MaxValue));
+                        throw new ArgumentOutOfRangeException(nameof(ItemHeight), string.Format(SR.InvalidHighBoundArgument, nameof(ItemHeight), value, short.MaxValue));
                     }
 
                     itemHeight = value;
@@ -994,7 +994,7 @@ namespace System.Windows.Forms {
                 }
 
                 if (value < 0) {
-                    throw new ArgumentOutOfRangeException(nameof(value), value, string.Format(SR.InvalidLowBoundArgumentEx, nameof(SelectedImageIndex), value, 0));
+                    throw new ArgumentOutOfRangeException(nameof(SelectedImageIndex), string.Format(SR.InvalidLowBoundArgumentEx, nameof(SelectedImageIndex), value, 0));
                 }
                 if (SelectedImageIndexer.Index != value) {
                     SelectedImageIndexer.Index = value;

@@ -94,12 +94,12 @@ namespace System
 
 		internal void InternalArray__ICollection_Add<T> (T item)
 		{
-			throw new NotSupportedException ("Collection is of a fixed size");
+			throw new NotSupportedException ("Collection was of a fixed size.");
 		}
 
 		internal bool InternalArray__ICollection_Remove<T> (T item)
 		{
-			throw new NotSupportedException ("Collection is of a fixed size");
+			throw new NotSupportedException ("Collection was of a fixed size.");
 		}
 
 		internal bool InternalArray__ICollection_Contains<T> (T item)
@@ -151,12 +151,12 @@ namespace System
 
 		internal void InternalArray__Insert<T> (int index, T item)
 		{
-			throw new NotSupportedException ("Collection is of a fixed size");
+			throw new NotSupportedException ("Collection was of a fixed size.");
 		}
 
 		internal void InternalArray__RemoveAt (int index)
 		{
-			throw new NotSupportedException ("Collection is of a fixed size");
+			throw new NotSupportedException ("Collection was of a fixed size.");
 		}
 
 		internal int InternalArray__IndexOf<T> (T item)
@@ -382,7 +382,7 @@ namespace System
 
 			var lb  = GetLowerBound (0);
 			if (index < lb || index > GetUpperBound (0))
-				throw new IndexOutOfRangeException ("Index has to be between upper and lower bound of the array.");
+				throw new IndexOutOfRangeException ("Index was outside the bounds of the array.");
 
 			if (GetType ().GetElementType ().IsPointer)
 				throw new NotSupportedException ("Type is not supported.");
@@ -481,7 +481,7 @@ namespace System
 			if (elementType == null)
 				throw new ArgumentException ("Type must be a type provided by the runtime.", "elementType");
 			if (elementType.Equals (typeof (void)))
-				throw new NotSupportedException ("Array type can not be void");
+				throw new NotSupportedException ("Arrays of System.Void are not supported.");
 			if (elementType.ContainsGenericParameters)
 				throw new NotSupportedException ("Array type can not be an open generic type");
 			
@@ -501,7 +501,7 @@ namespace System
 			if (elementType == null)
 				throw new ArgumentException ("Type must be a type provided by the runtime.", "elementType");
 			if (elementType.Equals (typeof (void)))
-				throw new NotSupportedException ("Array type can not be void");
+				throw new NotSupportedException ("Arrays of System.Void are not supported.");
 			if (elementType.ContainsGenericParameters)
 				throw new NotSupportedException ("Array type can not be an open generic type");
 
@@ -572,16 +572,16 @@ namespace System
 				throw new ArgumentNullException ("destinationArray");
 
 			if (length < 0)
-				throw new ArgumentOutOfRangeException ("length", "Value has to be >= 0.");
+				throw new ArgumentOutOfRangeException ("length", "Non-negative number required.");
 
 			if (sourceArray.Rank != destinationArray.Rank)
 				throw new RankException(SR.Rank_MultiDimNotSupported);
 
 			if (sourceIndex < 0)
-				throw new ArgumentOutOfRangeException ("sourceIndex", "Value has to be >= 0.");
+				throw new ArgumentOutOfRangeException ("sourceIndex", "Number was less than the array's lower bound in the first dimension.");
 
 			if (destinationIndex < 0)
-				throw new ArgumentOutOfRangeException ("destinationIndex", "Value has to be >= 0.");
+				throw new ArgumentOutOfRangeException ("destinationIndex", "Number was less than the array's lower bound in the first dimension.");
 
 			if (FastCopy (sourceArray, sourceIndex, destinationArray, destinationIndex, length))
 				return;
@@ -594,10 +594,10 @@ namespace System
 
 			// re-ordered to avoid possible integer overflow
 			if (source_pos > sourceArray.Length - length)
-				throw new ArgumentException ("length");
+				throw new ArgumentException ("Source array was not long enough. Check srcIndex and length, and the array's lower bounds.");
 
 			if (dest_pos > destinationArray.Length - length) {
-				throw new ArgumentException ("Destination array was not long enough. Check destIndex and length, and the array's lower bounds", nameof (destinationArray));
+				throw new ArgumentException ("Destination array was not long enough. Check destIndex and length, and the array's lower bounds.");
 			}
 
 			Type src_type = sourceArray.GetType ().GetElementType ();
@@ -642,7 +642,7 @@ namespace System
 
 		static ArrayTypeMismatchException CreateArrayTypeMismatchException ()
 		{
-			return new ArrayTypeMismatchException ();
+			return new ArrayTypeMismatchException ("Source array type cannot be assigned to destination array type.");
 		}
 
 		static bool CanAssignArrayElement (Type source, Type target)

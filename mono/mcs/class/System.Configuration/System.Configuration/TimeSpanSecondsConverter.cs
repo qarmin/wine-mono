@@ -36,11 +36,8 @@ namespace System.Configuration
 		public override object ConvertFrom (ITypeDescriptorContext ctx, CultureInfo ci, object data)
 		{
 			long v;
-			if (!(data is string))
-				throw new ArgumentException ("data");
-
-			if (!Int64.TryParse ((string)data, out v))
-				throw new ArgumentException ("data");
+			if (!(data is string) || !Int64.TryParse ((string)data, NumberStyles.Integer, CultureInfo.InvariantCulture, out v))
+				throw new ArgumentException (SR.GetString (SR.Converter_timespan_not_in_second));
 
 			return TimeSpan.FromSeconds (v);
 		}

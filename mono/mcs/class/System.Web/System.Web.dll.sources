@@ -180,6 +180,13 @@ System.Web.Configuration_2.0/FormsAuthenticationConfiguration.cs
 System.Web.Configuration_2.0/FormsAuthenticationCredentials.cs
 System.Web.Configuration_2.0/FormsAuthenticationUser.cs
 System.Web.Configuration_2.0/FormsAuthenticationUserCollection.cs
+System.Web.Configuration_2.0/PartialTrustVisibleAssembliesSection.cs
+System.Web.Configuration_2.0/PartialTrustVisibleAssembly.cs
+System.Web.Configuration_2.0/PartialTrustVisibleAssemblyCollection.cs
+System.Web.Configuration_2.0/ProtocolsSection.cs
+System.Web.Configuration_2.0/FullTrustAssembliesSection.cs
+System.Web.Configuration_2.0/FullTrustAssembly.cs
+System.Web.Configuration_2.0/FullTrustAssemblyCollection.cs
 ../referencesource/System.Web/Configuration/FormsAuthPasswordFormat.cs
 ../referencesource/System.Web/Configuration/FormsProtectionEnum.cs
 System.Web.Configuration_2.0/GlobalizationSection.cs
@@ -546,7 +553,7 @@ System.Web.UI/ControlSkin.cs
 System.Web.UI/ControlSkinDelegate.cs
 System.Web.UI/ControlValuePropertyAttribute.cs
 ../referencesource/System.Web/UI/CssClassPropertyAttribute.cs
-System.Web.UI/CssStyleCollection.cs
+../referencesource/System.Web/UI/CssStyleCollection.cs
 System.Web.UI/DataBinder.cs
 System.Web.UI/DataBindingBuilder.cs
 System.Web.UI/DataBindingCollection.cs

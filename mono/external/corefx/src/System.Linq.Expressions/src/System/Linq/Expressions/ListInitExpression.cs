@@ -200,6 +200,10 @@ namespace System.Linq.Expressions
             ContractUtils.RequiresNotNull(newExpression, nameof(newExpression));
             ContractUtils.RequiresNotNull(initializers, nameof(initializers));
             ReadOnlyCollection<ElementInit> initializerlist = initializers.ToReadOnly();
+            if (initializerlist.Count == 0)
+            {
+                throw new ArgumentException("List initializers must contain at least one initializer");
+            }
             ValidateListInitArgs(newExpression.Type, initializerlist, nameof(newExpression));
             return new ListInitExpression(newExpression, initializerlist);
         }

@@ -60,7 +60,7 @@ namespace System.Security.Cryptography.X509Certificates
 
 		MX.X509Certificate _cert;
 
-		static string empty_error = Locale.GetText ("Certificate instance is empty.");
+		static string empty_error = "m_safeCertContext is an invalid handle.";
 
 		public override bool IsValid {
 			get {

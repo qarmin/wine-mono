@@ -37,6 +37,7 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Runtime.CompilerServices;
 using System.Runtime.ConstrainedExecution;
+using System.Threading;
 
 namespace System.Diagnostics {
 
@@ -50,6 +51,11 @@ namespace System.Diagnostics {
 		private string instanceName;
 		private string machineName;
 		IntPtr impl;
+		PdhCounter pdh;
+		// a writable counter whose instance does not exist yet: the Framework creates the instance on first use, here its value only lives in this object
+		bool memoryOnly;
+		long memoryValue;
+		bool memoryWritten;
 		PerformanceCounterType type;
 		CounterSample old_sample;
 		private bool readOnly;
@@ -163,11 +169,29 @@ namespace System.Diagnostics {
 		void UpdateInfo ()
 		{
 			// need to free the previous info
-			if (impl != IntPtr.Zero)
+			if (impl != IntPtr.Zero || pdh != null || memoryOnly)
 				Close ();
 
-			if (IsValidMachine (machineName))
-				impl = GetImpl (categoryName, counterName, instanceName, out type, out is_custom);
+			if (IsValidMachine (machineName)) {
+				PdhCounter.OpenStatus status = PdhCounter.Open (categoryName, counterName, instanceName, out pdh);
+				if (status == PdhCounter.OpenStatus.Ok) {
+					type = pdh.CounterType;
+					is_custom = false;
+				} else {
+					if (status == PdhCounter.OpenStatus.NoInstance && !readOnly) {
+						memoryOnly = true;
+						type = PerformanceCounterType.NumberOfItems64;
+						is_custom = true;
+						changed = false;
+						return;
+					}
+					if (status == PdhCounter.OpenStatus.NoCounter || status == PdhCounter.OpenStatus.NoInstance)
+						ThrowOpenFailure (status);
+					impl = GetImpl (categoryName, counterName, instanceName, out type, out is_custom);
+					if (impl == IntPtr.Zero)
+						ThrowOpenFailure (status);
+				}
+			}
 			// system counters are always readonly
 			if (!is_custom)
 				readOnly = true;
@@ -177,6 +201,18 @@ namespace System.Diagnostics {
 			//if (impl == IntPtr.Zero)
 			//	throw new InvalidOperationException ();
 			changed = false;
+		}
+
+		void ThrowOpenFailure (PdhCounter.OpenStatus status)
+		{
+			switch (status) {
+			case PdhCounter.OpenStatus.NoCategory:
+				throw new InvalidOperationException ("Category does not exist.");
+			case PdhCounter.OpenStatus.NoCounter:
+				throw new InvalidOperationException ("Could not locate Performance Counter with specified category name '" + categoryName + "', counter name '" + counterName + "'.");
+			case PdhCounter.OpenStatus.NoInstance:
+				throw new InvalidOperationException ("Instance '" + instanceName + "' does not exist in the specified Category.");
+			}
 		}
 
 		// may throw ArgumentNullException
@@ -272,6 +308,12 @@ namespace System.Diagnostics {
 				CounterSample sample;
 				if (changed)
 					UpdateInfo ();
+				if (memoryOnly) {
+					CheckMemoryWritten ();
+					return Interlocked.Read (ref memoryValue);
+				}
+				if (pdh != null)
+					return pdh.Sample ().RawValue;
 				GetSample (impl, true, out sample);
 				// should this update old_sample as well?
 				return sample.RawValue;
@@ -281,6 +323,11 @@ namespace System.Diagnostics {
 					UpdateInfo ();
 				if (readOnly)
 					throw new InvalidOperationException ();
+				if (memoryOnly) {
+					memoryWritten = true;
+					Interlocked.Exchange (ref memoryValue, value);
+					return;
+				}
 				UpdateValue (impl, false, value);
 			}
 		}
@@ -288,7 +335,11 @@ namespace System.Diagnostics {
 		[Browsable (false), DefaultValue (true)]
 		[MonitoringDescription ("The accessability level of the counter.")]
 		public bool ReadOnly {
-			get {return readOnly;}
+			get {
+				if (changed)
+					UpdateInfo ();
+				return readOnly;
+			}
 			set {readOnly = value;}
 		}
 
@@ -302,8 +353,26 @@ namespace System.Diagnostics {
 			// we likely don't need to do anything significant here
 		}
 
+		void CheckMemoryWritten ()
+		{
+			if (!memoryWritten)
+				ThrowOpenFailure (PdhCounter.OpenStatus.NoInstance);
+		}
+
+		CounterSample MemorySample ()
+		{
+			CheckMemoryWritten ();
+			return new CounterSample (Interlocked.Read (ref memoryValue), 0, 0, 0, 0, 0, type);
+		}
+
 		public void Close ()
 		{
+			memoryOnly = false;
+			memoryWritten = false;
+			if (pdh != null) {
+				pdh.Dispose ();
+				pdh = null;
+			}
 			IntPtr p = impl;
 			impl = IntPtr.Zero;
 			if (p != IntPtr.Zero)
@@ -343,6 +412,10 @@ namespace System.Diagnostics {
 				//throw new InvalidOperationException ();
 				return 0;
 			}
+			if (memoryOnly) {
+				memoryWritten = true;
+				return Interlocked.Add (ref memoryValue, value);
+			}
 			return UpdateValue (impl, true, value);
 		}
 
@@ -352,7 +425,12 @@ namespace System.Diagnostics {
 			CounterSample sample;
 			if (changed)
 				UpdateInfo ();
-			GetSample (impl, false, out sample);
+			if (memoryOnly)
+				sample = MemorySample ();
+			else if (pdh != null)
+				sample = pdh.Sample ();
+			else
+				GetSample (impl, false, out sample);
 			valid_old = true;
 			old_sample = sample;
 			return sample;
@@ -364,6 +442,12 @@ namespace System.Diagnostics {
 			CounterSample sample;
 			if (changed)
 				UpdateInfo ();
+			if (pdh != null)
+				return pdh.NextValue ();
+			if (memoryOnly) {
+				CheckMemoryWritten ();
+				return Interlocked.Read (ref memoryValue);
+			}
 			GetSample (impl, false, out sample);
 			float val;
 			if (valid_old)

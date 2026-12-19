@@ -265,7 +265,7 @@ namespace System.Windows.Forms {
             set {
 
                 if (value < 0) {
-                    throw new ArgumentOutOfRangeException(nameof(value), value, string.Format(SR.InvalidArgument, nameof(BulletIndent), value));
+                    throw new ArgumentOutOfRangeException(nameof(BulletIndent), string.Format(SR.InvalidArgument, nameof(BulletIndent), value));
                 }
 
                 this.bulletIndent = value;
@@ -623,7 +623,7 @@ namespace System.Windows.Forms {
             set {
                 if (this.rightMargin != value) {
                     if (value < 0)
-                        throw new ArgumentOutOfRangeException(nameof(value), value, string.Format(SR.InvalidLowBoundArgumentEx, nameof(RightMargin), value, 0));
+                        throw new ArgumentOutOfRangeException(nameof(RightMargin), string.Format(SR.InvalidLowBoundArgumentEx, nameof(RightMargin), value, 0));
                     this.rightMargin = value;
 
                     if (value == 0) {
@@ -878,7 +878,7 @@ namespace System.Windows.Forms {
             }
             set {
                 if (value > 2000 || value < -2000)
-                    throw new ArgumentOutOfRangeException(nameof(value), value, string.Format(SR.InvalidBoundArgument, nameof(SelectionCharOffset), value, -2000, 2000));
+                    throw new ArgumentOutOfRangeException(nameof(SelectionCharOffset), string.Format(SR.InvalidBoundArgument, nameof(SelectionCharOffset), value, -2000, 2000));
 
                 ForceHandleCreate();
                 NativeMethods.CHARFORMATA cf = new NativeMethods.CHARFORMATA();
@@ -1184,7 +1184,7 @@ namespace System.Windows.Forms {
             }
             set {
                 if (value < 0)
-                    throw new ArgumentOutOfRangeException(nameof(value), value, string.Format(SR.InvalidLowBoundArgumentEx, nameof(SelectionRightIndent), value, 0));
+                    throw new ArgumentOutOfRangeException(nameof(SelectionRightIndent), string.Format(SR.InvalidLowBoundArgumentEx, nameof(SelectionRightIndent), value, 0));
 
                 ForceHandleCreate();
                 NativeMethods.PARAFORMAT pf = new NativeMethods.PARAFORMAT();
@@ -1470,7 +1470,7 @@ namespace System.Windows.Forms {
             {
                 if (value <= 0.015625f || value >= 64.0f)
                 {
-                    throw new ArgumentOutOfRangeException(nameof(value), value, string.Format(SR.InvalidExBoundArgument, nameof(ZoomFactor), value, 0.015625f, 64.0f));
+                    throw new ArgumentOutOfRangeException(nameof(ZoomFactor), string.Format(SR.InvalidExBoundArgument, nameof(ZoomFactor), value, 0.015625f, 64.0f));
                 }
 
                 if (value != zoomMultiplier)
@@ -1741,7 +1741,7 @@ namespace System.Windows.Forms {
             if (str == null)
                 throw new ArgumentNullException(nameof(str));
             if (start < 0 || start > textLen)
-                throw new ArgumentOutOfRangeException(nameof(start), start, string.Format(SR.InvalidBoundArgument, nameof(start), start, 0, textLen));
+                throw new ArgumentOutOfRangeException(nameof(start), string.Format(SR.InvalidBoundArgument, nameof(start), start, 0, textLen));
             if (end < -1)
                 throw new ArgumentOutOfRangeException(nameof(end), end, string.Format(SR.RichTextFindEndInvalid, end));
 
@@ -1876,9 +1876,9 @@ namespace System.Windows.Forms {
             if (characterSet == null)
                 throw new ArgumentNullException(nameof(characterSet));
             if (start < 0 || start > textLength)
-                throw new ArgumentOutOfRangeException(nameof(start), start, string.Format(SR.InvalidBoundArgument, nameof(start), start, 0, textLength));
+                throw new ArgumentOutOfRangeException(nameof(start), string.Format(SR.InvalidBoundArgument, nameof(start), start, 0, textLength));
             if (end < start && end != -1)
-                throw new ArgumentOutOfRangeException(nameof(end), end, string.Format(SR.InvalidLowBoundArgumentEx, nameof(end), end, nameof(start)));
+                throw new ArgumentOutOfRangeException(nameof(end), string.Format(SR.InvalidLowBoundArgumentEx, nameof(end), end, nameof(start)));
 
             // Don't do anything if we get nothing to look for
             if (characterSet.Length == 0)

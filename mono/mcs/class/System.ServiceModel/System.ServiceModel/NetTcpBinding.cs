@@ -40,14 +40,14 @@ namespace System.ServiceModel
 {
 	public class NetTcpBinding : Binding, IBindingRuntimePreferences
 	{
-		int max_conn;
-		OptionalReliableSession reliable_session;
+		int max_conn = TcpTransportBindingElement.DefaultConnectionLimit;
+		OptionalReliableSession reliable_session = new OptionalReliableSession ();
 		NetTcpSecurity security;
 		XmlDictionaryReaderQuotas reader_quotas
 			= new XmlDictionaryReaderQuotas ();
 		bool transaction_flow;
 #if !MOBILE && !XAMMAC_4_5
-		TransactionProtocol transaction_protocol;
+		TransactionProtocol transaction_protocol = TransactionProtocol.OleTransactions;
 #endif
 		TcpTransportBindingElement transport;
 

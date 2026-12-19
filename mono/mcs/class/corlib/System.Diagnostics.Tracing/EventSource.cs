@@ -41,9 +41,47 @@ namespace System.Diagnostics.Tracing
 			internal int Reserved { get; set; }
 		}
 
+		static readonly byte[] GuidNamespace = { 0x48, 0x2C, 0x2D, 0xB2, 0xC3, 0x90, 0x47, 0xC8, 0x87, 0xF8, 0x1A, 0x15, 0xBF, 0xC1, 0x30, 0xFB };
+		const int GuidLength = 16;
+		const int GuidVersionByte = 7;
+		const byte GuidVersionMask = 0x0F;
+		const byte GuidVersion5 = 0x50;
+
+		Guid guid;
+
+		static EventSourceAttribute GetAttribute (Type eventSourceType)
+		{
+			var attributes = eventSourceType.GetCustomAttributes (typeof (EventSourceAttribute), false);
+			return attributes.Length > 0 ? (EventSourceAttribute) attributes [0] : null;
+		}
+
+		// Name-based GUID the Framework derives for an event source without an explicit Guid
+		static Guid GenerateGuidFromName (string name)
+		{
+			byte[] nameBytes = System.Text.Encoding.BigEndianUnicode.GetBytes (name.ToUpperInvariant ());
+			var input = new byte [GuidNamespace.Length + nameBytes.Length];
+			Buffer.BlockCopy (GuidNamespace, 0, input, 0, GuidNamespace.Length);
+			Buffer.BlockCopy (nameBytes, 0, input, GuidNamespace.Length, nameBytes.Length);
+			byte[] hash;
+			using (var sha1 = new System.Security.Cryptography.SHA1Managed ())
+				hash = sha1.ComputeHash (input);
+			var bytes = new byte [GuidLength];
+			Buffer.BlockCopy (hash, 0, bytes, 0, GuidLength);
+			bytes [GuidVersionByte] = (byte) ((bytes [GuidVersionByte] & GuidVersionMask) | GuidVersion5);
+			return new Guid (bytes);
+		}
+
+		void Initialize (string name, Guid explicitGuid)
+		{
+			Name = name;
+			guid = explicitGuid != Guid.Empty ? explicitGuid : GenerateGuidFromName (name);
+		}
+
 		protected EventSource ()
 		{
-			this.Name = this.GetType().Name;
+			var attribute = GetAttribute (this.GetType ());
+			Initialize (attribute != null && attribute.Name != null ? attribute.Name : this.GetType ().Name,
+				attribute != null && attribute.Guid != null ? new Guid (attribute.Guid) : Guid.Empty);
 		}
 
 		protected EventSource (bool throwOnEventWriteErrors)
@@ -63,13 +101,17 @@ namespace System.Diagnostics.Tracing
 		}
 
 		public EventSource (string eventSourceName)
+			: this (eventSourceName, EventSourceSettings.Default)
 		{
-			this.Name = eventSourceName;
 		}
 
 		public EventSource (string eventSourceName, EventSourceSettings config)
-			: this (eventSourceName)
 		{
+			if (eventSourceName == null)
+				throw new ArgumentNullException ("eventSourceName");
+			Initialize (eventSourceName, Guid.Empty);
+			if ((config & (EventSourceSettings.EtwManifestEventFormat | EventSourceSettings.EtwSelfDescribingEventFormat)) == 0)
+				config |= EventSourceSettings.EtwSelfDescribingEventFormat;
 			this.Settings = config;
 		}
 
@@ -81,6 +123,8 @@ namespace System.Diagnostics.Tracing
 		internal EventSource (Guid eventSourceGuid, string eventSourceName)
 			: this (eventSourceName)
 		{
+			if (eventSourceGuid != Guid.Empty)
+				guid = eventSourceGuid;
 		}
 
 		~EventSource ()
@@ -100,7 +144,7 @@ namespace System.Diagnostics.Tracing
 
 		public Guid Guid
 		{
-			get { return Guid.Empty; }
+			get { return guid; }
 		}
 
 		public string Name
@@ -316,21 +360,21 @@ namespace System.Diagnostics.Tracing
 //		[MonoTODO]
 		public static Guid GetGuid (Type eventSourceType)
 		{
-#if WASM
-			throw new PlatformNotSupportedException ();
-#else
-			throw new NotImplementedException ();
-#endif
+			if (eventSourceType == null)
+				throw new ArgumentNullException ("eventSourceType");
+			var attribute = GetAttribute (eventSourceType);
+			if (attribute != null && attribute.Guid != null)
+				return new Guid (attribute.Guid);
+			return GenerateGuidFromName (GetName (eventSourceType));
 		}
 
 //		[MonoTODO]
 		public static string GetName (Type eventSourceType)
 		{
-#if WASM
-			throw new PlatformNotSupportedException ();
-#else
-			throw new NotImplementedException ();
-#endif
+			if (eventSourceType == null)
+				throw new ArgumentNullException ("eventSourceType");
+			var attribute = GetAttribute (eventSourceType);
+			return attribute != null && attribute.Name != null ? attribute.Name : eventSourceType.Name;
 		}
 
 //		[MonoTODO]

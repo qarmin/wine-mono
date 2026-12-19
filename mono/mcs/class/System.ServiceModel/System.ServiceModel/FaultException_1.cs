@@ -46,7 +46,7 @@ namespace System.ServiceModel
 #endif
 
 		public FaultException (TDetail detail)
-			: this (detail, "Unspecified ServiceModel Fault.")
+			: this (detail, "The creator of this fault did not specify a Reason.")
 		{
 		}
 

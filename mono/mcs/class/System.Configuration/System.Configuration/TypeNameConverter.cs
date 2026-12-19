@@ -35,7 +35,10 @@ namespace System.Configuration
 	{
 		public override object ConvertFrom (ITypeDescriptorContext ctx, CultureInfo ci, object data)
 		{
-			return Type.GetType ((string)data);
+			Type result = Type.GetType ((string)data);
+			if (result == null)
+				throw new ArgumentException (SR.GetString (SR.Type_cannot_be_resolved, (string)data));
+			return result;
 		}
 
 		public override object ConvertTo (ITypeDescriptorContext ctx, CultureInfo ci, object value, Type type)

@@ -79,6 +79,14 @@ Namespace Microsoft.VisualBasic.CompilerServices
             End If
 
 
+            If TypeOf Value Is Single Then
+                Return DirectCast(Value, Single) <> 0.0F
+            End If
+
+            If TypeOf Value Is UShort Then
+                Return DirectCast(Value, UShort) <> 0
+            End If
+
             If TypeOf Value Is Decimal Then
                 Return DirectCast(Value, Decimal) <> 0
             End If
@@ -87,7 +95,7 @@ Namespace Microsoft.VisualBasic.CompilerServices
                 Return FromString(DirectCast(Value, String))
             End If
 
-            Throw New ArgumentException("Value")
+            Throw NumericConv.TypeCastError(Value, "Boolean")
 
         End Function
 

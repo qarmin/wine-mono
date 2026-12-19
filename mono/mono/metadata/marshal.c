@@ -230,6 +230,8 @@ mono_marshal_init (void)
 		register_icall (mono_string_to_utf16_internal, mono_icall_sig_ptr_obj, FALSE);
 		register_icall (ves_icall_mono_string_from_utf16, mono_icall_sig_obj_ptr, FALSE);
 		register_icall (mono_string_from_byvalstr, mono_icall_sig_obj_ptr_int, FALSE);
+		register_icall (mono_marshal_ansi_to_wchar, mono_icall_sig_int32_int32, FALSE);
+		register_icall (mono_marshal_wchar_to_ansi, mono_icall_sig_int32_int32, FALSE);
 		register_icall (mono_string_from_byvalwstr, mono_icall_sig_obj_ptr_int, FALSE);
 		register_icall (mono_string_from_ansistr, mono_icall_sig_obj_ptr, FALSE);
 		register_icall (mono_string_from_ansibstr, mono_icall_sig_obj_ptr, FALSE);
@@ -1212,6 +1214,18 @@ mono_string_builder_to_utf16_impl (MonoStringBuilderHandle sb, MonoError *error)
 
 #ifndef HOST_WIN32
 
+gint32
+mono_marshal_wchar_to_ansi (gint32 c)
+{
+	return c & 0xff;
+}
+
+gint32
+mono_marshal_ansi_to_wchar (gint32 c)
+{
+	return c & 0xff;
+}
+
 /* This is a JIT icall, it sets the pending exception (in wrapper) and returns NULL on error. */
 gpointer
 mono_string_to_utf8str_impl (MonoStringHandle s, MonoError *error)
@@ -1490,7 +1504,7 @@ mono_delegate_begin_invoke (MonoDelegate *delegate, gpointer *params)
 	g_assert (delegate);
 	mcast_delegate = (MonoMulticastDelegate *) delegate;
 	if (mcast_delegate->delegates != NULL) {
-		mono_error_set_argument (error, NULL, "The delegate must have only one target");
+		mono_error_set_argument (error, NULL, "The delegate must have only one target.");
 		mono_error_set_pending_exception (error);
 		return NULL;
 	}
@@ -5356,10 +5370,13 @@ mono_marshal_clear_last_error (void)
 
 static gsize
 copy_managed_common (MonoArrayHandle managed, gconstpointer native, gint32 start_index,
-		gint32 length, gpointer *managed_addr, MonoGCHandle *gchandle, MonoError *error)
+		gint32 length, gpointer *managed_addr, MonoGCHandle *gchandle, const char *native_name, MonoError *error)
 {
 	MONO_CHECK_ARG_NULL_HANDLE (managed, 0);
-	MONO_CHECK_ARG_NULL (native, 0);
+	if (G_UNLIKELY (!native)) {
+		mono_error_set_argument_null (error, native_name, "");
+		return 0;
+	}
 
 	MonoClass *klass = mono_handle_class (managed);
 
@@ -5368,16 +5385,8 @@ copy_managed_common (MonoArrayHandle managed, gconstpointer native, gint32 start
 		mono_error_set_argument (error, "array", "array is multi-dimensional");
 		return 0;
 	}
-	if (start_index < 0) {
-		mono_error_set_argument (error, "startIndex", "Must be >= 0");
-		return 0;
-	}
-	if (length < 0) {
-		mono_error_set_argument (error, "length", "Must be >= 0");
-		return 0;
-	}
-	if (start_index + length > mono_array_handle_length (managed)) {
-		mono_error_set_argument (error, "length", "start_index + length > array length");
+	if (start_index < 0 || length < 0 || (gint64)start_index + length > mono_array_handle_length (managed)) {
+		mono_error_set_argument_out_of_range (error, NULL, "Requested range extends past the end of the array.");
 		return 0;
 	}
 
@@ -5400,7 +5409,7 @@ ves_icall_System_Runtime_InteropServices_Marshal_copy_to_unmanaged (MonoArrayHan
 {
 	if (length != 0) {
 		MonoGCHandle gchandle = 0;
-		gsize const bytes = copy_managed_common (src, dest, start_index, length, (gpointer*)&managed_source_addr, &gchandle, error);
+		gsize const bytes = copy_managed_common (src, dest, start_index, length, (gpointer*)&managed_source_addr, &gchandle, "destination", error);
 		if (bytes)
 			memmove (dest, managed_source_addr, bytes); // no references should be involved
 		mono_gchandle_free_internal (gchandle);
@@ -5417,7 +5426,7 @@ ves_icall_System_Runtime_InteropServices_Marshal_copy_from_unmanaged (gconstpoin
 {
 	if (length != 0) { 
 		MonoGCHandle gchandle = 0;
-		gsize const bytes = copy_managed_common (dest, src, start_index, length, &managed_dest_addr, &gchandle, error);
+		gsize const bytes = copy_managed_common (dest, src, start_index, length, &managed_dest_addr, &gchandle, "source", error);
 		if (bytes)
 			memmove (managed_dest_addr, src, bytes); // no references should be involved
 		mono_gchandle_free_internal (gchandle);
@@ -5447,6 +5456,10 @@ ves_icall_System_Runtime_InteropServices_Marshal_PtrToStringAnsi_len (const char
 {
 	if (!ptr) {
 		mono_error_set_argument_null (error, "ptr", "");
+		return NULL_HANDLE_STRING;
+	}
+	if (len < 0) {
+		mono_error_set_generic_error (error, "System", "ArgumentException", "%s", "len");
 		return NULL_HANDLE_STRING;
 	}
 #ifdef TARGET_WIN32
@@ -5527,6 +5540,10 @@ ves_icall_System_Runtime_InteropServices_Marshal_PtrToStringUni_len (const gunic
 		mono_error_set_argument_null (error, "ptr", "");
 		return NULL_HANDLE_STRING;
 	}
+	if (len < 0) {
+		mono_error_set_generic_error (error, "System", "ArgumentException", "%s", "len");
+		return NULL_HANDLE_STRING;
+	}
 	return mono_string_new_utf16_handle (mono_domain_get (), ptr, len, error);
 }
 
@@ -5555,6 +5572,11 @@ ves_icall_System_Runtime_InteropServices_Marshal_SizeOf (MonoReflectionTypeHandl
 	if (!mono_class_init_checked (klass, error))
 		return 0;
 
+	if (mono_class_is_ginst (klass) || mono_class_is_gtd (klass)) {
+		mono_error_set_argument (error, "t", "The specified Type must not be a generic type definition.");
+		return 0;
+	}
+
 	guint32 const layout = (mono_class_get_flags (klass) & TYPE_ATTRIBUTE_LAYOUT_MASK);
 
 	if (type->type == MONO_TYPE_PTR || type->type == MONO_TYPE_FNPTR) {
@@ -5562,7 +5584,9 @@ ves_icall_System_Runtime_InteropServices_Marshal_SizeOf (MonoReflectionTypeHandl
 	} else if (type->type == MONO_TYPE_VOID) {
 		return 1;
 	} else if (layout == TYPE_ATTRIBUTE_AUTO_LAYOUT) {
-		mono_error_set_argument_format (error, "t", "Type %s cannot be marshaled as an unmanaged structure.", m_class_get_name (klass));
+		char *full_name = mono_type_get_full_name (klass);
+		mono_error_set_argument_format (error, NULL, "Type '%s' cannot be marshaled as an unmanaged structure; no meaningful size or offset can be computed.", full_name);
+		g_free (full_name);
 		return 0;
 	}
 
@@ -5584,6 +5608,10 @@ ves_icall_System_Runtime_InteropServices_Marshal_StructureToPtr (MonoObjectHandl
 
 
 	MonoMethod *method = mono_marshal_get_struct_to_ptr (mono_handle_class (obj));
+
+	/* The Framework zeroes the native buffer first, so padding bytes are 0 */
+	if (!delete_old)
+		memset (dst, 0, mono_class_native_size (mono_handle_class (obj), NULL));
 
 	gpointer pa [ ] = { MONO_HANDLE_RAW (obj), &dst, &delete_old };
 
@@ -5613,7 +5641,7 @@ ves_icall_System_Runtime_InteropServices_Marshal_PtrToStructure (gconstpointer s
 	t = mono_type_get_underlying_type (m_class_get_byval_arg (mono_handle_class (dst)));
 
 	if (t->type == MONO_TYPE_VALUETYPE) {
-		mono_error_set_argument (error, "dst", "Destination is a boxed value type.");
+		mono_error_set_argument (error, "structure", "The structure must not be a value class.");
 		return;
 	}
 
@@ -5626,9 +5654,13 @@ ves_icall_System_Runtime_InteropServices_Marshal_PtrToStructure_type (gconstpoin
 	if (src == NULL)
 		return NULL_HANDLE;
 
-	MONO_CHECK_ARG_NULL_HANDLE (type, NULL_HANDLE);
+	MONO_CHECK_ARG_NULL_HANDLE_NAMED (type, "structureType", NULL_HANDLE);
 
 	MonoClass *klass = mono_class_from_mono_type_handle (type);
+	if (mono_class_is_ginst (klass) || mono_class_is_gtd (klass)) {
+		mono_error_set_argument (error, "structureType", "The specified Type must not be a generic type definition.");
+		return NULL_HANDLE;
+	}
 	if (!mono_class_init_checked (klass, error))
 		return NULL_HANDLE;
 
@@ -5691,7 +5723,9 @@ ves_icall_System_Runtime_InteropServices_Marshal_OffsetOf (MonoReflectionTypeHan
 		/* Get back original class instance */
 		klass = mono_class_from_mono_type_internal (type);
 
-		mono_error_set_argument_format (error, "fieldName", "Field passed in is not a marshaled member of the type %s", m_class_get_name (klass));
+		char *type_name = mono_type_get_full_name (klass);
+		mono_error_set_argument_format (error, "fieldName", "Field passed in is not a marshaled member of the type '%s'.", type_name);
+		g_free (type_name);
 		return 0;
 	}
 
@@ -5959,6 +5993,13 @@ ves_icall_System_Runtime_InteropServices_Marshal_GetDelegateForFunctionPointerIn
 gpointer
 ves_icall_System_Runtime_InteropServices_Marshal_GetFunctionPointerForDelegateInternal (MonoDelegateHandle delegate, MonoError *error)
 {
+	if (!MONO_HANDLE_IS_NULL (delegate)) {
+		MonoClass *dklass = mono_handle_class (delegate);
+		if (mono_class_is_ginst (dklass) || mono_class_is_gtd (dklass)) {
+			mono_error_set_argument (error, "delegate", "The specified Type must not be a generic type definition.");
+			return NULL;
+		}
+	}
 	return mono_delegate_to_ftnptr_impl (delegate, error);
 }
 

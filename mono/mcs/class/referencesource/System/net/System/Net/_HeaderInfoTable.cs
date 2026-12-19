@@ -17,6 +17,36 @@ namespace System.Net {
         private static HeaderParser SingleParser = new HeaderParser(ParseSingleValue);
         private static HeaderParser MultiParser = new HeaderParser(ParseMultiValue);
 
+        private static HeaderParser SetCookieParser = new HeaderParser(ParseSetCookieValue);
+
+        private static string[] ParseSetCookieValue(string value) {
+            StringCollection parts = new StringCollection();
+            bool inquote = false;
+            int start = 0;
+            for (int i = 0; i < value.Length; i++) {
+                if (value[i] == '\"') {
+                    inquote = !inquote;
+                }
+                else if (value[i] == ',' && !inquote) {
+                    string segment = value.Substring(start, i - start);
+                    int semi = segment.LastIndexOf(';');
+                    string last = (semi >= 0 ? segment.Substring(semi + 1) : segment).Trim();
+                    int eq = last.IndexOf('=');
+                    bool dateComma = eq > 0 && string.Compare(last.Substring(0, eq).Trim(), "expires", StringComparison.OrdinalIgnoreCase) == 0 && last.IndexOf(',') < 0 && last.Substring(eq + 1).Trim().Length > 0 && char.IsLetter(last.Substring(eq + 1).Trim()[0]);
+                    if (!dateComma) {
+                        parts.Add(segment.Trim());
+                        start = i + 1;
+                    }
+                }
+            }
+            if (start < value.Length) {
+                parts.Add(value.Substring(start).Trim());
+            }
+            string[] result = new string[parts.Count];
+            parts.CopyTo(result, 0);
+            return result;
+        }
+
         private static string[] ParseSingleValue(string value) {
             return new string[1]{value};
         }
@@ -105,8 +135,8 @@ namespace System.Net {
                 new HeaderInfo(HttpKnownHeaderNames.Referer,            true,   false,  false,  SingleParser),
                 new HeaderInfo(HttpKnownHeaderNames.RetryAfter,         false,  false,  false,  SingleParser),
                 new HeaderInfo(HttpKnownHeaderNames.Server,             false,  false,  false,  SingleParser),
-                new HeaderInfo(HttpKnownHeaderNames.SetCookie,          false,  false,  true,   MultiParser),
-                new HeaderInfo(HttpKnownHeaderNames.SetCookie2,         false,  false,  true,   MultiParser),
+                new HeaderInfo(HttpKnownHeaderNames.SetCookie,          false,  false,  true,   SetCookieParser),
+                new HeaderInfo(HttpKnownHeaderNames.SetCookie2,         false,  false,  true,   SetCookieParser),
                 new HeaderInfo(HttpKnownHeaderNames.TE,                 false,  false,  true,   MultiParser),
                 new HeaderInfo(HttpKnownHeaderNames.Trailer,            false,  false,  true,   MultiParser),
                 new HeaderInfo(HttpKnownHeaderNames.TransferEncoding,   true,   true,   true,   MultiParser),

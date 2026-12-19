@@ -3,6 +3,9 @@ Assembly/AssemblyInfo.cs
 ../../build/common/Locale.cs
 ../../build/common/MonoTODOAttribute.cs
 System.Transactions/CommittableTransaction.cs
+System.Transactions/ContextData.cs
+System.Transactions/InternalTransaction.cs
+System.Transactions/SR.cs
 System.Transactions/Delegates.cs
 System.Transactions/DependentCloneOption.cs
 System.Transactions/DependentTransaction.cs

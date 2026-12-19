@@ -48,12 +48,12 @@ namespace System.Text.RegularExpressions
             {
                 if (value == null)
                 {
-                    throw new ArgumentNullException(nameof(Name));
+                    throw new ArgumentNullException("value");
                 }
 
                 if (value.Length == 0)
                 {
-                    throw new ArgumentException(SR.Format(SR.InvalidEmptyArgument, nameof(Name)), nameof(Name));
+                    throw new ArgumentException("Argument value cannot be null or zero-length.", "value");
                 }
 
                 _name = value;
@@ -63,7 +63,7 @@ namespace System.Text.RegularExpressions
         public string Namespace
         {
             get => _nspace;
-            set => _nspace = value ?? throw new ArgumentNullException(nameof(Namespace));
+            set => _nspace = value ?? throw new ArgumentNullException("value");
         }
 
         public RegexOptions Options { get; set; }
@@ -71,7 +71,7 @@ namespace System.Text.RegularExpressions
         public string Pattern
         {
             get => _pattern;
-            set => _pattern = value ?? throw new ArgumentNullException(nameof(Pattern));
+            set => _pattern = value ?? throw new ArgumentNullException("value");
         }
     }
 }

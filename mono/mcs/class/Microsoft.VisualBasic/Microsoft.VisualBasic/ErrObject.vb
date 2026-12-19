@@ -108,6 +108,8 @@ Namespace Microsoft.VisualBasic
             If Not (Source Is Nothing) Then
                 m_Source = Convert.ToString(Source)
                 m_Exception.Source = m_Source
+            Else
+                m_Source = System.Reflection.Assembly.GetCallingAssembly().GetName().Name
             End If
 
             If Not (HelpFile Is Nothing) Then
@@ -137,8 +139,7 @@ Namespace Microsoft.VisualBasic
         End Property
         Public ReadOnly Property Erl() As System.Int32
             Get
-                'TODO: implement me
-                Throw New NotImplementedException
+                Return 0
             End Get
         End Property
         Public Property HelpContext() As System.Int32
@@ -191,6 +192,8 @@ Namespace Microsoft.VisualBasic
                 m_Number = GetNumberFromException(m_Exception)
                 IsMappedExceptionToNumber = True
             End If
+            If String.IsNullOrEmpty(m_Description) Then m_Description = ex.Message
+            If String.IsNullOrEmpty(m_Source) Then m_Source = If(ex.Source, "")
         End Sub
         Friend Sub SetExceptionFromNumber(ByVal Number As System.Int32, ByVal Message As String)
             m_Number = Number
@@ -251,19 +254,38 @@ Namespace Microsoft.VisualBasic
 
         ' FIXME: Map all the exceptions from GetExceptionFromNumber back to number.
         ' TODO: add tests which generates all these exceptions and check their number.
+        Private Const HResultAccessDenied As Integer = &H80070005
+        Private Const HResultFileNotFound As Integer = &H80070002
+        Private Const HResultPathNotFound As Integer = &H80070003
+        Private Const HResultInvalidArg As Integer = &H80070057
+        Private Const HResultOutOfMemory As Integer = &H8007000E
+
         Private Function GetNumberFromException(ByVal ex As Exception) As System.Int32
-
-            If TypeOf ex Is ArgumentException Then
-                Return 5
-            ElseIf TypeOf ex Is OverflowException Then
-                Return 6
-            ElseIf TypeOf ex Is IndexOutOfRangeException Then
-                Return 9
-            Else
-                'something went wrong. return ArgumentException
-                Return 5
-            End If
-
+            If TypeOf ex Is OverflowException Then Return 6
+            If TypeOf ex Is StackOverflowException Then Return 28
+            If TypeOf ex Is DivideByZeroException Then Return 11
+            If TypeOf ex Is NullReferenceException Then Return 91
+            If TypeOf ex Is InvalidCastException Then Return 13
+            If TypeOf ex Is IndexOutOfRangeException Then Return 9
+            If TypeOf ex Is OutOfMemoryException Then Return 7
+            If TypeOf ex Is System.IO.FileNotFoundException Then Return 53
+            If TypeOf ex Is System.IO.DirectoryNotFoundException Then Return 76
+            If TypeOf ex Is System.IO.PathTooLongException Then Return 75
+            If TypeOf ex Is System.IO.EndOfStreamException Then Return 62
+            If TypeOf ex Is System.IO.IOException Then Return 57
+            If TypeOf ex Is UnauthorizedAccessException OrElse TypeOf ex Is System.Security.SecurityException Then Return 70
+            If TypeOf ex Is TypeLoadException Then Return 48
+            If TypeOf ex Is MissingFieldException Then Return 422
+            If TypeOf ex Is MissingMemberException Then Return 438
+            If TypeOf ex Is ArgumentException Then Return 5
+            Select Case ex.HResult
+                Case HResultAccessDenied : Return 70
+                Case HResultFileNotFound : Return 53
+                Case HResultPathNotFound : Return 76
+                Case HResultInvalidArg : Return 5
+                Case HResultOutOfMemory : Return 7
+            End Select
+            Return 5
         End Function
 
     End Class

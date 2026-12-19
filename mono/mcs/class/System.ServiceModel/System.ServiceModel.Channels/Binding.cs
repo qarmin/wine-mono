@@ -52,29 +52,40 @@ namespace System.ServiceModel.Channels
 			Initialize ();
 		}
 
+		static TimeSpan CheckTimeout (TimeSpan value)
+		{
+			if (value < TimeSpan.Zero)
+				throw new ArgumentOutOfRangeException ("value", value, "Timeout must be greater than or equal to TimeSpan.Zero. To disable timeout, specify TimeSpan.MaxValue.");
+			return value;
+		}
+
 		public TimeSpan CloseTimeout {
 			get { return close_timeout; }
-			set { close_timeout = value; }
+			set { close_timeout = CheckTimeout (value); }
 		}
 
 		public TimeSpan OpenTimeout {
 			get { return open_timeout; }
-			set { open_timeout = value; }
+			set { open_timeout = CheckTimeout (value); }
 		}
 
 		public TimeSpan ReceiveTimeout {
 			get { return receive_timeout; }
-			set { receive_timeout = value; }
+			set { receive_timeout = CheckTimeout (value); }
 		}
 
 		public TimeSpan SendTimeout {
 			get { return send_timeout; }
-			set { send_timeout = value; }
+			set { send_timeout = CheckTimeout (value); }
 		}
 
 		public string Name {
 			get { return name; }
-			set { name = value; }
+			set {
+				if (string.IsNullOrEmpty (value))
+					throw new ArgumentException ("Binding name cannot be null or empty.", "value");
+				name = value;
+			}
 		}
 
 		public string Namespace {

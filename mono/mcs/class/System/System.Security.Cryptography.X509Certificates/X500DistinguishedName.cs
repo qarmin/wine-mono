@@ -98,7 +98,13 @@ namespace System.Security.Cryptography.X509Certificates {
 				RawData = new byte [2] { 0x30, 0x00 };
 				DecodeRawData ();
 			} else {
-				var dn = MX.X501.FromString (distinguishedName);
+				ASN1 dn;
+				try {
+					dn = MX.X501.FromString (distinguishedName);
+				} catch (Exception e) when (e is FormatException || e is NotImplementedException || e is IndexOutOfRangeException || e is ArgumentOutOfRangeException) {
+					// CRYPT_E_INVALID_X500_STRING
+					throw new CryptographicException (unchecked ((int)0x80092023));
+				}
 				if ((flag & X500DistinguishedNameFlags.Reversed) != 0) {
 					ASN1 rdn = new ASN1 (0x30);
 					for (int i = dn.Count - 1; i >= 0; i--)	
@@ -106,10 +112,7 @@ namespace System.Security.Cryptography.X509Certificates {
 					dn = rdn;
 				}
 				RawData = dn.GetBytes ();
-				if (flag == X500DistinguishedNameFlags.None)
-					name = distinguishedName;
-				else
-					name = Decode (flag);
+				name = distinguishedName;
 			}
 		}
 

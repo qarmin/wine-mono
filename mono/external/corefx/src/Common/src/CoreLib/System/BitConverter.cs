@@ -240,7 +240,7 @@ namespace System
             if (unchecked((uint)startIndex) >= unchecked((uint)value.Length))
                 ThrowHelper.ThrowArgumentOutOfRangeException(ExceptionArgument.startIndex, ExceptionResource.ArgumentOutOfRange_Index);
             if (startIndex > value.Length - sizeof(short))
-                ThrowHelper.ThrowArgumentException(ExceptionResource.Arg_ArrayPlusOffTooSmall, ExceptionArgument.value);
+                throw new ArgumentException(SR.Arg_ArrayPlusOffTooSmall);
 
             return Unsafe.ReadUnaligned<short>(ref value[startIndex]);
         }
@@ -261,7 +261,7 @@ namespace System
             if (unchecked((uint)startIndex) >= unchecked((uint)value.Length))
                 ThrowHelper.ThrowArgumentOutOfRangeException(ExceptionArgument.startIndex, ExceptionResource.ArgumentOutOfRange_Index);
             if (startIndex > value.Length - sizeof(int))
-                ThrowHelper.ThrowArgumentException(ExceptionResource.Arg_ArrayPlusOffTooSmall, ExceptionArgument.value);
+                throw new ArgumentException(SR.Arg_ArrayPlusOffTooSmall);
 
             return Unsafe.ReadUnaligned<int>(ref value[startIndex]);
         }
@@ -282,7 +282,7 @@ namespace System
             if (unchecked((uint)startIndex) >= unchecked((uint)value.Length))
                 ThrowHelper.ThrowArgumentOutOfRangeException(ExceptionArgument.startIndex, ExceptionResource.ArgumentOutOfRange_Index);
             if (startIndex > value.Length - sizeof(long))
-                ThrowHelper.ThrowArgumentException(ExceptionResource.Arg_ArrayPlusOffTooSmall, ExceptionArgument.value);
+                throw new ArgumentException(SR.Arg_ArrayPlusOffTooSmall);
 
             return Unsafe.ReadUnaligned<long>(ref value[startIndex]);
         }

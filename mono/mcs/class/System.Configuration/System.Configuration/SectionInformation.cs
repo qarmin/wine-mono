@@ -47,6 +47,7 @@ namespace System.Configuration
 		bool force_update;
 		string name, type_name;
 		string raw_xml;
+		bool declared;
 		
 		ProtectedConfigurationProvider protection_provider;
 		
@@ -108,12 +109,16 @@ namespace System.Configuration
 
 		[MonoTODO]
 		public bool IsDeclarationRequired {
-			get { throw new NotImplementedException (); }
+			get { return IsDeclared; }
 		}
 
-		[MonoTODO]
 		public bool IsDeclared {
-			get { return false; }
+			get { return declared; }
+		}
+
+		internal void SetDeclared (bool value)
+		{
+			declared = value;
 		}
 
 		[MonoTODO]

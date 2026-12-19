@@ -26,40 +26,39 @@ namespace System.Data.SqlClient
 			set => this["Connection Reset"] = value;
 		}
 
-		[MonoTODO("Not implemented in corefx: https://github.com/dotnet/corefx/issues/22474")]
 		public SqlAuthenticationMethod Authentication {
-			get => throw new NotImplementedException();
-			set => throw new NotImplementedException();
+			get => (SqlAuthenticationMethod) this[AuthenticationKeyword];
+			set => this[AuthenticationKeyword] = value;
 		}
 
-		[MonoTODO("Not implemented in corefx: https://github.com/dotnet/corefx/issues/22474")]
 		public bool ContextConnection {
 			get => (bool) this["Context Connection"];
 			set => this["Context Connection"] = value;
 		}
 
-		[MonoTODO("Not implemented in corefx: https://github.com/dotnet/corefx/issues/22474")]
 		public string NetworkLibrary {
 			get => (string) this["Network Library"];
 			set => this["Network Library"] = value;
 		}
 
-		[MonoTODO("Not implemented in corefx: https://github.com/dotnet/corefx/issues/22474")]
 		public PoolBlockingPeriod PoolBlockingPeriod {
-			get => throw new NotImplementedException();
-			set => throw new NotImplementedException();
+			get => (PoolBlockingPeriod) this[PoolBlockingPeriodKeyword];
+			set => this[PoolBlockingPeriodKeyword] = value;
 		}
 
-		[MonoTODO("Not implemented in corefx: https://github.com/dotnet/corefx/issues/22474")]
 		public bool TransparentNetworkIPResolution {
-			get => throw new NotImplementedException();
-			set => throw new NotImplementedException();
+			get => (bool) this[TransparentNetworkIPResolutionKeyword];
+			set => this[TransparentNetworkIPResolutionKeyword] = value;
 		}
 
-		[MonoTODO("Not implemented in corefx: https://github.com/dotnet/corefx/issues/22474")]
 		public SqlConnectionColumnEncryptionSetting ColumnEncryptionSetting {
-			get => throw new NotImplementedException();
-			set => throw new NotImplementedException();
+			get => (SqlConnectionColumnEncryptionSetting) this[ColumnEncryptionSettingKeyword];
+			set => this[ColumnEncryptionSettingKeyword] = value;
+		}
+
+		public string EnclaveAttestationUrl {
+			get => (string) this[EnclaveAttestationUrlKeyword];
+			set => this[EnclaveAttestationUrlKeyword] = value;
 		}
 	}
 }

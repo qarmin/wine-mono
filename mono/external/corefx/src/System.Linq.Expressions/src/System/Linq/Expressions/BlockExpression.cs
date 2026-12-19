@@ -919,6 +919,7 @@ namespace System.Linq.Expressions
         {
             ContractUtils.RequiresNotNull(expressions, nameof(expressions));
             RequiresCanRead(expressions, nameof(expressions));
+            ContractUtils.RequiresNotEmpty(expressions, nameof(expressions));
 
             return GetOptimizedBlockExpression(expressions);
         }
@@ -994,6 +995,10 @@ namespace System.Linq.Expressions
             {
                 IReadOnlyList<Expression> expressionList = expressions as IReadOnlyList<Expression> ?? expressions.ToReadOnly();
                 RequiresCanRead(expressionList, nameof(expressions));
+                if (expressionList.Count == 0)
+                {
+                    throw Error.NonEmptyCollectionRequired(nameof(expressions));
+                }
 
                 return GetOptimizedBlockExpression(expressionList);
             }
@@ -1001,6 +1006,7 @@ namespace System.Linq.Expressions
             {
                 ReadOnlyCollection<Expression> expressionList = expressions.ToReadOnly();
                 RequiresCanRead(expressionList, nameof(expressions));
+                ContractUtils.RequiresNotEmpty(expressionList, nameof(expressions));
 
                 return BlockCore(null, variableList, expressionList);
             }
@@ -1020,6 +1026,7 @@ namespace System.Linq.Expressions
 
             ReadOnlyCollection<Expression> expressionList = expressions.ToReadOnly();
             RequiresCanRead(expressionList, nameof(expressions));
+            ContractUtils.RequiresNotEmpty(expressionList, nameof(expressions));
 
             ReadOnlyCollection<ParameterExpression> variableList = variables.ToReadOnly();
 

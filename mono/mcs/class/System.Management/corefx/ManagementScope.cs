@@ -100,6 +100,39 @@ namespace System.Management
             }
         }
 
+        const uint RpcCAuthnWinnt = 10;
+        const uint RpcCAuthnLevelDefault = 0;
+        const uint RpcCAuthzNone = 0;
+        const uint EoacNone = 0;
+        const uint SecChannelDefaultPrincipal = 0xFFFFFFFF;
+
+        [DllImport("ole32.dll")]
+        static extern int CoSetProxyBlanket(IntPtr pProxy, uint dwAuthnSvc, uint dwAuthzSvc, IntPtr pServerPrincName, uint dwAuthnLevel, uint dwImpLevel, IntPtr pAuthInfo, uint dwCapabilities);
+
+        // The enumeration wrappers below receive (Authentication, Impersonation) in their misnamed (impLevel, authnLevel) parameters, hence the swapped arguments at their call sites.
+        // Without a blanket the proxies returned by WMI run at the process default COM security and enumerating a result fails with WBEM_E_ACCESS_DENIED.
+        static internal int BlessProxy(object proxy, Type interfaceType, int impersonationLevel, int authenticationLevel)
+        {
+            if (proxy == null || Environment.OSVersion.Platform != PlatformID.Win32NT || !Marshal.IsComObject(proxy))
+                return (int)tag_WBEMSTATUS.WBEM_NO_ERROR;
+
+            uint authnLevel = authenticationLevel < 0 ? RpcCAuthnLevelDefault : (uint)authenticationLevel;
+            IntPtr unknown = Marshal.GetIUnknownForObject(proxy);
+            IntPtr iface = Marshal.GetComInterfaceForObject(proxy, interfaceType);
+            try
+            {
+                int status = CoSetProxyBlanket(unknown, RpcCAuthnWinnt, RpcCAuthzNone, new IntPtr(unchecked((int)SecChannelDefaultPrincipal)), authnLevel, (uint)impersonationLevel, IntPtr.Zero, EoacNone);
+                if (status >= 0)
+                    status = CoSetProxyBlanket(iface, RpcCAuthnWinnt, RpcCAuthzNone, new IntPtr(unchecked((int)SecChannelDefaultPrincipal)), authnLevel, (uint)impersonationLevel, IntPtr.Zero, EoacNone);
+                return status;
+            }
+            finally
+            {
+                Marshal.Release(iface);
+                Marshal.Release(unknown);
+            }
+        }
+
         static internal IWbemClassObject_DoNotMarshal wbemobj(IntPtr pWbemClassObject)
         {
             Guid    clsid   = new Guid("DC12A681-737F-11CF-884D-00AA004B2E24");
@@ -199,6 +232,9 @@ namespace System.Management
             if (status >= 0) {
                 pNames = new String[names.Count];
                 names.CopyTo(pNames, 0);
+                // Enumeration yields the system properties in reverse of the order GetNames reports them
+                if ((int) tag_WBEM_CONDITION_FLAG_TYPE.WBEM_FLAG_SYSTEM_ONLY == lFlags)
+                    Array.Reverse(pNames);
             } else {
                 pNames = null;
             }
@@ -307,8 +343,11 @@ namespace System.Management
                                                                                             [In][MarshalAs(UnmanagedType.BStr)]  string   strAuthority
                                                                                             )
         {
-            return pCurrentNamespace.CreateInstanceEnum_(strFilter, lFlags,
+            int status = pCurrentNamespace.CreateInstanceEnum_(strFilter, lFlags,
                 pCtx, out ppEnum);
+            if (status >= 0)
+                BlessProxy(ppEnum, typeof(IEnumWbemClassObject), authnLevel, impLevel);
+            return status;
         }
 
          internal delegate int CreateClassEnumWmi([In][MarshalAs(UnmanagedType.BStr)]  string   strSuperclass,
@@ -336,8 +375,11 @@ namespace System.Management
                                                                             )
         {
             AuthNotSup(strUser, strPassword, strAuthority);
-            return pCurrentNamespace.ExecQuery_(strQueryLanguage, strQuery,
+            int status = pCurrentNamespace.ExecQuery_(strQueryLanguage, strQuery,
                         lFlags, pCtx, out ppEnum);
+            if (status >= 0)
+                BlessProxy(ppEnum, typeof(IEnumWbemClassObject), authnLevel, impLevel);
+            return status;
         }
 
         internal delegate int ExecNotificationQueryWmi( [In][MarshalAs(UnmanagedType.BStr)]  string   strQueryLanguage,
@@ -385,7 +427,10 @@ namespace System.Management
                                                                 )
         {
             AuthNotSup(strUser, strPassword, strAuthority);
-            return pCurrentEnumWbemClassObject.Clone_(out ppEnum);
+            int status = pCurrentEnumWbemClassObject.Clone_(out ppEnum);
+            if (status >= 0)
+                BlessProxy(ppEnum, typeof(IEnumWbemClassObject), authnLevel, impLevel);
+            return status;
         }
 
         static internal int ConnectServerWmi_f(
@@ -409,21 +454,21 @@ namespace System.Management
             status = loc.ConnectServer_(strNetworkResource, strUser, strPassword,
                         strLocale, lSecurityFlags, strAuthority, pCtx, out ppNamespace);
 
-            if (status < 0) {
-                if ((status & 0xfffff000) == 0x80041000) {
-                    ManagementException.ThrowWithExtendedInfo((ManagementStatus)status);
-                } else if ((status & 0x80000000) != 0) {
-                    Marshal.ThrowExceptionForHR(status, WmiNetUtilsHelper.GetErrorInfo_f());
-                }
-            }
+            if (status >= 0)
+                BlessProxy(ppNamespace, typeof(IWbemServices), impersonationLevel, authenticationLevel);
 
             return status;
         }
 
+        [DllImport("oleaut32.dll")]
+        private static extern int GetErrorInfo(int reserved, out IntPtr errorInfo);
+
         static internal IntPtr GetErrorInfo_f()
         {
-            // TODO Implement
-            return new IntPtr(-1);
+            IntPtr errorInfo;
+            if (GetErrorInfo(0, out errorInfo) != 0 || errorInfo == IntPtr.Zero)
+                return new IntPtr(-1);
+            return errorInfo;
         }
 
         static internal int Initialize_f([In]bool AllowIManagementObjectQI)
@@ -469,7 +514,213 @@ namespace System.Management
         static WmiNetUtilsHelper()
         {
             LoadPlatformNotSupportedDelegates(string.Format(SR.PlatformNotSupported_FrameworkUpdatedRequired, "?"));
+            LoadImplementedDelegates();
             Initialize_f(CompatSwitches.AllowIManagementObjectQI);
+        }
+
+        static IntPtr ToUnknown(object com)
+        {
+            return com == null ? IntPtr.Zero : Marshal.GetIUnknownForObject(com);
+        }
+
+        static int ObjectToUnknown(int status, object com, out IntPtr result)
+        {
+            result = status >= 0 ? ToUnknown(com) : IntPtr.Zero;
+            return status;
+        }
+
+        static int QualifierSetResult(int status, IWbemQualifierSet_DoNotMarshal set, out IntPtr result)
+        {
+            return ObjectToUnknown(status, set, out result);
+        }
+
+        private const int SecurityImpersonation = 2;
+        private const int TokenAdjustPrivileges = 0x20;
+        private const int TokenQuery = 0x8;
+        private const int TokenPrivilegesClass = 3;
+        private const int PrivilegeEnabled = 2;
+        private const int LuidAndAttributesSize = 12;
+
+        [DllImport("advapi32.dll", SetLastError = true)]
+        private static extern bool ImpersonateSelf(int level);
+        [DllImport("advapi32.dll")]
+        private static extern bool RevertToSelf();
+        [DllImport("advapi32.dll", SetLastError = true)]
+        private static extern bool OpenThreadToken(IntPtr thread, int access, bool openAsSelf, out IntPtr token);
+        [DllImport("advapi32.dll", SetLastError = true)]
+        private static extern bool GetTokenInformation(IntPtr token, int infoClass, IntPtr info, int length, out int returned);
+        [DllImport("advapi32.dll", SetLastError = true)]
+        private static extern bool AdjustTokenPrivileges(IntPtr token, bool disableAll, IntPtr newState, int length, IntPtr previous, IntPtr returned);
+        [DllImport("kernel32.dll")]
+        private static extern IntPtr GetCurrentThread();
+        [DllImport("kernel32.dll")]
+        private static extern bool CloseHandle(IntPtr handle);
+
+        static int SetSecurityImpl(ref bool needToReset, ref IntPtr handle)
+        {
+            if (!ImpersonateSelf(SecurityImpersonation))
+                return Marshal.GetHRForLastWin32Error();
+            needToReset = true;
+            handle = IntPtr.Zero;
+            IntPtr token;
+            if (!OpenThreadToken(GetCurrentThread(), TokenAdjustPrivileges | TokenQuery, true, out token))
+                return Marshal.GetHRForLastWin32Error();
+            try
+            {
+                int length;
+                GetTokenInformation(token, TokenPrivilegesClass, IntPtr.Zero, 0, out length);
+                IntPtr buffer = Marshal.AllocHGlobal(length);
+                try
+                {
+                    if (!GetTokenInformation(token, TokenPrivilegesClass, buffer, length, out length))
+                        return Marshal.GetHRForLastWin32Error();
+                    int count = Marshal.ReadInt32(buffer);
+                    for (int i = 0; i < count; i++)
+                        Marshal.WriteInt32(buffer, sizeof(int) + i * LuidAndAttributesSize + 8, PrivilegeEnabled);
+                    if (!AdjustTokenPrivileges(token, false, buffer, 0, IntPtr.Zero, IntPtr.Zero))
+                        return Marshal.GetHRForLastWin32Error();
+                }
+                finally
+                {
+                    Marshal.FreeHGlobal(buffer);
+                }
+            }
+            finally
+            {
+                CloseHandle(token);
+            }
+            return (int) tag_WBEMSTATUS.WBEM_NO_ERROR;
+        }
+
+        static int ResetSecurityImpl(IntPtr handle)
+        {
+            RevertToSelf();
+            if (handle != IntPtr.Zero)
+                CloseHandle(handle);
+            return (int) tag_WBEMSTATUS.WBEM_NO_ERROR;
+        }
+
+        private sealed class DemultiplexingSink : IWbemObjectSink
+        {
+            private readonly IWmiEventSource source;
+
+            internal DemultiplexingSink(IWmiEventSource source)
+            {
+                this.source = source;
+            }
+
+            public int Indicate_(int lObjectCount, IntPtr[] apObjArray)
+            {
+                try
+                {
+                    for (int i = 0; i < lObjectCount && i < apObjArray.Length; i++)
+                        source.Indicate(apObjArray[i]);
+                }
+                catch
+                {
+                }
+                return (int) tag_WBEMSTATUS.WBEM_NO_ERROR;
+            }
+
+            public int SetStatus_(int lFlags, int hResult, string strParam, IntPtr pObjParam)
+            {
+                try
+                {
+                    source.SetStatus(lFlags, hResult, strParam, pObjParam);
+                }
+                catch
+                {
+                }
+                return (int) tag_WBEMSTATUS.WBEM_NO_ERROR;
+            }
+        }
+
+        static void LoadImplementedDelegates()
+        {
+            GetDemultiplexedStub_f = (object source, bool _, out object stub) => { stub = new DemultiplexingSink((IWmiEventSource) source); return (int) tag_WBEMSTATUS.WBEM_NO_ERROR; };
+            SetSecurity_f = SetSecurityImpl;
+            ResetSecurity_f = ResetSecurityImpl;
+            GetQualifierSet_f = (int _, IntPtr obj, out IntPtr set) => { IWbemQualifierSet_DoNotMarshal q; int s = wbemobj(obj).GetQualifierSet_(out q); return QualifierSetResult(s, q, out set); };
+            EndEnumeration_f = (_, obj) => wbemobj(obj).EndEnumeration_();
+            Clone_f = (int _, IntPtr obj, out IntPtr copy) => { IWbemClassObject_DoNotMarshal c; int s = wbemobj(obj).Clone_(out c); return ObjectToUnknown(s, c, out copy); };
+            SpawnDerivedClass_f = (int _, IntPtr obj, int flags, out IntPtr result) => { IWbemClassObject_DoNotMarshal c; int s = wbemobj(obj).SpawnDerivedClass_(flags, out c); return ObjectToUnknown(s, c, out result); };
+            SpawnInstance_f = (int _, IntPtr obj, int flags, out IntPtr result) => { IWbemClassObject_DoNotMarshal c; int s = wbemobj(obj).SpawnInstance_(flags, out c); return ObjectToUnknown(s, c, out result); };
+            CompareTo_f = (_, obj, flags, other) => wbemobj(obj).CompareTo_(flags, wbemobj(other));
+            GetPropertyOrigin_f = (int _, IntPtr obj, string name, out string origin) => wbemobj(obj).GetPropertyOrigin_(name, out origin);
+            InheritsFrom_f = (int _, IntPtr obj, string ancestor) => wbemobj(obj).InheritsFrom_(ancestor);
+            PutMethod_f = (_, obj, name, flags, inSig, outSig) => wbemobj(obj).PutMethod_(name, flags, inSig == IntPtr.Zero ? null : wbemobj(inSig), outSig == IntPtr.Zero ? null : wbemobj(outSig));
+            DeleteMethod_f = (_, obj, name) => wbemobj(obj).DeleteMethod_(name);
+            BeginMethodEnumeration_f = (_, obj, flags) => wbemobj(obj).BeginMethodEnumeration_(flags);
+            NextMethod_f = (int _, IntPtr obj, int flags, out string name, out IntPtr inSig, out IntPtr outSig) =>
+            {
+                string n = null;
+                IWbemClassObject_DoNotMarshal i = null, o = null;
+                int s = wbemobj(obj).NextMethod_(flags, ref n, ref i, ref o);
+                name = n;
+                inSig = ToUnknown(i);
+                outSig = ToUnknown(o);
+                return s;
+            };
+            EndMethodEnumeration_f = (_, obj) => wbemobj(obj).EndMethodEnumeration_();
+            GetMethodQualifierSet_f = (int _, IntPtr obj, string method, out IntPtr set) => { IWbemQualifierSet_DoNotMarshal q; int s = wbemobj(obj).GetMethodQualifierSet_(method, out q); return QualifierSetResult(s, q, out set); };
+            GetMethodOrigin_f = (int _, IntPtr obj, string method, out string origin) => wbemobj(obj).GetMethodOrigin_(method, out origin);
+            QualifierPut_f = (int _, IntPtr set, string name, ref object value, int flavor) => wbemqual(set).Put_(name, ref value, flavor);
+            QualifierDelete_f = (_, set, name) => wbemqual(set).Delete_(name);
+            QualifierGetNames_f = (int _, IntPtr set, int flags, out string[] names) => QualifierNames(wbemqual(set), flags, out names);
+            QualifierBeginEnumeration_f = (_, set, flags) => wbemqual(set).BeginEnumeration_(flags);
+            QualifierNext_f = (int _, IntPtr set, int flags, out string name, out object value, out int flavor) =>
+            {
+                string n = null;
+                object v = null;
+                int f = 0;
+                int s = wbemqual(set).Next_(flags, ref n, ref v, ref f);
+                name = n;
+                value = v;
+                flavor = f;
+                return s;
+            };
+            QualifierEndEnumeration_f = (_, set) => wbemqual(set).EndEnumeration_();
+            CreateClassEnumWmi_f = (string superclass, int flags, IWbemContext ctx, out IEnumWbemClassObject result, int authnLevel, int impLevel, IWbemServices ns, string user, IntPtr password, string authority) =>
+            {
+                AuthNotSup(user, password, authority);
+                int s = ns.CreateClassEnum_(superclass, flags, ctx, out result);
+                if (s >= 0)
+                    BlessProxy(result, typeof(IEnumWbemClassObject), impLevel, authnLevel);
+                return s;
+            };
+            ExecNotificationQueryWmi_f = (string language, string query, int flags, IWbemContext ctx, out IEnumWbemClassObject result, int authnLevel, int impLevel, IWbemServices ns, string user, IntPtr password, string authority) =>
+            {
+                AuthNotSup(user, password, authority);
+                int s = ns.ExecNotificationQuery_(language, query, flags, ctx, out result);
+                if (s >= 0)
+                    BlessProxy(result, typeof(IEnumWbemClassObject), impLevel, authnLevel);
+                return s;
+            };
+            PutInstanceWmi_f = (inst, flags, ctx, callResult, authnLevel, impLevel, ns, user, password, authority) => { AuthNotSup(user, password, authority); return ns.PutInstance_(inst, flags, ctx, callResult); };
+            PutClassWmi_f = (obj, flags, ctx, callResult, authnLevel, impLevel, ns, user, password, authority) => { AuthNotSup(user, password, authority); return ns.PutClass_(obj, flags, ctx, callResult); };
+        }
+
+        // Marshalling the array of names does not work in mono, so the names are collected by enumeration.
+        static int QualifierNames(IWbemQualifierSet_DoNotMarshal set, int flags, out string[] names)
+        {
+            StringCollection collected = new StringCollection();
+            int status = set.BeginEnumeration_(flags);
+            while (status >= 0)
+            {
+                string name = null;
+                object value = null;
+                int flavor = 0;
+                status = set.Next_(0, ref name, ref value, ref flavor);
+                if (status < 0 || status == (int)tag_WBEMSTATUS.WBEM_S_NO_MORE_DATA)
+                    break;
+                collected.Add(name);
+            }
+            set.EndEnumeration_();
+            if (status == (int)tag_WBEMSTATUS.WBEM_S_NO_MORE_DATA)
+                status = (int)tag_WBEMSTATUS.WBEM_NO_ERROR;
+            names = new string[collected.Count];
+            collected.CopyTo(names, 0);
+            return status;
         }
 
         static void LoadPlatformNotSupportedDelegates(string exceptionMessage)

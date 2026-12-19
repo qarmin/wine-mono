@@ -423,6 +423,15 @@ namespace System.ServiceModel.Channels
 			writer.WriteEndElement ();
 		}
 
+		static string GetSoap11FaultCodeName (FaultCode code)
+		{
+			if (code.IsSenderFault && code.Namespace.Length == 0)
+				return "Client";
+			if (code.IsReceiverFault && code.Namespace.Length == 0)
+				return "Server";
+			return code.Name;
+		}
+
 		private void WriteFaultCode (XmlDictionaryWriter writer, 
 			EnvelopeVersion version, FaultCode code, bool sub)
 		{
@@ -430,7 +439,7 @@ namespace System.ServiceModel.Channels
 				writer.WriteStartElement ("", "faultcode", String.Empty);
 				if (code.Namespace.Length > 0 && String.IsNullOrEmpty (writer.LookupPrefix (code.Namespace)))
 					writer.WriteXmlnsAttribute ("a", code.Namespace);
-				writer.WriteQualifiedName (code.Name, code.Namespace);
+				writer.WriteQualifiedName (GetSoap11FaultCodeName (code), code.Namespace);
 				writer.WriteEndElement ();
 			} else { // Soap12
 				writer.WriteStartElement (sub ? "Subcode" : "Code", version.Namespace);

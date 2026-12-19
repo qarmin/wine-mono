@@ -94,10 +94,10 @@ namespace System.IO {
 				throw new ArgumentNullException ("filter");
 
 			if (path == String.Empty)
-				throw new ArgumentException ("Empty path", "path");
+				throw new ArgumentException ("The directory name " + path + " is invalid.");
 
 			if (!Directory.Exists (path))
-				throw new ArgumentException ("Directory does not exist", "path");
+				throw new ArgumentException ("The directory name " + path + " is invalid.");
 
 			this.inited = false;
 			this.start_requested = false;
@@ -129,7 +129,7 @@ namespace System.IO {
 				bool ok = false;
 				switch (mode) {
 				case 1: // windows
-					ok = DefaultWatcher.GetInstance (out watcher);
+					ok = WindowsWatcher.GetInstance (out watcher);
 					watcher_handle = this;
 					break;
 				case 2: // libfam
@@ -516,6 +516,36 @@ namespace System.IO {
 			return filename;
 		}
 
+		// events of the Windows watcher are raised in order on its own thread, like the Framework
+		void RunEvent (Action action)
+		{
+			if (watcher is WindowsWatcher)
+				action ();
+			else
+				Task.Run (action);
+		}
+
+		internal void DispatchRenamed (string oldName, string newName)
+		{
+			if (disposed)
+				return;
+			oldName = GetRelativeName (oldName);
+			newName = GetRelativeName (newName);
+			if (waiting)
+				lastData = new WaitForChangedResult ();
+			lastData.OldName = oldName;
+			lastData.Name = newName;
+			lastData.ChangeType = WatcherChangeTypes.Renamed;
+			var args = new RenamedEventArgs (WatcherChangeTypes.Renamed, path, newName, oldName);
+			RunEvent (() => OnRenamed (args));
+			lock (this) {
+				if (waiting) {
+					waiting = false;
+					System.Threading.Monitor.PulseAll (this);
+				}
+			}
+		}
+
 		internal void DispatchEvents (FileAction act, string filename, ref RenamedEventArgs renamed)
 		{
 			if (disposed)
@@ -529,17 +559,17 @@ namespace System.IO {
 			case FileAction.Added:
 				lastData.Name = filename;
 				lastData.ChangeType = WatcherChangeTypes.Created;
-				Task.Run (() => OnCreated (new FileSystemEventArgs (WatcherChangeTypes.Created, path, filename)));
+				RunEvent (() => OnCreated (new FileSystemEventArgs (WatcherChangeTypes.Created, path, filename)));
 				break;
 			case FileAction.Removed:
 				lastData.Name = filename;
 				lastData.ChangeType = WatcherChangeTypes.Deleted;
-				Task.Run (() => OnDeleted (new FileSystemEventArgs (WatcherChangeTypes.Deleted, path, filename)));
+				RunEvent (() => OnDeleted (new FileSystemEventArgs (WatcherChangeTypes.Deleted, path, filename)));
 				break;
 			case FileAction.Modified:
 				lastData.Name = filename;
 				lastData.ChangeType = WatcherChangeTypes.Changed;
-				Task.Run (() => OnChanged (new FileSystemEventArgs (WatcherChangeTypes.Changed, path, filename)));
+				RunEvent (() => OnChanged (new FileSystemEventArgs (WatcherChangeTypes.Changed, path, filename)));
 				break;
 			case FileAction.RenamedOldName:
 				if (renamed != null) {
@@ -556,7 +586,7 @@ namespace System.IO {
 					renamed = new RenamedEventArgs (WatcherChangeTypes.Renamed, path, "", filename);
 				}
 				var renamed_ref = renamed;
-				Task.Run (() => OnRenamed (renamed_ref));
+				RunEvent (() => OnRenamed (renamed_ref));
 				renamed = null;
 				break;
 			default:

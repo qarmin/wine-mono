@@ -108,7 +108,7 @@ namespace System.Configuration
 		}
 
 		public ICollection Errors {
-			get { throw new NotImplementedException (); }
+			get { return ArrayList.ReadOnly (new ArrayList { this }); }
 		}
 
 		public override string Filename {
@@ -145,7 +145,7 @@ namespace System.Configuration
 			if (reader is IConfigErrorInfo)
 				return ((IConfigErrorInfo) reader).Filename;
 
-			return reader != null ? reader.BaseURI : null;
+			return reader != null && !string.IsNullOrEmpty (reader.BaseURI) ? reader.BaseURI : null;
 		}
 
 		public static int GetLineNumber (XmlReader reader)

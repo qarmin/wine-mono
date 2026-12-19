@@ -41,7 +41,7 @@ namespace System.Windows.Forms {
             get { return _size; }
             set {
                 if (value < 0) {
-                    throw new ArgumentOutOfRangeException(nameof(value), value, string.Format(SR.InvalidLowBoundArgumentEx, nameof(Size), value, 0));
+                    throw new ArgumentOutOfRangeException(nameof(Size), string.Format(SR.InvalidLowBoundArgumentEx, nameof(Size), value, 0));
                 }
                 if (_size != value) {
                     _size = value;

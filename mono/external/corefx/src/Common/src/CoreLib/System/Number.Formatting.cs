@@ -378,6 +378,15 @@ namespace System
                 sb.TryCopyTo(destination, out charsWritten);
         }
 
+        private static unsafe double NumberToDoubleTrimmed(ref NumberBuffer number)
+        {
+            char* d = number.digits;
+            int n = string.wcslen(d);
+            while (n > 0 && d[n - 1] == '0')
+                d[--n] = '\0';
+            return NumberToDouble(ref number);
+        }
+
         /// <summary>Formats the specified value according to the specified format and info.</summary>
         /// <returns>
         /// Non-null if an existing string can be returned, in which case the builder will be unmodified.
@@ -407,7 +416,7 @@ namespace System
                             return number.sign ? info.NegativeInfinitySymbol : info.PositiveInfinitySymbol;
                         }
 
-                        if (NumberToDouble(ref number) == value)
+                        if (NumberToDoubleTrimmed(ref number) == value)
                         {
                             NumberToString(ref sb, ref number, 'G', DoublePrecision, info, isDecimal: false);
                         }
@@ -507,7 +516,7 @@ namespace System
                             return number.sign ? info.NegativeInfinitySymbol : info.PositiveInfinitySymbol;
                         }
 
-                        if ((float)NumberToDouble(ref number) == value)
+                        if ((float)NumberToDoubleTrimmed(ref number) == value)
                         {
                             NumberToString(ref sb, ref number, 'G', FloatPrecision, info, isDecimal: false);
                         }

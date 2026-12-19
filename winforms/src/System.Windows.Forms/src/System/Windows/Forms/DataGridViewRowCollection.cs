@@ -1119,7 +1119,7 @@ namespace System.Windows.Forms
             }
             if (indexStart < -1)
             {
-                throw new ArgumentOutOfRangeException(nameof(indexStart), indexStart, string.Format(SR.InvalidLowBoundArgumentEx, nameof(indexStart), indexStart, -1));
+                throw new ArgumentOutOfRangeException(nameof(indexStart), string.Format(SR.InvalidLowBoundArgumentEx, nameof(indexStart), indexStart, -1));
             }
 
             int index = indexStart + 1;
@@ -1150,7 +1150,7 @@ namespace System.Windows.Forms
             }
             if (indexStart < -1)
             {
-                throw new ArgumentOutOfRangeException(nameof(indexStart), indexStart, string.Format(SR.InvalidLowBoundArgumentEx, nameof(indexStart), indexStart, -1));
+                throw new ArgumentOutOfRangeException(nameof(indexStart), string.Format(SR.InvalidLowBoundArgumentEx, nameof(indexStart), indexStart, -1));
             }
 
             int index = indexStart + 1;
@@ -1170,7 +1170,7 @@ namespace System.Windows.Forms
             }
             if (indexStart > this.items.Count)
             {
-                throw new ArgumentOutOfRangeException(nameof(indexStart), indexStart, string.Format(SR.InvalidHighBoundArgumentEx, nameof(indexStart), indexStart, items.Count));
+                throw new ArgumentOutOfRangeException(nameof(indexStart), string.Format(SR.InvalidHighBoundArgumentEx, nameof(indexStart), indexStart, items.Count));
             }
 
             int index = indexStart - 1;
@@ -1201,7 +1201,7 @@ namespace System.Windows.Forms
             }
             if (indexStart > this.items.Count)
             {
-                throw new ArgumentOutOfRangeException(nameof(indexStart), indexStart, string.Format(SR.InvalidHighBoundArgumentEx, nameof(indexStart), indexStart, items.Count));
+                throw new ArgumentOutOfRangeException(nameof(indexStart), string.Format(SR.InvalidHighBoundArgumentEx, nameof(indexStart), indexStart, items.Count));
             }
 
             int index = indexStart - 1;

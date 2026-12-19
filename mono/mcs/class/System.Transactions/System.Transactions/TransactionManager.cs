@@ -49,10 +49,24 @@ namespace System.Transactions
 			}
 		}
 
-		[MonoTODO ("Not implemented")]
+		static HostCurrentTransactionCallback hostCurrentCallback;
+		static readonly object hostCurrentLock = new object ();
+
+		internal static HostCurrentTransactionCallback HostCurrentCallbackInternal {
+			get { return hostCurrentCallback; }
+		}
+
 		public static HostCurrentTransactionCallback HostCurrentCallback {
-			get { throw new NotImplementedException (); }
-			set { throw new NotImplementedException (); }
+			get { return hostCurrentCallback; }
+			set {
+				if (value == null)
+					throw new ArgumentNullException ("value");
+				lock (hostCurrentLock) {
+					if (hostCurrentCallback != null)
+						throw new InvalidOperationException (SR.CurrentDelegateSet);
+					hostCurrentCallback = value;
+				}
+			}
 		}
 
 		public static TimeSpan MaximumTimeout {
@@ -66,18 +80,53 @@ namespace System.Transactions
 			}
 		}
 
-		[MonoTODO ("Not implemented")]
 		public static void RecoveryComplete (Guid resourceManagerIdentifier)
 		{
-			throw new NotImplementedException ();
+			if (resourceManagerIdentifier == Guid.Empty)
+				throw new ArgumentException (SR.BadResourceManagerId, "resourceManagerIdentifier");
 		}
 
-		[MonoTODO ("Not implemented")]
-		public static Enlistment Reenlist (Guid resourceManagerIdentifier,
-			byte[] recoveryInformation,
-			IEnlistmentNotification enlistmentNotification)
+		public static Enlistment Reenlist (Guid resourceManagerIdentifier, byte[] recoveryInformation, IEnlistmentNotification enlistmentNotification)
 		{
-			throw new NotImplementedException ();
+			if (resourceManagerIdentifier == Guid.Empty)
+				throw new ArgumentException (SR.BadResourceManagerId, "resourceManagerIdentifier");
+			if (recoveryInformation == null)
+				throw new ArgumentNullException ("recoveryInformation");
+			if (enlistmentNotification == null)
+				throw new ArgumentNullException ("enlistmentNotification");
+			try {
+				using (var reader = new System.IO.BinaryReader (new System.IO.MemoryStream (recoveryInformation))) {
+					if (reader.ReadInt32 () != TransactionInterop.RecoveryInformationVersion)
+						throw new ArgumentException (SR.UnrecognizedRecoveryInformation, "recoveryInformation");
+				}
+			} catch (System.IO.EndOfStreamException e) {
+				throw new ArgumentException (SR.UnrecognizedRecoveryInformation, "recoveryInformation", e);
+			}
+			return new Enlistment ();
+		}
+
+		internal static TimeSpan ValidateTimeout (TimeSpan timeout)
+		{
+			if (timeout < TimeSpan.Zero)
+				throw new ArgumentOutOfRangeException ("timeout");
+			var max = MaximumTimeout;
+			if (max != TimeSpan.Zero && (timeout == TimeSpan.Zero || timeout > max))
+				return max;
+			return timeout;
+		}
+
+		internal static IsolationLevel ValidateIsolationLevel (IsolationLevel level)
+		{
+			if (level < IsolationLevel.Serializable || level > IsolationLevel.Unspecified)
+				throw new ArgumentOutOfRangeException ("transactionIsolationLevel");
+			return level == IsolationLevel.Unspecified ? IsolationLevel.Serializable : level;
+		}
+
+		internal static void RaiseDistributedTransactionStarted (Transaction transaction)
+		{
+			var handler = DistributedTransactionStarted;
+			if (handler != null)
+				handler (typeof (TransactionManager), new TransactionEventArgs (transaction));
 		}
 
 		public static event TransactionStartedEventHandler

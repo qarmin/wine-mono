@@ -29,51 +29,18 @@
 ' WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 Imports System
-Imports System.Globalization
 Namespace Microsoft.VisualBasic.CompilerServices
     <System.ComponentModel.EditorBrowsable(ComponentModel.EditorBrowsableState.Never)> _
     Public NotInheritable Class ShortType
-
         Private Sub New()
-            'Nobody should see constructor
         End Sub
 
         Public Shared Function FromObject(ByVal Value As Object) As Short
-
-            'implicit casting of Nothing returns 0
-            If Value Is Nothing Then
-                Return 0
-            End If
-
-            If TypeOf Value Is String Then
-                Return FromString(DirectCast(Value, String))
-            End If
-
-            If TypeOf Value Is Boolean Then
-                Return ((-1S) * (Convert.ToInt16(Value)))
-            End If
-
-            Return Convert.ToInt16(Value)
-
+            Return CType(NumericConv.IntegralFromObject(Value, "Short", -32768D, 32767D), Short)
         End Function
 
-        Public Shared Function FromString(ByVal value As String) As Short
-            'implicit casting of Nothing returns 0
-            If value Is Nothing Then
-                Return 0
-            End If
-
-            Try
-                Value = Value.TrimStart()
-
-                If Value.StartsWith("&H", StringComparison.CurrentCultureIgnoreCase) Then
-                    Return Short.Parse(Value.Substring(2), NumberStyles.AllowHexSpecifier)
-                End If
-
-                Return Short.Parse(value)
-            Catch ex As Exception
-                Throw New InvalidCastException(String.Format(Utils.GetResourceString("CastFromStringToType"), value, "Short"), ex)
-            End Try
+        Public Shared Function FromString(ByVal Value As String) As Short
+            Return CType(NumericConv.IntegralFromString(Value, "Short", -32768D, 32767D), Short)
         End Function
     End Class
 End Namespace

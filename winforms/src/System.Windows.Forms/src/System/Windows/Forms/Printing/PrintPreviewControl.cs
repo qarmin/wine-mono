@@ -138,7 +138,7 @@ namespace System.Windows.Forms {
             get { return columns;}
             set {
                 if (value < 1 ) {
-                    throw new ArgumentOutOfRangeException(nameof(value), value, string.Format(SR.InvalidLowBoundArgumentEx, nameof(Columns), value, 1));
+                    throw new ArgumentOutOfRangeException(nameof(Columns), string.Format(SR.InvalidLowBoundArgumentEx, nameof(Columns), value, 1));
                 }
 
                 columns = value;
@@ -195,7 +195,7 @@ namespace System.Windows.Forms {
             set {
                 
                 if (value < 1 ) {
-                    throw new ArgumentOutOfRangeException(nameof(value), value, string.Format(SR.InvalidLowBoundArgumentEx, nameof(Rows), value, 1));
+                    throw new ArgumentOutOfRangeException(nameof(Rows), string.Format(SR.InvalidLowBoundArgumentEx, nameof(Rows), value, 1));
                 }
 
                 rows = value;
@@ -267,7 +267,7 @@ namespace System.Windows.Forms {
             }
             set {
                 if (value < 0 ) {
-                    throw new ArgumentOutOfRangeException(nameof(value), value, string.Format(SR.InvalidLowBoundArgumentEx, nameof(StartPage), value, 0));
+                    throw new ArgumentOutOfRangeException(nameof(StartPage), string.Format(SR.InvalidLowBoundArgumentEx, nameof(StartPage), value, 0));
                 }
                 int oldValue = StartPage;
                 startPage = value;

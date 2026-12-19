@@ -44,7 +44,7 @@ namespace System.Security.AccessControl {
 		{
 			if (type < AccessControlType.Allow ||
 			    type > AccessControlType.Deny) {
-				throw new ArgumentException ("Invalid access control type.", "type");
+				throw new ArgumentOutOfRangeException ("type", "Enum value was out of legal range.");
 			}
 		
 			this.type = type;

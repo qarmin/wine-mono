@@ -246,7 +246,7 @@ namespace System.Drawing
         ///       Returns a hash code.
         ///    </para>
         /// </summary>
-        public override int GetHashCode() => HashHelpers.Combine(Width, Height);
+        public override int GetHashCode() => Width ^ Height;
 
         /// <summary>
         ///    <para>

@@ -104,6 +104,10 @@ namespace System {
         }
 
         internal static void ThrowInvalidOperationException(ExceptionResource resource) {
+#if MONO
+            if (resource == ExceptionResource.TaskT_TransitionToFinal_AlreadyCompleted)
+                throw new InvalidOperationException(SR.TaskT_TransitionToFinal_AlreadyCompleted);
+#endif
             throw new InvalidOperationException(Environment.GetResourceString(GetResourceName(resource)));
         }
 
@@ -250,6 +254,10 @@ namespace System {
             string argumentName = null;
 
             switch (argument) {
+                case ExceptionArgument.exceptions:
+                    argumentName = "exceptions";
+                    break;
+
                 case ExceptionArgument.array:
                     argumentName = "array";
                     break;
@@ -344,6 +352,110 @@ namespace System {
 
                case ExceptionArgument.sourceBytesToCopy:
                     argumentName = "sourceBytesToCopy";
+                    break;
+
+                case ExceptionArgument.start:
+                    argumentName = "start";
+                    break;
+
+                case ExceptionArgument.pointer:
+                    argumentName = "pointer";
+                    break;
+
+                case ExceptionArgument.ownedMemory:
+                    argumentName = "ownedMemory";
+                    break;
+
+                case ExceptionArgument.text:
+                    argumentName = "text";
+                    break;
+
+                case ExceptionArgument.length:
+                    argumentName = "length";
+                    break;
+
+                case ExceptionArgument.comparer:
+                    argumentName = "comparer";
+                    break;
+
+                case ExceptionArgument.comparable:
+                    argumentName = "comparable";
+                    break;
+
+                case ExceptionArgument.exception:
+                    argumentName = "exception";
+                    break;
+
+                case ExceptionArgument.action:
+                    argumentName = "action";
+                    break;
+
+                case ExceptionArgument.comparison:
+                    argumentName = "comparison";
+                    break;
+
+                case ExceptionArgument.startSegment:
+                    argumentName = "startSegment";
+                    break;
+
+                case ExceptionArgument.endSegment:
+                    argumentName = "endSegment";
+                    break;
+
+                case ExceptionArgument.endIndex:
+                    argumentName = "endIndex";
+                    break;
+
+                case ExceptionArgument.task:
+                    argumentName = "task";
+                    break;
+
+                case ExceptionArgument.source:
+                    argumentName = "source";
+                    break;
+
+                case ExceptionArgument.state:
+                    argumentName = "state";
+                    break;
+
+                case ExceptionArgument.culture:
+                    argumentName = "culture";
+                    break;
+
+                case ExceptionArgument.destination:
+                    argumentName = "destination";
+                    break;
+
+                case ExceptionArgument.byteOffset:
+                    argumentName = "byteOffset";
+                    break;
+
+                case ExceptionArgument.minimumBufferSize:
+                    argumentName = "minimumBufferSize";
+                    break;
+
+                case ExceptionArgument.offset:
+                    argumentName = "offset";
+                    break;
+
+                case ExceptionArgument.values:
+                    argumentName = "values";
+                    break;
+
+                case ExceptionArgument.comparisonType:
+                    argumentName = "comparisonType";
+                    break;
+
+                case ExceptionArgument.s:
+                    argumentName = "s";
+                    break;
+
+                case ExceptionArgument.input:
+                    argumentName = "input";
+                    break;
+
+                case ExceptionArgument.format:
+                    argumentName = "format";
                     break;
 
                 default:
@@ -562,6 +674,22 @@ namespace System {
 
                 case ExceptionResource.Argument_InvalidRegistryViewCheck:
                     resourceName = "Argument_InvalidRegistryViewCheck";
+                    break;
+
+                case ExceptionResource.TaskCompletionSourceT_TrySetException_NullException:
+                    resourceName = "TaskCompletionSourceT_TrySetException_NullException";
+                    break;
+
+                case ExceptionResource.TaskCompletionSourceT_TrySetException_NoExceptions:
+                    resourceName = "TaskCompletionSourceT_TrySetException_NoExceptions";
+                    break;
+
+                case ExceptionResource.NotSupported_StringComparison:
+                    resourceName = "NotSupported_StringComparison";
+                    break;
+
+                case ExceptionResource.InvalidOperation_NullArray:
+                    resourceName = "InvalidOperation_NullArray";
                     break;
 
                 default:

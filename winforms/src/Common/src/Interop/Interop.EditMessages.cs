@@ -28,6 +28,9 @@ internal static partial class Interop
         
         public const int EM_GETLIMITTEXT = (WindowMessages.WM_USER + 37);
 
+        public const int EM_POSFROMCHAR_EDIT = 0x00D6;
+        public const int EM_CHARFROMPOS_EDIT = 0x00D7;
+
         public const int EM_POSFROMCHAR = (WindowMessages.WM_USER + 38);
         public const int EM_CHARFROMPOS = (WindowMessages.WM_USER + 39);
 

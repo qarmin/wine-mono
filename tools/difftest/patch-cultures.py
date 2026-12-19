@@ -301,8 +301,12 @@ def main():
             regions.setdefault(int(c[3]), []).append((key, props(rp), val_str(cp["NativeName"])))
     # the table keeps one native name per region: take it from the culture whose native name ends with it, e.g. "Afrikaans (Suid-Afrika)"
     for ridx, cands in regions.items():
-        best = next((x for x in cands if x[2].endswith("(" + val_str(x[1]["NativeName"]) + ")")), cands[0])
-        r, row = best[1], reg[ridx]
+        matching = [x for x in cands if x[2].endswith("(" + val_str(x[1]["NativeName"]) + ")")]
+        iso2 = val_str(cands[0][1]["TwoLetterISORegionName"]).lower()
+        order = {"cn": ["zh"], "ch": ["de"], "gb": ["en"], "se": ["sv"]}.get(iso2, [])
+        lang = lambda x: x[0].split("-")[0].lower()
+        best = next((x for l in order for x in matching if lang(x) == l), None) or next((x for x in matching if lang(x) == iso2), None) or (matching[0] if matching else None)
+        r, row = (best or cands[0])[1], reg[ridx]
         for p, pos in (("ISOCurrencySymbol", 7), ("CurrencyEnglishName", 8), ("CurrencyNativeName", 9), ("EnglishName", 4), ("NativeName", 5), ("CurrencySymbol", 6)):
             new = S(ls.get(val_str(r[p])))
             if row[pos] != new:

@@ -66,7 +66,6 @@ namespace System.Globalization
 #pragma warning disable 649
 		int regionId;
 		string iso2Name;
-		string regionName;
 		string iso3Name;
 		string win3Name;
 		string englishName;
@@ -76,14 +75,20 @@ namespace System.Globalization
 		string currencyEnglishName;
 		string currencyNativeName;
 #pragma warning restore 649
+		string regionName;
 		
 		public RegionInfo (int culture)
 		{
+			if (culture == CultureInfo.InvariantCultureId)
+				throw new ArgumentException ("There is no region associated with the Invariant Culture (Culture ID: 0x7F).");
 			var ci = CultureInfo.GetCultureInfo (culture);
+			if (ci.IsNeutralCulture)
+				throw new ArgumentException (
+					String.Format ("Culture ID {0} (0x{0:X4}) is a neutral culture; a region cannot be created from it.", culture), "culture");
 			if (!GetByTerritory (ci))
 				throw new ArgumentException (
 					String.Format ("Region ID {0} (0x{0:X4}) is not a supported region.", culture), "culture");
-			regionName = ci.Name;
+			regionName = iso2Name;
 		}
 
 		public RegionInfo (string name)
@@ -95,7 +100,14 @@ namespace System.Globalization
 				regionName = name.ToUpperInvariant ();
 				return;
 			}
-			var ci = CultureInfo.GetCultureInfo (name);
+			CultureInfo ci;
+			try {
+				ci = CultureInfo.GetCultureInfo (name);
+			} catch (CultureNotFoundException) {
+				throw new ArgumentException (String.Format ("Region name {0} is not supported.", name), "name");
+			}
+			if (ci.IsNeutralCulture)
+				throw new ArgumentException (String.Format ("The region name {0} should not correspond to neutral culture; a specific culture name is required.", name), "name");
 			if (!GetByTerritory (ci))
 				throw new ArgumentException (String.Format ("Region name {0} is not supported.", name), "name");
 			regionName = ci.Name;
@@ -119,7 +131,7 @@ namespace System.Globalization
 				throw new NotImplementedException ("Neutral region info");
 
 			construct_internal_region_from_name (ci.Territory.ToUpperInvariant ());
-			regionName = ci.Name;
+			regionName = iso2Name;
 		}
 
 		bool GetByTerritory (CultureInfo ci)

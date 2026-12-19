@@ -1679,8 +1679,16 @@ namespace System.Drawing
 		}
 
 		[EditorBrowsable (EditorBrowsableState.Advanced)]		
+		static void CheckEnum (int value, int min, int max, Type type)
+		{
+			if (value < min || value > max)
+				throw new InvalidEnumArgumentException ("value", value, type);
+		}
+
 		public static Graphics FromHdc (IntPtr hdc)
 		{
+			if (hdc == IntPtr.Zero)
+				throw new ArgumentNullException ("hdc");
 			IntPtr graphics;
 			Status status = GDIPlus.GdipCreateFromHDC (hdc, out graphics);
 			GDIPlus.CheckStatus (status);
@@ -1762,7 +1770,7 @@ namespace System.Drawing
 				throw new ArgumentNullException ("image");
 
 			if ((image.PixelFormat & PixelFormat.Indexed) != 0)
-				throw new Exception (Locale.GetText ("Cannot create Graphics from an indexed bitmap."));
+				throw new Exception (Locale.GetText ("A Graphics object cannot be created from an image that has an indexed pixel format."));
 
 			Status status = GDIPlus.GdipGetImageGraphicsContext (image.nativeObject, out graphics);
 			GDIPlus.CheckStatus (status);
@@ -2240,7 +2248,8 @@ namespace System.Drawing
 				return mode;
 			}
 			set {
-                                Status status = GDIPlus.GdipSetCompositingMode (nativeObject, value);
+                                CheckEnum ((int) value, 0, 1, typeof (CompositingMode));
+				Status status = GDIPlus.GdipSetCompositingMode (nativeObject, value);
 				GDIPlus.CheckStatus (status);
 			}
 
@@ -2255,7 +2264,8 @@ namespace System.Drawing
         			return quality;
 			}
 			set {
-                                Status status = GDIPlus.GdipSetCompositingQuality (nativeObject, value);
+                                CheckEnum ((int) value, -1, 4, typeof (CompositingQuality));
+				Status status = GDIPlus.GdipSetCompositingQuality (nativeObject, value);
 				GDIPlus.CheckStatus (status);
 			}
 		}
@@ -2288,7 +2298,8 @@ namespace System.Drawing
         			return imode;
 			}
 			set {
-                                Status status = GDIPlus.GdipSetInterpolationMode (nativeObject, value);
+                                CheckEnum ((int) value, -1, 7, typeof (InterpolationMode));
+				Status status = GDIPlus.GdipSetInterpolationMode (nativeObject, value);
 				GDIPlus.CheckStatus (status);
 			}
 		}
@@ -2336,7 +2347,8 @@ namespace System.Drawing
         			return unit;
 			}
 			set {
-                                Status status = GDIPlus.GdipSetPageUnit (nativeObject, value);
+                                CheckEnum ((int) value, 0, 6, typeof (GraphicsUnit));
+				Status status = GDIPlus.GdipSetPageUnit (nativeObject, value);
 				GDIPlus.CheckStatus (status);
 			}
 		}
@@ -2351,7 +2363,8 @@ namespace System.Drawing
         			return pixelOffset;
 			}
 			set {
-                                Status status = GDIPlus.GdipSetPixelOffsetMode (nativeObject, value); 
+                                CheckEnum ((int) value, -1, 4, typeof (PixelOffsetMode));
+				Status status = GDIPlus.GdipSetPixelOffsetMode (nativeObject, value); 
 				GDIPlus.CheckStatus (status);
 			}
 		}
@@ -2380,7 +2393,8 @@ namespace System.Drawing
 			}
 
 			set {
-                                Status status = GDIPlus.GdipSetSmoothingMode (nativeObject, value);
+                                CheckEnum ((int) value, -1, 4, typeof (SmoothingMode));
+				Status status = GDIPlus.GdipSetSmoothingMode (nativeObject, value);
 				GDIPlus.CheckStatus (status);
 			}
 		}
@@ -2411,7 +2425,8 @@ namespace System.Drawing
 			}
 
 			set {
-                                Status status = GDIPlus.GdipSetTextRenderingHint (nativeObject, value);
+                                CheckEnum ((int) value, 0, 5, typeof (TextRenderingHint));
+				Status status = GDIPlus.GdipSetTextRenderingHint (nativeObject, value);
 				GDIPlus.CheckStatus (status);
 			}
 		}

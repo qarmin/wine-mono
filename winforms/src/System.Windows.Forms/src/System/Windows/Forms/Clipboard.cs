@@ -107,11 +107,11 @@ namespace System.Windows.Forms {
             }
 
             if (retryTimes < 0) {
-                throw new ArgumentOutOfRangeException(nameof(retryTimes), retryTimes, string.Format(SR.InvalidLowBoundArgumentEx, nameof(retryTimes), retryTimes, 0));
+                throw new ArgumentOutOfRangeException(nameof(retryTimes), string.Format(SR.InvalidLowBoundArgumentEx, nameof(retryTimes), retryTimes, 0));
             }
 
             if (retryDelay < 0) {
-                throw new ArgumentOutOfRangeException(nameof(retryDelay), retryDelay, string.Format(SR.InvalidLowBoundArgumentEx, nameof(retryDelay), retryDelay, 0));
+                throw new ArgumentOutOfRangeException(nameof(retryDelay), string.Format(SR.InvalidLowBoundArgumentEx, nameof(retryDelay), retryDelay, 0));
             }
 
             

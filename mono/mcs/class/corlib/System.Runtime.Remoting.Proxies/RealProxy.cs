@@ -167,7 +167,7 @@ namespace System.Runtime.Remoting.Proxies
 		protected RealProxy (Type classToProxy, IntPtr stub, object stubData)
 		{
 			if (!classToProxy.IsMarshalByRef && !classToProxy.IsInterface)
-				throw new ArgumentException("object must be MarshalByRef");
+				throw new ArgumentException("classToProxy argument must derive from MarshalByRef type.");
 
 			this.class_to_proxy = classToProxy;
 

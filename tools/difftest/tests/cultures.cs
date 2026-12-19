@@ -55,6 +55,10 @@ static class Cultures
             Console.Out.Write("ti." + n + "\t" + Dump(c.TextInfo) + "\n");
             try { var r = new RegionInfo(c.Name); Console.Out.Write("ri." + n + "\t" + Dump(r) + "\n"); } catch (Exception e) { Console.Out.Write("ri." + n + "\tTHROW " + e.GetType().Name + "\n"); }
         }
+        foreach (var rn in all.Select(c => { try { return new RegionInfo(c.Name).TwoLetterISORegionName; } catch (Exception) { return null; } }).Where(x => x != null).Distinct().OrderBy(x => x, StringComparer.Ordinal))
+        {
+            try { Console.Out.Write("rn." + rn + "\t" + Dump(new RegionInfo(rn)) + "\n"); } catch (Exception e) { Console.Out.Write("rn." + rn + "\tTHROW " + e.GetType().Name + "\n"); }
+        }
         Console.Out.Flush();
     }
 }

@@ -193,7 +193,7 @@ namespace System.Configuration
 			DoDeserializeSection (reader);
 		}
 
-		internal void DeserializeConfigSource (string basePath)
+		internal void DeserializeConfigSource (string basePath, string filePath, int line)
 		{
 			string config_source = SectionInformation.ConfigSource;
 
@@ -201,16 +201,20 @@ namespace System.Configuration
 				return;
 
 			if (Path.IsPathRooted (config_source))
-				throw new ConfigurationErrorsException ("The configSource attribute must be a relative physical path.");
+				throw new ConfigurationErrorsException (SR.GetString (SR.Config_source_invalid_format), filePath, line);
 			
 			if (HasLocalModifications ())
-				throw new ConfigurationErrorsException ("A section using 'configSource' may contain no other attributes or elements.");
+				throw new ConfigurationErrorsException (SR.GetString (SR.Config_source_syntax_error), filePath, line);
 			
 			string path = Path.Combine (basePath, config_source);
+			string fullBase = Path.GetFullPath (basePath).TrimEnd (Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
+			if (!Path.GetFullPath (path).StartsWith (fullBase, StringComparison.OrdinalIgnoreCase))
+				throw new ConfigurationErrorsException (SR.GetString (SR.Config_source_invalid) + ": " + SR.GetString (SR.Config_source_not_under_config_dir, config_source), filePath, line);
+
 			if (!File.Exists (path)) {
 				RawXml = null;
 				SectionInformation.SetRawXml (null);
-				throw new ConfigurationErrorsException (string.Format ("Unable to open configSource file '{0}'.", path));
+				throw new ConfigurationErrorsException (string.Format ("Unable to open configSource file '{0}'.", config_source), filePath, line);
 			}
 			
 			RawXml = File.ReadAllText (path);

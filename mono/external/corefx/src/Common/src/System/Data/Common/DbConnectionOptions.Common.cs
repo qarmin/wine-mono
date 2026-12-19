@@ -118,7 +118,7 @@ namespace System.Data.Common
         public bool ConvertValueToBoolean(string keyName, bool defaultValue)
         {
             string value;
-            return _parsetable.TryGetValue(keyName, out value) ?
+            return _parsetable.TryGetValue(keyName, out value) && !string.IsNullOrEmpty(value) ?
                 ConvertValueToBooleanInternal(keyName, value) :
                 defaultValue;
         }

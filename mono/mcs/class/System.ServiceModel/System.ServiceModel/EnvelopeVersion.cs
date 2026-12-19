@@ -92,7 +92,7 @@ namespace System.ServiceModel
 
 		public override string ToString ()
 		{
-			return name + "(" + uri + ")";
+			return name + " (" + uri + ")";
 		}
 	}
 }

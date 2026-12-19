@@ -33,9 +33,10 @@
 Imports System
 Imports System.Runtime.InteropServices
 Imports System.Collections
+Imports System.Collections.Generic
 Imports System.ComponentModel
+Imports System.Globalization
 Imports System.Runtime.Serialization
-Imports System.Reflection
 
 Namespace Microsoft.VisualBasic
     <DebuggerTypeProxy(GetType(Collection.CollectionDebugView))> _
@@ -47,114 +48,117 @@ Namespace Microsoft.VisualBasic
         Implements ISerializable
         Implements IDeserializationCallback
 
-#If Moonlight Then
-        Implements IEnumerable
-#End If
-        ' Declarations
-        Private m_Hashtable As Hashtable = New Hashtable
-        Private m_HashIndexers As ArrayList = New ArrayList
-        Private m_KeysCount As Integer = Integer.MinValue
-        Friend Modified As Boolean = False
+        Private Shared ReadOnly Chr0 As Char = Convert.ToChar(0)
+        Private Const CountKey As String = "Count"
+        Private Const ValuesKey As String = "Values"
+        Private Const KeysKey As String = "Keys"
+        Private Const IndexRangeMessage As String = "Collection index must be in the range 1 to the size of the collection."
+        Private Const InvalidIndexMessage As String = "Argument 'Index' is not a valid value."
 
-        Private Class ColEnumerator
-            Implements IEnumerator
+        Private NotInheritable Class Node
+            Public Value As Object
+            Public Key As String
+            Public Removed As Boolean
+            Public NextAtRemoval As Node
 
-            Private currentKey As Object
-            Private afterLast As Boolean = False
-            Private m_col As Collection
-            Private m_Current As Object
-
-            Public Sub New(ByRef coll As Collection)
-                m_col = coll
-                currentKey = Nothing
+            Public Sub New(ByVal value As Object, ByVal key As String)
+                Me.Value = value
+                Me.Key = key
             End Sub
+        End Class
 
-            Public Sub Reset() Implements System.Collections.IEnumerator.Reset
-                If (m_col.Modified) Then
-                    'LAMESPEC: spec says throw exception, MS doesn't
-                    'throw new InvalidOperationException();
-                End If
-                currentKey = Nothing
-                afterLast = False
-            End Sub
+        Private NotInheritable Class KeyComparer
+            Implements IEqualityComparer(Of String)
 
-            Public Function MoveNext() As Boolean Implements System.Collections.IEnumerator.MoveNext
-                If (m_col.Modified) Then
-                    'LAMESPEC: spec says throw exception, MS doesn't
-                    'throw new InvalidOperationException();
-                End If
-
-                If currentKey Is Nothing And m_col.Count > 0 Then
-                    currentKey = m_col.m_HashIndexers(0)
-                    m_Current = CurrentInternal
-                    Return True
-                End If
-
-                If afterLast Then
-                    m_Current = Nothing
-                    Return False
-                End If
-
-                Dim index As Integer = m_col.m_HashIndexers.IndexOf(currentKey)
-                If index >= m_col.Count - 1 Then
-                    afterLast = True
-                    m_Current = Nothing
-                    Return False
-                End If
-
-                currentKey = m_col.m_HashIndexers(index + 1)
-                afterLast = False
-
-                m_Current = CurrentInternal
-                Return True
+            Private Shared Function Trim(ByVal key As String) As String
+                Dim nul As Integer = key.IndexOf(Chr0)
+                If nul >= 0 Then Return key.Substring(0, nul)
+                Return key
             End Function
 
-            Public ReadOnly Property Current() As Object Implements System.Collections.IEnumerator.Current
-                Get
-                    Return m_Current
-                End Get
-            End Property
+            Public Function Equals1(ByVal x As String, ByVal y As String) As Boolean Implements IEqualityComparer(Of String).Equals
+                Return CultureInfo.InvariantCulture.CompareInfo.Compare(Trim(x), Trim(y), CompareOptions.IgnoreCase) = 0
+            End Function
 
-            Private ReadOnly Property CurrentInternal() As Object
-                Get
-                    Dim index As Integer = m_col.m_HashIndexers.IndexOf(currentKey)
-                    If index > m_col.Count - 1 Then
-                        Return Nothing
-                    Else
-                        If afterLast Then
-                            If MoveNext() Then
-                                Dim tmo As ColEnumerator = Me
-                                Return tmo.Current()
-                            Else
-                                Return Nothing
-                            End If
-                        End If
-                        Return m_col(index + 1)
-                    End If
-                End Get
-            End Property
-
+            Public Function GetHashCode1(ByVal key As String) As Integer Implements IEqualityComparer(Of String).GetHashCode
+                Return Trim(key).ToUpperInvariant().GetHashCode()
+            End Function
         End Class
-        ' Constructors
-        ' Properties
-        Private ReadOnly Property IsReadOnly() As Boolean Implements System.Collections.IList.IsReadOnly
+
+        Private m_Nodes As New List(Of Node)
+        Private m_Keys As New Dictionary(Of String, Node)(New KeyComparer)
+        Private m_SerializationInfo As SerializationInfo
+
+        Public Sub New()
+        End Sub
+
+        Private Sub New(ByVal info As SerializationInfo, ByVal context As StreamingContext)
+            m_SerializationInfo = info
+        End Sub
+
+        Private NotInheritable Class ForEachEnum
+            Implements IEnumerator
+
+            Private ReadOnly m_Col As Collection
+            Private m_Started As Boolean
+            Private m_Current As Node
+
+            Public Sub New(ByVal col As Collection)
+                m_Col = col
+            End Sub
+
+            Public Sub Reset() Implements IEnumerator.Reset
+                m_Started = False
+                m_Current = Nothing
+            End Sub
+
+            Public Function MoveNext() As Boolean Implements IEnumerator.MoveNext
+                If Not m_Started Then
+                    m_Started = True
+                    m_Current = If(m_Col.m_Nodes.Count > 0, m_Col.m_Nodes(0), Nothing)
+                ElseIf m_Current IsNot Nothing Then
+                    Dim following As Node
+                    If m_Current.Removed Then
+                        following = m_Current.NextAtRemoval
+                        While following IsNot Nothing AndAlso following.Removed
+                            following = following.NextAtRemoval
+                        End While
+                    Else
+                        Dim position As Integer = m_Col.m_Nodes.IndexOf(m_Current)
+                        following = If(position + 1 < m_Col.m_Nodes.Count, m_Col.m_Nodes(position + 1), Nothing)
+                    End If
+                    m_Current = following
+                End If
+                Return m_Current IsNot Nothing
+            End Function
+
+            Public ReadOnly Property Current() As Object Implements IEnumerator.Current
+                Get
+                    If m_Current Is Nothing Then Return Nothing
+                    Return m_Current.Value
+                End Get
+            End Property
+        End Class
+
+        Private ReadOnly Property IsReadOnly() As Boolean Implements IList.IsReadOnly
             Get
                 Return False
             End Get
         End Property
-        Private ReadOnly Property IsSynchronized() As Boolean Implements System.Collections.ICollection.IsSynchronized
+
+        Private ReadOnly Property IsSynchronized() As Boolean Implements ICollection.IsSynchronized
             Get
-                Return m_Hashtable.IsSynchronized
+                Return False
             End Get
         End Property
 
-        Private ReadOnly Property SyncRoot() As Object Implements System.Collections.ICollection.SyncRoot
+        Private ReadOnly Property SyncRoot() As Object Implements ICollection.SyncRoot
             Get
-                Return m_Hashtable.SyncRoot
+                Return Me
             End Get
         End Property
 
-        Private ReadOnly Property IsFixedSize() As Boolean Implements System.Collections.IList.IsFixedSize
+        Private ReadOnly Property IsFixedSize() As Boolean Implements IList.IsFixedSize
             Get
                 Return False
             End Get
@@ -162,203 +166,161 @@ Namespace Microsoft.VisualBasic
 
         Public ReadOnly Property Count() As Integer
             Get
-                Return IList_Count
+                Return m_Nodes.Count
             End Get
         End Property
 
-        Private ReadOnly Property IList_Count() As Integer Implements System.Collections.IList.Count
+        Private ReadOnly Property IList_Count() As Integer Implements ICollection.Count
             Get
-                Return m_HashIndexers.Count
+                Return m_Nodes.Count
             End Get
         End Property
+
+        Private Function NumericIndex(ByVal index As Object, ByRef result As Integer) As Boolean
+            Select Case Type.GetTypeCode(index.GetType())
+                Case TypeCode.Boolean
+                    result = If(DirectCast(index, Boolean), -1, 0)
+                Case TypeCode.Byte, TypeCode.SByte, TypeCode.Int16, TypeCode.UInt16, TypeCode.Int32, TypeCode.UInt32, TypeCode.Int64, TypeCode.UInt64, TypeCode.Single, TypeCode.Double, TypeCode.Decimal
+                    Try
+                        result = Convert.ToInt32(index)
+                    Catch ex As OverflowException
+                        result = Integer.MinValue
+                    End Try
+                Case Else
+                    Return False
+            End Select
+            Return True
+        End Function
+
+        Private Function NodeAt(ByVal oneBasedIndex As Integer) As Node
+            If oneBasedIndex < 1 OrElse oneBasedIndex > m_Nodes.Count Then
+                Throw New IndexOutOfRangeException(IndexRangeMessage)
+            End If
+            Return m_Nodes(oneBasedIndex - 1)
+        End Function
 
         <EditorBrowsable(EditorBrowsableState.Advanced)> _
         Default Public Overloads ReadOnly Property Item(ByVal Index As Object) As Object
             Get
-                If Index Is Nothing Then Throw New IndexOutOfRangeException("Argument 'Index' is not a valid index.")
-
-                If TypeOf Index Is Integer Then
-                    Return Item(DirectCast(Index, Integer))
-                Else
-                    Dim idx As Integer = m_HashIndexers.IndexOf(Index)
-                    If idx = -1 Then
-                        Throw New ArgumentException("Argument 'Index' is not a valid value.")
-                    End If
-                    Return Item(idx + 1)
+                If Index Is Nothing Then Throw New IndexOutOfRangeException(IndexRangeMessage)
+                Dim position As Integer
+                If TypeOf Index Is String Then
+                    Return Item(DirectCast(Index, String))
+                ElseIf NumericIndex(Index, position) Then
+                    Return NodeAt(position).Value
                 End If
+                Throw New ArgumentException(InvalidIndexMessage)
             End Get
         End Property
 
         Default Public Overloads ReadOnly Property Item(ByVal Index As Integer) As Object
             Get
-                'The behaviour of Collection.Item is NOT the same as the IList.Item interface implementation.
-                Index = Index - 1
-
-                If Index > Count - 1 Or Index < 0 Then
-                    Throw New IndexOutOfRangeException("Collection1 index must be in the range 1 to the size of the collection.")
-                End If
-
-                Return m_Hashtable(m_HashIndexers(Index))
+                Return NodeAt(Index).Value
             End Get
         End Property
 
         Default Public Overloads ReadOnly Property Item(ByVal Key As String) As Object
             Get
-                Return Item(CObj(Key))
+                Dim found As Node = Nothing
+                If Key Is Nothing OrElse Not m_Keys.TryGetValue(Key, found) Then
+                    Throw New ArgumentException(InvalidIndexMessage)
+                End If
+                Return found.Value
             End Get
         End Property
 
-        Private Property IList_Item(ByVal index As Integer) As Object Implements System.Collections.IList.Item
+        Private Property IList_Item(ByVal index As Integer) As Object Implements IList.Item
             Get
-                If index < 0 AndAlso Count > 0 Then
-                    'Oh man this behaviour is weird...
-                    index = 0
-                End If
-
-                If index > Count - 1 Or index < 0 Then
-                    Throw New ArgumentOutOfRangeException("Collection1 index must be in the range 1 to the size of the collection.")
-                End If
-
-                Return m_Hashtable(m_HashIndexers(index))
-
-            End Get
-            Set(ByVal Value As Object)
-                If index < 0 AndAlso Count > 0 Then
-                    'Oh man this behaviour is weird...
-                    index = 0
-                End If
-
-                If index > Count Or index < 0 Then
+                If index < 0 AndAlso m_Nodes.Count > 0 Then index = 0
+                If index > m_Nodes.Count - 1 OrElse index < 0 Then
                     Throw New ArgumentOutOfRangeException("Index")
                 End If
-
-                If index = -1 Then
-                    m_Hashtable(m_HashIndexers(0)) = Value
-                Else
-                    m_Hashtable(m_HashIndexers(index)) = Value
+                Return m_Nodes(index).Value
+            End Get
+            Set(ByVal Value As Object)
+                If index < 0 AndAlso m_Nodes.Count > 0 Then index = 0
+                If index > m_Nodes.Count - 1 OrElse index < 0 Then
+                    Throw New ArgumentOutOfRangeException("Index")
                 End If
+                m_Nodes(index).Value = Value
             End Set
         End Property
 
-        Friend Function IndexOf(ByVal value As Object) As Integer Implements System.Collections.IList.IndexOf
-
-            Dim index As Integer = -1
-
-            Dim enTry As DictionaryEntry
-            For Each enTry In m_Hashtable
-                If enTry.Value Is value Then
-                    index = m_HashIndexers.IndexOf(enTry.Key)
-                    Exit For
-                End If
-
-                ' also allow value comparison to work for types that do not 
-                ' override equality operator
-                If enTry.Value.GetType() Is value.GetType() Then
-                    If Object.Equals(enTry.Value, value) Then
-                        index = m_HashIndexers.IndexOf(enTry.Key)
-                        Exit For
-                    End If
+        Friend Function IndexOf(ByVal value As Object) As Integer Implements IList.IndexOf
+            For i As Integer = 0 To m_Nodes.Count - 1
+                Dim candidate As Object = m_Nodes(i).Value
+                If candidate Is value Then Return i
+                If candidate IsNot Nothing AndAlso value IsNot Nothing AndAlso candidate.GetType() Is value.GetType() AndAlso Object.Equals(candidate, value) Then
+                    Return i
                 End If
             Next
-
-            Return index
-
+            Return -1
         End Function
 
         Public Function Contains(ByVal Key As String) As Boolean
-            Return m_Hashtable.ContainsKey(Key)
+            If Key Is Nothing Then Throw New ArgumentException("Argument 'Key' is not a valid value.")
+            Return m_Keys.ContainsKey(Key)
         End Function
 
-        Private Function IListContains(ByVal value As Object) As Boolean Implements System.Collections.IList.Contains
-            Return (CType(Me, IList)).IndexOf(value) <> -1
+        Private Function IListContains(ByVal value As Object) As Boolean Implements IList.Contains
+            Return IndexOf(value) <> -1
         End Function
 
         Public Sub Clear()
-            m_Hashtable.Clear()
-            m_HashIndexers.Clear()
-            m_KeysCount = Integer.MinValue
+            For Each node As Node In m_Nodes
+                node.Removed = True
+            Next
+            m_Nodes.Clear()
+            m_Keys.Clear()
         End Sub
 
-        Private Sub IList_Clear() Implements System.Collections.IList.Clear
+        Private Sub IList_Clear() Implements IList.Clear
             Clear()
         End Sub
 
-        Public Overloads Sub Remove(ByVal Key As String)
+        Private Sub RemoveNodeAt(ByVal zeroBasedIndex As Integer)
+            Dim node As Node = m_Nodes(zeroBasedIndex)
+            node.Removed = True
+            node.NextAtRemoval = If(zeroBasedIndex + 1 < m_Nodes.Count, m_Nodes(zeroBasedIndex + 1), Nothing)
+            m_Nodes.RemoveAt(zeroBasedIndex)
+            If node.Key IsNot Nothing Then m_Keys.Remove(node.Key)
+        End Sub
 
-            If m_Hashtable.ContainsKey(Key) Then
-                m_Hashtable.Remove(Key)
-                m_HashIndexers.Remove(Key)
-                Modified = True
-            Else
+        Public Overloads Sub Remove(ByVal Key As String)
+            Dim found As Node = Nothing
+            If Key Is Nothing OrElse Not m_Keys.TryGetValue(Key, found) Then
                 Throw New ArgumentException("Argument 'Key' is not a valid value.")
             End If
-
+            RemoveNodeAt(m_Nodes.IndexOf(found))
         End Sub
 
         Public Overloads Sub Remove(ByVal Index As Integer)
-
-            Try
-                ' Collections are 1-based
-                m_Hashtable.Remove(m_HashIndexers(Index - 1))
-                m_HashIndexers.RemoveAt(Index - 1)
-                Modified = True
-            Catch e As ArgumentOutOfRangeException
-                Throw New IndexOutOfRangeException("Collection1 index must be in the range 1 to the size of the collection.")
-            End Try
+            NodeAt(Index)
+            RemoveNodeAt(Index - 1)
         End Sub
 
-        Private Overloads Sub Remove(ByVal value As Object) Implements System.Collections.IList.Remove
-            'FIXME: .Net behaviour is unstable
-            Dim index As Integer = (CType(Me, IList)).IndexOf(value)
-            If index <> -1 Then
-                Remove(index + 1)
-            End If
+        Private Overloads Sub Remove(ByVal value As Object) Implements IList.Remove
+            Dim position As Integer = IndexOf(value)
+            If position <> -1 Then RemoveNodeAt(position)
         End Sub
 
-        Private Sub RemoveAt(ByVal index As Integer) Implements System.Collections.IList.RemoveAt
-            If index + 1 > Count Or (index = -1 And Count = 0) Then
+        Private Sub RemoveAt(ByVal index As Integer) Implements IList.RemoveAt
+            If index + 1 > m_Nodes.Count OrElse (index = -1 AndAlso m_Nodes.Count = 0) Then
                 Throw New ArgumentOutOfRangeException("Index")
             End If
-
-            If index = -1 Then
-                Remove(1)
-            Else
-                Remove(index + 1)
-            End If
+            RemoveNodeAt(If(index = -1, 0, index))
         End Sub
 
-        Private Sub Insert(ByVal index As Integer, ByVal value As Object) Implements System.Collections.IList.Insert
-            If index < 0 Then
-                Throw New ArgumentOutOfRangeException
+        Private Sub Insert(ByVal index As Integer, ByVal value As Object) Implements IList.Insert
+            If index < 0 OrElse index > m_Nodes.Count Then
+                Throw New ArgumentOutOfRangeException("Index")
             End If
-
-            If index + 1 > Count + 2 Then
-                Throw New ArgumentOutOfRangeException
-            End If
-
-            If index + 2 >= Count Then
-                Add(value)
-            Else
-                Insert(index + 2, value, GetNextKey(value))
-            End If
-
+            m_Nodes.Insert(index, New Node(value, Nothing))
         End Sub
 
-        Private Sub Insert(ByVal index As Integer, ByVal value As Object, ByVal Key As String)
-            m_HashIndexers.Insert(index - 1, Key)
-            m_Hashtable.Add(Key, value)
-            Modified = True
-        End Sub
-
-        Private Function IList_Add(ByVal value As Object) As Integer Implements System.Collections.IList.Add
-            Return AddByKey(value, GetNextKey(value))
-        End Function
-
-        Private Function AddByKey(ByVal Item As Object, ByVal Key As String) As Integer
-            m_Hashtable.Add(Key, Item)
-            Modified = True
-
-            Return m_HashIndexers.Add(Key)
+        Private Function IList_Add(ByVal value As Object) As Integer Implements IList.Add
+            m_Nodes.Add(New Node(value, Nothing))
+            Return m_Nodes.Count - 1
         End Function
 
         Public Sub Add(ByVal Item As Object, _
@@ -366,122 +328,95 @@ Namespace Microsoft.VisualBasic
                         Optional ByVal Before As Object = Nothing, _
                         Optional ByVal After As Object = Nothing)
 
-            Dim Position As Integer = Integer.MinValue
-
-            ' check for valid args
-            If (Not Before Is Nothing) And (Not After Is Nothing) Then
+            If Before IsNot Nothing AndAlso After IsNot Nothing Then
                 Throw New ArgumentException("'Before' and 'After' arguments cannot be combined.")
             End If
-            If Not Key Is Nothing And m_HashIndexers.IndexOf(Key) <> -1 Then
-                Throw New ArgumentException
-            End If
-            If Not Before Is Nothing Then
-                ' Looks like its an implementation bug in .NET
-                ' Not very satisfied with the fix, but did it
-                ' just to bring the similar behaviour on mono
-                ' as well.
-                If TypeOf Before Is Integer Then
-                    Position = Convert.ToInt32(Before)
-                    If Position <> (m_HashIndexers.Count + 1) Then
-                        Position = GetIndexPosition(Before)
-                    End If
-                Else
-                    Position = GetIndexPosition(Before)
-                End If
-            End If
-            If Not After Is Nothing Then
-                Position = GetIndexPosition(After) + 1
-            End If
-            If Key Is Nothing Then
-                Key = GetNextKey(Item)
+            If Key IsNot Nothing AndAlso m_Keys.ContainsKey(Key) Then
+                Throw New ArgumentException("Add failed. Duplicate key value supplied.")
             End If
 
-            If Position > (m_HashIndexers.Count + 1) Or Position = Integer.MinValue Then
-                AddByKey(Item, Key)
-            Else
-                Insert(Position, Item, Key)
+            Dim insertAt As Integer = m_Nodes.Count
+            If Before IsNot Nothing Then
+                insertAt = ResolvePosition(Before, "Before", 1) - 1
+            ElseIf After IsNot Nothing Then
+                insertAt = ResolvePosition(After, "After", 0)
             End If
+
+            Dim node As New Node(Item, Key)
+            m_Nodes.Insert(insertAt, node)
+            If Key IsNot Nothing Then m_Keys.Add(Key, node)
         End Sub
 
-        Private Function GetNextKey(ByVal value As Object) As String
-            m_KeysCount = m_KeysCount + 1
-            Dim key As String
-            If value Is Nothing Then
-                key = "Nothing"
+        Private Function ResolvePosition(ByVal reference As Object, ByVal argumentName As String, ByVal lowest As Integer) As Integer
+            Dim position As Integer
+            If TypeOf reference Is String Then
+                Dim found As Node = Nothing
+                If Not m_Keys.TryGetValue(DirectCast(reference, String), found) Then
+                    Throw New ArgumentException("Argument '" + argumentName + "' is not a valid value.")
+                End If
+                position = m_Nodes.IndexOf(found) + 1
+            ElseIf TypeOf reference Is Boolean Then
+                Throw New ArgumentOutOfRangeException("Index")
+            ElseIf NumericIndex(reference, position) Then
+                ' Before may name the position just past the end, like the Framework
+                If position < lowest OrElse position > m_Nodes.Count + If(lowest = 1, 1, 0) Then
+                    Throw New ArgumentOutOfRangeException("Index")
+                End If
             Else
-                key = value.ToString()
+                Throw New ArgumentException("Argument '" + argumentName + "' is not a valid value.")
             End If
-            Return (key + m_KeysCount.ToString())
+            Return position
         End Function
 
-        Private Function GetIndexPosition(ByVal Item As Object) As Integer
-            Dim Position As Integer = Integer.MinValue
-
-            If TypeOf Item Is String Then
-                Position = m_HashIndexers.IndexOf(Item) + 1
-            ElseIf TypeOf Item Is Integer Then
-                Position = Convert.ToInt32(Item)
-            Else
-                Throw New InvalidCastException
-            End If
-            If Position < 0 Then
-                Throw New ArgumentOutOfRangeException("Specified argument was out of the range of valid values.")
-            End If
-
-            'Position must be from 1 to value of collections Count 
-            If Position > m_HashIndexers.Count Then
-                Throw New ArgumentOutOfRangeException("Specified argument was out of the range of valid values.")
-            End If
-
-            Return Position
-
-        End Function
-
-        Private Sub CopyTo(ByVal array As System.Array, ByVal index As Integer) Implements System.Collections.ICollection.CopyTo
-
+        Private Sub CopyTo(ByVal array As System.Array, ByVal index As Integer) Implements ICollection.CopyTo
             If array Is Nothing Then
-                Throw New ArgumentNullException
+                Throw New ArgumentNullException("Argument 'array' is Nothing.")
             End If
-
-            If index < 0 Then
-                Throw New ArgumentOutOfRangeException
+            If array.Rank > 1 Then
+                Throw New ArgumentException("Argument 'array' cannot be a multi-dimensional array.")
             End If
-
-            If array.Rank > 1 Or index >= array.Length Or Count > (array.Length - index) Then
-                Throw New ArgumentException
+            If index < 0 OrElse (m_Nodes.Count > 0 AndAlso index >= array.Length) OrElse m_Nodes.Count > array.Length - index Then
+                Throw New ArgumentException("Argument 'index' is not a valid value.")
             End If
-
-            'Dim NewArray As System.Array = array.CreateInstance(Type.GetType("System.Object"), m_HashIndexers.Count - index)
-
-            ' Collections are 1-based
-            For i As Integer = 0 To m_HashIndexers.Count - 1
-                array.SetValue(m_Hashtable(m_HashIndexers(i)), i + index)
+            For i As Integer = 0 To m_Nodes.Count - 1
+                array.SetValue(m_Nodes(i).Value, i + index)
             Next
         End Sub
 
-        Private Function IEnumerable_GetEnumerator() As System.Collections.IEnumerator Implements System.Collections.IEnumerable.GetEnumerator
-            Return New ColEnumerator(Me)
+        Private Function IEnumerable_GetEnumerator() As IEnumerator Implements IEnumerable.GetEnumerator
+            Return New ForEachEnum(Me)
         End Function
 
-        Public Function GetEnumerator() As System.Collections.IEnumerator
+        Public Function GetEnumerator() As IEnumerator
             Return IEnumerable_GetEnumerator()
         End Function
 
-#If NET_VER >= 4.0 Then
         <System.Security.SecurityCritical()> _
-        Private Sub GetObjectData(ByVal info As System.Runtime.Serialization.SerializationInfo, ByVal context As System.Runtime.Serialization.StreamingContext) Implements System.Runtime.Serialization.ISerializable.GetObjectData
-#Else
-        Private Sub GetObjectData(ByVal info As System.Runtime.Serialization.SerializationInfo, ByVal context As System.Runtime.Serialization.StreamingContext) Implements System.Runtime.Serialization.ISerializable.GetObjectData
-#End If
-            Throw New NotImplementedException
+        Private Sub GetObjectData(ByVal info As SerializationInfo, ByVal context As StreamingContext) Implements ISerializable.GetObjectData
+            Dim values(m_Nodes.Count - 1) As Object
+            Dim keys(m_Nodes.Count - 1) As String
+            For i As Integer = 0 To m_Nodes.Count - 1
+                values(i) = m_Nodes(i).Value
+                keys(i) = m_Nodes(i).Key
+            Next
+            info.AddValue(CountKey, m_Nodes.Count)
+            info.AddValue(ValuesKey, values, GetType(Object()))
+            info.AddValue(KeysKey, keys, GetType(String()))
         End Sub
 
-        Private Sub OnDeserialization(ByVal sender As Object) Implements System.Runtime.Serialization.IDeserializationCallback.OnDeserialization
-            Throw New NotImplementedException
+        Private Sub OnDeserialization(ByVal sender As Object) Implements IDeserializationCallback.OnDeserialization
+            If m_SerializationInfo Is Nothing Then Return
+            Dim values As Object() = DirectCast(m_SerializationInfo.GetValue(ValuesKey, GetType(Object())), Object())
+            Dim keys As String() = DirectCast(m_SerializationInfo.GetValue(KeysKey, GetType(String())), String())
+            m_SerializationInfo = Nothing
+            For i As Integer = 0 To values.Length - 1
+                Dim node As New Node(values(i), keys(i))
+                m_Nodes.Add(node)
+                If node.Key IsNot Nothing Then m_Keys.Add(node.Key, node)
+            Next
         End Sub
 
         Friend Class CollectionDebugView
-            'If you want to view Collection classes in VS, implement me
         End Class
     End Class
 End Namespace

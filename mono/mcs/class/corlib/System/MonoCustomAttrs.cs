@@ -156,6 +156,19 @@ namespace System
 
 			object[] r;
 			object[] res = GetCustomAttributesBase (obj, attributeType, false);
+
+			// The Framework lists the pseudo attributes of types and methods first (and in reverse order) when inherit is true
+			if (inherit && (obj is Type || obj is MethodBase)) {
+				object[] pseudo = GetPseudoCustomAttributes (obj, attributeType);
+				if (pseudo != null && pseudo.Length > 0 && res.Length >= pseudo.Length) {
+					object[] reordered = new object [res.Length];
+					for (int i = 0; i < pseudo.Length; i++)
+						reordered [i] = res [res.Length - 1 - i];
+					Array.Copy (res, 0, reordered, pseudo.Length, res.Length - pseudo.Length);
+					res = reordered;
+				}
+			}
+
 			// shortcut
 			if (!inherit && res.Length == 1) {
 				if (res [0] == null)
@@ -450,8 +463,8 @@ namespace System
 					if (attrsData.Length == 0)
 						return Array.AsReadOnly (pseudoAttrsData);
 					CustomAttributeData[] res = new CustomAttributeData [attrsData.Length + pseudoAttrsData.Length];
-					Array.Copy (attrsData, res, attrsData.Length);
-					Array.Copy (pseudoAttrsData, 0, res, attrsData.Length, pseudoAttrsData.Length);
+					Array.Copy (pseudoAttrsData, res, pseudoAttrsData.Length);
+					Array.Copy (attrsData, 0, res, pseudoAttrsData.Length, attrsData.Length);
 					return Array.AsReadOnly (res);
 				}
 			}

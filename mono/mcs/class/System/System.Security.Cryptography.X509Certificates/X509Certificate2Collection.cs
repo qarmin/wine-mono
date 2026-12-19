@@ -329,36 +329,64 @@ namespace System.Security.Cryptography.X509Certificates {
 			return new X509Certificate2Enumerator (this);
 		}
 
-		[MonoTODO ("same limitations as X509Certificate2.Import")]
 		public void Import (byte[] rawData) 
 		{
-			// FIXME: can it import multiple certificates, e.g. a pkcs7 file ?
-			X509Certificate2 cert = new X509Certificate2 (rawData);
-			Add (cert);
+			Import (rawData, null, X509KeyStorageFlags.DefaultKeySet);
 		}
 
-		[MonoTODO ("same limitations as X509Certificate2.Import")]
 		public void Import (byte[] rawData, string password, X509KeyStorageFlags keyStorageFlags)
 		{
-			// FIXME: can it import multiple certificates, e.g. a pkcs7 file ?
+			if (rawData == null)
+				throw new ArgumentNullException ("rawData");
+
+			X509ContentType type = X509ContentType.Unknown;
+			try {
+				type = X509Certificate2.GetCertContentType (rawData);
+			} catch (CryptographicException) {
+			}
+
+			if (type == X509ContentType.Pkcs7) {
+				var certs = new X509Certificate2Collection ();
+				ASN1 signedData = new ASN1 (rawData) [1] [0];
+				for (int i = 0; i < signedData.Count; i++) {
+					if (signedData [i].Tag != 0xA0)
+						continue;
+					ASN1 list = signedData [i];
+					for (int j = 0; j < list.Count; j++)
+						certs.Add (new X509Certificate2 (list [j].GetBytes ()));
+				}
+				AddRange (certs);
+				return;
+			}
+
 			X509Certificate2 cert = new X509Certificate2 (rawData, password, keyStorageFlags);
+			if (type == X509ContentType.Pkcs12 && cert.Impl.IntermediateCertificates != null) {
+				// the Framework lists the chain certificates first, the end certificate last
+				var chain = cert.Impl.IntermediateCertificates;
+				for (int i = chain.Count - 1; i >= 0; i--)
+					Add (new X509Certificate2 (chain [i].RawData));
+			}
 			Add (cert);
 		}
 
-		[MonoTODO ("same limitations as X509Certificate2.Import")]
 		public void Import (string fileName) 
 		{
-			// FIXME: can it import multiple certificates, e.g. a pkcs7 file ?
-			X509Certificate2 cert = new X509Certificate2 (fileName);
-			Add (cert);
+			Import (fileName, null, X509KeyStorageFlags.DefaultKeySet);
 		}
 
-		[MonoTODO ("same limitations as X509Certificate2.Import")]
 		public void Import (string fileName, string password, X509KeyStorageFlags keyStorageFlags) 
 		{
-			// FIXME: can it import multiple certificates, e.g. a pkcs7 file ?
-			X509Certificate2 cert = new X509Certificate2 (fileName, password, keyStorageFlags);
-			Add (cert);
+			if (fileName == null)
+				throw new ArgumentNullException ("fileName");
+			byte[] rawData;
+			try {
+				rawData = System.IO.File.ReadAllBytes (fileName);
+			} catch (System.IO.FileNotFoundException) {
+				throw new CryptographicException (unchecked ((int)0x80070002));
+			} catch (System.IO.DirectoryNotFoundException) {
+				throw new CryptographicException (unchecked ((int)0x80070003));
+			}
+			Import (rawData, password, keyStorageFlags);
 		}
 
 		public void Insert (int index, X509Certificate2 certificate) 

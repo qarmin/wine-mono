@@ -16,9 +16,10 @@ namespace System.Transactions
 	{
 		public SubordinateTransaction (IsolationLevel isoLevel,
 			ISimpleTransactionSuperior superior)
-			: base (isoLevel)
+			: base (new InternalTransaction (TransactionManager.ValidateIsolationLevel (isoLevel), TimeSpan.Zero))
 		{
-			throw new NotImplementedException ();
+			if (superior == null)
+				throw new ArgumentNullException ("superior");
 		}
 	}
 }

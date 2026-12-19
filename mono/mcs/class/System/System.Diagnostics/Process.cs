@@ -514,7 +514,7 @@ namespace System.Diagnostics
 			IntPtr proc = GetProcess_internal(processId);
 
 			if (proc == IntPtr.Zero)
-				throw new ArgumentException ("Can't find process with ID " + processId.ToString ());
+				throw new ArgumentException ("Process with an Id of " + processId.ToString () + " is not running.");
 
 			/* The handle returned by GetProcess_internal is owned by its caller, so we must pass true to SafeProcessHandle */
 			return (new Process (new SafeProcessHandle (proc, true), processId));
@@ -767,8 +767,7 @@ namespace System.Diagnostics
 				// close them there (fork makes exact copy of parent's descriptors)
 				//
 				if (!CreateProcess_internal (startInfo, stdin_read, stdout_write, stderr_write, ref procInfo)) {
-					throw new Win32Exception (-procInfo.pid, "ApplicationName='" + startInfo.FileName + "', CommandLine='" + startInfo.Arguments +
-						"', CurrentDirectory='" + startInfo.WorkingDirectory + "', Native error= " + Win32Exception.GetErrorMessage (-procInfo.pid));
+					throw new Win32Exception (-procInfo.pid);
 				}
 			} catch {
 				if (startInfo.RedirectStandardInput) {
