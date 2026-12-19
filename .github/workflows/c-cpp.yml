@@ -23,7 +23,7 @@ jobs:
     - name: Install Wine
       run: |
         sudo dpkg --add-architecture i386 1>&2
-        sudo mkdir -pm755 /etc/apt-keyrings
+        sudo mkdir -pm755 /etc/apt/keyrings
         wget -nv -O - https://dl.winehq.org/wine-builds/winehq.key | sudo gpg --dearmor -o /etc/apt/keyrings/winehq-archive.key -
         . /etc/lsb-release; sudo wget -nv -NP /etc/apt/sources.list.d/ https://dl.winehq.org/wine-builds/ubuntu/dists/${DISTRIB_CODENAME}/winehq-${DISTRIB_CODENAME}.sources
         for attempt in 1 2 3; do sudo apt-get update -qq 1>&2 && break; sleep 20; done
@@ -128,8 +128,8 @@ jobs:
     - name: Install Wine
       run: |
         sudo dpkg --add-architecture i386 1>&2
-        sudo mkdir -pm755 /etc/apt-keyrings
-        wget -nv -O - https://dl.winehq.org/wine-builds/winehq.key | sudo gpg --dearmor -o /etc/apt-keyrings/winehq-archive.key -
+        sudo mkdir -pm755 /etc/apt/keyrings
+        wget -nv -O - https://dl.winehq.org/wine-builds/winehq.key | sudo gpg --dearmor -o /etc/apt/keyrings/winehq-archive.key -
         . /etc/lsb-release; sudo wget -nv -NP /etc/apt/sources.list.d/ https://dl.winehq.org/wine-builds/ubuntu/dists/${DISTRIB_CODENAME}/winehq-${DISTRIB_CODENAME}.sources
         for attempt in 1 2 3; do sudo apt-get update -qq 1>&2 && break; sleep 20; done
         sudo apt install -qq --install-recommends wine-devel -y 1>&2

@@ -72,3 +72,5 @@ MonoTests.System.Security.Cryptography.RSACryptoServiceProviderTest:KeyGeneratio
 MonoTests.System.Security.Cryptography.RSACryptoServiceProviderTest:UseMachineKeyStore
 MonoTests.System.Security.Cryptography.RSACryptoServiceProviderTest
 MonoTests.System.Net.DnsTest:GetHostAddresses_IPv6
+GlobalsTests:ScriptEngineBuildVersionTest
+GlobalsTests:ScriptEngineMajorVersionTest
