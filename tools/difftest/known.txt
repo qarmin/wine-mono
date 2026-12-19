@@ -535,3 +535,7 @@ case:aexpr.sweep.System.Linq.Expressions.NewExpression New(System.Reflection.Con
 case:aexpr.sweep.System.Linq.Expressions.SwitchCase SwitchCase(System.Linq.Expressions.Expression, System.Collections.Generic.IEnumerable`1[System.Linq.Expressions.Expression])  # argument validation order, parameter names and texts of the corefx Expression factories differ from the Framework
 case:axsd.set.psvi.particle  # which of two ambiguous particles is reported depends on hash order, differs from run to run
 case:avb.str.replace.ligature  # Windows text compare expands the oe ligature in Replace, Mono IndexOf does not
+case:aipc.np.async.cancel  # the Framework ignores the cancellation token for pending pipe reads, Mono cancels the task
+case:aipc.np.byte.zeroread  # a zero length Read on a connected named pipe blocks on the Framework (ReadFile waits for data), Mono returns 0
+case:aipc.np.client.connect.busy  # all instances busy: the Framework surfaces ERROR_SEM_TIMEOUT as IOException, Mono as TimeoutException
+case:aipc.np.options.enum  # PipeOptions.CurrentUserOnly exists in the Mono System.Core build but not in the Framework 4.8

@@ -295,6 +295,14 @@ namespace System.IO {
 		public static string GetFullPath (string path)
 		{
 #if WIN_PLATFORM
+			if (path != null && DirectorySeparatorChar == '\\' && IsDotDevicePath (path)) {
+				foreach (char c in path) {
+					if (c < 32 || c == '"' || c == '<' || c == '>' || c == '|')
+						throw new ArgumentException ("Illegal characters in path.");
+				}
+				if (WindowsIsPathTooLong (path))
+					throw new PathTooLongException ();
+			}
 			if (path != null && DirectorySeparatorChar == '\\' && !IsDevicePath (path)) {
 				if (path.Length == 0 || path.Trim ().Length == 0)
 					throw new ArgumentException ("The path is not of a legal form.");
@@ -393,6 +401,11 @@ namespace System.IO {
 
 		// insecure - do not call directly
 		static readonly char[] WildcardChars = { '*', '?' };
+
+		static bool IsDotDevicePath (string path)
+		{
+			return path.Length >= 4 && path [0] == '\\' && path [1] == '\\' && path [2] == '.' && path [3] == '\\';
+		}
 
 		static bool IsDevicePath (string path)
 		{
