@@ -3,7 +3,7 @@ name: Wine-Mono CI
 # The Nightly release needs the secret PAT_REPOSITORY (token that may write contents) and the repository variable HAVE_PAT_REPOSITORY_TOKEN=1; without them (forks) the packages stay workflow artifacts.
 on:
   push:
-    branches: [ main ]
+    branches: [ main, fixes_3 ]
   pull_request:
     branches: [ main ]
   schedule:
@@ -16,17 +16,17 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
       with:
           submodules: recursive
 
     - name: Install Wine
       run: |
         sudo dpkg --add-architecture i386 1>&2
-        sudo mkdir -pm755 /etc/apt-keyrings
+        sudo mkdir -pm755 /etc/apt/keyrings
         wget -nv -O - https://dl.winehq.org/wine-builds/winehq.key | sudo gpg --dearmor -o /etc/apt/keyrings/winehq-archive.key -
         . /etc/lsb-release; sudo wget -nv -NP /etc/apt/sources.list.d/ https://dl.winehq.org/wine-builds/ubuntu/dists/${DISTRIB_CODENAME}/winehq-${DISTRIB_CODENAME}.sources
-        sudo apt-get update -qq 1>&2
+        for attempt in 1 2 3; do sudo apt-get update -qq 1>&2 && break; sleep 20; done
         sudo apt install -qq --install-recommends wine-devel-dev wine-devel -y 1>&2
     - name: Install Mono Build Dependencies
       run: |
@@ -44,31 +44,31 @@ jobs:
         PATH=/opt/wine-devel/bin:$PATH make -j$(nproc) >build.log 2>&1 || { tail -n 300 build.log; exit 1; }
     - name: build log
       if: failure()
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       with:
         name: build log
         path: build.log
     - name: msi capture
       if: ${{ !cancelled() }}
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       with:
         name: make msi output
         path: wine-mono-*.msi
     - name: bin capture
       if: ${{ !cancelled() }}
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       with:
         name: make bin output
         path: wine-mono-*-x86.tar.xz
     - name: tests-zip capture
       if: ${{ !cancelled() }}
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       with:
         name: make tests-zip output
         path: wine-mono-*-tests.zip
     - name: dbgsym capture
       if: ${{ !cancelled() }}
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       with:
         name: make dbgsym output
         path: wine-mono-*-dbgsym.tar.xz
@@ -98,7 +98,7 @@ jobs:
         curl -sS https://download.microsoft.com/download/A/C/2/AC2C903B-E6E8-42C2-9FD7-BEBAC362A930/xnafx40_redist.msi --output xna4.msi
         msiexec /q /i xna4.msi
     - name: Download Wine Mono tests
-      uses: actions/download-artifact@v4
+      uses: actions/download-artifact@v8
       with:
         name: make tests-zip output
     - name: Run Wine Mono tests
@@ -111,7 +111,7 @@ jobs:
         exit /b %RC%
     - name: Windows test log
       if: ${{ !cancelled() }}
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       with:
         name: windows test log
         path: windows-tests.log
@@ -128,10 +128,10 @@ jobs:
     - name: Install Wine
       run: |
         sudo dpkg --add-architecture i386 1>&2
-        sudo mkdir -pm755 /etc/apt-keyrings
-        wget -nv -O - https://dl.winehq.org/wine-builds/winehq.key | sudo gpg --dearmor -o /etc/apt-keyrings/winehq-archive.key -
+        sudo mkdir -pm755 /etc/apt/keyrings
+        wget -nv -O - https://dl.winehq.org/wine-builds/winehq.key | sudo gpg --dearmor -o /etc/apt/keyrings/winehq-archive.key -
         . /etc/lsb-release; sudo wget -nv -NP /etc/apt/sources.list.d/ https://dl.winehq.org/wine-builds/ubuntu/dists/${DISTRIB_CODENAME}/winehq-${DISTRIB_CODENAME}.sources
-        sudo apt-get update -qq 1>&2
+        for attempt in 1 2 3; do sudo apt-get update -qq 1>&2 && break; sleep 20; done
         sudo apt install -qq --install-recommends wine-devel -y 1>&2
         echo /opt/wine-devel/bin >> "$GITHUB_PATH"
     # Building Wine from source takes about an hour; the prebuilt WineHQ development package is used instead.
@@ -144,7 +144,7 @@ jobs:
     #     git clone https://gitlab.winehq.org/wine/wine.git
     #     (cd wine && ./configure --enable-win64 --enable-archs=i386,x86_64 && make -j$(nproc) && sudo make install)
     - name: Download Wine Mono msi
-      uses: actions/download-artifact@v4
+      uses: actions/download-artifact@v8
       with:
         name: make msi output
     - name: Install Wine Mono msi
@@ -176,7 +176,7 @@ jobs:
         echo ttf-mscorefonts-installer msttcorefonts/accepted-mscorefonts-eula select true | sudo debconf-set-selections
         sudo apt install -qq xvfb unzip ttf-mscorefonts-installer openbox x11-utils -y 1>&2
     - name: Download Wine Mono tests
-      uses: actions/download-artifact@v4
+      uses: actions/download-artifact@v8
       with:
         name: make tests-zip output
     - name: Run Wine Mono tests
@@ -191,7 +191,7 @@ jobs:
         sed -n '/^The following tests passed but were not in pass-list/,$p' wine-mono-tests.log | head -150
     - name: Wine logs
       if: ${{ !cancelled() }}
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       with:
         name: wine test logs
         path: |
@@ -218,7 +218,7 @@ jobs:
         brew install coreutils # for gtimeout
         brew install --cask wine@devel
     - name: Download Wine Mono msi
-      uses: actions/download-artifact@v4
+      uses: actions/download-artifact@v8
       with:
         name: make msi output
     - name: Install Wine Mono msi
@@ -237,7 +237,7 @@ jobs:
           exit 1
         fi
     - name: Download Wine Mono tests
-      uses: actions/download-artifact@v4
+      uses: actions/download-artifact@v8
       with:
         name: make tests-zip output
     - name: Run Wine Mono tests
@@ -250,15 +250,37 @@ jobs:
 
     runs-on: ubuntu-latest
     needs: build
-    if: ${{ vars.HAVE_PAT_REPOSITORY_TOKEN == '1' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && (github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
+    if: ${{ !cancelled() && needs.build.result == 'success' }}
+    env:
+      HAVE_TOKEN_VAR: ${{ vars.HAVE_PAT_REPOSITORY_TOKEN }}
+      HAS_PAT_SECRET: ${{ secrets.PAT_REPOSITORY != '' }}
+      # TEMP: fixes_3 publishes the Nightly too (remove with the fixes_3 trigger before merging)
+      PUBLISH_REF: ${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch) || github.ref == 'refs/heads/fixes_3' }}
+      PUBLISH_EVENT: ${{ github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
 
     steps:
-    - uses: actions/download-artifact@v4
+    - name: Check HAVE_PAT_REPOSITORY_TOKEN
+      if: ${{ env.HAVE_TOKEN_VAR == '1' }}
+      run: echo "OK - variable HAVE_PAT_REPOSITORY_TOKEN is 1"
+    - name: Check PAT_REPOSITORY secret
+      if: ${{ env.HAS_PAT_SECRET == 'true' }}
+      run: echo "OK - secret PAT_REPOSITORY is set"
+    - name: Check ref
+      if: ${{ env.PUBLISH_REF == 'true' }}
+      run: echo "OK - ${{ github.ref }} may publish"
+    - name: Check event
+      if: ${{ env.PUBLISH_EVENT == 'true' }}
+      run: echo "OK - event ${{ github.event_name }} may publish"
+    - name: Report publish decision
+      run: echo "publish=${{ env.HAVE_TOKEN_VAR == '1' && env.HAS_PAT_SECRET == 'true' && env.PUBLISH_REF == 'true' && env.PUBLISH_EVENT == 'true' }} (ref=${{ github.ref }} event=${{ github.event_name }})"
+    - uses: actions/download-artifact@v8
+      if: ${{ env.HAVE_TOKEN_VAR == '1' && env.HAS_PAT_SECRET == 'true' && env.PUBLISH_REF == 'true' && env.PUBLISH_EVENT == 'true' }}
       with:
         pattern: make *
         path: dist
         merge-multiple: true
     - name: Publish to Nightly
+      if: ${{ env.HAVE_TOKEN_VAR == '1' && env.HAS_PAT_SECRET == 'true' && env.PUBLISH_REF == 'true' && env.PUBLISH_EVENT == 'true' }}
       uses: softprops/action-gh-release@v3
       with:
         tag_name: Nightly

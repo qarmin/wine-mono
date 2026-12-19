@@ -1266,9 +1266,10 @@ namespace MonoTests.System.Drawing {
 			Assert.AreEqual (Status.Ok, GDIPlus.GdipGetStringFormatTrimming (sf, out trimming), "GdipGetStringFormatTrimming");
 			Assert.AreEqual (expected_trimmings, trimming, "StringTrimming");
 
+			int language;
 			StringDigitSubstitute sub = StringDigitSubstitute.Traditional;
-			Assert.AreEqual (Status.InvalidParameter, GDIPlus.GdipGetStringFormatDigitSubstitution (IntPtr.Zero, 0, out sub), "GdipGetStringFormatDigitSubstitution-null");
-			Assert.AreEqual (Status.Ok, GDIPlus.GdipGetStringFormatDigitSubstitution (sf, 0, out sub), "GdipGetStringFormatDigitSubstitution");
+			Assert.AreEqual (Status.InvalidParameter, GDIPlus.GdipGetStringFormatDigitSubstitution (IntPtr.Zero, out language, out sub), "GdipGetStringFormatDigitSubstitution-null");
+			Assert.AreEqual (Status.Ok, GDIPlus.GdipGetStringFormatDigitSubstitution (sf, out language, out sub), "GdipGetStringFormatDigitSubstitution");
 			Assert.AreEqual (StringDigitSubstitute.User, sub, "StringDigitSubstitute");
 
 			int count;
